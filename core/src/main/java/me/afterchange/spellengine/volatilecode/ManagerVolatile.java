@@ -1,6 +1,6 @@
 package me.afterchange.spellengine.volatilecode;
 
-import java.util.Map;
+import java.util.logging.Level;
 
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.Plugin;
@@ -11,9 +11,6 @@ import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.volatilecode.latest.VolatileCodeLatest;
 
 public class ManagerVolatile {
-
-	private static final Map<String, String> COMPATIBLE_VERSIONS = Map.of(
-	);
 
 	private static final VolatileCodeHelper helper = new VolatileCodeHelper() {
 
@@ -50,28 +47,11 @@ public class ManagerVolatile {
 	};
 
 	public static VolatileCodeHandle constructVolatileCodeHandler() {
-		String mcVersion = Bukkit.getMinecraftVersion();
-		String convertedVersion = COMPATIBLE_VERSIONS.getOrDefault(mcVersion, mcVersion);
-		String version = "v" + convertedVersion.replace(".", "_");
-
+		// Only Paper 26.3 is supported (see api-version in plugin.yml).
 		try {
-			Class<?> volatileCode;
-			try {
-				volatileCode = Class.forName("me.afterchange.spellengine.volatilecode." + version + ".VolatileCode_" + version);
-			} catch (ClassNotFoundException _) {
-				VolatileCodeHandle handle = new VolatileCodeLatest(helper);
-				SpellEngine.log("Using latest volatile code handler.");
-
-				return handle;
-			}
-
-			VolatileCodeHandle handle = (VolatileCodeHandle) volatileCode.getConstructor(VolatileCodeHelper.class).newInstance(helper);
-			SpellEngine.log("Found volatile code handler for '" + mcVersion + "'.");
-
-			return handle;
+			return new VolatileCodeLatest(helper);
 		} catch (Throwable throwable) {
-			SpellEngine.error("Failed to initialize volatile code handler for '" + mcVersion + "'.");
-			throwable.printStackTrace();
+			SpellEngine.getInstance().getLogger().log(Level.WARNING, "Failed to initialize volatile code handler for '" + Bukkit.getMinecraftVersion() + "'.", throwable);
 
 			return new VolatileCodeDisabled();
 		}
