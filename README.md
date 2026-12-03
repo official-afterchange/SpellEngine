@@ -22,6 +22,16 @@ Supports **Paper 26.1.2, 26.2 and 26.3**. Requires Java 25.
 `JAVA_HOME` must point to a JDK 25.
 The main jar is written to `core/build/libs/`.
 
+## Test server
+
+```sh
+./gradlew runServer
+```
+
+Starts a local Paper 26.3 server with SpellEngine, both addons, WorldEdit and WorldGuard.
+Server files are kept in `core/run/`. On the first start, accept the
+[Minecraft EULA](https://aka.ms/MinecraftEULA) by setting `eula=true` in `core/run/eula.txt`, then run it again.
+
 ## Releases
 
 Publishing a GitHub release builds every module with the release tag as version

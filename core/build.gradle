@@ -1,6 +1,7 @@
 plugins {
     id("com.gradleup.shadow") version "9.4.1"
     id("antlr")
+    id("xyz.jpenilla.run-paper") version "3.0.2"
 }
 
 dependencies {
@@ -102,4 +103,17 @@ dependencies {
 
 test {
     useJUnitPlatform()
+}
+
+// Local test server: ./gradlew runServer (files are kept in core/run/).
+tasks.named("runServer") {
+    minecraftVersion("26.3")
+    pluginJars(
+        project(":teams").tasks.named("jar").flatMap { it.archiveFile },
+        project(":worldguard").tasks.named("jar").flatMap { it.archiveFile }
+    )
+    downloadPlugins {
+        modrinth("worldedit", "7.4.6")
+        modrinth("worldguard", "7.0.21")
+    }
 }
