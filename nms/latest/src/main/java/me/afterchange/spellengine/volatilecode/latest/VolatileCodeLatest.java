@@ -5,6 +5,7 @@ import java.lang.invoke.VarHandle;
 import java.util.function.Consumer;
 import java.lang.invoke.MethodType;
 import java.util.function.Supplier;
+import java.util.logging.Level;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 
@@ -136,7 +137,7 @@ public class VolatileCodeLatest extends VolatileCodeHandle {
 			try {
 				UPDATE_EFFECT_PARTICLES.invoke(nmsEntity);
 			} catch (Throwable e) {
-				e.printStackTrace();
+				helper.getPlugin().getLogger().log(Level.WARNING, "Failed to update entity effect particles.", e);
 			}
 		}, duration);
 	}

@@ -42,8 +42,7 @@ public class InputPredicate implements Predicate<Input> {
 
 			return new InputPredicate(predicate);
 		} catch (Exception e) {
-			SpellEngine.error("Encountered an error while parsing input predicate '" + inputString + "'");
-			e.printStackTrace();
+			SpellEngine.error("Encountered an error while parsing input predicate '" + inputString + "'", e);
 
 			return null;
 		}
