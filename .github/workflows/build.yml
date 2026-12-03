@@ -1,42 +1,26 @@
 name: Build SpellEngine
-# On push events to the "main" branch, this action builds the jar and uploads its artifact.
-#
+# Builds and tests every module on pushes to "main" and on pull requests, then uploads the jars.
+
 on:
   push:
     branches:
       - main
-    paths-ignore:
-      - teams/**
-      - worldguard/**
   pull_request:
-    types:
-      - labeled
-      - synchronize
-      - opened
-      - reopened
 
 jobs:
   build:
     name: Build
-    if: |
-      github.event_name == 'push' ||
-      (github.event.action == 'labeled' && github.event.label.name == 'Build PR Jar') ||
-      github.event.action != 'labeled'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - name: Checkout project sources
         uses: actions/checkout@v6
-        with:
-          ref: ${{github.event.pull_request.head.sha || github.sha}}
-
-      - name: Get commit hash
-        id: hash
-        run: echo "sha_short=$(git rev-parse --short ${{github.event.pull_request.head.sha || github.sha}})" >> $GITHUB_OUTPUT
 
       - name: Get version
         id: version
-        run: echo "version=$(grep version gradle.properties | cut -d"=" -f2 | xargs)" >> $GITHUB_OUTPUT
+        run: |
+          echo "version=$(grep '^version' gradle.properties | cut -d'=' -f2 | xargs)" >> $GITHUB_OUTPUT
+          echo "sha_short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
 
       - name: Setup Java
         uses: actions/setup-java@v5
@@ -47,14 +31,15 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Run build with Gradle Wrapper
-        run: ./gradlew "-Pversion=${{steps.version.outputs.version}}-${{steps.hash.outputs.sha_short}}" core:build
+      - name: Build and test
+        run: ./gradlew "-Pversion=${{steps.version.outputs.version}}-${{steps.version.outputs.sha_short}}" build
 
-      - name: Upload artifact
-        if: github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'Build PR Jar')
-        id: artifact
+      - name: Upload jars
         uses: actions/upload-artifact@v7
         with:
-          name: SpellEngine-${{steps.version.outputs.version}}-${{steps.hash.outputs.sha_short}}
+          name: SpellEngine-${{steps.version.outputs.version}}-${{steps.version.outputs.sha_short}}
           if-no-files-found: error
-          path: core/build/libs/SpellEngine-${{steps.version.outputs.version}}-${{steps.hash.outputs.sha_short}}.jar
+          path: |
+            core/build/libs/*.jar
+            teams/build/libs/*.jar
+            worldguard/build/libs/*.jar
