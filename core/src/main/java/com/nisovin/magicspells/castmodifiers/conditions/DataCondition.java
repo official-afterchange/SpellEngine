@@ -10,6 +10,7 @@ import org.bukkit.entity.LivingEntity;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.nisovin.magicspells.util.MessageUtil;
 import com.nisovin.magicspells.util.Name;
 import com.nisovin.magicspells.MagicSpells;
 import com.nisovin.magicspells.util.SpellData;
@@ -45,7 +46,7 @@ public class DataCondition extends OperatorCondition {
 			constantValue = true;
 		} catch (NumberFormatException e) {
 			constantValue = false;
-			doReplacement = MagicSpells.requireReplacement(compare);
+			doReplacement = MessageUtil.requireReplacement(compare);
 		}
 
 		return true;
@@ -69,7 +70,7 @@ public class DataCondition extends OperatorCondition {
 	private boolean data(LivingEntity caster, LivingEntity target) {
 		if (dataElement == null) return false;
 
-		String localCompare = doReplacement ? MagicSpells.doReplacements(compare, caster, new SpellData(caster, target)) : compare;
+		String localCompare = doReplacement ? MessageUtil.doReplacements(compare, caster, new SpellData(caster, target)) : compare;
 
 		String data = dataElement.apply(target);
 		try {

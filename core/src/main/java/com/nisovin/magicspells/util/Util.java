@@ -735,11 +735,11 @@ public class Util {
 	}
 
 	public static Component getMiniMessage(String input, SpellData data, String... replacements) {
-		return getMiniMessage(MagicSpells.doReplacements(input, data.caster(), data, replacements));
+		return getMiniMessage(MessageUtil.doReplacements(input, data.caster(), data, replacements));
 	}
 
 	public static Component getMiniMessage(String input, LivingEntity recipient, SpellData data) {
-		return getMiniMessage(MagicSpells.doReplacements(input, recipient, data));
+		return getMiniMessage(MessageUtil.doReplacements(input, recipient, data));
 	}
 
 	public static Component getItemMiniMessage(String input) {
@@ -748,21 +748,21 @@ public class Util {
 	}
 
 	public static Component getItemMiniMessage(String input, SpellData data, String... replacements) {
-		return getItemMiniMessage(MagicSpells.doReplacements(input, data.caster(), data, replacements));
+		return getItemMiniMessage(MessageUtil.doReplacements(input, data.caster(), data, replacements));
 	}
 
 	public static Component getItemMiniMessage(String input, LivingEntity recipient, SpellData data) {
-		return getItemMiniMessage(MagicSpells.doReplacements(input, recipient, data));
+		return getItemMiniMessage(MessageUtil.doReplacements(input, recipient, data));
 	}
 
 	public static Component getMiniMessageWithVars(Player player, String input) {
 		if (input.isEmpty()) return Component.text("");
-		return getMiniMessage(MagicSpells.doReplacements(input, player, SpellData.NULL));
+		return getMiniMessage(MessageUtil.doReplacements(input, player, SpellData.NULL));
 	}
 
 	public static Component getMiniMessageWithArgsAndVars(Player player, String input, String[] args) {
 		if (input.isEmpty()) return Component.text("");
-		return getMiniMessage(MagicSpells.doReplacements(input, player, SpellData.NULL.args(args)));
+		return getMiniMessage(MessageUtil.doReplacements(input, player, SpellData.NULL.args(args)));
 	}
 
 	public static String getStringFromComponent(Component component) {

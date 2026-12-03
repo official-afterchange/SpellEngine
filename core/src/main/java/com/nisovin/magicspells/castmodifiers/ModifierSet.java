@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 
+import com.nisovin.magicspells.util.MessageUtil;
 import com.nisovin.magicspells.Spell;
 import com.nisovin.magicspells.events.*;
 import com.nisovin.magicspells.MagicSpells;
@@ -74,7 +75,7 @@ public class ModifierSet {
 			boolean cont = modifier.apply(event);
 			if (cont) continue;
 
-			if (modifier.getStrModifierFailed() != null) MagicSpells.sendMessage(modifier.getStrModifierFailed(), event.getCaster(), event.getSpellData());
+			if (modifier.getStrModifierFailed() != null) MessageUtil.sendMessage(modifier.getStrModifierFailed(), event.getCaster(), event.getSpellData());
 			break;
 		}
 	}
@@ -84,7 +85,7 @@ public class ModifierSet {
 			boolean cont = modifier.apply(event);
 			if (cont) continue;
 
-			if (modifier.getStrModifierFailed() != null) MagicSpells.sendMessage(modifier.getStrModifierFailed(), event.getPlayer(), MagicSpells.NULL_ARGS);
+			if (modifier.getStrModifierFailed() != null) MessageUtil.sendMessage(modifier.getStrModifierFailed(), event.getPlayer(), MagicSpells.NULL_ARGS);
 			break;
 		}
 	}
@@ -94,7 +95,7 @@ public class ModifierSet {
 			boolean cont = modifier.apply(event);
 			if (cont) continue;
 
-			if (modifier.getStrModifierFailed() != null) MagicSpells.sendMessage(modifier.getStrModifierFailed(), event.getCaster(), event.getSpellData());
+			if (modifier.getStrModifierFailed() != null) MessageUtil.sendMessage(modifier.getStrModifierFailed(), event.getCaster(), event.getSpellData());
 			break;
 		}
 	}
@@ -104,7 +105,7 @@ public class ModifierSet {
 			boolean cont = modifier.apply(event);
 			if (cont) continue;
 
-			if (modifier.getStrModifierFailed() != null) MagicSpells.sendMessage(modifier.getStrModifierFailed(), event.getPlayer(), MagicSpells.NULL_ARGS);
+			if (modifier.getStrModifierFailed() != null) MessageUtil.sendMessage(modifier.getStrModifierFailed(), event.getPlayer(), MagicSpells.NULL_ARGS);
 			break;
 		}
 	}
@@ -114,7 +115,7 @@ public class ModifierSet {
 			boolean cont = modifier.apply(event);
 			if (cont) continue;
 
-			if (modifier.getStrModifierFailed() != null) MagicSpells.sendMessage(modifier.getStrModifierFailed(), event.getCaster(), event.getSpellData());
+			if (modifier.getStrModifierFailed() != null) MessageUtil.sendMessage(modifier.getStrModifierFailed(), event.getCaster(), event.getSpellData());
 			break;
 		}
 	}
@@ -127,7 +128,7 @@ public class ModifierSet {
 				continue;
 			}
 
-			if (modifier.getStrModifierFailed() != null) MagicSpells.sendMessage(modifier.getStrModifierFailed(), caster, result.data());
+			if (modifier.getStrModifierFailed() != null) MessageUtil.sendMessage(modifier.getStrModifierFailed(), caster, result.data());
 			return result;
 		}
 
@@ -142,7 +143,7 @@ public class ModifierSet {
 				continue;
 			}
 
-			if (modifier.getStrModifierFailed() != null) MagicSpells.sendMessage(modifier.getStrModifierFailed(), caster, result.data());
+			if (modifier.getStrModifierFailed() != null) MessageUtil.sendMessage(modifier.getStrModifierFailed(), caster, result.data());
 			return result;
 		}
 
@@ -157,7 +158,7 @@ public class ModifierSet {
 				continue;
 			}
 
-			if (modifier.getStrModifierFailed() != null) MagicSpells.sendMessage(modifier.getStrModifierFailed(), caster, result.data());
+			if (modifier.getStrModifierFailed() != null) MessageUtil.sendMessage(modifier.getStrModifierFailed(), caster, result.data());
 			return result;
 		}
 

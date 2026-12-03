@@ -295,7 +295,7 @@ public class MinionSpell extends BuffSpell {
 	private void prepareMob(Mob minion, Player target, SpellData data) {
 		minion.setGravity(gravity.get(data));
 
-		String customName = MagicSpells.doReplacements(minionName, target, data, "%c", target.getName());
+		String customName = MessageUtil.doReplacements(minionName, target, data, "%c", target.getName());
 		if (!customName.isEmpty()) {
 			minion.customName(Util.getMiniMessage(customName));
 			minion.setCustomNameVisible(true);

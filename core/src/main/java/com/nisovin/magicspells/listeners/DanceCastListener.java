@@ -91,11 +91,11 @@ public class DanceCastListener implements Listener {
 		boolean casted = false;
 		Spell spell = spells.get(castSequence);
 		if (spell != null) {
-			MagicSpells.sendMessage(strDanceComplete, player, MagicSpells.NULL_ARGS);
+			MessageUtil.sendMessage(strDanceComplete, player, MagicSpells.NULL_ARGS);
 			SpellCastResult result = spell.hardCast(new SpellData(player));
 			casted = result.state == SpellCastState.NORMAL && result.action != PostCastAction.ALREADY_HANDLED;
 		} else if (forceEnd) {
-			MagicSpells.sendMessage(strDanceFail, player, MagicSpells.NULL_ARGS);
+			MessageUtil.sendMessage(strDanceFail, player, MagicSpells.NULL_ARGS);
 		}
 		if (casted || forceEnd) {
 			String playerName = player.getName();
@@ -137,7 +137,7 @@ public class DanceCastListener implements Listener {
 					player.setAllowFlight(true);
 					player.setFlying(false);
 				}
-				MagicSpells.sendMessage(strDanceStart, player, MagicSpells.NULL_ARGS);
+				MessageUtil.sendMessage(strDanceStart, player, MagicSpells.NULL_ARGS);
 				if (startSound != null) player.playSound(player.getLocation(), startSound, startSoundVolume, startSoundPitch);
 				if (duration > 0) playerTasks.put(playerName, MagicSpells.scheduleDelayedTask(new DanceCastDuration(playerName), duration));
 			}
@@ -218,7 +218,7 @@ public class DanceCastListener implements Listener {
 			playerTasks.remove(playerName);
 			if (cast == null) return;
 			Player player = Bukkit.getPlayerExact(playerName);
-			if (player != null) MagicSpells.sendMessage(strDanceFail, player, MagicSpells.NULL_ARGS);
+			if (player != null) MessageUtil.sendMessage(strDanceFail, player, MagicSpells.NULL_ARGS);
 		}
 	}
 	
