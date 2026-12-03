@@ -78,7 +78,7 @@ public abstract class RecipeFactory<R extends CustomRecipe> {
 				SpellEngine.error("Invalid magic item defined for '%s' on custom recipe '%s'.".formatted(path, config.getName()));
 				return null;
 			}
-			return new RecipeChoice.ExactChoice(getItalicVariants(magicItem.getItemStack()));
+			return RecipeChoice.exactChoice(getItalicVariants(magicItem.getItemStack()));
 		}
 
 		List<ItemStack> items = new ArrayList<>();
@@ -108,7 +108,7 @@ public abstract class RecipeFactory<R extends CustomRecipe> {
 		}
 
 		return materials.isEmpty() ?
-			new RecipeChoice.ExactChoice(items) :
+			RecipeChoice.exactChoice(items) :
 			new RecipeChoice.MaterialChoice(materials);
 	}
 

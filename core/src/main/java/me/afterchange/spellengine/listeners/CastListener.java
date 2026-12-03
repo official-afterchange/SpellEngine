@@ -16,12 +16,11 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.entity.EntityShootBowEvent;
-import org.bukkit.event.player.PlayerAnimationType;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
-import org.bukkit.event.player.PlayerAnimationEvent;
 
+import io.papermc.paper.event.player.PlayerArmSwingEvent;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 
 import me.afterchange.spellengine.util.MessageUtil;
@@ -96,7 +95,7 @@ public class CastListener implements Listener {
 	}
 
 	@EventHandler(priority = EventPriority.MONITOR)
-	public void onPlayerAnimation(PlayerAnimationEvent event) {
+	public void onPlayerAnimation(PlayerArmSwingEvent event) {
 		if (!SpellEngine.isCastingOnAnimate()) return;
 
 		Player player = event.getPlayer();
@@ -111,7 +110,7 @@ public class CastListener implements Listener {
 		if (!SpellEngine.canCastWithFist() && type.isAir()) return;
 
 		if (SpellEngine.areBowCycleButtonsReversed() && (type == Material.BOW || type == Material.CROSSBOW)) {
-			if (!SpellEngine.isCyclingSpellsOnOffhandAction() && event.getAnimationType() != PlayerAnimationType.ARM_SWING) return;
+			if (!SpellEngine.isCyclingSpellsOnOffhandAction() && event.getHand() != EquipmentSlot.HAND) return;
 			if (!SpellEngine.canBowCycleSpellsSneaking() && player.isSneaking()) return;
 
 			cycleSpell(player, item);
