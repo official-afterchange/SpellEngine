@@ -22,6 +22,11 @@ Supports **Paper 26.1.2, 26.2 and 26.3**. Requires Java 25.
 `JAVA_HOME` must point to a JDK 25.
 The main jar is written to `core/build/libs/`.
 
+## Releases
+
+Publishing a GitHub release builds every module with the release tag as version
+(e.g. `1.0-Beta-2`) and attaches the jars to the release automatically.
+
 ## Origin and license
 
 SpellEngine is an independent fork of **MagicSpells**, created by Nisovin and maintained by
