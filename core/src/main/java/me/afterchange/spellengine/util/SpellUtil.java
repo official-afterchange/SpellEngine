@@ -20,7 +20,6 @@ import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.mana.ManaSystem;
 import me.afterchange.spellengine.mana.ManaChangeReason;
-import me.afterchange.spellengine.handlers.MoneyHandler;
 import me.afterchange.spellengine.util.managers.VariableManager;
 
 import org.apache.commons.math4.core.jdkmath.AccurateMath;
@@ -51,7 +50,7 @@ public class SpellUtil {
 	 */
 	public static boolean hasReagents(LivingEntity livingEntity, SpellReagents reagents) {
 		if (reagents == null) return true;
-		return hasReagents(livingEntity, reagents.getItemsAsArray(), reagents.getHealth(), reagents.getMana(), reagents.getHunger(), reagents.getExperience(), reagents.getLevels(), reagents.getDurability(), reagents.getMoney(), reagents.getVariables());
+		return hasReagents(livingEntity, reagents.getItemsAsArray(), reagents.getHealth(), reagents.getMana(), reagents.getHunger(), reagents.getExperience(), reagents.getLevels(), reagents.getDurability(), reagents.getVariables());
 	}
 
 	/**
@@ -62,8 +61,8 @@ public class SpellUtil {
 	 * @param manaCost the mana cost
 	 * @return true if the player has all the reagents, false otherwise
 	 */
-	public static boolean hasReagents(LivingEntity livingEntity, SpellReagents.ReagentItem[] reagents, double healthCost, int manaCost, int hungerCost, int experienceCost, int levelsCost, int durabilityCost, float moneyCost, Map<String, Double> variables) {
-		if (!hasCosts(reagents, healthCost, manaCost, hungerCost, experienceCost, levelsCost, durabilityCost, moneyCost, variables) || Perm.NO_REAGENTS.has(livingEntity)) return true;
+	public static boolean hasReagents(LivingEntity livingEntity, SpellReagents.ReagentItem[] reagents, double healthCost, int manaCost, int hungerCost, int experienceCost, int levelsCost, int durabilityCost, Map<String, Double> variables) {
+		if (!hasCosts(reagents, healthCost, manaCost, hungerCost, experienceCost, levelsCost, durabilityCost, variables) || Perm.NO_REAGENTS.has(livingEntity)) return true;
 
 		// player reagents
 		if (livingEntity instanceof Player player) {
@@ -78,14 +77,6 @@ public class SpellUtil {
 
 			// Level costs
 			if (levelsCost > 0 && player.getLevel() < levelsCost) return false;
-
-			// Money costs
-			if (moneyCost > 0) {
-				MoneyHandler handler = SpellEngine.getMoneyHandler();
-				if (handler == null || !handler.hasMoney(player, moneyCost)) {
-					return false;
-				}
-			}
 
 			// Variable costs
 			if (variables != null) {
@@ -133,15 +124,15 @@ public class SpellUtil {
 		return true;
 	}
 
-	private static boolean hasCosts(SpellReagents.ReagentItem[] reagents, double healthCost, int manaCost, int hungerCost, int experienceCost, int levelsCost, int durabilityCost, float moneyCost, Map<String, Double> variables) {
+	private static boolean hasCosts(SpellReagents.ReagentItem[] reagents, double healthCost, int manaCost, int hungerCost, int experienceCost, int levelsCost, int durabilityCost, Map<String, Double> variables) {
 		return (reagents != null && reagents.length > 0)
 			|| healthCost != 0 || manaCost != 0 || hungerCost != 0
 			|| experienceCost != 0 || levelsCost != 0 || durabilityCost != 0
-			|| moneyCost != 0 || (variables != null && !variables.isEmpty());
+			|| (variables != null && !variables.isEmpty());
 	}
 
 	public static void removeReagents(LivingEntity livingEntity, SpellReagents reagents) {
-		removeReagents(livingEntity, reagents.getItemsAsArray(), reagents.getHealth(), reagents.getMana(), reagents.getHunger(), reagents.getExperience(), reagents.getLevels(), reagents.getDurability(), reagents.getMoney(), reagents.getVariables());
+		removeReagents(livingEntity, reagents.getItemsAsArray(), reagents.getHealth(), reagents.getMana(), reagents.getHunger(), reagents.getExperience(), reagents.getLevels(), reagents.getDurability(), reagents.getVariables());
 	}
 
 	/**
@@ -152,8 +143,8 @@ public class SpellUtil {
 	 * @param healthCost the health to remove
 	 * @param manaCost the mana to remove
 	 */
-	public static void removeReagents(LivingEntity livingEntity, SpellReagents.ReagentItem[] reagents, double healthCost, int manaCost, int hungerCost, int experienceCost, int levelsCost, int durabilityCost, float moneyCost, Map<String, Double> variables) {
-		if (!hasCosts(reagents, healthCost, manaCost, hungerCost, experienceCost, levelsCost, durabilityCost, moneyCost, variables) || Perm.NO_REAGENTS.has(livingEntity)) return;
+	public static void removeReagents(LivingEntity livingEntity, SpellReagents.ReagentItem[] reagents, double healthCost, int manaCost, int hungerCost, int experienceCost, int levelsCost, int durabilityCost, Map<String, Double> variables) {
+		if (!hasCosts(reagents, healthCost, manaCost, hungerCost, experienceCost, levelsCost, durabilityCost, variables) || Perm.NO_REAGENTS.has(livingEntity)) return;
 
 		if (reagents != null) {
 			for (SpellReagents.ReagentItem item : reagents) {
@@ -174,14 +165,6 @@ public class SpellUtil {
 			}
 
 			if (experienceCost != 0) Util.addExperience(player, -experienceCost);
-
-			if (moneyCost != 0) {
-				MoneyHandler handler = SpellEngine.getMoneyHandler();
-				if (handler != null) {
-					if (moneyCost > 0) handler.removeMoney(player, moneyCost);
-					else handler.addMoney(player, -moneyCost);
-				}
-			}
 
 			if (levelsCost != 0) {
 				int lvl = player.getLevel() - levelsCost;

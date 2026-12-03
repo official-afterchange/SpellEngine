@@ -122,7 +122,6 @@ public class ConditionManager {
 		addCondition(AliveCondition.class);
 		addCondition(LastLifeCondition.class);
 		addCondition(TestForBlockCondition.class);
-		addCondition(RicherThanCondition.class);
 		addCondition(LookingAtBlockCondition.class);
 		addCondition(OnCooldownCondition.class);
 		addCondition(HasMarkCondition.class);
@@ -136,7 +135,6 @@ public class ConditionManager {
 		addCondition(YawCondition.class);
 		addCondition(SaturationCondition.class);
 		addCondition(SignTextCondition.class);
-		addCondition(MoneyCondition.class);
 		addCondition(MultiCondition.class);
 		addCondition(AgeCondition.class);
 		addCondition(TargetingCondition.class);
@@ -159,7 +157,6 @@ public class ConditionManager {
 		addCondition(ThunderingCondition.class);
 		addCondition(RainingCondition.class);
 		addCondition(OnLeashCondition.class);
-		addCondition(GriefPreventionIsOwnerCondition.class);
 		addCondition(SlotSelectedCondition.class);
 		addCondition(HasScoreboardTagCondition.class);
 		addCondition(HasSpellCondition.class);

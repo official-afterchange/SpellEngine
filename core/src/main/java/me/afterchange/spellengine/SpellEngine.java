@@ -120,7 +120,6 @@ public class SpellEngine extends JavaPlugin {
 
 	// Container vars
 	private ManaHandler manaHandler;
-	private MoneyHandler moneyHandler;
 	private StorageHandler storageHandler;
 	private DeprecationHandler deprecationHandler;
 	private VolatileCodeHandle volatileCodeHandle;
@@ -387,7 +386,6 @@ public class SpellEngine extends JavaPlugin {
 		buffManager = new BuffManager(config.getInt(path + "buff-check-interval", 1));
 		expBarManager = new ExperienceBarManager();
 		bossBarManager = new BossBarManager();
-		if (CompatBasics.pluginEnabled("Vault")) moneyHandler = new MoneyHandler();
 		lifeLengthTracker = new LifeLengthTracker();
 		expressionDictionary = new ExpressionDictionary();
 
@@ -1404,10 +1402,6 @@ public class SpellEngine extends JavaPlugin {
 		return plugin.expressionDictionary;
 	}
 
-	public static MoneyHandler getMoneyHandler() {
-		return plugin.moneyHandler;
-	}
-
 	public static StorageHandler getStorageHandler() {
 		return plugin.storageHandler;
 	}
@@ -1874,7 +1868,6 @@ public class SpellEngine extends JavaPlugin {
 		consoleName = null;
 		strCantCast = null;
 		strCantBind = null;
-		moneyHandler = null;
 		expBarManager = null;
 		strOnCooldown = null;
 		strWrongWorld = null;

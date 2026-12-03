@@ -466,10 +466,6 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 						reagents.setDurability(Integer.parseInt(data[1]));
 						continue;
 					}
-					case "money" -> {
-						reagents.setMoney(Float.parseFloat(data[1]));
-						continue;
-					}
 					case "variable" -> {
 						String[] variableData = data[1].split(" ", 2);
 						reagents.addVariable(variableData[0], Double.parseDouble(variableData[1]));
@@ -1399,7 +1395,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 	 * @param reagents     the inventory item reagents to remove
 	 */
 	protected void removeReagents(LivingEntity livingEntity, SpellReagents.ReagentItem[] reagents) {
-		SpellUtil.removeReagents(livingEntity, reagents, 0, 0, 0, 0, 0, 0, 0, null);
+		SpellUtil.removeReagents(livingEntity, reagents, 0, 0, 0, 0, 0, 0, null);
 	}
 
 	protected void removeReagents(LivingEntity livingEntity, SpellReagents reagents) {
