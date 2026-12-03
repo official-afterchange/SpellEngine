@@ -41,7 +41,7 @@ public class AttributeHandler {
 	public static void processItemMeta(@NotNull ItemMeta meta, @NotNull MagicItemData data) {
 		if (!data.hasAttribute(ATTRIBUTES)) return;
 
-		meta.setAttributeModifiers((Multimap<Attribute, AttributeModifier>) data.getAttribute(ATTRIBUTES));
+		meta.setAttributeModifiers(data.getAttributeModifiers());
 	}
 
 	public static void processMagicItemData(@NotNull ItemMeta meta, @NotNull MagicItemData data) {

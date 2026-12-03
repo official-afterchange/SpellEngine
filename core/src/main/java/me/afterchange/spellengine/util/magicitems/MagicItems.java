@@ -208,7 +208,7 @@ public class MagicItems {
 
 		// Enchantments
 		if (data.hasAttribute(ENCHANTS)) {
-			Map<Enchantment, Integer> enchantments = (Map<Enchantment, Integer>) data.getAttribute(ENCHANTS);
+			Map<Enchantment, Integer> enchantments = data.getEnchants();
 			for (Enchantment enchant : enchantments.keySet()) {
 				int level = enchantments.get(enchant);
 
