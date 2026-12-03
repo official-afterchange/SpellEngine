@@ -12,7 +12,6 @@ import org.gradle.api.publish.maven.plugins.MavenPublishPlugin;
 public class SpellEngineJavaPlugin implements Plugin<Project> {
 
     private static final String[] MAVEN_URLS = new String[]{
-        "https://mvn.lib.co.nz/public/",
         "https://repo.papermc.io/repository/maven-public/",
         "https://jitpack.io",
         "https://repo.codemc.org/repository/maven-public",

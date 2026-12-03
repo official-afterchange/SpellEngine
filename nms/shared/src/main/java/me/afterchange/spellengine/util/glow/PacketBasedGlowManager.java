@@ -39,18 +39,12 @@ public abstract class PacketBasedGlowManager<TPacket, TEntityDataPacket extends 
 	protected final ConcurrentHashMap<String, UUID> scoreboardNames = new ConcurrentHashMap<>();
 
 	protected Collection<TTeamPacket> addTeamPackets;
-	protected boolean libsDisguisesLoaded = false;
 	protected int sequence = Integer.MIN_VALUE;
 
 	@Override
 	public void load() {
 		addTeamPackets = createAddTeamPackets();
 		Bukkit.getOnlinePlayers().forEach(player -> sendPackets(player, addTeamPackets));
-
-		if (Bukkit.getPluginManager().isPluginEnabled("LibsDisguises")) {
-			libsDisguisesLoaded = true;
-			registerEvents(LibsDisguiseHelper.createLibDisguisesListener(this));
-		}
 	}
 
 	@Override
@@ -371,8 +365,7 @@ public abstract class PacketBasedGlowManager<TPacket, TEntityDataPacket extends 
 	}
 
 	protected ScoreboardEntry getScoreboardEntry(@Nullable Player player, @NotNull Entity entity) {
-		if (!libsDisguisesLoaded) return new ScoreboardEntry(entity.getScoreboardEntryName());
-		return LibsDisguiseHelper.getDisguisedScoreboardEntry(player, entity);
+		return new ScoreboardEntry(entity.getScoreboardEntryName());
 	}
 
 	protected Iterable<Player> getTrackedBy(@NotNull Entity entity) {

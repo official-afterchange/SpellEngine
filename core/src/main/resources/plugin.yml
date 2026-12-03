@@ -6,8 +6,5 @@ api-version: "26.1.2"
 softdepend:
     - GriefPrevention
     - Vault
-    - ProtocolLib
     - WorldGuard
-    - LibsDisguises
     - PlaceholderAPI
-    - packetevents
