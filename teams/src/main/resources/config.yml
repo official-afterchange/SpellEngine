@@ -3,15 +3,15 @@ clear-cache-on-death: false
 
 teams:
     admins:
-        permission: "magicspells.team.admins"
+        permission: "spellengine.team.admins"
         friendly-fire: false
     team1:
-        permission: "magicspells.team.one"
+        permission: "spellengine.team.one"
         friendly-fire: false
         can-target:
           - team2
     team2:
-        permission: "magicspells.team.two"
+        permission: "spellengine.team.two"
         friendly-fire: false
         cant-target:
           - admins

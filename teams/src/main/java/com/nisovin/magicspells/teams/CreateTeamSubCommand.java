@@ -21,7 +21,7 @@ public class CreateTeamSubCommand implements TeamsSubCommand {
 				sender.sendMessage('\'' + name + "' is already a team!");
 				return true;
 			}
-			sender.sendMessage("Creating team '" + name + "' with membership permission 'magicspells.team." + name + '\'');
+			sender.sendMessage("Creating team '" + name + "' with membership permission 'spellengine.team." + name + '\'');
 			if (makeTeam(name)) sender.sendMessage("Team successfully created! Use /cast reload to apply the changes");
 			return true;
 		}
@@ -30,7 +30,7 @@ public class CreateTeamSubCommand implements TeamsSubCommand {
 	
 	private boolean makeTeam(String name) {
 		ConfigurationSection newTeamSec = plugin.getConfig().createSection("teams." + name);
-		newTeamSec.set("permission", "magicspells.team." + name);
+		newTeamSec.set("permission", "spellengine.team." + name);
 		newTeamSec.set("friendly-fire", false);
 		plugin.saveConfig();
 		return true;
