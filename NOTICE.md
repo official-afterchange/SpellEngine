@@ -33,25 +33,13 @@ The project includes software developed by third parties. For their full license
   - Licensed by: **Alexander Söderberg**
   - License: **MIT License** (See `3rd_party_licenses/LICENSE-MIT`)
 
-- ProtocolLib:
-  - Repository: `dmulloy2/ProtocolLib`
-  - License: **GNU General Public License v2** (See `3rd_party_licenses/LICENSE-GPLv2`)
-
 - PlaceholderAPI:
   - Repository: `PlaceholderAPI/PlaceholderAPI`
-  - License: **General Public License v3.0** (See `3rd_party_licenses/LICENSE-GPLv3`)
-
-- GriefPrevention:
-  - Repository: `GriefPrevention/GriefPrevention`
   - License: **General Public License v3.0** (See `3rd_party_licenses/LICENSE-GPLv3`)
 
 - WorldEdit:
   - Repository: `EngineHub/WorldEdit`
   - Licensed by: **sk89q, WorldEdit team and contributors**
-  - License: **General Public License v3.0** (See `3rd_party_licenses/LICENSE-GPLv3`)
-
-- packetevents:
-  - Repository: `retrooper/packetevents`
   - License: **General Public License v3.0** (See `3rd_party_licenses/LICENSE-GPLv3`)
 
 - Caffeine:
