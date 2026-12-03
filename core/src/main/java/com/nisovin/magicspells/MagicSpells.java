@@ -130,7 +130,6 @@ public class MagicSpells extends JavaPlugin {
 	// Container vars
 	private ManaHandler manaHandler;
 	private MoneyHandler moneyHandler;
-	private MagicXpHandler magicXpHandler;
 	private StorageHandler storageHandler;
 	private DeprecationHandler deprecationHandler;
 	private VolatileCodeHandle volatileCodeHandle;
@@ -231,7 +230,6 @@ public class MagicSpells extends JavaPlugin {
 	private String strOnCooldown;
 	private String strSpellChange;
 	private String strUnknownSpell;
-	private String strXpAutoLearned;
 	private String strMissingReagents;
 	private String strSpellChangeEmpty;
 	private String consoleName;
@@ -385,7 +383,6 @@ public class MagicSpells extends JavaPlugin {
 		strCantCast = config.getString(path + "str-cant-cast", "You can't cast that spell right now.");
 		strCantBind = config.getString(path + "str-cant-bind", "You cannot bind that spell to that item.");
 		strWrongWorld = config.getString(path + "str-wrong-world", "You cannot cast that spell here.");
-		strXpAutoLearned = config.getString(path + "str-xp-auto-learned", "You have learned the %s spell!");
 		consoleName = config.getString(path + "console-name", "Admin");
 
 		allowAnticheatIntegrations = config.getBoolean(path + "allow-anticheat-integrations", false);
@@ -456,13 +453,6 @@ public class MagicSpells extends JavaPlugin {
 		}
 
 		initPermissions();
-
-		// Load xp system
-		if (config.getBoolean(path + "enable-magic-xp", false)) {
-			log("Loading xp system...");
-			magicXpHandler = new MagicXpHandler(this, config);
-			log("...xp system loaded");
-		}
 
 		// Load player data using a storage handler
 		log("Initializing storage handler...");
@@ -906,7 +896,6 @@ public class MagicSpells extends JavaPlugin {
 		permissions.add(new Permission(Perm.COMMAND_PROFILE_REPORT.getNode(), PermissionDefault.OP));
 		permissions.add(new Permission(Perm.COMMAND_DEBUG.getNode(), PermissionDefault.OP));
 		permissions.add(new Permission(Perm.COMMAND_TASKINFO.getNode(), PermissionDefault.OP));
-		permissions.add(new Permission(Perm.COMMAND_MAGICXP.getNode(), PermissionDefault.OP));
 		permissions.add(new Permission(Perm.COMMAND_CAST_POWER.getNode(), PermissionDefault.OP));
 		permissions.add(new Permission(Perm.COMMAND_CAST_SELF.getNode(), PermissionDefault.TRUE));
 		permissions.add(new Permission(Perm.COMMAND_CAST_AS.getNode(), PermissionDefault.OP));
@@ -1347,10 +1336,6 @@ public class MagicSpells extends JavaPlugin {
 		return plugin.strUnknownSpell;
 	}
 
-	public static String getXpAutoLearnedMessage() {
-		return plugin.strXpAutoLearned;
-	}
-
 	public static String getMissingReagentsMessage() {
 		return plugin.strMissingReagents;
 	}
@@ -1437,10 +1422,6 @@ public class MagicSpells extends JavaPlugin {
 
 	public static MoneyHandler getMoneyHandler() {
 		return plugin.moneyHandler;
-	}
-
-	public static MagicXpHandler getMagicXpHandler() {
-		return plugin.magicXpHandler;
 	}
 
 	public static StorageHandler getStorageHandler() {
@@ -2252,11 +2233,6 @@ public class MagicSpells extends JavaPlugin {
 			profilingTotalTime = null;
 		}
 
-		if (magicXpHandler != null) {
-			magicXpHandler.saveAll();
-			magicXpHandler = null;
-		}
-
 		if (manaHandler != null) {
 			manaHandler.disable();
 			manaHandler = null;
@@ -2297,7 +2273,6 @@ public class MagicSpells extends JavaPlugin {
 		strSpellChange = null;
 		strUnknownSpell = null;
 		cleanserManager = null;
-		strXpAutoLearned = null;
 		lifeLengthTracker = null;
 		deprecationHandler = null;
 		customGoalsManager = null;

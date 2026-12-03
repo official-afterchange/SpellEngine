@@ -124,8 +124,6 @@ public class ConditionManager {
 		addCondition(FoodCondition.class);
 		addCondition(GameModeCondition.class);
 		addCondition(LevelCondition.class);
-		addCondition(MagicXpAboveCondition.class);
-		addCondition(MagicXpBelowCondition.class);
 		addCondition(PitchCondition.class);
 		addCondition(RotationCondition.class);
 		addCondition(FacingCondition.class);
