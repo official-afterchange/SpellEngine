@@ -7,9 +7,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.damage.DamageType;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.EntityRegainHealthEvent;
-import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 
 import com.nisovin.magicspells.util.*;
 import com.nisovin.magicspells.Subspell;
@@ -20,18 +17,11 @@ import com.nisovin.magicspells.util.config.ConfigData;
 import com.nisovin.magicspells.spells.TargetedEntitySpell;
 import com.nisovin.magicspells.spelleffects.EffectPosition;
 import com.nisovin.magicspells.events.SpellApplyDamageEvent;
-import com.nisovin.magicspells.events.MagicSpellsEntityRegainHealthEvent;
 
 import io.papermc.paper.registry.RegistryKey;
 
 @SuppressWarnings("UnstableApiUsage")
 public class DrainlifeSpell extends TargetedSpell implements TargetedEntitySpell {
-
-	private static final DeprecationNotice HEALTH_DEPRECATION_NOTICE = new DeprecationNotice(
-		"The 'health' drain type of '.targeted.DrainlifeSpell' does not function properly.",
-		"Use the 'health_points' drain type",
-		"https://github.com/TheComputerGeek2/MagicSpells/wiki/Deprecations#targeteddrainlifespell-health-drain-type"
-	);
 
 	private final ConfigData<DrainType> takeType;
 	private final ConfigData<DrainType> giveType;
@@ -45,15 +35,12 @@ public class DrainlifeSpell extends TargetedSpell implements TargetedEntitySpell
 
 	private final ConfigData<Boolean> instant;
 	private final ConfigData<Boolean> ignoreArmor;
-	private final ConfigData<Boolean> checkPlugins;
 	private final ConfigData<Boolean> showSpellEffect;
 	private final ConfigData<Boolean> powerAffectsAmount;
 	private final ConfigData<Boolean> avoidDamageModification;
 
 	private Subspell spellOnAnimation;
 	private final String spellOnAnimationName;
-
-	private final ConfigData<DamageCause> damageType;
 
 	public DrainlifeSpell(MagicConfig config, String spellName) {
 		super(config, spellName);
@@ -69,21 +56,14 @@ public class DrainlifeSpell extends TargetedSpell implements TargetedEntitySpell
 
 		instant = getConfigDataBoolean("instant", true);
 		ignoreArmor = getConfigDataBoolean("ignore-armor", false);
-		checkPlugins = getConfigDataBoolean("check-plugins", true);
 		showSpellEffect = getConfigDataBoolean("show-spell-effect", true);
 		powerAffectsAmount = getConfigDataBoolean("power-affects-amount", true);
 		avoidDamageModification = getConfigDataBoolean("avoid-damage-modification", true);
 
 		spellOnAnimationName = getConfigString("spell-on-animation", "");
 
-		damageType = getConfigDataEnum("damage-type", DamageCause.class, null);
 		drainDamageType = getConfigDataRegistryEntry("drain-damage-type", RegistryKey.DAMAGE_TYPE, null)
 			.orDefault(data -> data.caster() instanceof Player ? DamageType.PLAYER_ATTACK : DamageType.MOB_ATTACK);
-
-		MagicSpells.getDeprecationManager().addDeprecation(this, HEALTH_DEPRECATION_NOTICE,
-			takeType.isConstant() && takeType.get() == DrainType.HEALTH ||
-				giveType.isConstant() && giveType.get() == DrainType.HEALTH
-		);
 	}
 
 	@Override
@@ -114,8 +94,6 @@ public class DrainlifeSpell extends TargetedSpell implements TargetedEntitySpell
 		LivingEntity caster = data.caster();
 		LivingEntity target = data.target();
 
-		boolean checkPlugins = this.checkPlugins.get(data);
-
 		double take = takeAmt.get(data);
 		double give = giveAmt.get(data);
 		if (powerAffectsAmount.get(data)) {
@@ -124,36 +102,6 @@ public class DrainlifeSpell extends TargetedSpell implements TargetedEntitySpell
 		}
 
 		switch (takeType.get(data)) {
-			case HEALTH -> {
-				DamageCause damageType = this.damageType.get(data);
-
-				if (checkPlugins) {
-					EntityDamageEvent event = createFakeDamageEvent(data.caster(), target, damageType, take);
-					if (!event.callEvent()) return false;
-
-					if (!avoidDamageModification.get(data)) take = event.getDamage();
-					target.setLastDamageCause(event);
-				}
-
-				SpellApplyDamageEvent event = new SpellApplyDamageEvent(this, caster, target, take, damageType, spellDamageType.get(data));
-				event.callEvent();
-				take = event.getFinalDamage();
-
-				if (!ignoreArmor.get(data)) {
-					target.damage(take, caster);
-					break;
-				}
-
-				double maxHealth = Util.getMaxHealth(target);
-				double health = Math.min(target.getHealth(), maxHealth);
-
-				health = Math.clamp(health - take, 0, maxHealth);
-				if (health == 0 && caster instanceof Player playerCaster) target.setKiller(playerCaster);
-
-				target.setHealth(health);
-				target.setLastDamage(take);
-				Util.playHurtEffect(target, caster);
-			}
 			case HEALTH_POINTS -> {
 				DamageType type = drainDamageType.get(data);
 
@@ -190,30 +138,18 @@ public class DrainlifeSpell extends TargetedSpell implements TargetedEntitySpell
 		boolean instant = this.instant.get(data);
 
 		if (instant) {
-			giveToCaster(caster, giveType, give, checkPlugins);
+			giveToCaster(caster, giveType, give);
 			playSpellEffects(caster, target, data);
 		} else playSpellEffects(EffectPosition.TARGET, target, data);
 
 		if (showSpellEffect.get(data))
-			new DrainAnimation(caster, target.getLocation(), giveType, give, instant, checkPlugins, data);
+			new DrainAnimation(caster, target.getLocation(), giveType, give, instant, data);
 
 		return true;
 	}
 
-	private void giveToCaster(LivingEntity caster, DrainType giveType, double give, boolean checkPlugins) {
+	private void giveToCaster(LivingEntity caster, DrainType giveType, double give) {
 		switch (giveType) {
-			case HEALTH -> {
-				if (checkPlugins) {
-					MagicSpellsEntityRegainHealthEvent event = new MagicSpellsEntityRegainHealthEvent(caster, give, EntityRegainHealthEvent.RegainReason.CUSTOM);
-					if (!event.callEvent()) return;
-
-					give = event.getAmount();
-				}
-
-				double h = caster.getHealth() + give;
-				if (h > Util.getMaxHealth(caster)) h = Util.getMaxHealth(caster);
-				caster.setHealth(h);
-			}
 			case HEALTH_POINTS -> caster.heal(give);
 			case MANA -> {
 				if (caster instanceof Player player)
@@ -235,7 +171,6 @@ public class DrainlifeSpell extends TargetedSpell implements TargetedEntitySpell
 	private class DrainAnimation extends SpellAnimation {
 
 		private final LivingEntity caster;
-		private final boolean checkPlugins;
 		private final boolean instant;
 		private final DrainType giveType;
 		private final SpellData data;
@@ -244,7 +179,7 @@ public class DrainlifeSpell extends TargetedSpell implements TargetedEntitySpell
 		private final World world;
 		private final int range;
 
-		private DrainAnimation(LivingEntity caster, Location start, DrainType giveType, double giveAmt, boolean instant, boolean checkPlugins, SpellData data) {
+		private DrainAnimation(LivingEntity caster, Location start, DrainType giveType, double giveAmt, boolean instant, SpellData data) {
 			super(animationSpeed.get(data), true);
 
 			this.data = data;
@@ -252,7 +187,6 @@ public class DrainlifeSpell extends TargetedSpell implements TargetedEntitySpell
 			this.instant = instant;
 			this.giveAmt = giveAmt;
 			this.giveType = giveType;
-			this.checkPlugins = checkPlugins;
 
 			current = start.toVector();
 			world = caster.getWorld();
@@ -270,7 +204,7 @@ public class DrainlifeSpell extends TargetedSpell implements TargetedEntitySpell
 				stop(true);
 				playSpellEffects(EffectPosition.DELAYED, caster, data);
 				if (spellOnAnimation != null) spellOnAnimation.subcast(data.noTarget());
-				if (!instant) giveToCaster(caster, giveType, giveAmt, checkPlugins);
+				if (!instant) giveToCaster(caster, giveType, giveAmt);
 			}
 		}
 
@@ -279,7 +213,6 @@ public class DrainlifeSpell extends TargetedSpell implements TargetedEntitySpell
 	private enum DrainType{
 
 		EXPERIENCE,
-		HEALTH,
 		HEALTH_POINTS,
 		HUNGER,
 		MANA
