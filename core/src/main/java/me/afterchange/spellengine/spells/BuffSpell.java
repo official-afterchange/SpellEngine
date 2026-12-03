@@ -226,10 +226,10 @@ public abstract class BuffSpell extends TargetedSpell implements TargetedEntityS
 				SpellEngine instance = SpellEngine.getInstance();
 				Bukkit.getAsyncScheduler().runDelayed(
 					instance,
-					task -> {
-						if (isExpired(data.target()))
-							Bukkit.getScheduler().runTask(instance, () -> turnOff(data.target()));
-					},
+					// Check on the main thread: durationEndTime is not thread-safe.
+					task -> Bukkit.getScheduler().runTask(instance, () -> {
+						if (isExpired(data.target())) turnOff(data.target());
+					}),
 					Math.round(duration * TimeUtil.MILLISECONDS_PER_SECOND),
 					TimeUnit.MILLISECONDS
 				);
