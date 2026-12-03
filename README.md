@@ -3,7 +3,7 @@
 A [PaperMC](https://papermc.io/) plugin for creating spells, mechanics and effects
 entirely through YAML configuration, without writing any Java.
 
-Supports **Paper 26.1.2, 26.2 and 26.3**. Requires Java 25.
+Supports **Paper 26.3**. Requires Java 25.
 
 ## Modules
 
