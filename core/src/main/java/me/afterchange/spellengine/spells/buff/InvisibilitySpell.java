@@ -56,12 +56,13 @@ public class InvisibilitySpell extends BuffSpell {
 
 	@Override
 	public boolean isActive(LivingEntity entity) {
-		return manager.isActive(this, entity);
+		// The shared manager is cleared when the spells are turned off, while other spells may still be casting.
+		return manager != null && manager.isActive(this, entity);
 	}
 
 	@Override
 	public void turnOffBuff(LivingEntity entity) {
-		manager.turnOffBuff(this, entity);
+		if (manager != null) manager.turnOffBuff(this, entity);
 	}
 
 	@Override
