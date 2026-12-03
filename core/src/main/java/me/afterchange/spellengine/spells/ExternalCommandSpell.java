@@ -182,7 +182,7 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 			}
 		} catch (Exception e) {
 			// Catch all exceptions to make sure we don't leave someone opped
-			e.printStackTrace();
+			SpellEngine.error("ExternalCommandSpell '" + internalName + "' failed to run its commands.", e);
 		}
 
 		// Deop
@@ -302,7 +302,7 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 				if (sender instanceof Player player) messageListener.removePlayer(player);
 			} catch (Exception e) {
 				// Catch exceptions to make sure we don't leave someone opped
-				e.printStackTrace();
+				SpellEngine.error("ExternalCommandSpell '" + internalName + "' failed to run its commands.", e);
 			}
 
 			// Deop

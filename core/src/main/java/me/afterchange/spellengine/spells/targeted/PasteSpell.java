@@ -131,7 +131,7 @@ public class PasteSpell extends TargetedSpell implements TargetedLocationSpell {
 			try (ClipboardReader reader = format.getReader(new FileInputStream(file))) {
 				clipboard = reader.read();
 			} catch (IOException e) {
-				e.printStackTrace();
+				SpellEngine.error("PasteSpell '" + internalName + "' could not read schematic '" + file.getName() + "'.", e);
 			}
 		}
 
@@ -183,7 +183,7 @@ public class PasteSpell extends TargetedSpell implements TargetedLocationSpell {
 			try {
 				clipboard = clipboard.transform(transform);
 			} catch (WorldEditException e) {
-				e.printStackTrace();
+				SpellEngine.error("PasteSpell '" + internalName + "' could not transform its schematic.", e);
 				return noTarget(data);
 			}
 		}
@@ -229,7 +229,7 @@ public class PasteSpell extends TargetedSpell implements TargetedLocationSpell {
 				}, undoDelay);
 			}
 		} catch (WorldEditException e) {
-			e.printStackTrace();
+			SpellEngine.error("PasteSpell '" + internalName + "' could not paste its schematic.", e);
 			return noTarget(data);
 		}
 

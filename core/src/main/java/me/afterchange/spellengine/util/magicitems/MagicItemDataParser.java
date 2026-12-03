@@ -460,7 +460,7 @@ public class MagicItemDataParser {
 			}
 
 		} catch (IOException e) {
-			e.printStackTrace();
+			SpellEngine.error("Invalid magic item data '" + str + "'.", e);
 		}
 
 		return data;
