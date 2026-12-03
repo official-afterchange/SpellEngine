@@ -35,10 +35,6 @@ import net.kyori.adventure.text.format.NamedTextColor;
 
 import de.slikey.effectlib.EffectManager;
 
-import org.bstats.bukkit.Metrics;
-import org.bstats.charts.SimplePie;
-import org.bstats.charts.AdvancedPie;
-import org.bstats.charts.DrilldownPie;
 
 import org.bukkit.*;
 import org.bukkit.event.Event;
@@ -248,7 +244,6 @@ public class MagicSpells extends JavaPlugin {
 	@Override
 	public void onEnable() {
 		load();
-		initMetrics();
 		initCommands();
 	}
 
@@ -556,47 +551,6 @@ public class MagicSpells extends JavaPlugin {
 		Bukkit.getScheduler().runTaskLater(this, this::loadExternalData, 1);
 	}
 
-	private void initMetrics() {
-		Metrics metrics = new Metrics(this, 892);
-
-		metrics.addCustomChart(new DrilldownPie("spells", () -> {
-			Map<String, Map<String, Integer>> map = new HashMap<>();
-			if (spells == null) return map;
-
-			for (Spell spell : spells.values()) {
-				String name = spell.getClass().getName();
-				if (!name.startsWith("com.nisovin.magicspells.spells")) continue;
-				name = name.replace("com.nisovin.magicspells.spells.", "");
-
-				String[] typeSplit = name.split("\\.", 2);
-				String formalPackage = typeSplit[0].substring(0, 1).toUpperCase() + typeSplit[0].substring(1);
-
-				String spellPackage = (typeSplit.length == 1 ? "General" : formalPackage) + " Spells";
-				String spellClass = typeSplit.length == 1 ? typeSplit[0] : typeSplit[1];
-
-				map.computeIfAbsent(spellPackage, key -> new HashMap<>());
-				map.get(spellPackage).compute(spellClass, (k, v) -> (v == null ? 0 : v) + 1);
-			}
-			return map;
-		}));
-		metrics.addCustomChart(new AdvancedPie("passive_listeners", () -> {
-			IntMap<String> map = new IntMap<>();
-			if (spells == null) return map;
-
-			for (Spell spell : spells.values()) {
-				if (!spell.getClass().getName().startsWith("com.nisovin.magicspells.spells")) continue;
-				if (!(spell instanceof PassiveSpell passiveSpell)) continue;
-
-				for (PassiveListener listener : passiveSpell.getPassiveListeners()) {
-					String name = listener.getClass().getSimpleName();
-					map.increment(name.substring(0, name.lastIndexOf("Listener")));
-				}
-			}
-			return map;
-		}));
-		metrics.addCustomChart(new SimplePie("reload_time", () -> "<" + (lastReloadTime - lastReloadTime % 500 + 500) + " ms"));
-	}
-
 	private void initCommands() {
 		commandManager = PaperCommandManager.builder()
 			.executionCoordinator(ExecutionCoordinator.simpleCoordinator())
@@ -841,7 +795,6 @@ public class MagicSpells extends JavaPlugin {
 
 		finalElapsed = System.currentTimeMillis() - startTimePre;
 		if (lastReloadTime != 0) getLogger().warning("Loaded in " + finalElapsed + "ms (previously " + lastReloadTime + " ms)");
-		getLogger().warning("Need help? Check out our discord: https://discord.magicspells.dev/");
 		lastReloadTime = finalElapsed;
 
 		log("...spells loaded: " + spells.size());
