@@ -23,11 +23,11 @@ dependencies {
     implementation(project(path: ":nms:v26_1_2"))
     implementation(project(path: ":nms:v26_2"))
 
-    compileOnly("me.clip:placeholderapi:2.12.2")
-    compileOnly("com.sk89q.worldguard:worldguard-core:7.1.0-SNAPSHOT")
-    compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.1.0-SNAPSHOT")
-    compileOnly("com.sk89q.worldedit:worldedit-core:7.4.0-SNAPSHOT")
-    compileOnly("com.sk89q.worldedit:worldedit-bukkit:7.4.0-SNAPSHOT")
+    compileOnly("me.clip:placeholderapi:2.12.3")
+    compileOnly("com.sk89q.worldguard:worldguard-core:7.0.21")
+    compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.21")
+    compileOnly("com.sk89q.worldedit:worldedit-core:7.4.6")
+    compileOnly("com.sk89q.worldedit:worldedit-bukkit:7.4.6")
 }
 
 /*
