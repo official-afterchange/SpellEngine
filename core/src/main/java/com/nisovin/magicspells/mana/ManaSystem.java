@@ -170,7 +170,7 @@ public class ManaSystem extends ManaHandler {
 		MagicSpells.debug(3, "Fetching mana rank for player " + player.getName() + "...");
 		for (ManaRank rank : ranks) {
 			MagicSpells.debug(3, "    checking rank " + rank.getName());
-			if (player.hasPermission("magicspells.rank." + rank.getName())) {
+			if (player.hasPermission("spellengine.rank." + rank.getName())) {
 				MagicSpells.debug(3, "    rank found");
 				return rank;
 			}

@@ -17,7 +17,7 @@
 #   /rg flag spawn spellengine-allowed-spells heal,teleport
 #   /rg flag arene spellengine-blocked-spells meteor,explode
 #
-# Permission de contournement : magicspells.worldguard.bypass
+# Permission de contournement : spellengine.worldguard.bypass
 
 # Message envoyé au joueur quand un sort est bloqué (vide = aucun message).
 # Formatage MagicSpells (couleurs & / MiniMessage). %spell = nom du sort.

@@ -37,7 +37,7 @@ import com.nisovin.magicspells.events.SpellTargetLocationEvent;
 
 public class MagicSpellsWorldGuard extends JavaPlugin implements Listener {
 
-	public static final String BYPASS_PERMISSION = "magicspells.worldguard.bypass";
+	public static final String BYPASS_PERMISSION = "spellengine.worldguard.bypass";
 
 	private static StateFlag castFlag;
 	private static SetFlag<String> blockedSpellsFlag;
