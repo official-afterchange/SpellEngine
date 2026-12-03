@@ -1,0 +1,61 @@
+package dev.spellengine.spells.targeted;
+
+import java.util.Set;
+
+import org.bukkit.entity.LivingEntity;
+
+import dev.spellengine.util.*;
+import dev.spellengine.PostCastAction;
+import dev.spellengine.MagicSpells;
+import dev.spellengine.spells.TargetedSpell;
+import dev.spellengine.util.config.ConfigData;
+import dev.spellengine.spells.TargetedEntitySpell;
+
+public class TagEntitySpell extends TargetedSpell implements TargetedEntitySpell {
+
+	private final ConfigData<String> operation;
+	private final ConfigData<String> tag;
+
+	public TagEntitySpell(MagicConfig config, String spellName) {
+		super(config, spellName);
+
+		tag = getConfigDataString("tag", null);
+		operation = getConfigDataString("operation", "add");
+	}
+
+	@Override
+	public CastResult cast(SpellData data) {
+		TargetInfo<LivingEntity> info = getTargetedEntity(data);
+		if (info.noTarget()) return noTarget(info);
+
+		return castAtEntity(info.spellData());
+	}
+
+	@Override
+	public CastResult castAtEntity(SpellData data) {
+		String operation = this.operation.get(data).toLowerCase();
+		if (operation.equals("clear")) {
+			Set<String> tags = data.target().getScoreboardTags();
+			tags.forEach(data.target()::removeScoreboardTag);
+
+			playSpellEffects(data);
+			return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
+		}
+
+		String tag = this.tag.get(data);
+		if (tag == null) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
+
+		switch (operation) {
+			case "add", "insert" -> data.target().addScoreboardTag(tag);
+			case "remove", "take" -> data.target().removeScoreboardTag(tag);
+			default -> {
+				MagicSpells.error("TagEntitySpell '" + internalName + "' has an invalid operation defined!");
+				return new CastResult(PostCastAction.ALREADY_HANDLED, data);
+			}
+		}
+
+		playSpellEffects(data);
+		return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
+	}
+
+}
