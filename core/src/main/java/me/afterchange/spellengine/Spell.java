@@ -143,6 +143,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 	protected String soundOnCooldown;
 	protected String spellNameOnFail;
 	protected String danceCastSequence;
+	protected String danceCastItem;
 	protected String soundMissingReagents;
 	protected String spellNameOnInterrupt;
 
@@ -254,6 +255,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		usePreciseCooldowns = config.getBoolean(internalKey + "use-precise-cooldowns", false);
 
 		danceCastSequence = config.getString(internalKey + "dance-cast-sequence", null);
+		danceCastItem = config.getString(internalKey + "dance-cast-item", null);
 		requireCastItemOnCommand = config.getBoolean(internalKey + "require-cast-item-on-command", false);
 		bindable = config.getBoolean(internalKey + "bindable", true);
 		List<String> bindables = config.getStringList(internalKey + "bindable-items", null);
@@ -2321,6 +2323,10 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 
 	public String getDanceCastSequence() {
 		return danceCastSequence;
+	}
+
+	public String getDanceCastItem() {
+		return danceCastItem;
 	}
 
 	public String getDescription() {
