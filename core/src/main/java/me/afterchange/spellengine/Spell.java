@@ -1020,6 +1020,9 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 
 	@NotNull
 	public SpellCastResult hardCast(@NotNull SpellData data) {
+		// Spells are only fully initialized once SpellEngine has finished loading, one tick after enabling or reloading.
+		if (!SpellEngine.isLoaded()) return new SpellCastResult(SpellCastState.CANT_CAST, PostCastAction.HANDLE_NORMALLY, data);
+
 		data = data.noTargeting();
 
 		SpellCastEvent castEvent = preCast(data);
