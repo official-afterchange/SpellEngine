@@ -80,8 +80,6 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 	protected MagicConfig config;
 
 	protected Map<UUID, Long> nextCast;
-	protected Map<String, Integer> xpGranted;
-	protected Map<String, Integer> xpRequired;
 	protected List<SharedCooldown> sharedCooldowns;
 	protected Map<String, Map<EffectPosition, List<Runnable>>> callbacks;
 
@@ -165,7 +163,6 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 	protected String strOnCooldown;
 	protected String strWrongWorld;
 	protected String strInterrupted;
-	protected String strXpAutoLearned;
 	protected String strWrongCastItem;
 	protected String strModifierFailed;
 	protected String strMissingReagents;
@@ -394,32 +391,6 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		replaces = config.getStringList(internalKey + "replaces", null);
 		precludes = config.getStringList(internalKey + "precludes", null);
 		worldRestrictions = config.getStringList(internalKey + "restrict-to-worlds", null);
-		List<String> sXpGranted = config.getStringList(internalKey + "xp-granted", null);
-		List<String> sXpRequired = config.getStringList(internalKey + "xp-required", null);
-		if (sXpGranted != null) {
-			xpGranted = new LinkedHashMap<>();
-			for (String s : sXpGranted) {
-				String[] split = s.split(" ");
-				try {
-					int amt = Integer.parseInt(split[1]);
-					xpGranted.put(split[0], amt);
-				} catch (NumberFormatException e) {
-					MagicSpells.error("Error in xp-granted entry for spell '" + internalName + "': " + s);
-				}
-			}
-		}
-		if (sXpRequired != null) {
-			xpRequired = new LinkedHashMap<>();
-			for (String s : sXpRequired) {
-				String[] split = s.split(" ");
-				try {
-					int amt = Integer.parseInt(split[1]);
-					xpRequired.put(split[0], amt);
-				} catch (NumberFormatException e) {
-					MagicSpells.error("Error in xp-required entry for spell '" + internalName + "': " + s);
-				}
-			}
-		}
 
 		soundOnCooldown = config.getString(internalKey + "sound-on-cooldown", MagicSpells.getCooldownSound());
 		soundMissingReagents = config.getString(internalKey + "sound-missing-reagents", MagicSpells.getMissingReagentsSound());
@@ -438,12 +409,10 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		strOnCooldown = config.getString(internalKey + "str-on-cooldown", MagicSpells.getOnCooldownMessage());
 		strWrongWorld = config.getString(internalKey + "str-wrong-world", MagicSpells.getWrongWorldMessage());
 		strInterrupted = config.getString(internalKey + "str-interrupted", null);
-		strXpAutoLearned = config.getString(internalKey + "str-xp-auto-learned", MagicSpells.getXpAutoLearnedMessage());
 		strWrongCastItem = config.getString(internalKey + "str-wrong-cast-item", strCantCast);
 		strModifierFailed = config.getString(internalKey + "str-modifier-failed", null);
 		strMissingReagents = config.getString(internalKey + "str-missing-reagents", MagicSpells.getMissingReagentsMessage());
 		strCantCastByCommand = config.getString(internalKey + "str-cant-cast-by-command", "You cannot cast this spell by commands.");
-		if (strXpAutoLearned != null) strXpAutoLearned = strXpAutoLearned.replace("%s", name);
 
 		tags = new HashSet<>(config.getStringList(internalKey + "tags", new ArrayList<>()));
 		tags.add("spell-class:" + getClass().getCanonicalName());
@@ -2573,18 +2542,6 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 
 	public String getStrModifierFailed() {
 		return strModifierFailed;
-	}
-
-	public Map<String, Integer> getXpGranted() {
-		return xpGranted;
-	}
-
-	public Map<String, Integer> getXpRequired() {
-		return xpRequired;
-	}
-
-	public String getStrXpLearned() {
-		return strXpAutoLearned;
 	}
 
 	public String getStrOnTeach() {

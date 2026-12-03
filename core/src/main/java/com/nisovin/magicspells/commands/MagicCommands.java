@@ -148,7 +148,6 @@ public class MagicCommands {
 		DebugCommand.register(manager);
 		HelpCommand.register(manager);
 		MagicItemCommand.register(manager);
-		MagicXpCommand.register(manager);
 		ManaCommands.register(manager);
 		ProfileReportCommand.register(manager);
 		ReloadCommands.register(manager);
