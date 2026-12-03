@@ -1,0 +1,11 @@
+name: MagicSpellsWorldGuard
+main: com.nisovin.magicspells.worldguard.MagicSpellsWorldGuard
+version: $version
+api-version: "26.1.2"
+authors: [nisovin, TheComputerGeek2]
+description: Adds MagicSpells flags to WorldGuard regions.
+depend: [MagicSpells, WorldGuard]
+permissions:
+    magicspells.worldguard.bypass:
+        description: Ignore the MagicSpells WorldGuard flags.
+        default: false
