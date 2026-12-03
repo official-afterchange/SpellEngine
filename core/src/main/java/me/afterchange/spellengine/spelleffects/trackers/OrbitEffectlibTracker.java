@@ -25,8 +25,8 @@ public class OrbitEffectlibTracker extends AsyncEffectTracker implements Runnabl
 	private BukkitTask repeatingVertTask;
 
 	// Increased by async repeating tasks and read by this tracker's own async task.
-	private volatile float orbRadius;
-	private volatile float orbHeight;
+	private float orbRadius;
+	private float orbHeight;
 
 	private float xAxis;
 	private float yAxis;
@@ -60,13 +60,13 @@ public class OrbitEffectlibTracker extends AsyncEffectTracker implements Runnabl
 		float horizRadius = effect.getHorizExpandRadius().get(data);
 		int horizDelay = effect.getHorizExpandDelay().get(data);
 		if (horizDelay > 0 && horizRadius != 0)
-			repeatingHorizTask = Bukkit.getScheduler().runTaskTimerAsynchronously(SpellEngine.getInstance(),
+			repeatingHorizTask = Bukkit.getScheduler().runTaskTimer(SpellEngine.getInstance(),
 				() -> orbRadius += horizRadius, horizDelay, horizDelay);
 
 		float vertRadius = effect.getVertExpandRadius().get(data);
 		int vertDelay = effect.getVertExpandDelay().get(data);
 		if (vertDelay > 0 && vertRadius != 0)
-			repeatingVertTask = Bukkit.getScheduler().runTaskTimerAsynchronously(SpellEngine.getInstance(),
+			repeatingVertTask = Bukkit.getScheduler().runTaskTimer(SpellEngine.getInstance(),
 				() -> orbHeight += vertRadius, vertDelay, vertDelay);
 
 		effectlibEffect = effect.playEffectLib(entity.getLocation(), data);

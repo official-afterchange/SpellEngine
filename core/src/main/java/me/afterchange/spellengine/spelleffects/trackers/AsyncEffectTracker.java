@@ -10,6 +10,12 @@ import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
 import me.afterchange.spellengine.spelleffects.SpellEffect.SpellEffectActiveChecker;
 
+/**
+ * Tracks an EffectLib effect while a spell is active on an entity.
+ * <p>
+ * Despite the name, kept for API compatibility, it runs on the main thread: it reads the entity and the buff state,
+ * which is only safe there. EffectLib still renders the particles on its own tasks.
+ */
 public class AsyncEffectTracker implements Runnable {
 
 	protected Entity entity;
@@ -28,7 +34,7 @@ public class AsyncEffectTracker implements Runnable {
 		this.data = data;
 
 		int interval = effect.getEffectInterval().get(data);
-		effectTask = Bukkit.getScheduler().runTaskTimerAsynchronously(SpellEngine.getInstance(), this, 0, interval);
+		effectTask = Bukkit.getScheduler().runTaskTimer(SpellEngine.getInstance(), this, 0, interval);
 	}
 
 	public Entity getEntity() {
