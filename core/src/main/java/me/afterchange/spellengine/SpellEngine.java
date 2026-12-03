@@ -194,7 +194,6 @@ public class SpellEngine extends JavaPlugin {
 	private boolean separatePlayerSpellsPerWorld;
 	private boolean showStrCostOnMissingReagents;
 	private boolean cooldownsPersistThroughReload;
-	private boolean allowAnticheatIntegrations;
 
 	private int debugLevelOriginal;
 	private int debugLevel;
@@ -376,7 +375,6 @@ public class SpellEngine extends JavaPlugin {
 		strWrongWorld = config.getString(path + "str-wrong-world", "You cannot cast that spell here.");
 		consoleName = config.getString(path + "console-name", "Admin");
 
-		allowAnticheatIntegrations = config.getBoolean(path + "allow-anticheat-integrations", false);
 
 		enableManaSystem = config.getBoolean(manaPath + "enable-mana-system", false);
 
@@ -525,8 +523,6 @@ public class SpellEngine extends JavaPlugin {
 			profilingTotalTime = new HashMap<>();
 			profilingRuns = new HashMap<>();
 		}
-
-		CompatBasics.setupExemptionAssistant();
 
 		// Load external data
 		Bukkit.getScheduler().runTaskLater(this, this::loadExternalData, 1);
@@ -1222,10 +1218,6 @@ public class SpellEngine extends JavaPlugin {
 		return plugin.enableProfiling;
 	}
 
-	public static boolean hasAnticheatIntegrations() {
-		return plugin.allowAnticheatIntegrations;
-	}
-
 	public static boolean hasCastPermsIgnored() {
 		return plugin.ignoreCastPerms;
 	}
@@ -1908,7 +1900,6 @@ public class SpellEngine extends JavaPlugin {
 		ModifierSet.unload();
 		CustomRecipes.clearRecipes();
 		PromptType.unloadDestructPromptData();
-		CompatBasics.destructExemptionAssistant();
 
 		classLoaders.clear();
 		effectManager.dispose();

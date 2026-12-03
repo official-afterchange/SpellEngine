@@ -9,6 +9,5 @@ softdepend:
     - ProtocolLib
     - WorldGuard
     - LibsDisguises
-    - NoCheatPlus
     - PlaceholderAPI
     - packetevents
