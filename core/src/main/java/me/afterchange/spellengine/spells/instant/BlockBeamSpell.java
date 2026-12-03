@@ -294,7 +294,6 @@ public class BlockBeamSpell extends InstantSpell implements TargetedLocationSpel
 				stand.setCollidable(false);
 				stand.setPersistent(false);
 				stand.setInvulnerable(true);
-				stand.setRemoveWhenFarAway(true);
 				stand.setHeadPose(new EulerAngle(pitch + rotationX, rotationY, rotationZ));
 				stand.getPersistentDataContainer().set(MS_BLOCK_BEAM, PersistentDataType.BOOLEAN, true);
 
