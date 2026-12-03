@@ -1,7 +1,6 @@
 package me.afterchange.spellengine.spells.targeted;
 
 import java.util.*;
-import java.util.concurrent.TimeUnit;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -84,15 +83,10 @@ public class StunSpell extends TargetedSpell implements TargetedEntitySpell {
 		);
 		stunned.put(data.target().getUniqueId(), info);
 
-		Bukkit.getAsyncScheduler().runDelayed(
-			SpellEngine.getInstance(),
-			_ -> {
-				if (info.until > System.currentTimeMillis()) return;
-				SpellEngine.scheduleDelayedTask(() -> removeStun(data.target()), 0);
-			},
-			duration,
-			TimeUnit.MILLISECONDS
-		);
+		// Only remove this stun: a newer stun on the same target has its own timer.
+		UUID uuid = data.target().getUniqueId();
+		long ticks = Math.ceilDiv(duration, TimeUtil.MILLISECONDS_PER_SECOND / 20);
+		Bukkit.getScheduler().runTaskLater(SpellEngine.getInstance(), () -> stunned.remove(uuid, info), ticks);
 
 		playSpellEffects(data);
 		playSpellEffectsBuff(data.target(), this::isStunned, data);
