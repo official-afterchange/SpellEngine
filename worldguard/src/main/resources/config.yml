@@ -1,0 +1,31 @@
+# MagicSpellsWorldGuard
+#
+# Flags WorldGuard ajoutés (à poser avec /rg flag <région> <flag> <valeur>) :
+#
+#   magicspells-cast            allow | deny
+#       deny = aucun sort ne peut être lancé dans la région.
+#
+#   magicspells-blocked-spells  liste de sorts (noms internes, séparés par des virgules)
+#       Ces sorts sont interdits dans la région, même si magicspells-cast vaut allow.
+#
+#   magicspells-allowed-spells  liste de sorts (noms internes, séparés par des virgules)
+#       Exceptions : ces sorts restent autorisés même si magicspells-cast vaut deny.
+#       (magicspells-blocked-spells reste prioritaire.)
+#
+# Exemples :
+#   /rg flag spawn magicspells-cast deny
+#   /rg flag spawn magicspells-allowed-spells heal,teleport
+#   /rg flag arene magicspells-blocked-spells meteor,explode
+#
+# Permission de contournement : magicspells.worldguard.bypass
+
+# Message envoyé au joueur quand un sort est bloqué (vide = aucun message).
+# Formatage MagicSpells (couleurs & / MiniMessage). %spell = nom du sort.
+deny-message: "&cLa magie est interdite ici."
+
+# Délai minimum (en millisecondes) entre deux messages pour un même joueur.
+message-cooldown: 1000
+
+# Bloque aussi les sorts lancés depuis l'extérieur dont la cible
+# (entité ou position) se trouve dans une région où le sort est interdit.
+block-targets-in-region: true

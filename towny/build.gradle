@@ -1,8 +1,0 @@
-dependencies {
-    compileOnly project(":core")
-    compileOnly("com.palmergames.bukkit.towny:towny:0.100.1.0")
-}
-
-jar {
-    archiveFileName = "MagicSpellsTowny.jar"
-}

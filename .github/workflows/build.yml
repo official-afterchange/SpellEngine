@@ -10,7 +10,7 @@ on:
       - main
     paths-ignore:
       - teams/**
-      - towny/**
+      - worldguard/**
   pull_request:
     types:
       - labeled
