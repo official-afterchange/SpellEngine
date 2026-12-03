@@ -10,8 +10,8 @@ Supports **Paper 26.1.2, 26.2 and 26.3**. Requires Java 25.
 | Module | Jar | Purpose |
 |---|---|---|
 | `core` | `SpellEngine-<version>.jar` | The main plugin (required). Includes the version-specific code (`nms/`). |
-| `teams` | `SpellEngineTeams.jar` | Teams: friendly fire and targeting between teams. |
-| `worldguard` | `SpellEngineWorldGuard.jar` | WorldGuard flags: `spellengine-cast`, `spellengine-blocked-spells`, `spellengine-allowed-spells`. |
+| `teams` | `SpellEngineTeams-<version>.jar` | Teams: friendly fire and targeting between teams. |
+| `worldguard` | `SpellEngineWorldGuard-<version>.jar` | WorldGuard flags: `spellengine-cast`, `spellengine-blocked-spells`, `spellengine-allowed-spells`. |
 
 ## Building
 

@@ -12,5 +12,5 @@ test {
 }
 
 jar {
-    archiveFileName = "SpellEngineWorldGuard.jar"
+    archiveFileName = "SpellEngineWorldGuard-${version}.jar"
 }

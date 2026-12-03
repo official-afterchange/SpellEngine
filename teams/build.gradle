@@ -3,5 +3,5 @@ dependencies {
 }
 
 jar {
-    archiveFileName = "SpellEngineTeams.jar"
+    archiveFileName = "SpellEngineTeams-${version}.jar"
 }
