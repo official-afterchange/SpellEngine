@@ -531,11 +531,18 @@ public class SpellEngine extends JavaPlugin {
 	}
 
 	private void initCommands() {
-		commandManager = PaperCommandManager.builder()
-			.executionCoordinator(ExecutionCoordinator.simpleCoordinator())
-			.buildOnEnable(this);
+		// Spells keep working without commands, e.g. when the command framework cannot reach the server
+		// internals (unit tests with MockBukkit, or an incompatible server build).
+		try {
+			commandManager = PaperCommandManager.builder()
+				.executionCoordinator(ExecutionCoordinator.simpleCoordinator())
+				.buildOnEnable(this);
 
-		MagicCommands.register(commandManager);
+			MagicCommands.register(commandManager);
+		} catch (Throwable throwable) {
+			commandManager = null;
+			getLogger().log(Level.WARNING, "Failed to register SpellEngine commands. Spells still work, but /spellengine is unavailable.", throwable);
+		}
 	}
 
 	private void initializeSpells() {
