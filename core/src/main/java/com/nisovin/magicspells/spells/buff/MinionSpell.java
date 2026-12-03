@@ -37,12 +37,6 @@ import com.nisovin.magicspells.util.itemreader.AttributeHandler;
 
 public class MinionSpell extends BuffSpell {
 
-	private static final DeprecationNotice BABY_DEPRECATION_NOTICE = new DeprecationNotice(
-		"The 'baby' option of '.buff.MinionSpell' overrides the one from 'minion' Entity Data option.",
-		"Use the 'baby' option in the 'minion' Entity Data to avoid the override.",
-		"https://github.com/TheComputerGeek2/MagicSpells/wiki/Deprecations#buffminionspell-baby"
-	);
-
 	private final Map<UUID, Mob> minions = new HashMap<>();
 	private final Map<LivingEntity, UUID> players = new HashMap<>();
 	private final Map<EntityType, Integer> mobChances = new HashMap<>();
@@ -217,10 +211,6 @@ public class MinionSpell extends BuffSpell {
 		gravity = getConfigDataBoolean("gravity", true);
 		preventCombust = getConfigBoolean("prevent-sun-burn", true);
 		powerAffectsHealth = getConfigDataBoolean("power-affects-health", false);
-
-		MagicSpells.getDeprecationManager().addDeprecation(this, BABY_DEPRECATION_NOTICE,
-			entityData != null && (!baby.isConstant() || baby.get())
-		);
 	}
 
 	@Override

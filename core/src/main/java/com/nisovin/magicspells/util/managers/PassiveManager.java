@@ -107,11 +107,9 @@ public class PassiveManager {
 		addListener(EnterBedListener.class);
 		addListener(EntityTargetListener.class);
 		addListener(EquipListener.class);
-		addListener(FatalDamageListener.class);
 		addListener(FishListener.class);
 		addListener(FoodLevelChangeListener.class);
 		addListener(GameModeChangeListener.class);
-		addListener(GiveDamageListener.class);
 		addListener(GrindstoneListener.class);
 		addListener(HitArrowListener.class);
 		addListener(HotbarDeselectListener.class);
@@ -171,7 +169,6 @@ public class PassiveManager {
 		addListener(StopSneakListener.class);
 		addListener(StopSprintListener.class);
 		addListener(StopSwimListener.class);
-		addListener(TakeDamageListener.class);
 		addListener(TeleportListener.class);
 		addListener(TicksListener.class);
 		addListener(UnequipListener.class);

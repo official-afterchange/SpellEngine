@@ -111,7 +111,6 @@ public class ConditionManager {
 		addCondition(OffhandCondition.class);
 		addCondition(OffHandPreciseCondition.class);
 		addCondition(DurabilityCondition.class);
-		addCondition(HasItemCondition.class);
 		addCondition(HasItemAmountCondition.class);
 		addCondition(HasRecipeCondition.class);
 		addCondition(OpenSlotsCondition.class);
