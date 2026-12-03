@@ -330,12 +330,6 @@ public class Subspell {
 		};
 	}
 
-	@Deprecated
-	public PostCastAction cast(LivingEntity caster, float power) {
-		SpellCastResult result = cast(new SpellData(caster, power, null));
-		return result.state == SpellCastState.NORMAL ? result.action : PostCastAction.ALREADY_HANDLED;
-	}
-
 	@NotNull
 	private SpellCastResult cast(@NotNull SpellData data) {
 		data = data.builder()
@@ -369,16 +363,6 @@ public class Subspell {
 				yield postCast(castEvent, result, true);
 			}
 		};
-	}
-
-	@Deprecated
-	public boolean castAtEntity(LivingEntity caster, LivingEntity target, float power) {
-		return castAtEntity(new SpellData(caster, target, power, null), false).success();
-	}
-
-	@Deprecated
-	public boolean castAtEntity(LivingEntity caster, LivingEntity target, float power, boolean passTargeting) {
-		return castAtEntity(new SpellData(caster, target, power, null), passTargeting).success();
 	}
 
 	@NotNull
@@ -460,11 +444,6 @@ public class Subspell {
 		};
 	}
 
-	@Deprecated
-	public boolean castAtLocation(LivingEntity caster, Location target, float power) {
-		return castAtLocation(new SpellData(caster, target, power, null)).success();
-	}
-
 	@NotNull
 	private SpellCastResult castAtLocation(@NotNull SpellData data) {
 		if (!isTargetedLocation) return fail(data);
@@ -534,16 +513,6 @@ public class Subspell {
 				yield postCast(castEvent, result, false);
 			}
 		};
-	}
-
-	@Deprecated
-	public boolean castAtEntityFromLocation(LivingEntity caster, Location from, LivingEntity target, float power) {
-		return castAtEntityFromLocation(new SpellData(caster, target, from, power, null), false).success();
-	}
-
-	@Deprecated
-	public boolean castAtEntityFromLocation(LivingEntity caster, Location from, LivingEntity target, float power, boolean passTargeting) {
-		return castAtEntityFromLocation(new SpellData(caster, target, from, power, null), passTargeting).success();
 	}
 
 	@NotNull

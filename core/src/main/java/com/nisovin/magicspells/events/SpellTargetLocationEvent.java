@@ -24,13 +24,6 @@ public class SpellTargetLocationEvent extends SpellEvent implements Cancellable 
 		this(spell, spellData.location(target));
 	}
 
-	@Deprecated
-	public SpellTargetLocationEvent(Spell spell, LivingEntity caster, Location target, float power) {
-		super(spell, caster);
-
-		spellData = new SpellData(caster, target, power, null);
-	}
-
 	@Override
 	public LivingEntity getCaster() {
 		return spellData.caster();

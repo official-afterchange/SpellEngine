@@ -114,21 +114,6 @@ public class NoMagicZoneManager {
 		return zone != null && zone.inZone(loc);
 	}
 
-	@Deprecated
-	public void sendNoMagicMessage(LivingEntity caster, Spell spell) {
-		sendNoMagicMessage(spell, caster, null);
-	}
-
-	@Deprecated
-	public void sendNoMagicMessage(Spell spell, LivingEntity caster, String[] args) {
-		for (NoMagicZone zone : zonesOrdered) {
-			ZoneCheckResult result = zone.check(caster.getLocation(), spell);
-			if (result != ZoneCheckResult.DENY) continue;
-			MagicSpells.sendMessage(zone.getMessage(), caster, args);
-			return;
-		}
-	}
-
 	public void sendNoMagicMessage(Spell spell, SpellData data) {
 		for (NoMagicZone zone : zonesOrdered) {
 			ZoneCheckResult result = zone.check(data.caster().getLocation(), spell);
@@ -149,14 +134,6 @@ public class NoMagicZoneManager {
 		Name name = type.getAnnotation(Name.class);
 		if (name == null) throw new IllegalStateException("Missing 'Name' annotation on NoMagicZone class: " + type.getName());
 		zoneTypes.put(name.value(), type);
-	}
-
-	/**
-	 * @deprecated Use {@link NoMagicZoneManager#addZoneType(Class)}
-	 */
-	@Deprecated(forRemoval = true)
-	public void addZoneType(String name, Class<? extends NoMagicZone> clazz) {
-		zoneTypes.put(name, clazz);
 	}
 
 	public void disable() {

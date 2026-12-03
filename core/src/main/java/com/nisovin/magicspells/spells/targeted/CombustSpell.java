@@ -94,7 +94,7 @@ public class CombustSpell extends TargetedSpell implements TargetedEntitySpell {
 			if (powerAffectsFireTickDamage.get(data.spellData)) fireTickDamage *= data.spellData.power();
 		}
 
-		SpellApplyDamageEvent spellEvent = new SpellApplyDamageEvent(this, data.spellData.caster(), target, fireTickDamage, DamageCause.FIRE_TICK, "");
+		SpellApplyDamageEvent spellEvent = new SpellApplyDamageEvent(this, data.spellData.caster(), target, fireTickDamage, "");
 		spellEvent.callEvent();
 		event.setDamage(spellEvent.getFinalDamage());
 

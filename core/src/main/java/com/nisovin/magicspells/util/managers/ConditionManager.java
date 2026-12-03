@@ -31,32 +31,6 @@ public class ConditionManager {
 		conditions.put(name.value(), condition);
 	}
 
-	/**
-	 * @deprecated Use {@link ConditionManager#addCondition(Class)}
-	 */
-	@Deprecated(forRemoval = true)
-	public void addCondition(String name, Class<? extends Condition> condition) {
-		conditions.put(name.toLowerCase(), condition);
-	}
-
-	/**
-	 * @deprecated Use {@link ConditionManager#addCondition(Class)}
-	 */
-	@Deprecated(forRemoval = true)
-	public void addCondition(Class<? extends Condition> condition, String name) {
-		conditions.put(name.toLowerCase(), condition);
-	}
-
-	/**
-	 * @deprecated Use {@link ConditionManager#addCondition(Class)}
-	 */
-	@Deprecated(forRemoval = true)
-	public void addCondition(Class<? extends Condition> condition, String... names) {
-		for (String name : names) {
-			conditions.put(name.toLowerCase(), condition);
-		}
-	}
-
 	public Condition getConditionByName(String name) {
 		Class<? extends Condition> clazz = conditions.get(name.toLowerCase());
 		if (clazz == null) return null;

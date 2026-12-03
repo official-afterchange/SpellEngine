@@ -1001,51 +1001,12 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		return config.isSection(internalKey + key);
 	}
 
-	@Deprecated
-	public final SpellCastResult cast(LivingEntity livingEntity) {
-		return hardCast(new SpellData(livingEntity));
-	}
-
-	@Deprecated
-	public final SpellCastResult cast(LivingEntity livingEntity, String[] args) {
-		return hardCast(new SpellData(livingEntity, 1f, args));
-	}
-
-	@Deprecated
-	public final SpellCastResult cast(LivingEntity livingEntity, float power, String[] args) {
-		return hardCast(new SpellData(livingEntity, power, args));
-	}
-
 	// DEBUG INFO: level 2, spell cast state
 	// DEBUG INFO: level 2, spell canceled
 	// DEBUG INFO: level 2, spell cast state changed
-	@Deprecated
-	protected SpellCastEvent preCast(LivingEntity livingEntity, float power, String[] args) {
-		return preCast(new SpellData(livingEntity, power, args));
-	}
-
 	// DEBUG INFO: level 3, power #
 	// DEBUG INFO: level 3, cooldown #
 	// DEBUG INFO: level 3, args argsvalue
-	@Deprecated
-	PostCastAction handleCast(SpellCastEvent spellCast) {
-		return onCast(spellCast).action();
-	}
-
-	/**
-	 * This method is called when a player casts a spell, either by command, with a wand item, or otherwise.
-	 *
-	 * @param caster the living entity casting the spell
-	 * @param state  the state of the spell cast (normal, on cooldown, missing reagents, etc.)
-	 * @param power  the power multiplier the spell should be cast with (1.0 is normal)
-	 * @param args   the spell arguments, if cast by command
-	 * @return the action to take after the spell is processed
-	 */
-	@Deprecated
-	public PostCastAction castSpell(LivingEntity caster, SpellCastState state, float power, String[] args) {
-		return cast(state, new SpellData(caster, power, args)).action();
-	}
-
 	protected SpellCastState getCastState(LivingEntity caster) {
 		if (caster instanceof Player player && !MagicSpells.getSpellbook(player).canCast(this))
 			return SpellCastState.CANT_CAST;
@@ -1205,14 +1166,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		return state == SpellCastState.NORMAL ? cast(data) : new CastResult(PostCastAction.HANDLE_NORMALLY, data);
 	}
 
-	public CastResult cast(SpellData data) {
-		return new CastResult(castSpell(data.caster(), SpellCastState.NORMAL, data.power(), data.args()), data);
-	}
-
-	@Deprecated
-	public void sendMessages(LivingEntity caster, String[] args) {
-		sendMessages(new SpellData(caster, 1f, args));
-	}
+	public abstract CastResult cast(SpellData data);
 
 	public void sendMessages(SpellData data, String... replacements) {
 		sendMessage(strCastSelf, data.caster(), data, replacements);
@@ -1222,11 +1176,6 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 
 	protected boolean preCastTimeCheck(LivingEntity livingEntity, String[] args) {
 		return true;
-	}
-
-	@Deprecated(forRemoval = true)
-	public List<String> tabComplete(CommandSender sender, String[] args) {
-		return null;
 	}
 
 	public SuggestionProvider<CommandSourceStack> suggestionProvider() {
@@ -1831,22 +1780,12 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		}
 	}
 
-	@Deprecated
-	protected void playSpellEffects(Entity caster, Entity target) {
-		playSpellEffects(caster, target, SpellData.NULL);
-	}
-
 	protected void playSpellEffects(Entity caster, Entity target, SpellData data) {
 		playSpellEffects(EffectPosition.CASTER, caster, data);
 		playSpellEffects(EffectPosition.TARGET, target, data);
 		playSpellEffects(EffectPosition.START_POSITION, caster, data);
 		playSpellEffects(EffectPosition.END_POSITION, target, data);
 		playSpellEffectsTrail(caster.getLocation(), target.getLocation(), data);
-	}
-
-	@Deprecated
-	protected void playSpellEffects(Entity caster, Location target) {
-		playSpellEffects(caster, target, SpellData.NULL);
 	}
 
 	protected void playSpellEffects(Entity caster, Location target, SpellData data) {
@@ -1865,21 +1804,11 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		playSpellEffectsTrail(from, target.getLocation(), data);
 	}
 
-	@Deprecated
-	protected void playSpellEffects(Location from, Entity target) {
-		playSpellEffects(from, target, SpellData.NULL);
-	}
-
 	protected void playSpellEffects(Location from, Entity target, SpellData data) {
 		playSpellEffects(EffectPosition.TARGET, target, data);
 		playSpellEffects(EffectPosition.START_POSITION, from, data);
 		playSpellEffects(EffectPosition.END_POSITION, target, data);
 		playSpellEffectsTrail(from, target.getLocation(), data);
-	}
-
-	@Deprecated
-	protected void playSpellEffects(Location startLoc, Location endLoc) {
-		playSpellEffects(startLoc, endLoc, SpellData.NULL);
 	}
 
 	protected void playSpellEffects(Location startLoc, Location endLoc, SpellData data) {
@@ -1888,11 +1817,6 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		playSpellEffects(EffectPosition.START_POSITION, startLoc, data);
 		playSpellEffects(EffectPosition.END_POSITION, endLoc, data);
 		playSpellEffectsTrail(startLoc, endLoc, data);
-	}
-
-	@Deprecated
-	protected void playSpellEffects(EffectPosition pos, Entity entity) {
-		playSpellEffects(pos, entity, SpellData.NULL);
 	}
 
 	protected void playSpellEffects(EffectPosition pos, Entity entity, SpellData data) {
@@ -1916,11 +1840,6 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		}
 	}
 
-	@Deprecated
-	protected void playSpellEffects(EffectPosition pos, Location location) {
-		playSpellEffects(pos, location, SpellData.NULL);
-	}
-
 	protected void playSpellEffects(EffectPosition pos, Location location, SpellData data) {
 		if (effects == null) return;
 		List<SpellEffect> effectsList = effects.get(pos);
@@ -1928,11 +1847,6 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		for (SpellEffect effect : effectsList) {
 			effect.playEffect(location, data);
 		}
-	}
-
-	@Deprecated
-	protected Set<EffectlibSpellEffect> playSpellEffectLibEffects(EffectPosition pos, Location location) {
-		return playSpellEffectLibEffects(pos, location, SpellData.NULL);
 	}
 
 	protected Set<EffectlibSpellEffect> playSpellEffectLibEffects(EffectPosition pos, Location location, SpellData data) {
@@ -1947,17 +1861,6 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 			spellEffects.add(new EffectlibSpellEffect(effectLibEffect, (EffectLibEffect) effect));
 		}
 		return spellEffects;
-	}
-
-	@Deprecated
-	protected Map<SpellEffect, Entity> playSpellEntityEffects(EffectPosition pos, Location location) {
-		Map<SpellEffect, DelayableEntity<Entity>> values = playSpellEntityEffects(pos, location, SpellData.NULL);
-		if (values == null) return null;
-
-		Map<SpellEffect, Entity> map = new HashMap<>();
-		values.forEach((key, value) -> value.ifPresent(entity -> map.put(key, entity)));
-
-		return map;
 	}
 
 	protected Map<SpellEffect, DelayableEntity<Entity>> playSpellEntityEffects(EffectPosition pos, Location location, SpellData data) {
@@ -1976,27 +1879,6 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		return values;
 	}
 
-	/**
-	 * @deprecated {@code armorstand} spell effect now extends {@code entity} effect and is spawned in with {@link Spell#playSpellEntityEffects(EffectPosition, Location, SpellData)}.
-	 */
-	@Deprecated(forRemoval = true)
-	protected Set<ArmorStand> playSpellArmorStandEffects(EffectPosition pos, Location location) {
-		return null;
-	}
-
-	/**
-	 * @deprecated {@code armorstand} spell effect now extends {@code entity} effect and is spawned in with {@link Spell#playSpellEntityEffects(EffectPosition, Location, SpellData)}.
-	 */
-	@Deprecated(forRemoval = true)
-	protected Set<DelayableEntity<ArmorStand>> playSpellArmorStandEffects(EffectPosition pos, Location location, SpellData data) {
-		return null;
-	}
-
-	@Deprecated
-	protected void playSpellEffectsTrail(Location loc1, Location loc2) {
-		playSpellEffectsTrail(loc1, loc2, SpellData.NULL);
-	}
-
 	protected void playSpellEffectsTrail(Location loc1, Location loc2, SpellData data) {
 		if (effects == null) return;
 		if (!LocationUtil.isSameWorld(loc1, loc2)) return;
@@ -2012,11 +1894,6 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 				effect.playEffect(loc2, loc1, data);
 			}
 		}
-	}
-
-	@Deprecated
-	public void playTrackingLinePatterns(EffectPosition pos, Location origin, Location target, Entity originEntity, Entity targetEntity) {
-		playTrackingLinePatterns(pos, origin, target, originEntity, targetEntity, SpellData.NULL);
 	}
 
 	public void playTrackingLinePatterns(EffectPosition pos, Location origin, Location target, Entity originEntity, Entity targetEntity, SpellData data) {
@@ -2262,41 +2139,6 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 	 */
 	protected void sendMessage(String message, LivingEntity recipient, SpellData data, String... replacements) {
 		MagicSpells.sendMessage(message, recipient, data, replacements);
-	}
-
-	/**
-	 * Sends a message to all players near the specified player, within the configured broadcast range.
-	 * @param livingEntity the "center" living entity used to find nearby players
-	 * @param message the message to send
-	 */
-	@Deprecated
-	protected void sendMessageNear(LivingEntity livingEntity, String message) {
-		sendMessageNear(message, new SpellData(livingEntity));
-	}
-
-	/**
-	 * Sends a message to all players near the specified player, within the specified broadcast range.
-	 * @param livingEntity the "center" living entity used to find nearby players
-	 * @param message the message to send
-	 * @param range the broadcast range
-	 */
-	@Deprecated
-	protected void sendMessageNear(LivingEntity livingEntity, Player ignore, String message, int range, String[] args) {
-		sendMessageNear(message, new SpellData(livingEntity, ignore, 1f, args), range);
-	}
-
-	/**
-	 * Sends a message to all players near the specified player, within the specified broadcast range.
-	 * @param livingEntity the "center" living entity used to find nearby players
-	 * @param ignore player to ignore when sending messages
-	 * @param message the message to send
-	 * @param range the broadcast range
-	 * @param args cast arguments
-	 * @param replacements replacements to be done on message
-	 */
-	@Deprecated
-	protected void sendMessageNear(LivingEntity livingEntity, Player ignore, String message, int range, String[] args, String... replacements) {
-		sendMessageNear(message, new SpellData(livingEntity, ignore, 1f, args), range, replacements);
 	}
 
 	/**

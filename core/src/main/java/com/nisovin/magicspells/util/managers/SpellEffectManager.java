@@ -31,22 +31,6 @@ public class SpellEffectManager {
 		spellEffects.put(name.value(), spellEffect);
 	}
 
-	/**
-	 * @deprecated Use {@link SpellEffectManager#addSpellEffect(Class)}
-	 */
-	@Deprecated(forRemoval = true)
-	public void addSpellEffect(String name, Class<? extends SpellEffect> spellEffect) {
-		spellEffects.put(name.toLowerCase(), spellEffect);
-	}
-
-	/**
-	 * @deprecated Use {@link SpellEffectManager#addSpellEffect(Class)}
-	 */
-	@Deprecated(forRemoval = true)
-	public void addSpellEffect(Class<? extends SpellEffect> spellEffect, String name) {
-		spellEffects.put(name.toLowerCase(), spellEffect);
-	}
-
 	public void removeSpellEffect(String name) {
 		spellEffects.remove(name.toLowerCase());
 	}

@@ -22,17 +22,6 @@ public class SpellCastedEvent extends SpellEvent {
 	private final PostCastAction action;
 	private final SpellData spellData;
 
-	@Deprecated
-	public SpellCastedEvent(Spell spell, LivingEntity caster, SpellCastState state, float power, String[] args, float cooldown, SpellReagents reagents, PostCastAction action) {
-		super(spell, caster);
-
-		this.state = state;
-		this.cooldown = cooldown;
-		this.reagents = reagents;
-		this.action = action;
-		this.spellData = new SpellData(caster, power, args);
-	}
-
 	public SpellCastedEvent(Spell spell, SpellCastState state, PostCastAction action, SpellData data, float cooldown, SpellReagents reagents) {
 		super(spell, data.caster());
 

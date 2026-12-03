@@ -227,16 +227,6 @@ public abstract class SpellEffect {
 	 * Plays an effect on the specified entity.
 	 *
 	 * @param entity the entity to play the effect on
-	 */
-	@Deprecated
-	public Runnable playEffect(final Entity entity) {
-		return playEffect(entity, SpellData.NULL);
-	}
-
-	/**
-	 * Plays an effect on the specified entity.
-	 *
-	 * @param entity the entity to play the effect on
 	 * @param data   the spell data of the casting spell
 	 */
 	public Runnable playEffect(final Entity entity, SpellData data) {
@@ -262,23 +252,8 @@ public abstract class SpellEffect {
 		return null;
 	}
 
-	@Deprecated
-	protected Runnable playEffectEntity(Entity entity) {
-		return playEffectLocationReal(entity == null ? null : entity.getLocation(), SpellData.NULL);
-	}
-
 	protected Runnable playEffectEntity(Entity entity, SpellData data) {
 		return playEffectLocationReal(entity == null ? null : entity.getLocation(), data);
-	}
-
-	/**
-	 * Plays an effect at the specified location.
-	 *
-	 * @param location location to play the effect at
-	 */
-	@Deprecated
-	public final Runnable playEffect(final Location location) {
-		return playEffect(location, SpellData.NULL);
 	}
 
 	/**
@@ -304,11 +279,6 @@ public abstract class SpellEffect {
 		return null;
 	}
 
-	@Deprecated
-	public final Effect playEffectLib(final Location location) {
-		return playEffectLib(location, SpellData.NULL);
-	}
-
 	public final Effect playEffectLib(final Location location, SpellData data) {
 		double chance = this.chance.get(data);
 		if (chance > 0 && chance < 1 && random.nextDouble() > chance) return null;
@@ -327,13 +297,6 @@ public abstract class SpellEffect {
 	}
 
 	@Nullable
-	@Deprecated
-	public final Entity playEntityEffect(final Location location) {
-		DelayableEntity<Entity> entity = playEntityEffect(location, SpellData.NULL);
-		return entity == null ? null : entity.now();
-	}
-
-	@Nullable
 	public final DelayableEntity<Entity> playEntityEffect(final Location location, SpellData data) {
 		double chance = this.chance.get(data);
 		if (chance > 0 && chance < 1 && random.nextDouble() > chance) return null;
@@ -343,22 +306,6 @@ public abstract class SpellEffect {
 
 		SpellData finalData = result.data();
 		return new DelayableEntity<>(loc -> playEntityEffectLocationReal(loc, finalData), location, delay.get(finalData));
-	}
-
-	/**
-	 * @deprecated {@code armorstand} spell effect now extends {@code entity} effect and is spawned in with {@link SpellEffect#playEntityEffect(Location, SpellData)}.
-	 */
-	@Deprecated(forRemoval = true)
-	public final ArmorStand playArmorStandEffect(final Location location) {
-		return null;
-	}
-
-	/**
-	 * @deprecated {@code armorstand} spell effect now extends {@code entity} effect and is spawned in with {@link SpellEffect#playEntityEffect(Location, SpellData)}.
-	 */
-	@Deprecated(forRemoval = true)
-	public final DelayableEntity<ArmorStand> playArmorStandEffect(final Location location, SpellData data) {
-		return null;
 	}
 
 	private Runnable playEffectLocationReal(Location location, SpellData data) {
@@ -382,58 +329,23 @@ public abstract class SpellEffect {
 		return playEntityEffectLocation(loc, data);
 	}
 
-	@Deprecated
-	protected Runnable playEffectLocation(Location location) {
-		//expect to be overridden
-		return null;
-	}
-
 	protected Runnable playEffectLocation(Location location, SpellData data) {
-		//expect to be overridden
-		return playEffectLocation(location);
-	}
-
-	@Deprecated
-	protected Effect playEffectLibLocation(Location location) {
 		//expect to be overridden
 		return null;
 	}
 
 	protected Effect playEffectLibLocation(Location location, SpellData data) {
 		//expect to be overridden
-		return playEffectLibLocation(location);
-	}
-
-	@Deprecated
-	protected Entity playEntityEffectLocation(Location location) {
-		//expect to be overridden
 		return null;
 	}
 
 	protected Entity playEntityEffectLocation(Location location, SpellData data) {
 		//expect to be overridden
-		return playEntityEffectLocation(location);
-	}
-
-	@Deprecated
-	public void playTrackingLinePatterns(Location origin, Location target, Entity originEntity, Entity targetEntity) {
-		// no op, effects should override this with their own behavior
+		return null;
 	}
 
 	public void playTrackingLinePatterns(Location origin, Location target, Entity originEntity, Entity targetEntity, SpellData data) {
 		// no op, effects should override this with their own behavior
-		playTrackingLinePatterns(origin, target, originEntity, targetEntity);
-	}
-
-	/**
-	 * Plays an effect between two locations (such as a smoke trail type effect).
-	 *
-	 * @param startLoc the starting location
-	 * @param endLoc the ending location
-	 */
-	@Deprecated
-	public Runnable playEffect(Location startLoc, Location endLoc) {
-		return playEffect(startLoc, endLoc, SpellData.NULL);
 	}
 
 	/**
@@ -470,36 +382,16 @@ public abstract class SpellEffect {
 		return null;
 	}
 
-	@Deprecated
-	public BuffEffectlibTracker playEffectlibEffectWhileActiveOnEntity(final Entity entity, final SpellEffectActiveChecker checker) {
-		return new BuffEffectlibTracker(entity, checker, this, SpellData.NULL);
-	}
-
 	public BuffEffectlibTracker playEffectlibEffectWhileActiveOnEntity(final Entity entity, final SpellEffectActiveChecker checker, SpellData data) {
 		return new BuffEffectlibTracker(entity, checker, this, data);
-	}
-
-	@Deprecated
-	public OrbitEffectlibTracker playEffectlibEffectWhileActiveOrbit(final Entity entity, final SpellEffectActiveChecker checker) {
-		return new OrbitEffectlibTracker(entity, checker, this, SpellData.NULL);
 	}
 
 	public OrbitEffectlibTracker playEffectlibEffectWhileActiveOrbit(final Entity entity, final SpellEffectActiveChecker checker, SpellData data) {
 		return new OrbitEffectlibTracker(entity, checker, this, data);
 	}
 
-	@Deprecated
-	public BuffTracker playEffectWhileActiveOnEntity(final Entity entity, final SpellEffectActiveChecker checker) {
-		return new BuffTracker(entity, checker, this, SpellData.NULL);
-	}
-
 	public BuffTracker playEffectWhileActiveOnEntity(final Entity entity, final SpellEffectActiveChecker checker, SpellData data) {
 		return new BuffTracker(entity, checker, this, data);
-	}
-
-	@Deprecated
-	public OrbitTracker playEffectWhileActiveOrbit(final Entity entity, final SpellEffectActiveChecker checker) {
-		return new OrbitTracker(entity, checker, this, SpellData.NULL);
 	}
 
 	public OrbitTracker playEffectWhileActiveOrbit(final Entity entity, final SpellEffectActiveChecker checker, final SpellData data) {
