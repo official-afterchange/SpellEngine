@@ -147,6 +147,7 @@ public class SpellEngine extends JavaPlugin {
 	private boolean debug;
 	private boolean debugNull;
 	private boolean debugNumberFormat;
+	private boolean debugExceptions;
 	private boolean tabCompleteInternalNames;
 	private boolean terminateEffectlibInstances;
 
@@ -280,6 +281,7 @@ public class SpellEngine extends JavaPlugin {
 		debug = config.getBoolean(path + "debug", false);
 		debugNull = config.getBoolean(path + "debug-null", true);
 		debugNumberFormat = config.getBoolean(path + "debug-number-format", true);
+		debugExceptions = config.getBoolean(path + "debug-exceptions", true);
 		debugLevelOriginal = config.getInt(path + "debug-level", 3);
 		debugLevel = debugLevelOriginal;
 
@@ -1140,6 +1142,10 @@ public class SpellEngine extends JavaPlugin {
 
 	public static boolean isDebugNumberFormat() {
 		return plugin.debugNumberFormat;
+	}
+
+	public static boolean isDebugExceptions() {
+		return plugin.debugExceptions;
 	}
 
 	public static boolean areBowCycleButtonsReversed() {

@@ -39,72 +39,72 @@ public class DebugHandler {
 	}
 	
 	public static void debugIllegalState(Throwable t) {
-		if (!SpellEngine.isDebugNumberFormat()) return; //TODO setup a different config node
+		if (!SpellEngine.isDebugExceptions()) return;
 		SpellEngine.plugin.getLogger().log(Level.WARNING, t.toString() + '\n' + throwableToString(t));
 	}
 	
 	public static void debugGeneral(Throwable t) {
-		if (!SpellEngine.isDebugNumberFormat()) return; //TODO setup a different config node
+		if (!SpellEngine.isDebugExceptions()) return;
 		SpellEngine.plugin.getLogger().log(Level.WARNING, t.toString() + '\n' + throwableToString(t));
 	}
 	
 	public static void debugNoClassDefFoundError(Throwable t) {
-		if (!SpellEngine.isDebugNumberFormat()) return; //TODO setup a different config node
+		if (!SpellEngine.isDebugExceptions()) return;
 		SpellEngine.plugin.getLogger().log(Level.WARNING, t.toString() + '\n' + throwableToString(t));
 	}
 	
 	public static void debugIOException(Throwable t) {
-		if (!SpellEngine.isDebugNumberFormat()) return; //TODO setup a different config node
+		if (!SpellEngine.isDebugExceptions()) return;
 		SpellEngine.plugin.getLogger().log(Level.WARNING, t.toString() + '\n' + throwableToString(t));
 	}
 	
 	public static void debugFileNotFoundException(Throwable t) {
-		if (!SpellEngine.isDebugNumberFormat()) return; //TODO setup a different config node
+		if (!SpellEngine.isDebugExceptions()) return;
 		SpellEngine.plugin.getLogger().log(Level.WARNING, t.toString() + '\n' + throwableToString(t));
 	}
 	
 	public static void debugIllegalStateException(Throwable t) {
-		if (!SpellEngine.isDebugNumberFormat()) return; //TODO setup a different config node
+		if (!SpellEngine.isDebugExceptions()) return;
 		SpellEngine.plugin.getLogger().log(Level.WARNING, t.toString() + '\n' + throwableToString(t));
 	}
 	
 	public static void debugIllegalArgumentException(Throwable t) {
-		if (!SpellEngine.isDebugNumberFormat()) return; //TODO setup a different config node
+		if (!SpellEngine.isDebugExceptions()) return;
 		SpellEngine.plugin.getLogger().log(Level.WARNING, t.toString() + '\n' + throwableToString(t));
 	}
 	
 	public static void debugIllegalAccessException(Throwable t) {
-		if (!SpellEngine.isDebugNumberFormat()) return; //TODO setup a different config node
+		if (!SpellEngine.isDebugExceptions()) return;
 		SpellEngine.plugin.getLogger().log(Level.WARNING, t.toString() + '\n' + throwableToString(t));
 	}
 	
 	public static void debugInvocationTargetException(Throwable t) {
-		if (!SpellEngine.isDebugNumberFormat()) return; //TODO setup a different config node
+		if (!SpellEngine.isDebugExceptions()) return;
 		SpellEngine.plugin.getLogger().log(Level.WARNING, t.toString() + '\n' + throwableToString(t));
 	}
 	
 	public static void debugNoSuchMethodException(Throwable t) {
-		if (!SpellEngine.isDebugNumberFormat()) return; //TODO setup a different config node
+		if (!SpellEngine.isDebugExceptions()) return;
 		SpellEngine.plugin.getLogger().log(Level.WARNING, t.toString() + '\n' + throwableToString(t));
 	}
 	
 	public static void debugClassNotFoundException(Throwable t) {
-		if (!SpellEngine.isDebugNumberFormat()) return; //TODO setup a different config node
+		if (!SpellEngine.isDebugExceptions()) return;
 		SpellEngine.plugin.getLogger().log(Level.WARNING, t.toString() + '\n' + throwableToString(t));
 	}
 	
 	public static void debugSecurityException(Throwable t) {
-		if (!SpellEngine.isDebugNumberFormat()) return; //TODO setup a different config node
+		if (!SpellEngine.isDebugExceptions()) return;
 		SpellEngine.plugin.getLogger().log(Level.WARNING, t.toString() + '\n' + throwableToString(t));
 	}
 	
 	public static void debugNoSuchFieldException(Throwable t) {
-		if (!SpellEngine.isDebugNumberFormat()) return; //TODO setup a different config node
+		if (!SpellEngine.isDebugExceptions()) return;
 		SpellEngine.plugin.getLogger().log(Level.WARNING, t.toString() + '\n' + throwableToString(t));
 	}
 	
 	public static void debug(Throwable t) {
-		if (!SpellEngine.isDebugNumberFormat()) return; //TODO setup a different config node
+		if (!SpellEngine.isDebugExceptions()) return;
 		SpellEngine.plugin.getLogger().log(Level.WARNING, t.toString() + '\n' + throwableToString(t));
 	}
 	
