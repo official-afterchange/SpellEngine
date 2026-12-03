@@ -69,8 +69,7 @@ public class EffectLibEffect extends SpellEffect {
 			try {
 				field = effectClass.getField(key);
 			} catch (NoSuchFieldException e) {
-				SpellEngine.error("Invalid option '" + actualKey + "' on EffectLib effect.");
-				e.printStackTrace();
+				SpellEngine.error("Invalid option '" + actualKey + "' on EffectLib effect.", e);
 				continue;
 			}
 

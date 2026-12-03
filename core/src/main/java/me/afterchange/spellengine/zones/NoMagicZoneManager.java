@@ -77,8 +77,7 @@ public class NoMagicZoneManager {
 				try {
 					zone = clazz.getDeclaredConstructor().newInstance();
 				} catch (Exception e) {
-					SpellEngine.error("Failed to create no-magic zone '" + node + "'");
-					e.printStackTrace();
+					SpellEngine.error("Failed to create no-magic zone '" + node + "'", e);
 					continue;
 				}
 				zone.create(node, zoneConfig);

@@ -218,8 +218,7 @@ public class SpellFilter {
 
 			return new SpellFilter(spells);
 		} catch (Exception e) {
-			SpellEngine.error("Encountered an error while parsing spell filter '" + string + "'");
-			e.printStackTrace();
+			SpellEngine.error("Encountered an error while parsing spell filter '" + string + "'", e);
 
 			return new SpellFilter();
 		}

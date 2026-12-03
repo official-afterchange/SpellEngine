@@ -139,8 +139,7 @@ public class FunctionData<T extends Number> implements ConfigData<T> {
 			return expression;
 		} catch (ParseException e) {
 			if (!silent) {
-				SpellEngine.error("Invalid expression '" + expressionString + "'.");
-				e.printStackTrace();
+				SpellEngine.error("Invalid expression '" + expressionString + "'.", e);
 			}
 
 			return null;
