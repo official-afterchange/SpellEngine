@@ -2,7 +2,7 @@ name: SpellEngine
 main: me.afterchange.spellengine.SpellEngine
 version: $version
 authors: [nisovin, TheComputerGeek2, Chronoken, tonythemacaroni, JasperLorelai]
-api-version: "26.1.2"
+api-version: "26.3"
 softdepend:
     - WorldGuard
     - PlaceholderAPI
