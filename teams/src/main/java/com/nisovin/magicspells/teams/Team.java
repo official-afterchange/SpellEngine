@@ -23,7 +23,7 @@ public class Team {
 	
 	public Team(ConfigurationSection config, String name) {
 		this.name = name;
-		this.permissionNode = config.getString("permission", "magicspells.team." + name);
+		this.permissionNode = config.getString("permission", "spellengine.team." + name);
 		this.friendlyFire = config.getBoolean("friendly-fire", false);
 		this.canTargetNames = config.getStringList("can-target");
 		this.cantTargetNames = config.getStringList("cant-target");

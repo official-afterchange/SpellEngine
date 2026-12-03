@@ -9,9 +9,9 @@ commands:
             /<command> <create|new|make> <teamname> - makes a new team
             /<command> list - lists the existing teams
             /<command> <info|about> <name> - shows setup information about a team
-        permission: magicspellsteams.manage
+        permission: spellengineteams.manage
         description: Base command for team management.
 permissions:
-    magicspellsteams.manage:
+    spellengineteams.manage:
         default: op
         description: Manage teams from in game.
