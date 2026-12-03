@@ -10,6 +10,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.configuration.ConfigurationSection;
 
+import com.nisovin.magicspells.util.MessageUtil;
 import com.nisovin.magicspells.Spell;
 import com.nisovin.magicspells.util.Name;
 import com.nisovin.magicspells.util.Util;
@@ -118,7 +119,7 @@ public class NoMagicZoneManager {
 		for (NoMagicZone zone : zonesOrdered) {
 			ZoneCheckResult result = zone.check(data.caster().getLocation(), spell);
 			if (result != ZoneCheckResult.DENY) continue;
-			MagicSpells.sendMessage(zone.getMessage(), data.caster(), data);
+			MessageUtil.sendMessage(zone.getMessage(), data.caster(), data);
 			return;
 		}
 	}

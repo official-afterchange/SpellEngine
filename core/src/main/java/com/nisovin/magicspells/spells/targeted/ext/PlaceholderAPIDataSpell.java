@@ -71,14 +71,14 @@ public class PlaceholderAPIDataSpell extends TargetedSpell implements TargetedEn
 	}
 
 	private void setPlaceholders(Player caster, Player target, SpellData data) {
-		String value = MagicSpells.doArgumentSubstitution(placeholderAPITemplate, data.args());
+		String value = MessageUtil.doArgumentSubstitution(placeholderAPITemplate, data.args());
 
 		String variableName = this.variableName.get(data);
 		boolean setTargetVariable = this.setTargetVariable.get(data);
 		boolean useTargetVariables = this.useTargetVariables.get(data);
 		boolean setTargetPlaceholders = this.setTargetPlaceholders.get(data);
 
-		value = MagicSpells.doVariableReplacements(value, useTargetVariables ? target : caster, caster, target);
+		value = MessageUtil.doVariableReplacements(value, useTargetVariables ? target : caster, caster, target);
 		value = PlaceholderAPI.setBracketPlaceholders(setTargetPlaceholders ? target : caster, value);
 		value = PlaceholderAPI.setPlaceholders(setTargetPlaceholders ? target : caster, value);
 

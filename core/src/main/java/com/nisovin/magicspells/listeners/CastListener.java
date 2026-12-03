@@ -25,6 +25,7 @@ import org.bukkit.event.player.PlayerAnimationEvent;
 
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 
+import com.nisovin.magicspells.util.MessageUtil;
 import com.nisovin.magicspells.Spell;
 import com.nisovin.magicspells.Spellbook;
 import com.nisovin.magicspells.MagicSpells;
@@ -195,7 +196,7 @@ public class CastListener implements Listener {
 		else spell = MagicSpells.getSpellbook(player).prevSpell(item);
 		if (spell == null) return;
 
-		MagicSpells.sendMessageAndFormat(player, MagicSpells.getSpellChangeMessage(), "%s", spell.getName());
+		MessageUtil.sendMessageAndFormat(player, MagicSpells.getSpellChangeMessage(), "%s", spell.getName());
 		if (MagicSpells.getSpellIconSlot() >= 0) showIcon(player, MagicSpells.getSpellIconSlot(), spell.getSpellIcon());
 	}
 

@@ -6,6 +6,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.configuration.ConfigurationSection;
 
+import com.nisovin.magicspells.util.MessageUtil;
 import com.nisovin.magicspells.util.Name;
 import com.nisovin.magicspells.util.Util;
 import com.nisovin.magicspells.MagicSpells;
@@ -39,7 +40,7 @@ public class BroadcastEffect extends SpellEffect {
 	@Override
 	public Runnable playEffectEntity(Entity entity, SpellData data) {
 		if (targeted.get(data)) {
-			if (entity instanceof Player player) MagicSpells.sendMessage(message, player, data);
+			if (entity instanceof Player player) MessageUtil.sendMessage(message, player, data);
 			return null;
 		}
 
@@ -57,7 +58,7 @@ public class BroadcastEffect extends SpellEffect {
 	private void broadcast(Location location, String message, SpellData data) {
 		double range = this.range.get(data);
 		if (range <= 0) {
-			Util.forEachPlayerOnline(player -> MagicSpells.sendMessage(message, player, data));
+			Util.forEachPlayerOnline(player -> MessageUtil.sendMessage(message, player, data));
 			return;
 		}
 
@@ -68,7 +69,7 @@ public class BroadcastEffect extends SpellEffect {
 			if (!player.getWorld().equals(location.getWorld())) continue;
 			if (player.getLocation().distanceSquared(location) > rangeSq) continue;
 
-			MagicSpells.sendMessage(message, player, data);
+			MessageUtil.sendMessage(message, player, data);
 		}
 	}
 

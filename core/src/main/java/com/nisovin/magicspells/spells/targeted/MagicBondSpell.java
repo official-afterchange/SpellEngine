@@ -60,8 +60,8 @@ public class MagicBondSpell extends TargetedSpell implements TargetedEntitySpell
 
 		MagicSpells.scheduleDelayedTask(() -> {
 			if (!strDurationEnd.isEmpty()) {
-				MagicSpells.sendMessage(strDurationEnd, monitor.caster, data);
-				MagicSpells.sendMessage(strDurationEnd, monitor.target, data);
+				MessageUtil.sendMessage(strDurationEnd, monitor.caster, data);
+				MessageUtil.sendMessage(strDurationEnd, monitor.target, data);
 			}
 
 			HandlerList.unregisterAll(monitor);

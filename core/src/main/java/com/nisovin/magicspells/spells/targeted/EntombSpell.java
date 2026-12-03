@@ -132,7 +132,7 @@ public class EntombSpell extends TargetedSpell implements TargetedEntitySpell {
 		if (!blocks.contains(event.getBlock())) return;
 		event.setCancelled(true);
 		if (allowBreaking) event.getBlock().setType(Material.AIR);
-		if (!blockDestroyMessage.isEmpty()) MagicSpells.sendMessage(event.getPlayer(), blockDestroyMessage);
+		if (!blockDestroyMessage.isEmpty()) MessageUtil.sendMessage(event.getPlayer(), blockDestroyMessage);
 	}
 
 }
