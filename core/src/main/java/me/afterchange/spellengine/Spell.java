@@ -88,8 +88,9 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 	protected Set<String> tags;
 	protected Set<CastItem> bindableItems;
 	protected Set<Material> losTransparentBlocks;
-	protected Set<EffectTracker> effectTrackerSet;
-	protected Set<AsyncEffectTracker> asyncEffectTrackerSet;
+	// Created here rather than in initializeSpellEffects(): spells can be turned off before being initialized.
+	protected Set<EffectTracker> effectTrackerSet = new HashSet<>();
+	protected Set<AsyncEffectTracker> asyncEffectTrackerSet = new HashSet<>();
 
 	protected List<String> replaces;
 	protected List<String> precludes;
@@ -550,9 +551,6 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 	@MustBeInvokedByOverriders
 	protected void initializeSpellEffects() {
 		// Graphical effects
-		effectTrackerSet = new HashSet<>();
-		asyncEffectTrackerSet = new HashSet<>();
-
 		if (!config.contains(internalKey + "effects")) return;
 
 		effects = MultimapBuilder.enumKeys(EffectPosition.class).arrayListValues().build();
