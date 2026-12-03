@@ -4,6 +4,7 @@ import java.util.Set;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Collection;
+import java.util.stream.Collectors;
 
 import org.incendo.cloud.bukkit.parser.PlayerParser;
 import org.incendo.cloud.suggestion.SuggestionProvider;
@@ -12,7 +13,6 @@ import org.incendo.cloud.parser.aggregate.AggregateParser;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.command.CommandSender;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 
@@ -38,8 +38,22 @@ public class AdminTeachSpell extends CommandSpell {
 		.build()
 		.suggestionProvider();
 
+	private final String strUsage;
+	private final String strNoTarget;
+	private final String strNoSpellbook;
+	private final String strNoSpells;
+	private final String strUnknownNodes;
+	private final String strComplete;
+
 	public AdminTeachSpell(MagicConfig config, String spellName) {
 		super(config, spellName);
+
+		strUsage = getConfigString("str-usage", "Usage: <player> <spell permission name> [spell permission name...]");
+		strNoTarget = getConfigString("str-no-target", "Player '%player' is not online.");
+		strNoSpellbook = getConfigString("str-no-spellbook", "The spellbook of '%player' is not loaded.");
+		strNoSpells = getConfigString("str-no-spells", "No spell matches the given permission names.");
+		strUnknownNodes = getConfigString("str-unknown-nodes", "No spell matches: %nodes");
+		strComplete = getConfigString("str-complete", "Taught %count spell(s) to %player.");
 	}
 
 	@Override
@@ -49,21 +63,45 @@ public class AdminTeachSpell extends CommandSpell {
 
 	@Override
 	public boolean castFromConsole(CommandSender sender, String[] args) {
-		// FIXME add more descriptive messages
-		// Need at least name and one node
-		if (args.length < 2) return false;
-		Player targetPlayer = Bukkit.getPlayer(args[0]);
-		if (targetPlayer == null) return false;
-		
-		Spellbook spellbook = SpellEngine.getSpellbook(targetPlayer);
-		// No target, TODO add messages
+		// Format is <target> <node> <node> <...>
+		if (args.length < 2) {
+			sender.sendMessage(strUsage);
+			return true;
+		}
 
-		String[] nodes = Arrays.copyOfRange(args, 1, args.length);
-		Set<String> nodeSet = new HashSet<>(Arrays.asList(nodes));
-		
-		new AdminTeachTask(sender, spellbook, nodeSet).runTaskAsynchronously(SpellEngine.plugin);
-		
-		// Format should be <target> <node> <node> <...>
+		Player targetPlayer = Bukkit.getPlayer(args[0]);
+		if (targetPlayer == null) {
+			sender.sendMessage(strNoTarget.replace("%player", args[0]));
+			return true;
+		}
+
+		Spellbook spellbook = SpellEngine.getSpellbook(targetPlayer);
+		if (spellbook == null || spellbook.getSpells() == null) {
+			sender.sendMessage(strNoSpellbook.replace("%player", targetPlayer.getName()));
+			return true;
+		}
+
+		Set<String> nodeSet = new HashSet<>(Arrays.asList(args).subList(1, args.length));
+
+		// The spell map is not thread safe (a reload replaces it on the main thread), so this stays synchronous.
+		Collection<Spell> spells = SpellUtil.getSpellsByPermissionNames(SpellEngine.spells(), nodeSet);
+		if (spells.isEmpty()) {
+			sender.sendMessage(strNoSpells);
+			return true;
+		}
+
+		Set<String> unknownNodes = new HashSet<>(nodeSet);
+		spells.forEach(spell -> unknownNodes.remove(spell.getPermissionName()));
+		if (!unknownNodes.isEmpty())
+			sender.sendMessage(strUnknownNodes.replace("%nodes", unknownNodes.stream().sorted().collect(Collectors.joining(", "))));
+
+		spells.forEach(spellbook::addSpell);
+		spellbook.save();
+
+		sender.sendMessage(strComplete
+			.replace("%count", String.valueOf(spells.size()))
+			.replace("%player", targetPlayer.getName())
+		);
 		return true;
 	}
 
@@ -72,33 +110,4 @@ public class AdminTeachSpell extends CommandSpell {
 		return SUGGESTIONS;
 	}
 
-	private static class AdminTeachTask extends BukkitRunnable {
-		
-		private final CommandSender sender;
-		private final Spellbook spellbook;
-		private final Set<String> nodeSet;
-		
-		private AdminTeachTask(CommandSender sender, Spellbook spellbook, Set<String> nodeSet) {
-			this.sender = sender;
-			this.spellbook = spellbook;
-			this.nodeSet = nodeSet;
-		}
-		
-		@Override
-		public void run() {
-			// TODO can the retrieval of SpellEngine::spells be done async or does that need to be done sync?
-			final Collection<Spell> spellCollection = SpellUtil.getSpellsByPermissionNames(SpellEngine.spells(), nodeSet);
-			Bukkit.getScheduler().scheduleSyncDelayedTask(SpellEngine.plugin, () -> {
-				if (spellbook.getSpells() == null) {
-					sender.sendMessage("Target spellbook was destroyed before changes could be applied.");
-					return;
-				}
-				spellCollection.forEach(spellbook::addSpell);
-				spellbook.save();
-				sender.sendMessage("Spell granting complete");
-			});
-		}
-		
-	}
-	
 }
