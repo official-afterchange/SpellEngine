@@ -2,6 +2,7 @@ package me.afterchange.spellengine.listeners;
 
 import java.util.Map;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.regex.Pattern;
 
 import org.bukkit.Bukkit;
@@ -27,13 +28,13 @@ public class DanceCastListener implements Listener {
 	
 	private SpellEngine plugin;
 
-	private CastItem danceCastWand;
-
 	private int duration;
-	
-	// TODO make this a map of dance cast items to maps of sequences to spells
-	private Map<String, Spell> spells = new HashMap<>();
 
+	// Dance cast item -> dance sequence -> spell.
+	// Looked up with CastItem#equals, since its hashCode does not follow the ignore-cast-item-* options.
+	private final Map<CastItem, Map<String, Spell>> spells = new LinkedHashMap<>();
+
+	private final Map<String, CastItem> playerWands = new HashMap<>();
 	private Map<String, String> playerCasts = new HashMap<>();
 	private Map<String, Integer> playerTasks = new HashMap<>();
 	private Map<String, Location> playerLocations = new HashMap<>();
@@ -56,8 +57,8 @@ public class DanceCastListener implements Listener {
 
 		String path = "general.";
 
-		danceCastWand = new CastItem(config.getString(path + "dance-cast-item", "MUSIC_DISC_13"));
-		if (!danceCastWand.isTypeValid()) danceCastWand = null;
+		CastItem defaultWand = new CastItem(config.getString(path + "dance-cast-item", "MUSIC_DISC_13"));
+		if (!defaultWand.isTypeValid()) defaultWand = null;
 
 		duration = config.getInt(path + "dance-cast-duration", 200);
 		dynamicCasting = config.getBoolean(path + "dance-cast-dynamic", false);
@@ -78,7 +79,20 @@ public class DanceCastListener implements Listener {
 			String seq = spell.getDanceCastSequence();
 			if (seq == null) continue;
 			if (!DANCE_CAST_PATTERN.asMatchPredicate().test(seq)) continue;
-			spells.put(seq, spell);
+
+			CastItem wand = defaultWand;
+			if (spell.getDanceCastItem() != null) {
+				wand = new CastItem(spell.getDanceCastItem());
+				if (!wand.isTypeValid()) {
+					SpellEngine.error("Spell '" + spell.getInternalName() + "' has an invalid 'dance-cast-item' defined: " + spell.getDanceCastItem());
+					continue;
+				}
+			}
+			if (wand == null) continue;
+
+			CastItem key = findWand(wand);
+			if (key == null) spells.put(key = wand, new HashMap<>());
+			spells.get(key).put(seq, spell);
 			if (seq.contains("D")) enableDoubleJump = true;
 			if (seq.contains("F") || seq.contains("B") || seq.contains("L") || seq.contains("R") || seq.contains("J")) enableMovement = true;
 			SpellEngine.debug("Dance cast registered: " + spell.getInternalName() + " - " + seq);
@@ -89,7 +103,9 @@ public class DanceCastListener implements Listener {
 	
 	private boolean processDanceCast(Player player, String castSequence, boolean forceEnd) {
 		boolean casted = false;
-		Spell spell = spells.get(castSequence);
+		CastItem activeWand = playerWands.get(player.getName());
+		Map<String, Spell> sequences = activeWand == null ? null : spells.get(activeWand);
+		Spell spell = sequences == null ? null : sequences.get(castSequence);
 		if (spell != null) {
 			MessageUtil.sendMessage(strDanceComplete, player, SpellEngine.NULL_ARGS);
 			SpellCastResult result = spell.hardCast(new SpellData(player));
@@ -107,6 +123,7 @@ public class DanceCastListener implements Listener {
 			Integer taskId = playerTasks.remove(playerName);
 			if (taskId != null) SpellEngine.cancelTask(taskId);
 			playerCasts.remove(playerName);
+			playerWands.remove(playerName);
 		}
 		return casted;
 	}
@@ -115,12 +132,16 @@ public class DanceCastListener implements Listener {
 	@EventHandler
 	public void onInteract(PlayerInteractEvent event) {
 		if (!event.hasItem()) return;
-		if (danceCastWand == null) return;
-		if (!danceCastWand.equals(new CastItem(event.getItem()))) return;
-		
+		CastItem wand = findWand(new CastItem(event.getItem()));
+		if (wand == null) return;
+
 		Action action = event.getAction();
 		Player player = event.getPlayer();
 		String playerName = player.getName();
+
+		// A dance can only be continued with the item that started it.
+		CastItem activeWand = playerWands.get(playerName);
+		if (activeWand != null && activeWand != wand) return;
 		if (action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK) {
 			String castSequence = playerCasts.remove(playerName);
 			if (castSequence != null) {
@@ -132,6 +153,7 @@ public class DanceCastListener implements Listener {
 			// starting a cast
 			if (!player.isSneaking() && !player.isFlying()) {
 				playerCasts.put(playerName, "");
+				playerWands.put(playerName, wand);
 				playerLocations.put(playerName, player.getLocation());
 				if (enableDoubleJump) {
 					player.setAllowFlight(true);
@@ -178,6 +200,12 @@ public class DanceCastListener implements Listener {
 		}
 	}
 	
+	private CastItem findWand(CastItem item) {
+		for (CastItem wand : spells.keySet())
+			if (wand.equals(item)) return wand;
+		return null;
+	}
+
 	private String processMovement(Player player, String castSequence) {
 		if (!enableMovement) return castSequence;
 
@@ -214,6 +242,7 @@ public class DanceCastListener implements Listener {
 		@Override
 		public void run() {
 			String cast = playerCasts.remove(playerName);
+			playerWands.remove(playerName);
 			playerLocations.remove(playerName);
 			playerTasks.remove(playerName);
 			if (cast == null) return;
