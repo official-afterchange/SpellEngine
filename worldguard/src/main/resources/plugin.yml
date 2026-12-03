@@ -6,6 +6,6 @@ authors: [nisovin, TheComputerGeek2]
 description: Adds SpellEngine flags to WorldGuard regions.
 depend: [SpellEngine, WorldGuard]
 permissions:
-    magicspells.worldguard.bypass:
+    spellengine.worldguard.bypass:
         description: Ignore the SpellEngine WorldGuard flags.
         default: false

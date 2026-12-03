@@ -1894,10 +1894,10 @@ public class MagicSpells extends JavaPlugin {
 
 		// Remove star permissions (to allow new spells to be added to them)
 		PluginManager pm = Bukkit.getPluginManager();
-		pm.removePermission("magicspells.grant.*");
-		pm.removePermission("magicspells.cast.*");
-		pm.removePermission("magicspells.learn.*");
-		pm.removePermission("magicspells.teach.*");
+		pm.removePermission("spellengine.grant.*");
+		pm.removePermission("spellengine.cast.*");
+		pm.removePermission("spellengine.learn.*");
+		pm.removePermission("spellengine.teach.*");
 
 		// Unregister all listeners
 		HandlerList.unregisterAll(this);
