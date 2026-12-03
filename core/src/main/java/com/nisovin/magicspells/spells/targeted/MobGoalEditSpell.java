@@ -15,6 +15,7 @@ import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.GoalType;
 
 import com.nisovin.magicspells.util.*;
+import com.nisovin.magicspells.PostCastAction;
 import com.nisovin.magicspells.MagicSpells;
 import com.nisovin.magicspells.util.ai.CustomGoal;
 import com.nisovin.magicspells.spells.TargetedSpell;

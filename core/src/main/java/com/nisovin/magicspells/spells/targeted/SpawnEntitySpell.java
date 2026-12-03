@@ -36,6 +36,7 @@ import net.kyori.adventure.text.Component;
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 
 import com.nisovin.magicspells.util.*;
+import com.nisovin.magicspells.PostCastAction;
 import com.nisovin.magicspells.Subspell;
 import com.nisovin.magicspells.MagicSpells;
 import com.nisovin.magicspells.spells.TargetedSpell;

@@ -5,6 +5,7 @@ import org.bukkit.entity.Player;
 import io.papermc.paper.dialog.Dialog;
 
 import com.nisovin.magicspells.util.*;
+import com.nisovin.magicspells.PostCastAction;
 import com.nisovin.magicspells.MagicSpells;
 import com.nisovin.magicspells.spells.InstantSpell;
 import com.nisovin.magicspells.util.config.ConfigData;

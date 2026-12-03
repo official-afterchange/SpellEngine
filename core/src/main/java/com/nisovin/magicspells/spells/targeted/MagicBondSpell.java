@@ -11,6 +11,8 @@ import org.bukkit.event.player.PlayerQuitEvent;
 
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 
+import com.nisovin.magicspells.SpellCastState;
+import com.nisovin.magicspells.PostCastAction;
 import com.nisovin.magicspells.Spell;
 import com.nisovin.magicspells.util.*;
 import com.nisovin.magicspells.MagicSpells;

@@ -6,8 +6,8 @@ import com.nisovin.magicspells.Spell;
 import com.nisovin.magicspells.util.SpellData;
 import com.nisovin.magicspells.util.CastResult;
 import com.nisovin.magicspells.util.SpellReagents;
-import com.nisovin.magicspells.Spell.SpellCastState;
-import com.nisovin.magicspells.Spell.PostCastAction;
+import com.nisovin.magicspells.SpellCastState;
+import com.nisovin.magicspells.PostCastAction;
 
 /** 
  * The event that is called whenever a player casts a spell. 

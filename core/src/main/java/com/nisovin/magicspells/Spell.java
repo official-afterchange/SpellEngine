@@ -29,18 +29,14 @@ import org.bukkit.util.VoxelShape;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.damage.DamageType;
 import org.bukkit.event.HandlerList;
-import org.bukkit.event.EventHandler;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.event.EventPriority;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.command.CommandSender;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
@@ -56,9 +52,7 @@ import com.nisovin.magicspells.util.*;
 import com.nisovin.magicspells.events.*;
 import com.nisovin.magicspells.util.config.*;
 import com.nisovin.magicspells.spelleffects.*;
-import com.nisovin.magicspells.mana.ManaHandler;
 import com.nisovin.magicspells.spells.BuffSpell;
-import com.nisovin.magicspells.spells.PassiveSpell;
 import com.nisovin.magicspells.util.magicitems.MagicItem;
 import com.nisovin.magicspells.castmodifiers.ModifierSet;
 import com.nisovin.magicspells.spelleffects.effecttypes.*;
@@ -1050,8 +1044,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 			return new SpellCastResult(SpellCastState.NORMAL, PostCastAction.ALREADY_HANDLED, data);
 		}
 
-		if (MagicSpells.useExpBarAsCastTimeBar()) new DelayedSpellCastWithBar(castEvent);
-		else new DelayedSpellCast(castEvent);
+		new DelayedSpellCast(this, castEvent, MagicSpells.useExpBarAsCastTimeBar());
 
 		sendMessage(strCastStart, data.caster(), data);
 		playSpellEffects(EffectPosition.START_CAST, data.caster(), data);
@@ -2444,307 +2437,6 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		return internalName.hashCode();
 	}
 
-	// TODO move this to its own class
-	public enum SpellCastState {
-
-		NORMAL,
-		ON_COOLDOWN,
-		MISSING_REAGENTS,
-		CANT_CAST,
-		NO_MAGIC_ZONE,
-		WRONG_WORLD,
-		CANCELLED
-
-	}
-
-	// TODO move this to its own class
-	public enum PostCastAction {
-
-		HANDLE_NORMALLY(true, true, true),
-		ALREADY_HANDLED(false, false, false),
-		NO_MESSAGES(true, true, false),
-		NO_REAGENTS(true, false, true),
-		NO_COOLDOWN(false, true, true),
-		MESSAGES_ONLY(false, false, true),
-		REAGENTS_ONLY(false, true, false),
-		COOLDOWN_ONLY(true, false, false),
-		DELAYED(false, false, false);
-
-		private final boolean cooldown;
-		private final boolean reagents;
-		private final boolean messages;
-
-		PostCastAction(boolean cooldown, boolean reagents, boolean messages) {
-			this.cooldown = cooldown;
-			this.reagents = reagents;
-			this.messages = messages;
-		}
-
-		public boolean setCooldown() {
-			return cooldown;
-		}
-
-		public boolean chargeReagents() {
-			return reagents;
-		}
-
-		public boolean sendMessages() {
-			return messages;
-		}
-
-	}
-
-	public static class SpellCastResult {
-
-		public SpellCastState state;
-		public PostCastAction action;
-		public SpellData data;
-
-		public SpellCastResult(SpellCastState state, PostCastAction action) {
-			this.state = state;
-			this.action = action;
-			this.data = SpellData.NULL;
-		}
-
-		public SpellCastResult(SpellCastState state, PostCastAction action, SpellData data) {
-			this.state = state;
-			this.action = action;
-			this.data = data;
-		}
-
-		public boolean success() {
-			return state == SpellCastState.NORMAL && action != PostCastAction.ALREADY_HANDLED;
-		}
-
-		public boolean fail() {
-			return state != SpellCastState.NORMAL || action == PostCastAction.ALREADY_HANDLED;
-		}
-
-	}
-
-	public class DelayedSpellCast implements Runnable, Listener {
-
-		private static final double motionTolerance = 0.2;
-
-		private final SpellCastEvent spellCast;
-		private final LivingEntity caster;
-		private final Location from;
-		private final int taskId;
-
-		private final boolean interruptOnCast;
-		private final boolean interruptOnMove;
-		private final boolean interruptOnDamage;
-		private final boolean interruptOnTeleport;
-
-		public DelayedSpellCast(SpellCastEvent spellCast) {
-			this.spellCast = spellCast;
-
-			taskId = scheduleDelayedTask(this, spellCast.getCastTime());
-			caster = spellCast.getCaster();
-			from = caster.getLocation();
-
-			SpellData data = spellCast.getSpellData();
-			interruptOnCast = Spell.this.interruptOnCast.get(data);
-			interruptOnMove = Spell.this.interruptOnMove.get(data);
-			interruptOnDamage = Spell.this.interruptOnDamage.get(data);
-			interruptOnTeleport = Spell.this.interruptOnTeleport.get(data);
-
-			registerEvents(this);
-		}
-
-		@Override
-		public void run() {
-			if (!caster.isValid() || caster.isDead()) {
-				unregisterEvents(this);
-				return;
-			}
-
-			if (interruptOnMove && !inBounds(caster.getLocation())) {
-				interrupt();
-				return;
-			}
-
-			unregisterEvents(this);
-
-			spellCast.setSpellCastState(getCastState(caster));
-			spellCast.getSpell().onCast(spellCast);
-		}
-
-		@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-		public void onMove(PlayerMoveEvent event) {
-			if (!interruptOnMove) return;
-			if (!event.getPlayer().equals(caster)) return;
-			if (inBounds(event.getTo())) return;
-
-			interrupt();
-		}
-
-		@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-		public void onDamage(EntityDamageEvent event) {
-			if (!interruptOnDamage) return;
-			if (!event.getEntity().equals(caster)) return;
-
-			interrupt();
-		}
-
-		@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-		public void onSpellCast(SpellCastEvent event) {
-			if (!interruptOnCast) return;
-			if (event.getSpell() instanceof PassiveSpell) return;
-			if (!event.getCaster().equals(caster)) return;
-			if (!interruptFilter.isEmpty() && interruptFilter.check(event.getSpell())) return;
-
-			interrupt();
-		}
-
-		@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-		public void onTeleport(PlayerTeleportEvent event) {
-			if (!interruptOnTeleport) return;
-			if (!event.getPlayer().equals(caster)) return;
-
-			interrupt();
-		}
-
-		private boolean inBounds(Location to) {
-			return Math.abs(from.getX() - to.getX()) < motionTolerance
-				&& Math.abs(from.getY() - to.getY()) < motionTolerance
-				&& Math.abs(from.getZ() - to.getZ()) < motionTolerance;
-		}
-
-		private void interrupt() {
-			MagicSpells.cancelTask(taskId);
-			unregisterEvents(this);
-
-			sendMessage(strInterrupted, caster, spellCast.getSpellData());
-			if (spellOnInterrupt != null)
-				spellOnInterrupt.subcast(new SpellData(caster, caster.getLocation(), spellCast.getPower(), spellCast.getSpellArgs()));
-		}
-
-	}
-
-	public class DelayedSpellCastWithBar implements Runnable, Listener {
-
-		private static final double motionTolerance = 0.2;
-		private static final int interval = 5;
-
-		private final SpellCastEvent spellCast;
-		private final LivingEntity caster;
-		private final Location from;
-		private final int castTime;
-		private final int taskId;
-
-		private final boolean interruptOnCast;
-		private final boolean interruptOnMove;
-		private final boolean interruptOnDamage;
-		private final boolean interruptOnTeleport;
-
-		private int elapsed = 0;
-
-		public DelayedSpellCastWithBar(SpellCastEvent spellCast) {
-			this.spellCast = spellCast;
-
-			castTime = spellCast.getCastTime();
-			caster = spellCast.getCaster();
-			from = caster.getLocation();
-
-			SpellData data = spellCast.getSpellData();
-			interruptOnCast = Spell.this.interruptOnCast.get(data);
-			interruptOnMove = Spell.this.interruptOnMove.get(data);
-			interruptOnDamage = Spell.this.interruptOnDamage.get(data);
-			interruptOnTeleport = Spell.this.interruptOnTeleport.get(data);
-
-			if (caster instanceof Player pl) MagicSpells.getExpBarManager().lock(pl, this);
-			taskId = scheduleRepeatingTask(this, interval, interval);
-			registerEvents(this);
-		}
-
-		@Override
-		public void run() {
-			if (!caster.isValid() || caster.isDead()) {
-				end();
-				return;
-			}
-
-			elapsed += interval;
-
-			if (interruptOnMove && !inBounds(caster.getLocation())) {
-				interrupt();
-				return;
-			}
-
-			if (caster instanceof Player pl)
-				MagicSpells.getExpBarManager().update(pl, 0, (float) elapsed / (float) castTime, this);
-
-			if (elapsed >= castTime) {
-				end();
-
-				spellCast.setSpellCastState(getCastState(caster));
-				spellCast.getSpell().onCast(spellCast);
-			}
-		}
-
-		@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-		public void onMove(PlayerMoveEvent event) {
-			if (!interruptOnMove) return;
-			if (!event.getPlayer().equals(caster)) return;
-			if (inBounds(event.getTo())) return;
-
-			interrupt();
-		}
-
-		@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-		public void onDamage(EntityDamageEvent event) {
-			if (!interruptOnDamage) return;
-			if (!event.getEntity().equals(caster)) return;
-
-			interrupt();
-		}
-
-		@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-		public void onSpellCast(SpellCastEvent event) {
-			if (!interruptOnCast) return;
-			if (event.getSpell() instanceof PassiveSpell) return;
-			if (!caster.equals(event.getCaster())) return;
-			if (!interruptFilter.isEmpty() && interruptFilter.check(event.getSpell())) return;
-
-			interrupt();
-		}
-
-		@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-		public void onTeleport(PlayerTeleportEvent event) {
-			if (!interruptOnTeleport) return;
-			if (!event.getPlayer().equals(caster)) return;
-
-			interrupt();
-		}
-
-		private boolean inBounds(Location to) {
-			return Math.abs(from.getX() - to.getX()) < motionTolerance
-				&& Math.abs(from.getY() - to.getY()) < motionTolerance
-				&& Math.abs(from.getZ() - to.getZ()) < motionTolerance;
-		}
-
-		private void interrupt() {
-			SpellData subData = spellCast.getSpellData().builder().target(null).location(caster.getLocation()).build();
-			sendMessage(strInterrupted, caster, subData);
-			if (spellOnInterrupt != null) spellOnInterrupt.subcast(subData);
-			end();
-		}
-
-		private void end() {
-			MagicSpells.cancelTask(taskId);
-			unregisterEvents(this);
-
-			if (caster instanceof Player pl) {
-				MagicSpells.getExpBarManager().unlock(pl, this);
-				MagicSpells.getExpBarManager().update(pl, pl.getLevel(), pl.getExp());
-				ManaHandler mana = MagicSpells.getManaHandler();
-				if (mana != null) mana.showMana(pl);
-			}
-		}
-
-	}
-
 	protected class ChargeState {
 
 		private final PriorityQueue<Long> rechargeTimes = new PriorityQueue<>();
@@ -2784,6 +2476,10 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 
 	protected record SharedCooldown(Collection<Spell> spells, ConfigData<Float> cooldown) {
 
+	}
+
+	public SpellFilter getInterruptFilter() {
+		return interruptFilter;
 	}
 
 	public ValidTargetChecker getValidTargetChecker() {

@@ -9,6 +9,7 @@ import org.bukkit.entity.LivingEntity;
 
 import net.kyori.adventure.text.format.NamedTextColor;
 
+import com.nisovin.magicspells.PostCastAction;
 import com.nisovin.magicspells.MagicSpells;
 import com.nisovin.magicspells.util.SpellData;
 import com.nisovin.magicspells.util.CastResult;
