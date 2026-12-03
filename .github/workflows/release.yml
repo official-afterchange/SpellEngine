@@ -1,0 +1,44 @@
+name: Release SpellEngine
+# When a release is published, builds every module with the release tag as version
+# and attaches the jars to the release.
+
+on:
+  release:
+    types:
+      - published
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and upload jars
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v6
+        with:
+          ref: ${{github.event.release.tag_name}}
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Build and test
+        run: ./gradlew "-Pversion=${{github.event.release.tag_name}}" build
+
+      - name: Upload jars to the release
+        env:
+          GH_TOKEN: ${{github.token}}
+          TAG: ${{github.event.release.tag_name}}
+        run: |
+          gh release upload "$TAG" --clobber \
+            core/build/libs/SpellEngine-"$TAG".jar \
+            teams/build/libs/SpellEngineTeams-"$TAG".jar \
+            worldguard/build/libs/SpellEngineWorldGuard-"$TAG".jar
