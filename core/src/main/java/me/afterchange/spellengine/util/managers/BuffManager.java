@@ -1,7 +1,6 @@
 package me.afterchange.spellengine.util.managers;
 
 import java.util.*;
-import java.util.function.Consumer;
 
 import com.google.common.collect.SetMultimap;
 import com.google.common.collect.HashMultimap;
@@ -11,10 +10,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.scheduler.BukkitTask;
 
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
-
-import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.BuffSpell;
@@ -63,12 +61,12 @@ public class BuffManager {
 		if (buffMonitor != null) buffMonitor.stop();
 	}
 
-	private class BuffMonitor implements Consumer<ScheduledTask>, Listener {
+	private class BuffMonitor implements Runnable, Listener {
 
-		private final ScheduledTask task;
+		private final BukkitTask task;
 
 		private BuffMonitor() {
-			task = Bukkit.getGlobalRegionScheduler().runAtFixedRate(SpellEngine.getInstance(), this, interval, interval);
+			task = Bukkit.getScheduler().runTaskTimer(SpellEngine.getInstance(), this, interval, interval);
 			SpellEngine.registerEvents(this);
 		}
 
@@ -77,7 +75,7 @@ public class BuffManager {
 		}
 
 		@Override
-		public void accept(ScheduledTask scheduledTask) {
+		public void run() {
 			NoMagicZoneManager zoneManager = SpellEngine.getNoMagicZoneManager();
 
 			for (Map.Entry<UUID, BuffSpell> entry : new HashSet<>(activeBuffs.entries())) {
