@@ -1034,11 +1034,6 @@ public class MagicSpells extends JavaPlugin {
 		return plugin.spellbooks.computeIfAbsent(player.getUniqueId(), uuid -> new Spellbook(player));
 	}
 
-	@Deprecated(forRemoval = true)
-	public static ChatColor getTextColor() {
-		return ChatColor.valueOf(plugin.textColor.toString().toUpperCase());
-	}
-
 	public static NamedTextColor getLegacyTextColor() {
 		return plugin.textColor;
 	}

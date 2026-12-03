@@ -28,13 +28,6 @@ public class SpellTargetEvent extends SpellEvent implements Cancellable {
 		this(spell, spellData.target(target));
 	}
 
-	@Deprecated
-	public SpellTargetEvent(Spell spell, LivingEntity caster, LivingEntity target, float power) {
-		super(spell, caster);
-
-		this.spellData = new SpellData(caster, target, power, null);
-	}
-
 	@Override
 	public LivingEntity getCaster() {
 		return spellData.caster();
