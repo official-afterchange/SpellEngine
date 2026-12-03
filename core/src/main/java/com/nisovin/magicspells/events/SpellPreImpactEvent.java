@@ -19,11 +19,6 @@ public class SpellPreImpactEvent extends SpellEvent implements Cancellable {
 	private boolean redirect;
 	private boolean cancelled;
 
-	@Deprecated
-	public SpellPreImpactEvent(Spell spellPayload, Spell deliverySpell, LivingEntity caster, LivingEntity target, float power) {
-		this(spellPayload, deliverySpell, new SpellData(caster, target, power));
-	}
-
 	public SpellPreImpactEvent(Spell spellPayload, Spell deliverySpell, SpellData spellData) {
 		super(spellPayload, spellData.caster());
 		this.deliverySpell = deliverySpell;

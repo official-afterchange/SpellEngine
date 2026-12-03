@@ -358,7 +358,7 @@ public class ThrowBlockSpell extends InstantSpell implements TargetedLocationSpe
 				return;
 			}
 
-			SpellApplyDamageEvent spellEvent = new SpellApplyDamageEvent(info.getSpell(), info.data.caster(), info.data.target(), damage, DamageCause.ENTITY_ATTACK, "");
+			SpellApplyDamageEvent spellEvent = new SpellApplyDamageEvent(info.getSpell(), info.data.caster(), info.data.target(), damage, "");
 			spellEvent.callEvent();
 			event.setDamage(spellEvent.getFinalDamage());
 

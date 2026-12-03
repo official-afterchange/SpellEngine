@@ -52,22 +52,6 @@ public class VariableManager {
 		variableTypes.put(name.value(), variable);
 	}
 
-	/**
-	 * @deprecated Use {@link VariableManager#addVariableType(Class)}
-	 */
-	@Deprecated(forRemoval = true)
-	public void addVariableType(String name, Class<? extends Variable> variable) {
-		variableTypes.put(name.toLowerCase(), variable);
-	}
-
-	/**
-	 * @deprecated Use {@link VariableManager#addVariableType(Class)}
-	 */
-	@Deprecated(forRemoval = true)
-	public void addVariableType(Class<? extends Variable> variable, String name) {
-		variableTypes.put(name.toLowerCase(), variable);
-	}
-
 	public void addMetaVariableType(String name, Variable variable) {
 		metaVariables.put("meta_" + name.toLowerCase(), variable);
 	}
@@ -626,11 +610,6 @@ public class VariableManager {
 		if (dirtyGlobalVars) saveGlobalVariables();
 		if (!dirtyPlayerVars.isEmpty()) saveAllPlayerVariables();
 		variables.clear();
-	}
-
-	@Deprecated
-	public String processVariableMods(String var, VariableMod mod, Player playerToMod, Player caster, Player target) {
-		return processVariableMods(var, mod, playerToMod, new SpellData(caster, target, 1f, null));
 	}
 
 	public String processVariableMods(String var, VariableMod mod, Player playerToMod, SpellData data) {

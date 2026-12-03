@@ -28,38 +28,8 @@ public class DelayableEntity<E extends Entity> {
 	private Location spawnLocation;
 
 	/**
-	 * Gets the {@link Entity}, if available.
-	 * @return {@link Entity} or {@code null}
-	 */
-	@Nullable
-	@Deprecated
-	@ApiStatus.Internal
-	public E now() {
-		try {
-			return future.getNow(null);
-		} catch (CancellationException | CompletionException e) {
-			return null;
-		}
-	}
-
-	/**
-	 * Operation to run if the {@link Entity} is available.
-	 * @param consumer Consumer to run
-	 * @see DelayableEntity#accept(Consumer)
-	 * @see DelayableEntity#teleport(Location)
-	 */
-	@Deprecated
-	@ApiStatus.Internal
-	public void ifPresent(@NotNull Consumer<E> consumer) {
-		E entity = now();
-		if (entity == null) return;
-		consumer.accept(entity);
-	}
-
-	/**
 	 * Operation to run when the {@link Entity} becomes available.
 	 * @param consumer Consumer to run
-	 * @see DelayableEntity#ifPresent(Consumer)
 	 * @see DelayableEntity#teleport(Location)
 	 */
 	public void accept(@NotNull Consumer<E> consumer) {
@@ -69,7 +39,6 @@ public class DelayableEntity<E extends Entity> {
 	/**
 	 * Teleport the {@link Entity}, if available, otherwise store its start location.
 	 * @param location {@link Location} to teleport to.
-	 * @see DelayableEntity#ifPresent(Consumer)
 	 * @see DelayableEntity#accept(Consumer)
 	 */
 	public void teleport(@NotNull Location location) {
@@ -86,11 +55,21 @@ public class DelayableEntity<E extends Entity> {
 		stand.setHeadRotations(Rotations.ZERO.withX(entity.getPitch()));
 	}
 
+	@Nullable
+	private E now() {
+		try {
+			return future.getNow(null);
+		} catch (CancellationException | CompletionException e) {
+			return null;
+		}
+	}
+
 	/**
 	 * Remove the {@link Entity} or cancel its delayed spawning.
 	 */
 	public void remove() {
-		ifPresent(Entity::remove);
+		E entity = now();
+		if (entity != null) entity.remove();
 		future.cancel(true);
 	}
 

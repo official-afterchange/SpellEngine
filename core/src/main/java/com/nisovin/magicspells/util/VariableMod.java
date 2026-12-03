@@ -95,21 +95,6 @@ public class VariableMod {
 		}
 	}
 
-	@Deprecated
-	public double getValue(Player caster, Player target) {
-		return getValue(new SpellData(caster, target, 1f, null));
-	}
-
-	@Deprecated
-	public double getValue(Player caster, Player target, double baseValue) {
-		return getValue(new SpellData(caster, target, 1f, null), baseValue);
-	}
-
-	@Deprecated
-	public String getStringValue(Player caster, Player target) {
-		return getStringValue(new SpellData(caster, target, 1f, null));
-	}
-
 	public double getValue(SpellData data) {
 		int negationFactor = negate ? -1 : 1;
 		if (modifyingVariableName != null) {

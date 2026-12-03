@@ -39,20 +39,6 @@ public class SpellCastEvent extends SpellEvent implements Cancellable {
 		reagentsChanged = false;
 	}
 
-	@Deprecated
-	public SpellCastEvent(Spell spell, LivingEntity caster, SpellCastState state, float power, String[] args, float cooldown, SpellReagents reagents, int castTime) {
-		super(spell, caster);
-
-		this.spellData = new SpellData(caster, power, args);
-		this.state = state;
-		this.cooldown = cooldown;
-		this.reagents = reagents;
-		this.castTime = castTime;
-
-		stateChanged = false;
-		reagentsChanged = false;
-	}
-
 	@Override
 	public LivingEntity getCaster() {
 		return spellData.caster();
