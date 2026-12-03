@@ -16,7 +16,7 @@ import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.BuffSpell;
 import dev.spellengine.events.BuffEndEvent;
 import dev.spellengine.events.BuffStartEvent;
@@ -68,8 +68,8 @@ public class BuffManager {
 		private final ScheduledTask task;
 
 		private BuffMonitor() {
-			task = Bukkit.getGlobalRegionScheduler().runAtFixedRate(MagicSpells.getInstance(), this, interval, interval);
-			MagicSpells.registerEvents(this);
+			task = Bukkit.getGlobalRegionScheduler().runAtFixedRate(SpellEngine.getInstance(), this, interval, interval);
+			SpellEngine.registerEvents(this);
 		}
 
 		public void stop() {
@@ -78,7 +78,7 @@ public class BuffManager {
 
 		@Override
 		public void accept(ScheduledTask scheduledTask) {
-			NoMagicZoneManager zoneManager = MagicSpells.getNoMagicZoneManager();
+			NoMagicZoneManager zoneManager = SpellEngine.getNoMagicZoneManager();
 
 			for (Map.Entry<UUID, BuffSpell> entry : new HashSet<>(activeBuffs.entries())) {
 				UUID uuid = entry.getKey();

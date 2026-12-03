@@ -6,7 +6,7 @@ import io.papermc.paper.dialog.Dialog;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.InstantSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spells.TargetedEntitySpell;
@@ -27,8 +27,8 @@ public class DialogSpell extends InstantSpell implements TargetedEntitySpell {
 		String error = "DialogSpell '" + internalName + "' reports - ";
 		dialog = DialogBuilder.create(
 			getConfigSection(""),
-			extra -> MagicSpells.error(error + extra),
-			extra -> MagicSpells.debug("    " + error + extra)
+			extra -> SpellEngine.error(error + extra),
+			extra -> SpellEngine.debug("    " + error + extra)
 		);
 	}
 

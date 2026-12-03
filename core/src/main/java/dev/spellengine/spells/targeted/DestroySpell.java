@@ -18,12 +18,12 @@ import org.bukkit.event.entity.EntityChangeBlockEvent;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spelleffects.EffectPosition;
 import dev.spellengine.spells.TargetedLocationSpell;
-import dev.spellengine.events.MagicSpellsBlockBreakEvent;
+import dev.spellengine.events.SpellEngineBlockBreakEvent;
 import dev.spellengine.spells.TargetedEntityFromLocationSpell;
 
 public class DestroySpell extends TargetedSpell implements TargetedLocationSpell, TargetedEntityFromLocationSpell {
@@ -93,7 +93,7 @@ public class DestroySpell extends TargetedSpell implements TargetedLocationSpell
 
 		if (preventLandingBlocks) {
 			registerEvents(new FallingBlockListener());
-			MagicSpells.scheduleRepeatingTask(() -> {
+			SpellEngine.scheduleRepeatingTask(() -> {
 				if (fallingBlocks.isEmpty()) return;
 				fallingBlocks.removeIf(fallingBlock -> !fallingBlock.isValid());
 			}, 600, 600);
@@ -144,7 +144,7 @@ public class DestroySpell extends TargetedSpell implements TargetedLocationSpell
 					if (b.getType().isAir()) continue;
 
 					if (checkPlugins && data.caster() instanceof Player player) {
-						MagicSpellsBlockBreakEvent event = new MagicSpellsBlockBreakEvent(b, player);
+						SpellEngineBlockBreakEvent event = new SpellEngineBlockBreakEvent(b, player);
 						if (!event.callEvent()) continue;
 					}
 

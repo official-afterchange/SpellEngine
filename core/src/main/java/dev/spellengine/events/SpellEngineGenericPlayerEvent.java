@@ -7,7 +7,7 @@ import org.bukkit.event.HandlerList;
 
 import org.jetbrains.annotations.NotNull;
 
-public class MagicSpellsGenericPlayerEvent extends Event implements Cancellable {
+public class SpellEngineGenericPlayerEvent extends Event implements Cancellable {
 
 	private static final HandlerList handlers = new HandlerList();
 
@@ -15,7 +15,7 @@ public class MagicSpellsGenericPlayerEvent extends Event implements Cancellable 
 
 	private final Player player;
 
-	public MagicSpellsGenericPlayerEvent(Player player) {
+	public SpellEngineGenericPlayerEvent(Player player) {
 		this.player = player;
 	}
 

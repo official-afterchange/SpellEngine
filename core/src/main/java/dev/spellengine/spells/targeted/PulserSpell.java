@@ -22,7 +22,7 @@ import com.destroystokyo.paper.event.block.BlockDestroyEvent;
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spelleffects.EffectPosition;
@@ -99,7 +99,7 @@ public class PulserSpell extends TargetedSpell implements TargetedLocationSpell 
 			prefix + "an invalid spell-on-break defined!",
 			true);
 
-		if (spells.isEmpty()) MagicSpells.error(prefix + "no spells defined!");
+		if (spells.isEmpty()) SpellEngine.error(prefix + "no spells defined!");
 	}
 
 	@Override
@@ -292,7 +292,7 @@ public class PulserSpell extends TargetedSpell implements TargetedLocationSpell 
 
 			pulseCount = 0;
 
-			taskId = MagicSpells.scheduleRepeatingTask(this, 0, interval.get(data));
+			taskId = SpellEngine.scheduleRepeatingTask(this, 0, interval.get(data));
 		}
 
 		public LivingEntity getCaster() {
@@ -334,7 +334,7 @@ public class PulserSpell extends TargetedSpell implements TargetedLocationSpell 
 		private void stop(boolean remove) {
 			if (taskId < 0) return;
 
-			MagicSpells.cancelTask(taskId);
+			SpellEngine.cancelTask(taskId);
 			taskId = -1;
 
 			if (remove) pulsers.remove(block);

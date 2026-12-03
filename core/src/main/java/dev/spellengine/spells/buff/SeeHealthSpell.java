@@ -12,7 +12,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import dev.spellengine.util.*;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.BuffSpell;
 import dev.spellengine.util.config.ConfigData;
 
@@ -140,7 +140,7 @@ public class SeeHealthSpell extends BuffSpell {
 		private final int taskId;
 
 		private Updater() {
-			taskId = MagicSpells.scheduleRepeatingTask(this, 0, interval);
+			taskId = SpellEngine.scheduleRepeatingTask(this, 0, interval);
 		}
 
 		@Override
@@ -156,7 +156,7 @@ public class SeeHealthSpell extends BuffSpell {
 		}
 
 		public void stop() {
-			MagicSpells.cancelTask(taskId);
+			SpellEngine.cancelTask(taskId);
 		}
 
 	}

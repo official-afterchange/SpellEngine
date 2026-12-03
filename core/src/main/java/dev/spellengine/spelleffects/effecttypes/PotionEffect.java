@@ -5,7 +5,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.configuration.ConfigurationSection;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.handlers.DebugHandler;
 import dev.spellengine.util.config.ConfigData;
@@ -40,7 +40,7 @@ public class PotionEffect extends SpellEffect {
 			return null;
 		}
 
-		MagicSpells.getVolatileCodeHandler().addPotionGraphicalEffect(le, c, duration.get(data));
+		SpellEngine.getVolatileCodeHandler().addPotionGraphicalEffect(le, c, duration.get(data));
 		return null;
 	}
 

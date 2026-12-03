@@ -8,7 +8,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.entity.LivingEntity;
 
 import dev.spellengine.util.*;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.BuffSpell;
 import dev.spellengine.handlers.DebugHandler;
 import dev.spellengine.util.config.ConfigData;
@@ -118,7 +118,7 @@ public class ReflectSpell extends BuffSpell {
 		LivingEntity target = event.getTarget();
 
 		if (target == null) {
-			MagicSpells.plugin.getLogger().warning("Spell preimpact event had a null target, the spell cannot be reflected.");
+			SpellEngine.plugin.getLogger().warning("Spell preimpact event had a null target, the spell cannot be reflected.");
 			if (DebugHandler.isNullCheckEnabled()) {
 				NullPointerException e = new NullPointerException("Spell preimpact event had a null target");
 				e.fillInStackTrace();

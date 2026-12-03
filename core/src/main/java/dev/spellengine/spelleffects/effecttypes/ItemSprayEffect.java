@@ -16,7 +16,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import net.kyori.adventure.util.TriState;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spelleffects.SpellEffect;
@@ -25,7 +25,7 @@ import dev.spellengine.util.config.ConfigDataUtil;
 @Name("itemspray")
 public class ItemSprayEffect extends SpellEffect {
 
-	public static final NamespacedKey MS_ITEM_SPRAY = new NamespacedKey(MagicSpells.getInstance(), "ms_item_spray");
+	public static final NamespacedKey MS_ITEM_SPRAY = new NamespacedKey(SpellEngine.getInstance(), "ms_item_spray");
 
 	private static final List<Item> items = new ArrayList<>();
 
@@ -101,7 +101,7 @@ public class ItemSprayEffect extends SpellEffect {
 
 			int dur = resolveDurationPerItem ? this.duration.get(data) : duration;
 			items.add(dropped);
-			MagicSpells.scheduleDelayedTask(() -> {
+			SpellEngine.scheduleDelayedTask(() -> {
 				items.remove(dropped);
 				dropped.remove();
 			}, dur);

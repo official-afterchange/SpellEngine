@@ -5,7 +5,7 @@ import org.bukkit.event.HandlerList;
 
 import org.jetbrains.annotations.NotNull;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.managers.VariableManager;
 
 /**
@@ -15,11 +15,11 @@ public class VariablesLoadingEvent extends Event {
 
 	private static final HandlerList handlers = new HandlerList();
 
-	private final MagicSpells plugin;
+	private final SpellEngine plugin;
 
 	private final VariableManager variableManager;
 
-	public VariablesLoadingEvent(MagicSpells plugin, VariableManager variableManager) {
+	public VariablesLoadingEvent(SpellEngine plugin, VariableManager variableManager) {
 		this.plugin = plugin;
 		this.variableManager = variableManager;
 	}
@@ -28,7 +28,7 @@ public class VariablesLoadingEvent extends Event {
 	 * Gets the instance of the SpellEngine plugin
 	 * @return plugin instance
 	 */
-	public MagicSpells getPlugin() {
+	public SpellEngine getPlugin() {
 		return plugin;
 	}
 

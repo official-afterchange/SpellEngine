@@ -21,7 +21,7 @@ import net.kyori.adventure.text.Component;
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.events.SpellTargetEvent;
 import dev.spellengine.util.config.ConfigData;
@@ -172,7 +172,7 @@ public class TotemSpell extends TargetedSpell implements TargetedLocationSpell {
 			prefix + "spell-on-spawn: '" + spellOnSpawnName + "' defined!",
 			true);
 
-		if (spells.isEmpty()) MagicSpells.error("TotemSpell '" + internalName + "' has no spells defined!");
+		if (spells.isEmpty()) SpellEngine.error("TotemSpell '" + internalName + "' has no spells defined!");
 	}
 
 	@Override
@@ -234,7 +234,7 @@ public class TotemSpell extends TargetedSpell implements TargetedLocationSpell {
 		totems.put(data.hasCaster() ? data.caster().getUniqueId() : null, totem);
 
 		int maxDuration = this.maxDuration.get(data);
-		if (maxDuration > 0) MagicSpells.scheduleDelayedTask(totem::stop, maxDuration);
+		if (maxDuration > 0) SpellEngine.scheduleDelayedTask(totem::stop, maxDuration);
 
 		playSpellEffects(data);
 	}
@@ -343,7 +343,7 @@ public class TotemSpell extends TargetedSpell implements TargetedLocationSpell {
 
 			if (spellOnSpawn != null) spellOnSpawn.subcast(this.data.retarget(armorStand, null));
 
-			taskId = MagicSpells.scheduleRepeatingTask(this, 0, interval.get(data));
+			taskId = SpellEngine.scheduleRepeatingTask(this, 0, interval.get(data));
 		}
 
 		@Override
@@ -384,7 +384,7 @@ public class TotemSpell extends TargetedSpell implements TargetedLocationSpell {
 		private void stop(boolean remove) {
 			if (taskId < 0) return;
 
-			MagicSpells.cancelTask(taskId);
+			SpellEngine.cancelTask(taskId);
 			taskId = -1;
 
 			if (remove) totems.remove(data.hasCaster() ? data.caster().getUniqueId() : null, this);

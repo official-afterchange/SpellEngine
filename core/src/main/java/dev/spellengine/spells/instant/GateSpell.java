@@ -8,7 +8,7 @@ import org.bukkit.entity.Vehicle;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.InstantSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spelleffects.EffectPosition;
@@ -38,7 +38,7 @@ public class GateSpell extends InstantSpell {
 		};
 
 		if (effectiveWorld == null) {
-			MagicSpells.error("GateSpell '" + internalName + "' has a non existent world defined!");
+			SpellEngine.error("GateSpell '" + internalName + "' has a non existent world defined!");
 			sendMessage(strGateFailed, data.caster(), data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
@@ -79,22 +79,22 @@ public class GateSpell extends InstantSpell {
 		};
 
 		if (location == null) {
-			MagicSpells.error("GateSpell '" + internalName + "' has invalid coordinates defined!");
+			SpellEngine.error("GateSpell '" + internalName + "' has invalid coordinates defined!");
 			sendMessage(strGateFailed, data.caster(), data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
-		MagicSpells.debug(3, "Gate location: " + location);
+		SpellEngine.debug(3, "Gate location: " + location);
 
 		Block b = location.getBlock();
 		if (!b.isPassable() || !b.getRelative(0, 1, 0).isPassable()) {
-			MagicSpells.error("GateSpell '" + internalName + "' has landing spot blocked!");
+			SpellEngine.error("GateSpell '" + internalName + "' has landing spot blocked!");
 			sendMessage(strGateFailed, data.caster(), data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 
 		Location from = data.caster().getLocation();
 		if (data.caster() instanceof Vehicle || !data.caster().isValid()) {
-			MagicSpells.error("GateSpell '" + internalName + "': teleport prevented!");
+			SpellEngine.error("GateSpell '" + internalName + "': teleport prevented!");
 			sendMessage(strGateFailed, data.caster(), data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}

@@ -22,7 +22,7 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.spells.BuffSpell;
 import dev.spellengine.util.MagicConfig;
@@ -30,7 +30,7 @@ import dev.spellengine.util.config.ConfigData;
 
 public class GillsSpell extends BuffSpell {
 
-	private static final NamespacedKey MARKER = new NamespacedKey(MagicSpells.getInstance(), "gill_spell_item");
+	private static final NamespacedKey MARKER = new NamespacedKey(SpellEngine.getInstance(), "gill_spell_item");
 
 	private final Map<UUID, GillData> entities;
 

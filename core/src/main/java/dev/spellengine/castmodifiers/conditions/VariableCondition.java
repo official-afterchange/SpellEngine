@@ -10,7 +10,7 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.handlers.DebugHandler;
 import dev.spellengine.castmodifiers.conditions.util.OperatorCondition;
 
@@ -41,7 +41,7 @@ public class VariableCondition extends OperatorCondition {
 			return true;
 		} catch (NumberFormatException e) {
 			variableCompared = number.substring(1);
-			if (MagicSpells.getVariableManager().getVariable(variableCompared) != null) return true;
+			if (SpellEngine.getVariableManager().getVariable(variableCompared) != null) return true;
 			else variableCompared = null;
 
 			DebugHandler.debugNumberFormat(e);
@@ -66,8 +66,8 @@ public class VariableCondition extends OperatorCondition {
 
 	private boolean variable(LivingEntity target) {
 		if (!(target instanceof Player pl)) return false;
-		double with = variableCompared == null ? value : MagicSpells.getVariableManager().getValue(variableCompared, pl);
-		return compare(MagicSpells.getVariableManager().getValue(variable, pl), with);
+		double with = variableCompared == null ? value : SpellEngine.getVariableManager().getValue(variableCompared, pl);
+		return compare(SpellEngine.getVariableManager().getValue(variable, pl), with);
 	}
 
 }

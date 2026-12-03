@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 
 import org.bukkit.conversations.Prompt;
 import org.bukkit.conversations.FixedSetPrompt;
@@ -65,7 +65,7 @@ public class MagicEnumSetPrompt extends FixedSetPrompt {
 			enumClass = (Class<? extends Enum<?>>) Class.forName(enumClassName);
 			if (!enumClass.isEnum()) throw new ClassCastException(enumClass.getName() + " is not an enum!");
 		} catch (ClassNotFoundException e) {
-			MagicSpells.error("Error trying to produce MagicEnumSetPrompt");
+			SpellEngine.error("Error trying to produce MagicEnumSetPrompt");
 			e.printStackTrace();
 			return null;
 		}

@@ -15,7 +15,7 @@ import dev.spellengine.SpellCastState;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Spell;
 import dev.spellengine.util.*;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.events.SpellCastEvent;
 import dev.spellengine.util.config.ConfigData;
@@ -56,9 +56,9 @@ public class MagicBondSpell extends TargetedSpell implements TargetedEntitySpell
 		if (!data.hasCaster()) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
 		SpellMonitor monitor = new SpellMonitor(data.caster(), data.target());
-		MagicSpells.registerEvents(monitor);
+		SpellEngine.registerEvents(monitor);
 
-		MagicSpells.scheduleDelayedTask(() -> {
+		SpellEngine.scheduleDelayedTask(() -> {
 			if (!strDurationEnd.isEmpty()) {
 				MessageUtil.sendMessage(strDurationEnd, monitor.caster, data);
 				MessageUtil.sendMessage(strDurationEnd, monitor.target, data);

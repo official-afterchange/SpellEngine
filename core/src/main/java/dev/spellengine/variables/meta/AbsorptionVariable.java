@@ -7,12 +7,12 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.variables.variabletypes.MetaVariable;
 
 public class AbsorptionVariable extends MetaVariable {
 
-	private static final NamespacedKey KEY = new NamespacedKey(MagicSpells.getInstance(), "meta_absorption");
+	private static final NamespacedKey KEY = new NamespacedKey(SpellEngine.getInstance(), "meta_absorption");
 
 	@Override
 	public double getValue(String p) {

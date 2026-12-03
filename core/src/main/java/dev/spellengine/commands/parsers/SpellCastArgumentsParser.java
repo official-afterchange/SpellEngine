@@ -25,7 +25,7 @@ import org.incendo.cloud.execution.preprocessor.CommandPreprocessingContext;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 
 import dev.spellengine.Perm;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.commands.CastCommands;
 import dev.spellengine.commands.exceptions.InvalidCommandArgumentException;
 
@@ -86,7 +86,7 @@ public class SpellCastArgumentsParser implements ArgumentParser.FutureArgumentPa
 							return ArgumentParseResult.success(spellArguments.toArray(new String[0]));
 						}
 
-						List<Suggestion> suggestions = MagicSpells
+						List<Suggestion> suggestions = SpellEngine
 							.getCommandManager()
 							.suggestionProcessor()
 							.process(

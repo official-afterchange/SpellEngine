@@ -16,12 +16,12 @@ import org.bukkit.block.data.BlockData;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.compat.EventUtil;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spells.TargetedLocationSpell;
-import dev.spellengine.events.MagicSpellsBlockPlaceEvent;
+import dev.spellengine.events.SpellEngineBlockPlaceEvent;
 
 public class BuildSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -60,11 +60,11 @@ public class BuildSpell extends TargetedSpell implements TargetedLocationSpell {
 		for (String str : materials) {
 			Material material = Util.getMaterial(str);
 			if (material == null) {
-				MagicSpells.error("BuildSpell '" + internalName + "' has an invalid material '" + str + "' defined!");
+				SpellEngine.error("BuildSpell '" + internalName + "' has an invalid material '" + str + "' defined!");
 				continue;
 			}
 			if (!material.isBlock()) {
-				MagicSpells.error("BuildSpell '" + internalName + "' has a non block material '" + str + "' defined!");
+				SpellEngine.error("BuildSpell '" + internalName + "' has a non block material '" + str + "' defined!");
 				continue;
 			}
 
@@ -121,7 +121,7 @@ public class BuildSpell extends TargetedSpell implements TargetedLocationSpell {
 		block.setBlockData(blockData);
 
 		if (checkPlugins.get(data)) {
-			MagicSpellsBlockPlaceEvent event = new MagicSpellsBlockPlaceEvent(block, previousState, against, player.getEquipment().getItemInMainHand(), player, true);
+			SpellEngineBlockPlaceEvent event = new SpellEngineBlockPlaceEvent(block, previousState, against, player.getEquipment().getItemInMainHand(), player, true);
 			EventUtil.call(event);
 			if (event.isCancelled() && block.getType() == item.getType()) {
 				previousState.update(true);

@@ -10,7 +10,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerGameModeChangeEvent;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.OverridePriority;
 import dev.spellengine.spells.passive.util.PassiveListener;
 
@@ -28,7 +28,7 @@ public class GameModeChangeListener extends PassiveListener {
 				GameMode mode = GameMode.valueOf(s.toUpperCase());
 				gameModes.add(mode);
 			} catch (IllegalArgumentException e) {
-				MagicSpells.error("Invalid game mode '" + s + "' in gamemodechange trigger on passive spell '" + passiveSpell.getInternalName() + "'");
+				SpellEngine.error("Invalid game mode '" + s + "' in gamemodechange trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 			}
 		}
 	}

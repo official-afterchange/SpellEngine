@@ -16,7 +16,7 @@ import org.bukkit.event.player.PlayerToggleFlightEvent;
 
 import dev.spellengine.Spell;
 import dev.spellengine.util.*;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.SpellCastState;
 import dev.spellengine.SpellCastResult;
@@ -25,7 +25,7 @@ public class DanceCastListener implements Listener {
 	
 	private static final Pattern DANCE_CAST_PATTERN = Pattern.compile("[CSUJLRFBA]+");
 	
-	private MagicSpells plugin;
+	private SpellEngine plugin;
 
 	private CastItem danceCastWand;
 
@@ -51,7 +51,7 @@ public class DanceCastListener implements Listener {
 	private String strDanceComplete;
 
 	// DEBUG INFO: level 2, dance cast registered internalname sequence
-	public DanceCastListener(MagicSpells plugin, MagicConfig config) {
+	public DanceCastListener(SpellEngine plugin, MagicConfig config) {
 		this.plugin = plugin;
 
 		String path = "general.";
@@ -74,28 +74,28 @@ public class DanceCastListener implements Listener {
 		strDanceStart = config.getString(path + "str-dance-start", "You begin to cast a spell.");
 		strDanceComplete = config.getString(path + "str-dance-complete", "");
 
-		for (Spell spell : MagicSpells.spells()) {
+		for (Spell spell : SpellEngine.spells()) {
 			String seq = spell.getDanceCastSequence();
 			if (seq == null) continue;
 			if (!DANCE_CAST_PATTERN.asMatchPredicate().test(seq)) continue;
 			spells.put(seq, spell);
 			if (seq.contains("D")) enableDoubleJump = true;
 			if (seq.contains("F") || seq.contains("B") || seq.contains("L") || seq.contains("R") || seq.contains("J")) enableMovement = true;
-			MagicSpells.debug("Dance cast registered: " + spell.getInternalName() + " - " + seq);
+			SpellEngine.debug("Dance cast registered: " + spell.getInternalName() + " - " + seq);
 		}
 		
-		if (!spells.isEmpty()) MagicSpells.registerEvents(this);
+		if (!spells.isEmpty()) SpellEngine.registerEvents(this);
 	}
 	
 	private boolean processDanceCast(Player player, String castSequence, boolean forceEnd) {
 		boolean casted = false;
 		Spell spell = spells.get(castSequence);
 		if (spell != null) {
-			MessageUtil.sendMessage(strDanceComplete, player, MagicSpells.NULL_ARGS);
+			MessageUtil.sendMessage(strDanceComplete, player, SpellEngine.NULL_ARGS);
 			SpellCastResult result = spell.hardCast(new SpellData(player));
 			casted = result.state == SpellCastState.NORMAL && result.action != PostCastAction.ALREADY_HANDLED;
 		} else if (forceEnd) {
-			MessageUtil.sendMessage(strDanceFail, player, MagicSpells.NULL_ARGS);
+			MessageUtil.sendMessage(strDanceFail, player, SpellEngine.NULL_ARGS);
 		}
 		if (casted || forceEnd) {
 			String playerName = player.getName();
@@ -105,7 +105,7 @@ public class DanceCastListener implements Listener {
 			}
 			playerLocations.remove(playerName);
 			Integer taskId = playerTasks.remove(playerName);
-			if (taskId != null) MagicSpells.cancelTask(taskId);
+			if (taskId != null) SpellEngine.cancelTask(taskId);
 			playerCasts.remove(playerName);
 		}
 		return casted;
@@ -125,7 +125,7 @@ public class DanceCastListener implements Listener {
 			String castSequence = playerCasts.remove(playerName);
 			if (castSequence != null) {
 				castSequence = processMovement(player, castSequence);
-				MagicSpells.debug("Player " + player.getName() + " performed dance sequence " + castSequence);
+				SpellEngine.debug("Player " + player.getName() + " performed dance sequence " + castSequence);
 				processDanceCast(player, castSequence, true);
 				return;
 			}
@@ -137,9 +137,9 @@ public class DanceCastListener implements Listener {
 					player.setAllowFlight(true);
 					player.setFlying(false);
 				}
-				MessageUtil.sendMessage(strDanceStart, player, MagicSpells.NULL_ARGS);
+				MessageUtil.sendMessage(strDanceStart, player, SpellEngine.NULL_ARGS);
 				if (startSound != null) player.playSound(player.getLocation(), startSound, startSoundVolume, startSoundPitch);
-				if (duration > 0) playerTasks.put(playerName, MagicSpells.scheduleDelayedTask(new DanceCastDuration(playerName), duration));
+				if (duration > 0) playerTasks.put(playerName, SpellEngine.scheduleDelayedTask(new DanceCastDuration(playerName), duration));
 			}
 
 			return;
@@ -218,7 +218,7 @@ public class DanceCastListener implements Listener {
 			playerTasks.remove(playerName);
 			if (cast == null) return;
 			Player player = Bukkit.getPlayerExact(playerName);
-			if (player != null) MessageUtil.sendMessage(strDanceFail, player, MagicSpells.NULL_ARGS);
+			if (player != null) MessageUtil.sendMessage(strDanceFail, player, SpellEngine.NULL_ARGS);
 		}
 	}
 	

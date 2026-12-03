@@ -16,7 +16,7 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Spell;
 import dev.spellengine.util.*;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.InstantSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.events.PortalEnterEvent;
@@ -95,17 +95,17 @@ public class PortalSpell extends InstantSpell {
 	public void initialize() {
 		super.initialize();
 
-		Spell spell = MagicSpells.getSpellByInternalName(startMarkSpellName);
+		Spell spell = SpellEngine.getSpellByInternalName(startMarkSpellName);
 		if (spell instanceof MarkSpell) startMark = (MarkSpell) spell;
-		else MagicSpells.error("PortalSpell '" + internalName + "' has an invalid mark-spell defined: '" + startMarkSpellName + "'.");
+		else SpellEngine.error("PortalSpell '" + internalName + "' has an invalid mark-spell defined: '" + startMarkSpellName + "'.");
 
 		usingSecondMarkSpell = false;
 		if (!endMarkSpellName.isEmpty()) {
-			spell = MagicSpells.getSpellByInternalName(endMarkSpellName);
+			spell = SpellEngine.getSpellByInternalName(endMarkSpellName);
 			if (spell instanceof MarkSpell) {
 				endMark = (MarkSpell) spell;
 				usingSecondMarkSpell = true;
-			} else MagicSpells.error("PortalSpell '" + internalName + "' has an invalid second-mark-spell defined: '" + endMarkSpellName + "'.");
+			} else SpellEngine.error("PortalSpell '" + internalName + "' has an invalid second-mark-spell defined: '" + endMarkSpellName + "'.");
 		}
 	}
 
@@ -286,13 +286,13 @@ public class PortalSpell extends InstantSpell {
 
 		private void start() {
 			tpCooldowns = new HashMap<>();
-			MagicSpells.registerEvents(this);
+			SpellEngine.registerEvents(this);
 
 			tpCooldowns.put(data.caster().getUniqueId(), (long) (System.currentTimeMillis() + startTeleportCooldown.get(data) * 1000));
 
 			int interval = effectInterval.get(data);
 			if (interval > 0) {
-				taskPortal = MagicSpells.scheduleRepeatingTask(() -> {
+				taskPortal = SpellEngine.scheduleRepeatingTask(() -> {
 					if (data.caster().isValid()) {
 						playSpellEffects(EffectPosition.SPECIAL, startPortal.portalLocation(), data);
 						playSpellEffects(EffectPosition.SPECIAL, endPortal.portalLocation(), data);
@@ -304,7 +304,7 @@ public class PortalSpell extends InstantSpell {
 				}, interval, interval);
 			}
 
-			taskStop = MagicSpells.scheduleDelayedTask(this::stop, duration.get(data));
+			taskStop = SpellEngine.scheduleDelayedTask(this::stop, duration.get(data));
 		}
 
 		@EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
@@ -405,8 +405,8 @@ public class PortalSpell extends InstantSpell {
 			playSpellEffects(EffectPosition.DELAYED, startPortal.portalLocation(), data);
 			playSpellEffects(EffectPosition.DELAYED, endPortal.portalLocation(), data);
 
-			if (taskPortal > 0) MagicSpells.cancelTask(taskPortal);
-			if (taskStop > 0) MagicSpells.cancelTask(taskStop);
+			if (taskPortal > 0) SpellEngine.cancelTask(taskPortal);
+			if (taskStop > 0) SpellEngine.cancelTask(taskStop);
 
 			tpCooldowns.clear();
 		}

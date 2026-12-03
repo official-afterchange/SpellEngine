@@ -26,7 +26,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.castmodifiers.ModifierSet;
 import dev.spellengine.util.magicitems.MagicItem;
@@ -204,7 +204,7 @@ public class PlayerMenuSpell extends TargetedSpell implements TargetedEntitySpel
 
 	private void openDelay(Player opener, SpellData data) {
 		int delay = this.delay.get(data);
-		if (delay > 0) MagicSpells.scheduleDelayedTask(() -> open(opener, new PlayerMenuInventory(data)), delay);
+		if (delay > 0) SpellEngine.scheduleDelayedTask(() -> open(opener, new PlayerMenuInventory(data)), delay);
 		else open(opener, new PlayerMenuInventory(data));
 	}
 
@@ -327,8 +327,8 @@ public class PlayerMenuSpell extends TargetedSpell implements TargetedEntitySpel
 		}
 
 		String variableTarget = this.variableTarget.get(menu.data);
-		if (variableTarget != null && !variableTarget.isEmpty() && MagicSpells.getVariableManager().getVariable(variableTarget) != null)
-			MagicSpells.getVariableManager().set(variableTarget, opener, target.getName());
+		if (variableTarget != null && !variableTarget.isEmpty() && SpellEngine.getVariableManager().getVariable(variableTarget) != null)
+			SpellEngine.getVariableManager().set(variableTarget, opener, target.getName());
 
 		if (menu.stayOpen) open(opener, menu);
 		else {

@@ -16,7 +16,7 @@ import com.destroystokyo.paper.entity.ai.GoalType;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.ai.CustomGoal;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
@@ -41,7 +41,7 @@ public class MobGoalEditSpell extends TargetedSpell implements TargetedEntitySpe
 			for (String string : removeTypeStrings) {
 				GoalType type = Util.enumValueSafe(GoalType.class, string);
 				if (type == null) {
-					MagicSpells.error("MobGoalEditSpell '" + internalName + "' lists an invalid value in 'remove-types': " + string);
+					SpellEngine.error("MobGoalEditSpell '" + internalName + "' lists an invalid value in 'remove-types': " + string);
 					continue;
 				}
 				removeTypes.add(type);
@@ -53,10 +53,10 @@ public class MobGoalEditSpell extends TargetedSpell implements TargetedEntitySpe
 			for (String string : removeStrings) {
 				NamespacedKey key = null;
 				try {
-					key = NamespacedKey.fromString(string, MagicSpells.getInstance());
+					key = NamespacedKey.fromString(string, SpellEngine.getInstance());
 				} catch (IllegalArgumentException ignored) {}
 				if (key == null) {
-					MagicSpells.error("MobGoalEditSpell '" + internalName + "' lists an invalid key in 'remove': " + string);
+					SpellEngine.error("MobGoalEditSpell '" + internalName + "' lists an invalid key in 'remove': " + string);
 					continue;
 				}
 				remove.add(GoalKey.of(Mob.class, key));
@@ -71,9 +71,9 @@ public class MobGoalEditSpell extends TargetedSpell implements TargetedEntitySpe
 		List<String> removeVanillaStrings = getConfigStringList("remove-vanilla", null);
 		if (removeVanillaStrings != null) {
 			for (String string : removeVanillaStrings) {
-				GoalKey<?> vanillaGoal = MagicSpells.getCustomGoalsManager().getVanillaGoal(string);
+				GoalKey<?> vanillaGoal = SpellEngine.getCustomGoalsManager().getVanillaGoal(string);
 				if (vanillaGoal == null) {
-					MagicSpells.error("MobGoalEditSpell '" + internalName + "' lists an invalid vanilla goal in 'remove-vanilla': " + string);
+					SpellEngine.error("MobGoalEditSpell '" + internalName + "' lists an invalid vanilla goal in 'remove-vanilla': " + string);
 					continue;
 				}
 				removeVanilla.add(vanillaGoal);
@@ -90,8 +90,8 @@ public class MobGoalEditSpell extends TargetedSpell implements TargetedEntitySpe
 				String goalName = section.getString("goal", "").toLowerCase();
 				ConfigurationSection goalSection = section.getConfigurationSection("data");
 
-				if (!MagicSpells.getCustomGoalsManager().getGoals().containsKey(goalName)) {
-					MagicSpells.error("MobGoalEditSpell '" + internalName + "' lists an invalid goal name: '" + goalName + "'");
+				if (!SpellEngine.getCustomGoalsManager().getGoals().containsKey(goalName)) {
+					SpellEngine.error("MobGoalEditSpell '" + internalName + "' lists an invalid goal name: '" + goalName + "'");
 					continue;
 				}
 
@@ -132,14 +132,14 @@ public class MobGoalEditSpell extends TargetedSpell implements TargetedEntitySpe
 		}
 
 		for (GoalData goalData : add) {
-			CustomGoal goal = MagicSpells.getCustomGoalsManager().getGoal(goalData.goalName(), mob, data);
+			CustomGoal goal = SpellEngine.getCustomGoalsManager().getGoal(goalData.goalName(), mob, data);
 			if (goal == null) {
-				MagicSpells.error("MobGoalEditSpell '" + internalName + "' lists an invalid goal name on 'add': '" + goalData.goalName() + "'");
+				SpellEngine.error("MobGoalEditSpell '" + internalName + "' lists an invalid goal name on 'add': '" + goalData.goalName() + "'");
 				continue;
 			}
 			boolean success = goal.initialize(goalData.section());
 			if (!success) {
-				MagicSpells.error("MobGoalEditSpell '" + internalName +"' is missing a 'data' option under 'add' for goal: " + goalData.goalName());
+				SpellEngine.error("MobGoalEditSpell '" + internalName +"' is missing a 'data' option under 'add' for goal: " + goalData.goalName());
 				continue;
 			}
 			Bukkit.getMobGoals().addGoal(mob, goalData.priority(), goal);

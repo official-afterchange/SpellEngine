@@ -13,7 +13,7 @@ import org.bukkit.block.data.Powerable;
 import org.bukkit.block.data.AnaloguePowerable;
 
 import dev.spellengine.Spell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.handlers.DebugHandler;
 
 public class BlockUtils {
@@ -33,7 +33,7 @@ public class BlockUtils {
 	public static Block getTargetBlock(Spell spell, LivingEntity entity, int range) {
 		try {
 			if (spell != null) return entity.getTargetBlock(spell.getLosTransparentBlocks(), range);
-			return entity.getTargetBlock(MagicSpells.getTransparentBlocks(), range);
+			return entity.getTargetBlock(SpellEngine.getTransparentBlocks(), range);
 		} catch (IllegalStateException e) {
 			DebugHandler.debugIllegalState(e);
 			return null;

@@ -21,7 +21,7 @@ import de.slikey.effectlib.effect.ModifiedEffect;
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.events.SpellTargetEvent;
@@ -285,20 +285,20 @@ public class OrbitSpell extends TargetedSpell implements TargetedEntitySpell, Ta
 			stopOnHitGround = OrbitSpell.this.stopOnHitGround.get(data);
 
 			int tickInterval = OrbitSpell.this.tickInterval.get(data);
-			taskId = MagicSpells.scheduleRepeatingTask(this, 0, tickInterval);
+			taskId = SpellEngine.scheduleRepeatingTask(this, 0, tickInterval);
 
 			orbitRadius = OrbitSpell.this.orbitRadius.get(data);
 			int horizExpandDelay = OrbitSpell.this.horizExpandDelay.get(data);
 			if (horizExpandDelay > 0) {
 				float horizExpandRadius = OrbitSpell.this.horizExpandRadius.get(data);
-				repeatingHorizTaskId = MagicSpells.scheduleRepeatingTask(() -> orbitRadius += horizExpandRadius, horizExpandDelay, horizExpandDelay);
+				repeatingHorizTaskId = SpellEngine.scheduleRepeatingTask(() -> orbitRadius += horizExpandRadius, horizExpandDelay, horizExpandDelay);
 			} else repeatingHorizTaskId = -1;
 
 			yOffset = OrbitSpell.this.yOffset.get(data);
 			int vertExpandDelay = OrbitSpell.this.vertExpandDelay.get(data);
 			if (vertExpandDelay > 0) {
 				float vertExpandRadius = OrbitSpell.this.vertExpandRadius.get(data);
-				repeatingVertTaskId = MagicSpells.scheduleRepeatingTask(() -> yOffset += vertExpandRadius, vertExpandDelay, vertExpandDelay);
+				repeatingVertTaskId = SpellEngine.scheduleRepeatingTask(() -> yOffset += vertExpandRadius, vertExpandDelay, vertExpandDelay);
 			} else repeatingVertTaskId = -1;
 
 			ticksPerRevolution = Math.round(secondsPerRevolution.get(data) * 20 / tickInterval);
@@ -494,9 +494,9 @@ public class OrbitSpell extends TargetedSpell implements TargetedEntitySpell, Ta
 			stopped = true;
 			playSpellEffects(EffectPosition.DELAYED, getCurrentLocation(), data);
 
-			MagicSpells.cancelTask(taskId);
-			MagicSpells.cancelTask(repeatingHorizTaskId);
-			MagicSpells.cancelTask(repeatingVertTaskId);
+			SpellEngine.cancelTask(taskId);
+			SpellEngine.cancelTask(repeatingHorizTaskId);
+			SpellEngine.cancelTask(repeatingVertTaskId);
 
 			if (effectSet != null) {
 				for (EffectlibSpellEffect spellEffect : effectSet) {

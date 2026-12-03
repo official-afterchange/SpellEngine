@@ -12,7 +12,7 @@ import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spelleffects.EffectPosition;
 import dev.spellengine.util.messagelistener.MessageListener;
@@ -125,7 +125,7 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 			if (temporaryPermissions != null) {
 				for (String perm : temporaryPermissions) {
 					if (actualSender.hasPermission(perm)) continue;
-					actualSender.addAttachment(MagicSpells.plugin, perm.trim(), true, 5);
+					actualSender.addAttachment(SpellEngine.plugin, perm.trim(), true, 5);
 				}
 			}
 			if (temporaryOp && !actualSender.isOp()) {
@@ -173,7 +173,7 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 					} else if (delay > 0) {
 						final CommandSender s = actualSender;
 						final String c = comm;
-						MagicSpells.scheduleDelayedTask(() -> Bukkit.dispatchCommand(s, c), delay);
+						SpellEngine.scheduleDelayedTask(() -> Bukkit.dispatchCommand(s, c), delay);
 					} else {
 						Bukkit.dispatchCommand(actualSender, comm);
 					}
@@ -195,7 +195,7 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 
 		// Add delayed command
 		if (commandToExecuteLater != null && !commandToExecuteLater.isEmpty() && !commandToExecuteLater.get(0).isEmpty()) {
-			MagicSpells.scheduleDelayedTask(new DelayedCommand(sender, target, data, executeAsTargetInstead, executeOnConsoleInstead, temporaryOp), commandDelay.get(data));
+			SpellEngine.scheduleDelayedTask(new DelayedCommand(sender, target, data, executeAsTargetInstead, executeOnConsoleInstead, temporaryOp), commandDelay.get(data));
 		}
 	}
 
@@ -255,7 +255,7 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 				if (temporaryPermissions != null) {
 					for (String perm : temporaryPermissions) {
 						if (actualSender.hasPermission(perm)) continue;
-						actualSender.addAttachment(MagicSpells.plugin, perm, true, 5);
+						actualSender.addAttachment(SpellEngine.plugin, perm, true, 5);
 					}
 				}
 				if (temporaryOp && !actualSender.isOp()) {

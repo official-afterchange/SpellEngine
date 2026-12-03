@@ -9,7 +9,7 @@ import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.PlayerInventory;
 
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.CastResult;
 import dev.spellengine.util.MagicConfig;
@@ -41,7 +41,7 @@ public class UnconjureSpell extends InstantSpell {
 		for (String itemString : itemNames) {
 			UnconjuredItem unconjuredItem = new UnconjuredItem(itemString);
 			if (unconjuredItem.magicItemData == null) {
-				MagicSpells.error("UnconjureSpell '" + internalName + "' has an invalid magic item specified: " + itemString);
+				SpellEngine.error("UnconjureSpell '" + internalName + "' has an invalid magic item specified: " + itemString);
 				continue;
 			}
 			items.add(unconjuredItem);

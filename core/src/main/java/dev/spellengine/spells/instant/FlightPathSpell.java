@@ -17,7 +17,7 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.InstantSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spelleffects.EffectPosition;
@@ -93,13 +93,13 @@ public class FlightPathSpell extends InstantSpell {
 		private void addFlight(ActiveFlight flight) {
 			flights.put(flight.caster.getUniqueId(), flight);
 			flight.start();
-			if (task < 0) task = MagicSpells.scheduleRepeatingTask(this, 0, interval);
+			if (task < 0) task = SpellEngine.scheduleRepeatingTask(this, 0, interval);
 		}
 
 		private void init() {
 			if (initialized) return;
 			initialized = true;
-			MagicSpells.registerEvents(this);
+			SpellEngine.registerEvents(this);
 		}
 
 		private void cancel(Player player) {
@@ -111,7 +111,7 @@ public class FlightPathSpell extends InstantSpell {
 			for (ActiveFlight flight : flights.values()) {
 				flight.cancel();
 			}
-			MagicSpells.cancelTask(task);
+			SpellEngine.cancelTask(task);
 			flights.clear();
 		}
 
@@ -139,7 +139,7 @@ public class FlightPathSpell extends InstantSpell {
 				else flight.fly();
 			}
 			if (flights.isEmpty()) {
-				MagicSpells.cancelTask(task);
+				SpellEngine.cancelTask(task);
 				task = -1;
 			}
 		}
@@ -192,7 +192,7 @@ public class FlightPathSpell extends InstantSpell {
 				sameLocCount++;
 			}
 			if (sameLocCount > 12) {
-				MagicSpells.error("Flight stuck '" + getInternalName() + "' at " + caster.getLocation());
+				SpellEngine.error("Flight stuck '" + getInternalName() + "' at " + caster.getLocation());
 				cancel();
 				return;
 			}

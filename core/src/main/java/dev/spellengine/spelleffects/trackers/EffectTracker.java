@@ -2,7 +2,7 @@ package dev.spellengine.spelleffects.trackers;
 
 import org.bukkit.entity.Entity;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.spells.BuffSpell;
 import dev.spellengine.util.DelayableEntity;
@@ -34,7 +34,7 @@ public class EffectTracker implements Runnable {
 		isEntityEffect = effect instanceof EntityEffect;
 
 		int interval = effect.getEffectInterval().get(data);
-		effectTrackerTaskId = MagicSpells.scheduleRepeatingTask(this, 0, interval);
+		effectTrackerTaskId = SpellEngine.scheduleRepeatingTask(this, 0, interval);
 	}
 
 	public Entity getEntity() {
@@ -75,7 +75,7 @@ public class EffectTracker implements Runnable {
 	}
 
 	public void stop() {
-		MagicSpells.cancelTask(effectTrackerTaskId);
+		SpellEngine.cancelTask(effectTrackerTaskId);
 		entity = null;
 		if (effectEntity != null) effectEntity.remove();
 	}

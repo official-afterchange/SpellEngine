@@ -29,7 +29,7 @@ import dev.spellengine.Spell;
 import dev.spellengine.util.*;
 import dev.spellengine.Subspell;
 import dev.spellengine.Spellbook;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.events.SpellCastEvent;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.events.SpellTargetEvent;
@@ -133,7 +133,7 @@ public class BowSpell extends Spell {
 		for (String itemString : itemStrings) {
 			MagicItemData data = MagicItems.getMagicItemDataFromString(itemString);
 			if (data == null) {
-				MagicSpells.error("BowSpell '" + internalName + "' has an magic item '" + itemString + "' defined!");
+				SpellEngine.error("BowSpell '" + internalName + "' has an magic item '" + itemString + "' defined!");
 				continue;
 			}
 
@@ -214,7 +214,7 @@ public class BowSpell extends Spell {
 		if (!cancelShot && event.isCancelled()) return;
 
 		if (caster instanceof Player player) {
-			Spellbook spellbook = MagicSpells.getSpellbook(player);
+			Spellbook spellbook = SpellEngine.getSpellbook(player);
 			if (!spellbook.hasSpell(this) || !spellbook.canCast(this)) return;
 		}
 

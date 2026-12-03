@@ -5,7 +5,7 @@ import java.util.Set;
 import java.util.List;
 import java.io.FilenameFilter;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -20,7 +20,7 @@ public class MagicConfig {
 
 	public MagicConfig() {
 		try {
-			File folder = MagicSpells.getInstance().getDataFolder();
+			File folder = SpellEngine.getInstance().getDataFolder();
 
 			// Load main config
 			mainConfig = new YamlConfiguration();
@@ -39,8 +39,8 @@ public class MagicConfig {
 						mainConfig.set("general." + key, generalConfig.get(key));
 					}
 				} catch (Exception e) {
-					MagicSpells.error("Error loading config file general.yml");
-					MagicSpells.handleException(e);
+					SpellEngine.error("Error loading config file general.yml");
+					SpellEngine.handleException(e);
 				}
 			}
 
@@ -55,8 +55,8 @@ public class MagicConfig {
 						mainConfig.set("mana." + key, manaConfig.get(key));
 					}
 				} catch (Exception e) {
-					MagicSpells.error("Error loading config file mana.yml");
-					MagicSpells.handleException(e);
+					SpellEngine.error("Error loading config file mana.yml");
+					SpellEngine.handleException(e);
 				}
 			}
 
@@ -71,8 +71,8 @@ public class MagicConfig {
 						mainConfig.set("no-magic-zones." + key, zonesConfig.get(key));
 					}
 				} catch (Exception e) {
-					MagicSpells.error("Error loading config file zones.yml");
-					MagicSpells.handleException(e);
+					SpellEngine.error("Error loading config file zones.yml");
+					SpellEngine.handleException(e);
 				}
 			}
 
@@ -84,8 +84,8 @@ public class MagicConfig {
 				try {
 					defaultSpellConfig.load(defaultsConfigFile);
 				} catch (Exception e) {
-					MagicSpells.error("Error loading config file defaults.yml");
-					MagicSpells.handleException(e);
+					SpellEngine.error("Error loading config file defaults.yml");
+					SpellEngine.handleException(e);
 				}
 			}
 
@@ -96,7 +96,7 @@ public class MagicConfig {
 			File spellConfigsFolder = new File(folder, "spellconfigs");
 			if (spellConfigsFolder.exists()) loadSpellConfigs(spellConfigsFolder);
 		} catch (Exception ex) {
-			MagicSpells.handleException(ex);
+			SpellEngine.handleException(ex);
 		}
 	}
 
@@ -132,8 +132,8 @@ public class MagicConfig {
 				mainConfig.set("spells." + key, spellConfig.get(key));
 			}
 		} catch (Exception e) {
-			MagicSpells.error("Error loading config file " + spellConfigFile.getName());
-			MagicSpells.handleException(e);
+			SpellEngine.error("Error loading config file " + spellConfigFile.getName());
+			SpellEngine.handleException(e);
 		}
 	}
 
@@ -168,7 +168,7 @@ public class MagicConfig {
 					mainConfig.set("spells." + name + '.' + key, conf.get(key));
 				}
 			} catch (Exception e) {
-				MagicSpells.error("Error reading spell config file: " + file.getName());
+				SpellEngine.error("Error reading spell config file: " + file.getName());
 				e.printStackTrace();
 			}
 		}

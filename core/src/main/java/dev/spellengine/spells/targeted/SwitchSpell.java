@@ -5,7 +5,7 @@ import org.bukkit.entity.LivingEntity;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spells.TargetedEntitySpell;
@@ -41,7 +41,7 @@ public class SwitchSpell extends TargetedSpell implements TargetedEntitySpell {
 		int switchBack = this.switchBack.get(data);
 		if (switchBack <= 0) return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
 
-		MagicSpells.scheduleDelayedTask(() -> {
+		SpellEngine.scheduleDelayedTask(() -> {
 			if (!data.caster().isValid() || !data.target().isValid()) return;
 			Location targetLoc1 = data.target().getLocation();
 			Location casterLoc1 = data.caster().getLocation();

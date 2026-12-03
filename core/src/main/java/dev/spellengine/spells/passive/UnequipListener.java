@@ -15,7 +15,7 @@ import io.papermc.paper.event.entity.EntityEquipmentChangedEvent;
 import io.papermc.paper.event.entity.EntityEquipmentChangedEvent.EquipmentChange;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.OverridePriority;
 import dev.spellengine.util.magicitems.MagicItems;
 import dev.spellengine.util.magicitems.MagicItemData;
@@ -36,7 +36,7 @@ public class UnequipListener extends PassiveListener {
 
 			MagicItemData itemData = MagicItems.getMagicItemDataFromString(s);
 			if (itemData == null) {
-				MagicSpells.error("Invalid magic item '" + s + "' in unequip trigger on passive spell '" + passiveSpell.getInternalName() + "'");
+				SpellEngine.error("Invalid magic item '" + s + "' in unequip trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 				continue;
 			}
 

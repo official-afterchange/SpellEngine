@@ -6,7 +6,7 @@ import org.bukkit.conversations.Conversable;
 import org.bukkit.conversations.ConversationContext;
 import org.bukkit.configuration.ConfigurationSection;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 
 public class MagicPromptResponder {
 
@@ -23,7 +23,7 @@ public class MagicPromptResponder {
 		if (who instanceof Player player) playerName = player.getName();
 
 		// Try to save response to a variable.
-		MagicSpells.getVariableManager().set(variableName, playerName, paramString);
+		SpellEngine.getVariableManager().set(variableName, playerName, paramString);
 
 		return Prompt.END_OF_CONVERSATION;
 	}

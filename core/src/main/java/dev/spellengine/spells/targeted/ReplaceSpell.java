@@ -15,15 +15,15 @@ import org.bukkit.block.data.BlockData;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.compat.EventUtil;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spelleffects.EffectPosition;
 import dev.spellengine.spells.TargetedLocationSpell;
 import dev.spellengine.events.SpellTargetLocationEvent;
-import dev.spellengine.events.MagicSpellsBlockBreakEvent;
-import dev.spellengine.events.MagicSpellsBlockPlaceEvent;
+import dev.spellengine.events.SpellEngineBlockBreakEvent;
+import dev.spellengine.events.SpellEngineBlockPlaceEvent;
 
 public class ReplaceSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -83,7 +83,7 @@ public class ReplaceSpell extends TargetedSpell implements TargetedLocationSpell
 					BlockData data = Bukkit.createBlockData(block.trim().toLowerCase());
 					replace.add(data);
 				} catch (IllegalArgumentException e) {
-					MagicSpells.error("ReplaceSpell '" + internalName + "' has an invalid 'replace-blocks' item: " + block);
+					SpellEngine.error("ReplaceSpell '" + internalName + "' has an invalid 'replace-blocks' item: " + block);
 				}
 			}
 		}
@@ -96,7 +96,7 @@ public class ReplaceSpell extends TargetedSpell implements TargetedLocationSpell
 					BlockData data = Bukkit.createBlockData(s.trim().toLowerCase());
 					replaceWith.add(data);
 				} catch (IllegalArgumentException e) {
-					MagicSpells.error("ReplaceSpell '" + internalName + "' has an invalid 'replace-with' item: " + s);
+					SpellEngine.error("ReplaceSpell '" + internalName + "' has an invalid 'replace-with' item: " + s);
 				}
 			}
 		}
@@ -108,7 +108,7 @@ public class ReplaceSpell extends TargetedSpell implements TargetedLocationSpell
 					BlockData data = Bukkit.createBlockData(s.trim().toLowerCase());
 					replaceBlacklist.add(data);
 				} catch (IllegalArgumentException e) {
-					MagicSpells.error("ReplaceSpell '" + internalName + "' has an invalid 'replace-blacklist' item: " + s);
+					SpellEngine.error("ReplaceSpell '" + internalName + "' has an invalid 'replace-blacklist' item: " + s);
 				}
 			}
 		}
@@ -116,14 +116,14 @@ public class ReplaceSpell extends TargetedSpell implements TargetedLocationSpell
 		if (replace.size() != replaceWith.size() && (!replaceRandom.isConstant() || !replaceRandom.get())) {
 			replaceRandom = data -> true;
 			if (replaceRandom.isConstant())
-				MagicSpells.error("ReplaceSpell '" + internalName + "' had 'replace-random' as false, but replace-blocks and replace-with have different sizes!");
+				SpellEngine.error("ReplaceSpell '" + internalName + "' had 'replace-random' as false, but replace-blocks and replace-with have different sizes!");
 			else
-				MagicSpells.error("ReplaceSpell '" + internalName + "' has a 'replace-random' that can be false, but replace-blocks and replace-with have different sizes!");
+				SpellEngine.error("ReplaceSpell '" + internalName + "' has a 'replace-random' that can be false, but replace-blocks and replace-with have different sizes!");
 		}
 		this.replaceRandom = replaceRandom;
 
-		if (replace.isEmpty()) MagicSpells.error("ReplaceSpell '" + internalName + "' has empty 'replace-blocks' list!");
-		if (replaceWith.isEmpty()) MagicSpells.error("ReplaceSpell '" + internalName + "' has empty 'replace-with' list!");
+		if (replace.isEmpty()) SpellEngine.error("ReplaceSpell '" + internalName + "' has empty 'replace-blocks' list!");
+		if (replaceWith.isEmpty()) SpellEngine.error("ReplaceSpell '" + internalName + "' has empty 'replace-with' list!");
 	}
 
 	@Override
@@ -195,7 +195,7 @@ public class ReplaceSpell extends TargetedSpell implements TargetedLocationSpell
 						if (checkPlugins && data.caster() instanceof Player player) {
 							Block against = target.clone().add(target.getDirection()).getBlock();
 							if (block.equals(against)) against = block.getRelative(BlockFace.DOWN);
-							MagicSpellsBlockPlaceEvent event = new MagicSpellsBlockPlaceEvent(block, previousState, against, player.getInventory().getItemInMainHand(), player, true);
+							SpellEngineBlockPlaceEvent event = new SpellEngineBlockPlaceEvent(block, previousState, against, player.getInventory().getItemInMainHand(), player, true);
 							EventUtil.call(event);
 							if (event.isCancelled()) {
 								previousState.update(true);
@@ -212,11 +212,11 @@ public class ReplaceSpell extends TargetedSpell implements TargetedLocationSpell
 							blocks.put(block, blockData);
 
 							Block finalBlock = block;
-							MagicSpells.scheduleDelayedTask(() -> {
+							SpellEngine.scheduleDelayedTask(() -> {
 								BlockData previous = blocks.remove(finalBlock);
 								if (previous == null) return;
 								if (checkPlugins && data.caster() instanceof Player player) {
-									MagicSpellsBlockBreakEvent event = new MagicSpellsBlockBreakEvent(finalBlock, player);
+									SpellEngineBlockBreakEvent event = new SpellEngineBlockBreakEvent(finalBlock, player);
 									EventUtil.call(event);
 									if (event.isCancelled()) return;
 								}

@@ -4,7 +4,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.CastResult;
 import dev.spellengine.util.MagicConfig;
@@ -34,7 +34,7 @@ public class CommandStorageSpell extends InstantSpell {
 	public CastResult cast(SpellData data) {
 		if (!(data.caster() instanceof Player caster)) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
-		VariableManager manager = MagicSpells.getVariableManager();
+		VariableManager manager = SpellEngine.getVariableManager();
 
 		String tag = this.tag.get(data);
 		NamespacedKey containerId = this.containerId.get(data);
@@ -44,10 +44,10 @@ public class CommandStorageSpell extends InstantSpell {
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
 		if (variable instanceof GlobalStringVariable || variable instanceof PlayerStringVariable) {
-			String value = MagicSpells.getVolatileCodeHandler().getCommandStorageString(containerId, tag);
+			String value = SpellEngine.getVolatileCodeHandler().getCommandStorageString(containerId, tag);
 			if (value != null) manager.set(variable, caster, value);
 		} else {
-			Double value = MagicSpells.getVolatileCodeHandler().getCommandStorageDouble(containerId, tag);
+			Double value = SpellEngine.getVolatileCodeHandler().getCommandStorageDouble(containerId, tag);
 			if (value != null) manager.set(variable, caster, value);
 		}
 

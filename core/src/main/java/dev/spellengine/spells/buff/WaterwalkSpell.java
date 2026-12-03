@@ -14,7 +14,7 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.entity.LivingEntity;
 
 import dev.spellengine.util.*;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.BuffSpell;
 import dev.spellengine.util.config.ConfigData;
 
@@ -99,7 +99,7 @@ public class WaterwalkSpell extends BuffSpell {
 		private int count = 0;
 
 		private Ticker() {
-			taskId = MagicSpells.scheduleRepeatingTask(this, 5, 5);
+			taskId = SpellEngine.scheduleRepeatingTask(this, 5, 5);
 		}
 
 		private boolean isWater(Location location) {
@@ -156,7 +156,7 @@ public class WaterwalkSpell extends BuffSpell {
 		}
 
 		public void stop() {
-			MagicSpells.cancelTask(taskId);
+			SpellEngine.cancelTask(taskId);
 		}
 
 	}

@@ -10,7 +10,7 @@ import org.bukkit.event.entity.EntityMountEvent;
 import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.MobUtil;
 import dev.spellengine.util.OverridePriority;
 import dev.spellengine.spells.passive.util.PassiveListener;
@@ -26,7 +26,7 @@ public class MountListener extends PassiveListener {
 		for (String s : var.replace(" ", "").split(",")) {
 			EntityType type = MobUtil.getEntityType(s);
 			if (type == null) {
-				MagicSpells.error("Invalid entity type '" + s + "' in mount trigger on passive spell '" + passiveSpell.getInternalName() + "'");
+				SpellEngine.error("Invalid entity type '" + s + "' in mount trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 				continue;
 			}
 

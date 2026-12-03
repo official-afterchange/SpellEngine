@@ -12,7 +12,7 @@ import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spells.TargetedEntitySpell;
@@ -74,7 +74,7 @@ public class CombustSpell extends TargetedSpell implements TargetedEntitySpell {
 
 		playSpellEffects(data);
 
-		MagicSpells.scheduleDelayedTask(() -> combusting.remove(data.target().getUniqueId()), duration + 2);
+		SpellEngine.scheduleDelayedTask(() -> combusting.remove(data.target().getUniqueId()), duration + 2);
 
 		return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
 	}
@@ -99,7 +99,7 @@ public class CombustSpell extends TargetedSpell implements TargetedEntitySpell {
 		spellEvent.callEvent();
 		event.setDamage(spellEvent.getFinalDamage());
 
-		if (data.preventImmunity) MagicSpells.scheduleDelayedTask(() -> target.setNoDamageTicks(0), 0);
+		if (data.preventImmunity) SpellEngine.scheduleDelayedTask(() -> target.setNoDamageTicks(0), 0);
 	}
 
 	private record CombustData(SpellData spellData, double fireTickDamage, boolean constantFireTickDamage, boolean preventImmunity) {

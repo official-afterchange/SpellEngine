@@ -20,7 +20,7 @@ import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spells.TargetedLocationSpell;
@@ -56,7 +56,7 @@ public class LightningSpell extends TargetedSpell implements TargetedLocationSpe
 
 		if (lightningListener == null) {
 			lightningListener = new LightningListener();
-			MagicSpells.registerEvents(lightningListener);
+			SpellEngine.registerEvents(lightningListener);
 		}
 	}
 

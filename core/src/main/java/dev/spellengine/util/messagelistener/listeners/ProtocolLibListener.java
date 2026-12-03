@@ -15,7 +15,7 @@ import com.comphenix.protocol.wrappers.WrappedChatComponent;
 import com.comphenix.protocol.wrappers.AdventureComponentConverter;
 
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.messagelistener.MessageListener;
 
 public class ProtocolLibListener implements MessageListener {
@@ -41,7 +41,7 @@ public class ProtocolLibListener implements MessageListener {
 
 		String variable = recordedData.listenerData.storeChatOutput();
 		String message = recordedData.recorded.toString();
-		MagicSpells.getVariableManager().set(variable, player, message);
+		SpellEngine.getVariableManager().set(variable, player, message);
 	}
 
 	@Override
@@ -54,7 +54,7 @@ public class ProtocolLibListener implements MessageListener {
 	private class PacketListener extends PacketAdapter {
 
 		PacketListener() {
-			super(MagicSpells.getInstance(), Server.SYSTEM_CHAT, Server.DISGUISED_CHAT);
+			super(SpellEngine.getInstance(), Server.SYSTEM_CHAT, Server.DISGUISED_CHAT);
 		}
 
 		@Override

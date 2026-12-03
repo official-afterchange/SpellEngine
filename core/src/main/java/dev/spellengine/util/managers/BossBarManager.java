@@ -12,7 +12,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.NamespacedKey;
 
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 
 public class BossBarManager {
 
@@ -32,7 +32,7 @@ public class BossBarManager {
 	}
 
 	private NamespacedKey createNamespaceKey(String namespaceKey) {
-		return new NamespacedKey(MagicSpells.plugin, namespaceKey);
+		return new NamespacedKey(SpellEngine.plugin, namespaceKey);
 	}
 
 	public Bar getBar(Player player, String namespaceKey) {

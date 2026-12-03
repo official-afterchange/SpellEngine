@@ -25,7 +25,7 @@ import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spelleffects.EffectPosition;
 import dev.spellengine.spells.TargetedLocationSpell;
 import dev.spellengine.events.SpellTargetLocationEvent;
-import dev.spellengine.events.MagicSpellsBlockPlaceEvent;
+import dev.spellengine.events.SpellEngineBlockPlaceEvent;
 
 public class WallSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -169,7 +169,7 @@ public class WallSpell extends TargetedSpell implements TargetedLocationSpell {
 			BlockState eventBlockState = target.getState();
 			target.setType(materials.get(0), false);
 
-			MagicSpellsBlockPlaceEvent event = new MagicSpellsBlockPlaceEvent(target, eventBlockState, target, caster.getInventory().getItemInMainHand(), caster, true);
+			SpellEngineBlockPlaceEvent event = new SpellEngineBlockPlaceEvent(target, eventBlockState, target, caster.getInventory().getItemInMainHand(), caster, true);
 			if (!event.callEvent()) return noTarget(data);
 
 			BlockUtils.setTypeAndData(target, Material.AIR, Material.AIR.createBlockData(), false);

@@ -7,7 +7,7 @@ import org.bukkit.entity.LivingEntity;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.spells.TargetedEntitySpell;
 import dev.spellengine.spells.targeted.cleanse.util.Cleanser;
@@ -26,18 +26,18 @@ public class CleanseSpell extends TargetedSpell implements TargetedEntitySpell {
 
 		List<String> list = getConfigStringList("remove", Arrays.asList("fire", "hunger", "poison", "wither"));
 		if (list == null) {
-			MagicSpells.error("CleanseSpell '" + internalName + "' has no cleansers defined in 'remove'.");
+			SpellEngine.error("CleanseSpell '" + internalName + "' has no cleansers defined in 'remove'.");
 			return;
 		}
 
-		cleansers = MagicSpells.getCleanserManager().createCleansers();
+		cleansers = SpellEngine.getCleanserManager().createCleansers();
 		outer:
 		for (String string : list) {
 			for (Cleanser cleanser : cleansers)
 				if (cleanser.add(string))
 					continue outer;
 
-			MagicSpells.error("CleanseSpell '" + internalName + "' has an invalid cleanser '" + string + "' defined in 'remove'.");
+			SpellEngine.error("CleanseSpell '" + internalName + "' has an invalid cleanser '" + string + "' defined in 'remove'.");
 		}
 	}
 

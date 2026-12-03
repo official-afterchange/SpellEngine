@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.Recipe;
@@ -26,13 +26,13 @@ public class ShapedRecipeFactory extends CraftingRecipeFactory {
 
 		ConfigurationSection ingredients = config.getConfigurationSection("ingredients");
 		if (ingredients == null) {
-			MagicSpells.error("No ingredients defined for custom shaped recipe '%s'.".formatted(config.getName()));
+			SpellEngine.error("No ingredients defined for custom shaped recipe '%s'.".formatted(config.getName()));
 			return null;
 		}
 
 		for (String ingStr : ingredients.getKeys(false)) {
 			if (ingStr.length() != 1) {
-				MagicSpells.error("Invalid ingredient key '%s' on custom shaped recipe '%s' - keys should a single character.".formatted(key, config.getName()));
+				SpellEngine.error("Invalid ingredient key '%s' on custom shaped recipe '%s' - keys should a single character.".formatted(key, config.getName()));
 				return null;
 			}
 			char ingredient = ingStr.charAt(0);

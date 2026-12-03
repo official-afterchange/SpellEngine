@@ -10,7 +10,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.entity.LivingEntity;
 
 import dev.spellengine.Spell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.spells.BuffSpell;
 import dev.spellengine.util.MagicConfig;
@@ -47,8 +47,8 @@ public class ImpactRecordSpell extends BuffSpell {
 	public void initializeVariables() {
 		super.initializeVariables();
 		
-		if (variableName == null || MagicSpells.getVariableManager().getVariable(variableName) == null) {
-			MagicSpells.error("ImpactRecordSpell '" + internalName + "' has an invalid variable-name defined!");
+		if (variableName == null || SpellEngine.getVariableManager().getVariable(variableName) == null) {
+			SpellEngine.error("ImpactRecordSpell '" + internalName + "' has an invalid variable-name defined!");
 			variableName = null;
 		}
 	}
@@ -86,7 +86,7 @@ public class ImpactRecordSpell extends BuffSpell {
 		if (!recordFilter.check(spell)) return;
 		
 		addUseAndChargeCost(playerTarget);
-		MagicSpells.getVariableManager().set(variableName, playerTarget, spell.getInternalName());
+		SpellEngine.getVariableManager().set(variableName, playerTarget, spell.getInternalName());
 	}
 
 	public Set<UUID> getEntities() {

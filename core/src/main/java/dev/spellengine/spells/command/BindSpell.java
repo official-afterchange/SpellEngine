@@ -21,7 +21,7 @@ import dev.spellengine.PostCastAction;
 import dev.spellengine.Spell;
 import dev.spellengine.util.*;
 import dev.spellengine.Spellbook;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.CommandSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spelleffects.EffectPosition;
@@ -57,9 +57,9 @@ public class BindSpell extends CommandSpell implements BlockingSuggestionProvide
 		if (allowedSpellNames != null && !allowedSpellNames.isEmpty()) {
 			allowedSpells = new HashSet<>();
 			for (String name: allowedSpellNames) {
-				Spell s = MagicSpells.getSpellByInternalName(name);
+				Spell s = SpellEngine.getSpellByInternalName(name);
 				if (s != null) allowedSpells.add(s);
-				else MagicSpells.plugin.getLogger().warning("Invalid spell listed: " + name);
+				else SpellEngine.plugin.getLogger().warning("Invalid spell listed: " + name);
 			}
 		}
 
@@ -85,8 +85,8 @@ public class BindSpell extends CommandSpell implements BlockingSuggestionProvide
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 
-		Spell spell = MagicSpells.getSpellByName(Util.arrayJoin(data.args(), ' '));
-		Spellbook spellbook = MagicSpells.getSpellbook(caster);
+		Spell spell = SpellEngine.getSpellByName(Util.arrayJoin(data.args(), ' '));
+		Spellbook spellbook = SpellEngine.getSpellbook(caster);
 
 		if (spell == null) {
 			sendMessage(strNoSpell, caster, data);
@@ -114,7 +114,7 @@ public class BindSpell extends CommandSpell implements BlockingSuggestionProvide
 		}
 
 		CastItem castItem = new CastItem(caster.getEquipment().getItemInMainHand());
-		MagicSpells.debug(3, "Trying to bind spell '" + spell.getInternalName() + "' to cast item " + castItem + "...");
+		SpellEngine.debug(3, "Trying to bind spell '" + spell.getInternalName() + "' to cast item " + castItem + "...");
 
 		if (castItem.getType().isAir() && !allowBindToFist.get(data)) {
 			sendMessage(strCantBindItem, caster, data);
@@ -134,10 +134,10 @@ public class BindSpell extends CommandSpell implements BlockingSuggestionProvide
 			return new CastResult(PostCastAction.NO_MESSAGES, data);
 		}
 
-		MagicSpells.debug(3, "    Performing bind...");
+		SpellEngine.debug(3, "    Performing bind...");
 		spellbook.addCastItem(spell, castItem);
 		spellbook.save();
-		MagicSpells.debug(3, "    Bind successful.");
+		SpellEngine.debug(3, "    Bind successful.");
 
 		sendMessage(strCastSelf, caster, data, "%s", Util.getStrictString(spell.getName()));
 		playSpellEffects(EffectPosition.CASTER, caster, data);

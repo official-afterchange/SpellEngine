@@ -14,7 +14,7 @@ import org.bukkit.event.player.PlayerInputEvent;
 import org.bukkit.configuration.ConfigurationSection;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.InputPredicate;
 import dev.spellengine.util.OverridePriority;
 import dev.spellengine.spells.passive.util.PassiveListener;
@@ -30,7 +30,7 @@ public class InputListener extends PassiveListener {
 
 	@Override
 	public void initialize(@NotNull String var) {
-		MagicSpells.error("PassiveSpell '" + passiveSpell.getInternalName() + "' attempted to create a 'input' trigger using the string format, which it does not support.");
+		SpellEngine.error("PassiveSpell '" + passiveSpell.getInternalName() + "' attempted to create a 'input' trigger using the string format, which it does not support.");
 	}
 
 	@Override
@@ -41,7 +41,7 @@ public class InputListener extends PassiveListener {
 			try {
 				type = InputType.valueOf(typeString.toUpperCase());
 			} catch (IllegalArgumentException e) {
-				MagicSpells.error("Invalid input type '" + typeString + "' specified in 'on-press' in 'input' trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
+				SpellEngine.error("Invalid input type '" + typeString + "' specified in 'on-press' in 'input' trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
 				return false;
 			}
 
@@ -54,7 +54,7 @@ public class InputListener extends PassiveListener {
 			try {
 				type = InputType.valueOf(typeString.toUpperCase());
 			} catch (IllegalArgumentException e) {
-				MagicSpells.error("Invalid input type '" + typeString + "' specified in 'on-release' in 'input' trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
+				SpellEngine.error("Invalid input type '" + typeString + "' specified in 'on-release' in 'input' trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
 				return false;
 			}
 
@@ -66,7 +66,7 @@ public class InputListener extends PassiveListener {
 			oldInputPredicate = InputPredicate.fromString(oldInputString);
 
 			if (oldInputPredicate == null) {
-				MagicSpells.error("Invalid value '" + oldInputString + "' specified for 'old-input' in 'input' trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
+				SpellEngine.error("Invalid value '" + oldInputString + "' specified for 'old-input' in 'input' trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
 				return false;
 			}
 		}
@@ -76,7 +76,7 @@ public class InputListener extends PassiveListener {
 			newInputPredicate = InputPredicate.fromString(newInputString);
 
 			if (newInputPredicate == null) {
-				MagicSpells.error("Invalid value '" + newInputString + "' specified for 'new-input' in 'input' trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
+				SpellEngine.error("Invalid value '" + newInputString + "' specified for 'new-input' in 'input' trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
 				return false;
 			}
 		}

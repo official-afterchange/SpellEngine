@@ -10,7 +10,7 @@ import org.bukkit.entity.LivingEntity;
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.events.SpellTargetEvent;
@@ -80,7 +80,7 @@ public class ChainSpell extends TargetedSpell implements TargetedEntitySpell, Ta
 
 		int bounces = this.bounces.get(data);
 		int interval = this.interval.get(data);
-		double bounceRange = Math.min(this.bounceRange.get(data), MagicSpells.getGlobalRadius());
+		double bounceRange = Math.min(this.bounceRange.get(data), SpellEngine.getGlobalRadius());
 
 		// Get targets
 		LivingEntity current = data.target();
@@ -145,7 +145,7 @@ public class ChainSpell extends TargetedSpell implements TargetedEntitySpell, Ta
 			this.targetPowers = targetPowers;
 			this.targets = targets;
 
-			taskId = MagicSpells.scheduleRepeatingTask(this, 0, interval);
+			taskId = SpellEngine.scheduleRepeatingTask(this, 0, interval);
 		}
 
 		@Override
@@ -161,7 +161,7 @@ public class ChainSpell extends TargetedSpell implements TargetedEntitySpell, Ta
 			playSpellEffects(EffectPosition.TARGET, target, subData);
 
 			current++;
-			if (current >= targets.size()) MagicSpells.cancelTask(taskId);
+			if (current >= targets.size()) SpellEngine.cancelTask(taskId);
 		}
 
 	}

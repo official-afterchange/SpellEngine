@@ -12,7 +12,7 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.event.player.PlayerAnimationEvent;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.OverridePriority;
 import dev.spellengine.util.magicitems.MagicItems;
 import dev.spellengine.util.magicitems.MagicItemData;
@@ -33,7 +33,7 @@ public class PlayerAnimationListener extends PassiveListener {
 
 			MagicItemData itemData = MagicItems.getMagicItemDataFromString(s);
 			if (itemData == null) {
-				MagicSpells.error("Invalid magic item '" + s + "' in playeranimate trigger on passive spell '" + passiveSpell.getInternalName() + "'");
+				SpellEngine.error("Invalid magic item '" + s + "' in playeranimate trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 				continue;
 			}
 

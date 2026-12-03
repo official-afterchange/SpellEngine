@@ -23,7 +23,7 @@ import org.bukkit.event.player.PlayerGameModeChangeEvent;
 import dev.spellengine.Spell;
 import dev.spellengine.Subspell;
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.spells.BuffSpell;
 import dev.spellengine.util.OverridePriority;
@@ -86,7 +86,7 @@ public class BuffListener extends PassiveListener {
 	@EventHandler
 	public void onGameModeChange(PlayerGameModeChangeEvent event) {
 		if (invalidGameModes.contains(event.getNewGameMode())) off(event.getPlayer());
-		else MagicSpells.scheduleDelayedTask(() -> on(event.getPlayer()), 1);
+		else SpellEngine.scheduleDelayedTask(() -> on(event.getPlayer()), 1);
 	}
 
 	@OverridePriority
@@ -110,14 +110,14 @@ public class BuffListener extends PassiveListener {
 	@OverridePriority
 	@EventHandler
 	public void onPlayerRespawn(final PlayerRespawnEvent event) {
-		MagicSpells.scheduleDelayedTask(() -> on(event.getPlayer()), 1);
+		SpellEngine.scheduleDelayedTask(() -> on(event.getPlayer()), 1);
 	}
 
 	@OverridePriority
 	@EventHandler
 	public void onSpellLearn(final SpellLearnEvent event) {
 		if (!passiveSpell.equals(event.getSpell())) return;
-		MagicSpells.scheduleDelayedTask(() -> on(event.getLearner()), 1);
+		SpellEngine.scheduleDelayedTask(() -> on(event.getLearner()), 1);
 	}
 
 	@OverridePriority

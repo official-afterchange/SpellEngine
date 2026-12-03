@@ -7,7 +7,7 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.configuration.ConfigurationSection;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spelleffects.SpellEffect;
@@ -16,7 +16,7 @@ import dev.spellengine.util.config.ConfigDataUtil;
 @Name("fireworks")
 public class FireworksEffect extends SpellEffect {
 
-	public static final NamespacedKey MS_FIREWORK = new NamespacedKey(MagicSpells.getInstance(), "fireworks_effect");
+	public static final NamespacedKey MS_FIREWORK = new NamespacedKey(SpellEngine.getInstance(), "fireworks_effect");
 
 	private ConfigData<Integer> type;
 	private ConfigData<Integer> flightDuration;

@@ -17,7 +17,7 @@ import io.papermc.paper.entity.LookAnchor;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.InstantSpell;
 import dev.spellengine.util.compat.EventUtil;
 import dev.spellengine.util.config.ConfigData;
@@ -69,7 +69,7 @@ public class DowseSpell extends InstantSpell {
 		getDistance = strCastSelf != null && strCastSelf.contains("%d");
 
 		if (material == null && entityType == null)
-			MagicSpells.error("DowseSpell '" + internalName + "' has no dowse target (block or entity) defined!");
+			SpellEngine.error("DowseSpell '" + internalName + "' has no dowse target (block or entity) defined!");
 	}
 
 	@Override
@@ -78,7 +78,7 @@ public class DowseSpell extends InstantSpell {
 
 		double radius = this.radius.get(data);
 		if (powerAffectsRadius.get(data)) radius *= data.power();
-		radius = Math.min(radius, MagicSpells.getGlobalRadius());
+		radius = Math.min(radius, SpellEngine.getGlobalRadius());
 
 		int distance = -1;
 		if (material != null) {

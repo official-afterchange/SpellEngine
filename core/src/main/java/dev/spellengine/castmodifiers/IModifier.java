@@ -9,7 +9,7 @@ import dev.spellengine.events.SpellCastEvent;
 import dev.spellengine.events.ManaChangeEvent;
 import dev.spellengine.events.SpellTargetEvent;
 import dev.spellengine.events.SpellTargetLocationEvent;
-import dev.spellengine.events.MagicSpellsGenericPlayerEvent;
+import dev.spellengine.events.SpellEngineGenericPlayerEvent;
 
 public interface IModifier {
 
@@ -17,7 +17,7 @@ public interface IModifier {
 	boolean apply(ManaChangeEvent event);
 	boolean apply(SpellTargetEvent event);
 	boolean apply(SpellTargetLocationEvent event);
-	boolean apply(MagicSpellsGenericPlayerEvent event);
+	boolean apply(SpellEngineGenericPlayerEvent event);
 
 	ModifierResult apply(LivingEntity caster, SpellData data);
 	ModifierResult apply(LivingEntity caster, LivingEntity target, SpellData data);

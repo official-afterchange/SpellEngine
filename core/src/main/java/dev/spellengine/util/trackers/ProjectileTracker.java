@@ -17,7 +17,7 @@ import de.slikey.effectlib.effect.ModifiedEffect;
 
 import dev.spellengine.util.*;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.projectile.*;
 import dev.spellengine.events.SpellTargetEvent;
 import dev.spellengine.events.TrackerMoveEvent;
@@ -107,9 +107,9 @@ public class ProjectileTracker implements Runnable, Tracker {
 
 	@Override
 	public void initialize() {
-		zoneManager = MagicSpells.getNoMagicZoneManager();
+		zoneManager = SpellEngine.getNoMagicZoneManager();
 		startTime = System.currentTimeMillis();
-		taskId = MagicSpells.scheduleRepeatingTask(this, 0, tickInterval);
+		taskId = SpellEngine.scheduleRepeatingTask(this, 0, tickInterval);
 
 		startLocation.add(0, relativeOffset.getY(), 0);
 		Util.applyRelativeOffset(startLocation, relativeOffset.setY(0));
@@ -324,7 +324,7 @@ public class ProjectileTracker implements Runnable, Tracker {
 			spell.playEffects(EffectPosition.DELAYED, currentLocation, data);
 			if (removeTracker) ProjectileSpell.getProjectileTrackers().remove(this);
 		}
-		MagicSpells.cancelTask(taskId);
+		SpellEngine.cancelTask(taskId);
 		if (effectSet != null) {
 			for (EffectlibSpellEffect spellEffect : effectSet) {
 				spellEffect.getEffect().cancel();

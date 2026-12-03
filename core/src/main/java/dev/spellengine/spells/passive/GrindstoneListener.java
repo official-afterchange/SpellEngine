@@ -15,7 +15,7 @@ import org.bukkit.inventory.GrindstoneInventory;
 import com.destroystokyo.paper.event.inventory.PrepareResultEvent;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.OverridePriority;
 import dev.spellengine.util.magicitems.MagicItems;
 import dev.spellengine.util.magicitems.MagicItemData;
@@ -42,7 +42,7 @@ public class GrindstoneListener extends PassiveListener {
 				for (String item : items) {
 					MagicItemData itemData = MagicItems.getMagicItemDataFromString(item);
 					if (itemData == null) {
-						MagicSpells.error("Invalid magic item '" + item + "' in grindstone trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
+						SpellEngine.error("Invalid magic item '" + item + "' in grindstone trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
 						continue;
 					}
 
@@ -59,7 +59,7 @@ public class GrindstoneListener extends PassiveListener {
 				for (String item : items) {
 					MagicItemData itemData = MagicItems.getMagicItemDataFromString(item);
 					if (itemData == null) {
-						MagicSpells.error("Invalid magic item '" + item + "' in grindstone trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
+						SpellEngine.error("Invalid magic item '" + item + "' in grindstone trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
 						continue;
 					}
 
@@ -76,7 +76,7 @@ public class GrindstoneListener extends PassiveListener {
 				for (String item : items) {
 					MagicItemData itemData = MagicItems.getMagicItemDataFromString(item);
 					if (itemData == null) {
-						MagicSpells.error("Invalid magic item '" + item + "' in grindstone trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
+						SpellEngine.error("Invalid magic item '" + item + "' in grindstone trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
 						continue;
 					}
 

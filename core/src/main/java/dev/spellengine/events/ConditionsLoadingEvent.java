@@ -5,7 +5,7 @@ import org.bukkit.event.HandlerList;
 
 import org.jetbrains.annotations.NotNull;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.managers.ConditionManager;
 
 /**
@@ -15,11 +15,11 @@ public class ConditionsLoadingEvent extends Event {
 
 	private static final HandlerList handlers = new HandlerList();
 
-	private final MagicSpells plugin;
+	private final SpellEngine plugin;
 
 	private final ConditionManager conditionManager;
 
-	public ConditionsLoadingEvent(MagicSpells plugin, ConditionManager conditionManager) {
+	public ConditionsLoadingEvent(SpellEngine plugin, ConditionManager conditionManager) {
 		this.plugin = plugin;
 		this.conditionManager = conditionManager;
 	}
@@ -28,7 +28,7 @@ public class ConditionsLoadingEvent extends Event {
 	 * Gets the instance of the SpellEngine plugin
 	 * @return plugin instance
 	 */
-	public MagicSpells getPlugin() {
+	public SpellEngine getPlugin() {
 		return plugin;
 	}
 

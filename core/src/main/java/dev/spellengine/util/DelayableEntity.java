@@ -16,7 +16,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ArmorStand;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 
 /**
  * A wrapper class, which holds an {@link Entity} which may be immediately available, or delayed.
@@ -94,13 +94,13 @@ public class DelayableEntity<E extends Entity> {
 
 		int taskId = -1;
 		if (delay <= 0) spawnEntity.run();
-		else taskId = MagicSpells.scheduleDelayedTask(spawnEntity, delay);
+		else taskId = SpellEngine.scheduleDelayedTask(spawnEntity, delay);
 
 		int id = taskId;
 		future.whenComplete((_, throwable) -> {
-			if (future.isCancelled() && id != -1) MagicSpells.cancelTask(id);
+			if (future.isCancelled() && id != -1) SpellEngine.cancelTask(id);
 			if (throwable == null) return;
-			MagicSpells.handleException(new Exception("Delayed entity failed to spawn", throwable));
+			SpellEngine.handleException(new Exception("Delayed entity failed to spawn", throwable));
 		});
 	}
 

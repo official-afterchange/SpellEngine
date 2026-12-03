@@ -7,7 +7,7 @@ import dev.spellengine.events.ManaChangeEvent;
 import dev.spellengine.events.SpellTargetEvent;
 import dev.spellengine.util.config.FunctionData;
 import dev.spellengine.events.SpellTargetLocationEvent;
-import dev.spellengine.events.MagicSpellsGenericPlayerEvent;
+import dev.spellengine.events.SpellEngineGenericPlayerEvent;
 
 public class CustomDataFloat extends CustomData {
 
@@ -69,7 +69,7 @@ public class CustomDataFloat extends CustomData {
 		return ((CustomDataFloat) data).get(event.getSpellData());
 	}
 
-	public static float from(CustomData data, MagicSpellsGenericPlayerEvent event) {
+	public static float from(CustomData data, SpellEngineGenericPlayerEvent event) {
 		return ((CustomDataFloat) data).get(new SpellData(event.getPlayer()));
 	}
 

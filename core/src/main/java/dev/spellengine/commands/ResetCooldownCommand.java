@@ -27,7 +27,7 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import dev.spellengine.Perm;
 import dev.spellengine.Spell;
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.commands.parsers.SpellParser;
 import dev.spellengine.commands.exceptions.InvalidCommandArgumentException;
 
@@ -93,7 +93,7 @@ public class ResetCooldownCommand {
 
 		List<Spell> spells = context.optional(SPELL_KEY)
 			.map(Collections::singletonList)
-			.orElse(MagicSpells.getSpellsOrdered());
+			.orElse(SpellEngine.getSpellsOrdered());
 
 		for (Spell spell : spells) {
 			if (entities == null) {

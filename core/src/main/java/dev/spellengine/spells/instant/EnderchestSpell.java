@@ -16,7 +16,7 @@ import org.bukkit.command.CommandSender;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Perm;
 import dev.spellengine.util.*;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.InstantSpell;
 import dev.spellengine.spells.TargetedEntitySpell;
 
@@ -32,7 +32,7 @@ public class EnderchestSpell extends InstantSpell implements TargetedEntitySpell
 	public CastResult cast(SpellData data) {
 		if (!(data.caster() instanceof Player caster)) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
-		if (data.hasArgs() && data.args().length == 1 && MagicSpells.getSpellbook(caster).hasAdvancedPerm(internalName)) {
+		if (data.hasArgs() && data.args().length == 1 && SpellEngine.getSpellbook(caster).hasAdvancedPerm(internalName)) {
 			Player target = Bukkit.getPlayer(data.args()[0]);
 			if (target == null) {
 				sendMessage(caster, "Invalid player target.");

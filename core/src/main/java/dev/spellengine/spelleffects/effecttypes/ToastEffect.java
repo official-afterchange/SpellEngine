@@ -9,7 +9,7 @@ import org.bukkit.configuration.ConfigurationSection;
 
 import dev.spellengine.util.Name;
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spelleffects.SpellEffect;
@@ -40,7 +40,7 @@ public class ToastEffect extends SpellEffect {
 			ItemStack item = magicItem.getItemStack();
 			icon = item.isEmpty() ? null : item;
 		}
-		if (icon == null) MagicSpells.error("Invalid toast effect icon specified: '" + magicItemString + "'");
+		if (icon == null) SpellEngine.error("Invalid toast effect icon specified: '" + magicItemString + "'");
 
 		broadcast = ConfigDataUtil.getBoolean(config, "broadcast", false);
 		useViewerAsTarget = ConfigDataUtil.getBoolean(config, "use-viewer-as-target", false);
@@ -62,7 +62,7 @@ public class ToastEffect extends SpellEffect {
 		if (useViewerAsDefault.get(data)) data = data.recipient(player);
 
 		Component textComponent = Util.getMiniMessage(text, data.recipient(), data);
-		MagicSpells.getVolatileCodeHandler().sendToastEffect(player, icon, frame.get(data), textComponent);
+		SpellEngine.getVolatileCodeHandler().sendToastEffect(player, icon, frame.get(data), textComponent);
 	}
 
 }

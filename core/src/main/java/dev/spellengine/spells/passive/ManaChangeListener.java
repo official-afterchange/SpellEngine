@@ -8,7 +8,7 @@ import org.bukkit.event.EventHandler;
 import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.OverridePriority;
 import dev.spellengine.mana.ManaChangeReason;
 import dev.spellengine.events.ManaChangeEvent;
@@ -26,7 +26,7 @@ public class ManaChangeListener extends PassiveListener {
 			try {
 				reasons.add(ManaChangeReason.valueOf(datum.toUpperCase()));
 			} catch (IllegalArgumentException e) {
-				MagicSpells.error("Invalid mana change reason '" + datum + "' in manachange trigger on passive spell '" + passiveSpell.getName() + "'");
+				SpellEngine.error("Invalid mana change reason '" + datum + "' in manachange trigger on passive spell '" + passiveSpell.getName() + "'");
 			}
 		}
 	}

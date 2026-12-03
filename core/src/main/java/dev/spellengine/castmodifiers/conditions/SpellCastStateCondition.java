@@ -6,7 +6,7 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.ModifierResult;
 import dev.spellengine.SpellCastState;
@@ -16,7 +16,7 @@ import dev.spellengine.castmodifiers.Condition;
 import dev.spellengine.castmodifiers.IModifier;
 import dev.spellengine.events.SpellTargetEvent;
 import dev.spellengine.events.SpellTargetLocationEvent;
-import dev.spellengine.events.MagicSpellsGenericPlayerEvent;
+import dev.spellengine.events.SpellEngineGenericPlayerEvent;
 
 /**
  * Valid condition variable arguments are any of the following: {@link SpellCastState}
@@ -33,7 +33,7 @@ public class SpellCastStateCondition extends Condition implements IModifier {
 			state = SpellCastState.valueOf(var.trim().toUpperCase());
 			return true;
 		} catch (IllegalArgumentException badValueString) {
-			MagicSpells.error("Invalid SpellCastState of \"" + var.trim() + "\" on this modifier var");
+			SpellEngine.error("Invalid SpellCastState of \"" + var.trim() + "\" on this modifier var");
 			return false;
 		}
 	}
@@ -59,7 +59,7 @@ public class SpellCastStateCondition extends Condition implements IModifier {
 	}
 
 	@Override
-	public boolean apply(MagicSpellsGenericPlayerEvent event) {
+	public boolean apply(SpellEngineGenericPlayerEvent event) {
 		return false;
 	}
 

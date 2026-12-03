@@ -1,5 +1,5 @@
 package dev.spellengine.events;
 
-public interface IMagicSpellsCompatEvent {
+public interface ISpellEngineCompatEvent {
 	// Groups up all events fired by SpellEngine.
 }

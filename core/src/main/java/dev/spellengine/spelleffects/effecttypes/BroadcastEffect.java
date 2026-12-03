@@ -9,7 +9,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import dev.spellengine.util.MessageUtil;
 import dev.spellengine.util.Name;
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spelleffects.SpellEffect;

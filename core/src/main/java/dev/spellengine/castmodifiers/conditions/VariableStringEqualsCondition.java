@@ -9,7 +9,7 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.castmodifiers.Condition;
 
 @Name("variablestringequals")
@@ -31,11 +31,11 @@ public class VariableStringEqualsCondition extends Condition {
 
 		//Variable cannot be null or empty.
 		if (variable.isEmpty()) {
-			MagicSpells.error("No variable stated for comparison within this modifier!");
+			SpellEngine.error("No variable stated for comparison within this modifier!");
 			return false;
 		}
 
-		isVariable = MagicSpells.getVariableManager().getVariables().containsKey(value);
+		isVariable = SpellEngine.getVariableManager().getVariables().containsKey(value);
 		//Translates "null" string to empty.
 		if (!isVariable && value.equals("null")) value = "";
 
@@ -61,8 +61,8 @@ public class VariableStringEqualsCondition extends Condition {
 	private boolean isEqualFor(LivingEntity target) {
 		if (!(target instanceof Player player)) return false;
 		return Objects.equals(
-				MagicSpells.getVariableManager().getStringValue(variable, player),
-				isVariable ? MagicSpells.getVariableManager().getStringValue(value, player) : value
+				SpellEngine.getVariableManager().getStringValue(variable, player),
+				isVariable ? SpellEngine.getVariableManager().getStringValue(value, player) : value
 		);
 	}
 

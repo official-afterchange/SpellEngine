@@ -5,19 +5,20 @@ import org.bukkit.event.HandlerList;
 
 import org.jetbrains.annotations.NotNull;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 
 /**
- * This event is fired whenever SpellEngine finishes loading, either after the server first starts,
+ * This event is fired whenever SpellEngine begins loading, either after the server first starts,
  * after a server reload (/reload), or after an internal reload (/se reload).
+ *
  */
-public class MagicSpellsLoadedEvent extends Event {
+public class SpellEngineLoadingEvent extends Event {
 
 	private static final HandlerList handlers = new HandlerList();
 
-	private final MagicSpells plugin;
+	private final SpellEngine plugin;
 
-	public MagicSpellsLoadedEvent(MagicSpells plugin) {
+	public SpellEngineLoadingEvent(SpellEngine plugin) {
 		this.plugin = plugin;
 	}
 
@@ -25,7 +26,7 @@ public class MagicSpellsLoadedEvent extends Event {
 	 * Gets the instance of the SpellEngine plugin
 	 * @return plugin instance
 	 */
-	public MagicSpells getPlugin() {
+	public SpellEngine getPlugin() {
 		return plugin;
 	}
 

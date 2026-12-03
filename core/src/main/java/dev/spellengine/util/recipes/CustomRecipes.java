@@ -9,7 +9,7 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.recipes.wrapper.*;
 
 public class CustomRecipes {
@@ -21,14 +21,14 @@ public class CustomRecipes {
 		for (String recipeKey : recipesSection.getKeys(false)) {
 			ConfigurationSection config = recipesSection.getConfigurationSection(recipeKey);
 			if (config == null) {
-				MagicSpells.error("Recipe '" + recipeKey + "' is not a configuration section.");
+				SpellEngine.error("Recipe '" + recipeKey + "' is not a configuration section.");
 				continue;
 			}
 
 			String typeName = config.getString("type", "none");
 			RecipeType type = Util.enumValueSafe(RecipeType.class, typeName);
 			if (type == null) {
-				MagicSpells.error("Recipe '%s' has an invalid 'type' defined: %s".formatted(recipeKey, typeName));
+				SpellEngine.error("Recipe '%s' has an invalid 'type' defined: %s".formatted(recipeKey, typeName));
 				continue;
 			}
 
@@ -36,7 +36,7 @@ public class CustomRecipes {
 			try {
 				recipe = type.create(config);
 			} catch (Exception e) {
-				MagicSpells.error("Encountered error while loading recipe '%s'.".formatted(recipeKey));
+				SpellEngine.error("Encountered error while loading recipe '%s'.".formatted(recipeKey));
 				e.printStackTrace();
 			}
 			if (recipe == null) continue;

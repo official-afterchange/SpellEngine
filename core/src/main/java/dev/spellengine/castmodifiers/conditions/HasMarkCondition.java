@@ -7,7 +7,7 @@ import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.Spell;
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.castmodifiers.Condition;
 import dev.spellengine.spells.instant.MarkSpell;
 
@@ -18,7 +18,7 @@ public class HasMarkCondition extends Condition {
 	
 	@Override
 	public boolean initialize(@NotNull String var) {
-		Spell s = MagicSpells.getSpellByInternalName(var);
+		Spell s = SpellEngine.getSpellByInternalName(var);
 		if (s == null) return false;
 		if (!(s instanceof MarkSpell)) return false;
 

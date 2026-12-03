@@ -8,7 +8,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.spelleffects.SpellEffect;
 import dev.spellengine.spelleffects.SpellEffect.SpellEffectActiveChecker;
@@ -59,13 +59,13 @@ public class OrbitEffectlibTracker extends AsyncEffectTracker implements Runnabl
 		float horizRadius = effect.getHorizExpandRadius().get(data);
 		int horizDelay = effect.getHorizExpandDelay().get(data);
 		if (horizDelay > 0 && horizRadius != 0)
-			repeatingHorizTask = Bukkit.getScheduler().runTaskTimerAsynchronously(MagicSpells.getInstance(),
+			repeatingHorizTask = Bukkit.getScheduler().runTaskTimerAsynchronously(SpellEngine.getInstance(),
 				() -> orbRadius += horizRadius, horizDelay, horizDelay);
 
 		float vertRadius = effect.getVertExpandRadius().get(data);
 		int vertDelay = effect.getVertExpandDelay().get(data);
 		if (vertDelay > 0 && vertRadius != 0)
-			repeatingVertTask = Bukkit.getScheduler().runTaskTimerAsynchronously(MagicSpells.getInstance(),
+			repeatingVertTask = Bukkit.getScheduler().runTaskTimerAsynchronously(SpellEngine.getInstance(),
 				() -> orbHeight += vertRadius, vertDelay, vertDelay);
 
 		effectlibEffect = effect.playEffectLib(entity.getLocation(), data);

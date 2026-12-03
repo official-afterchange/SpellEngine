@@ -52,7 +52,7 @@ import io.papermc.paper.world.WeatheringCopperState;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.ai.CustomGoal;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.util.config.FunctionData;
@@ -61,7 +61,7 @@ import dev.spellengine.util.itemreader.AttributeHandler;
 
 public class EntityData {
 
-	public static final NamespacedKey MS_PASSENGER = new NamespacedKey(MagicSpells.getInstance(), "entity_passenger");
+	public static final NamespacedKey MS_PASSENGER = new NamespacedKey(SpellEngine.getInstance(), "entity_passenger");
 
 	private final Multimap<EntityType, Transformer<?>> options = MultimapBuilder.enumKeys(EntityType.class).arrayListValues().build();
 	private final List<DelayedEntityData> delayedEntityData = new ArrayList<>();
@@ -836,7 +836,7 @@ public class EntityData {
 					String value = stringData.get(data);
 					if (value == null) return;
 
-					GoalKey<?> key = MagicSpells.getCustomGoalsManager().getVanillaGoal(value);
+					GoalKey<?> key = SpellEngine.getCustomGoalsManager().getVanillaGoal(value);
 					if (key == null) return;
 
 					// We have to loop through because casting to parameter types is tricky.
@@ -862,7 +862,7 @@ public class EntityData {
 					int priority = priorityData.get(data);
 					String goalName = goalNameData.get(data);
 
-					CustomGoal goal = MagicSpells.getCustomGoalsManager().getGoal(goalName, mob, data);
+					CustomGoal goal = SpellEngine.getCustomGoalsManager().getGoal(goalName, mob, data);
 					if (goal == null) return;
 
 					boolean success = goal.initialize(goalSection);
@@ -982,7 +982,7 @@ public class EntityData {
 			if (interval > 0) {
 				if (iterations > 0) {
 					entity.getScheduler().runAtFixedRate(
-						MagicSpells.getInstance(),
+						SpellEngine.getInstance(),
 						new Consumer<>() {
 
 							private long count = 0;
@@ -1000,7 +1000,7 @@ public class EntityData {
 					);
 				} else {
 					entity.getScheduler().runAtFixedRate(
-						MagicSpells.getInstance(),
+						SpellEngine.getInstance(),
 						task -> entityData.apply(entity, data),
 						() -> {},
 						delay,
@@ -1009,7 +1009,7 @@ public class EntityData {
 				}
 			} else {
 				entity.getScheduler().runDelayed(
-					MagicSpells.getInstance(),
+					SpellEngine.getInstance(),
 					task -> entityData.apply(entity, data),
 					() -> {},
 					delay

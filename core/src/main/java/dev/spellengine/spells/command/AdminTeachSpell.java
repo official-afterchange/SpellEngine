@@ -20,7 +20,7 @@ import dev.spellengine.PostCastAction;
 import dev.spellengine.Spell;
 import dev.spellengine.util.*;
 import dev.spellengine.Spellbook;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.CommandSpell;
 import dev.spellengine.commands.parsers.SpellParser;
 import dev.spellengine.commands.parsers.VarargsParser;
@@ -55,13 +55,13 @@ public class AdminTeachSpell extends CommandSpell {
 		Player targetPlayer = Bukkit.getPlayer(args[0]);
 		if (targetPlayer == null) return false;
 		
-		Spellbook spellbook = MagicSpells.getSpellbook(targetPlayer);
+		Spellbook spellbook = SpellEngine.getSpellbook(targetPlayer);
 		// No target, TODO add messages
 
 		String[] nodes = Arrays.copyOfRange(args, 1, args.length);
 		Set<String> nodeSet = new HashSet<>(Arrays.asList(nodes));
 		
-		new AdminTeachTask(sender, spellbook, nodeSet).runTaskAsynchronously(MagicSpells.plugin);
+		new AdminTeachTask(sender, spellbook, nodeSet).runTaskAsynchronously(SpellEngine.plugin);
 		
 		// Format should be <target> <node> <node> <...>
 		return true;
@@ -86,9 +86,9 @@ public class AdminTeachSpell extends CommandSpell {
 		
 		@Override
 		public void run() {
-			// TODO can the retrieval of MagicSpells::spells be done async or does that need to be done sync?
-			final Collection<Spell> spellCollection = SpellUtil.getSpellsByPermissionNames(MagicSpells.spells(), nodeSet);
-			Bukkit.getScheduler().scheduleSyncDelayedTask(MagicSpells.plugin, () -> {
+			// TODO can the retrieval of SpellEngine::spells be done async or does that need to be done sync?
+			final Collection<Spell> spellCollection = SpellUtil.getSpellsByPermissionNames(SpellEngine.spells(), nodeSet);
+			Bukkit.getScheduler().scheduleSyncDelayedTask(SpellEngine.plugin, () -> {
 				if (spellbook.getSpells() == null) {
 					sender.sendMessage("Target spellbook was destroyed before changes could be applied.");
 					return;

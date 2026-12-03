@@ -15,7 +15,7 @@ import org.incendo.cloud.suggestion.BlockingSuggestionProvider;
 
 import dev.spellengine.Spell;
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.commands.exceptions.GenericCommandException;
 
 public class SpellParser<C> implements ArgumentParser<C, Spell>, BlockingSuggestionProvider.Strings<C> {
@@ -31,9 +31,9 @@ public class SpellParser<C> implements ArgumentParser<C, Spell>, BlockingSuggest
 		ArgumentParseResult<String> result = stringParser.parse(context, input);
 
 		return result.parsedValue()
-			.map(MagicSpells::getSpellByName)
+			.map(SpellEngine::getSpellByName)
 			.map(ArgumentParseResult::success)
-			.orElseGet(() -> ArgumentParseResult.failure(new GenericCommandException(MagicSpells.getUnknownSpellMessage())));
+			.orElseGet(() -> ArgumentParseResult.failure(new GenericCommandException(SpellEngine.getUnknownSpellMessage())));
 	}
 
 	@Override
@@ -42,7 +42,7 @@ public class SpellParser<C> implements ArgumentParser<C, Spell>, BlockingSuggest
 	}
 
 	public static <C> @NotNull List<@NotNull String> suggest() {
-		return MagicSpells.spells().stream()
+		return SpellEngine.spells().stream()
 			.filter(Spell::canCastByCommand)
 			.map(spell -> Util.getPlainString(Util.getMiniMessage(spell.getName())))
 			.map(SpellParser::escapeIfRequired)
@@ -50,7 +50,7 @@ public class SpellParser<C> implements ArgumentParser<C, Spell>, BlockingSuggest
 	}
 
 	public static <C> @NotNull List<@NotNull String> suggest(@NotNull Predicate<Spell> predicate) {
-		return MagicSpells.spells().stream()
+		return SpellEngine.spells().stream()
 			.filter(Spell::canCastByCommand)
 			.filter(predicate)
 			.map(spell -> Util.getPlainString(Util.getMiniMessage(spell.getName())))

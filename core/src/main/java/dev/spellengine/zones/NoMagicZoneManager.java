@@ -14,7 +14,7 @@ import dev.spellengine.util.MessageUtil;
 import dev.spellengine.Spell;
 import dev.spellengine.util.Name;
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.DependsOn;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.MagicConfig;
@@ -57,19 +57,19 @@ public class NoMagicZoneManager {
 				// Get zone type
 				type = zoneConfig.getString("type", "");
 				if (type.isEmpty()) {
-					MagicSpells.error("Invalid no-magic zone type '" + type + "' on zone '" + node + "'");
+					SpellEngine.error("Invalid no-magic zone type '" + type + "' on zone '" + node + "'");
 					continue;
 				}
 
 				clazz = zoneTypes.get(type);
 				if (clazz == null) {
-					MagicSpells.error("Invalid no-magic zone type '" + type + "' on zone '" + node + "'");
+					SpellEngine.error("Invalid no-magic zone type '" + type + "' on zone '" + node + "'");
 					continue;
 				}
 
 				DependsOn dependsOn = clazz.getAnnotation(DependsOn.class);
 				if (dependsOn != null && !Util.checkPluginsEnabled(dependsOn.value())) {
-					MagicSpells.error("Could not load no magic zone type '" + type + "'.");
+					SpellEngine.error("Could not load no magic zone type '" + type + "'.");
 					continue;
 				}
 
@@ -77,18 +77,18 @@ public class NoMagicZoneManager {
 				try {
 					zone = clazz.getDeclaredConstructor().newInstance();
 				} catch (Exception e) {
-					MagicSpells.error("Failed to create no-magic zone '" + node + "'");
+					SpellEngine.error("Failed to create no-magic zone '" + node + "'");
 					e.printStackTrace();
 					continue;
 				}
 				zone.create(node, zoneConfig);
 				zones.put(node, zone);
 				zonesOrdered.add(zone);
-				MagicSpells.debug(3, "Loaded no-magic zone: " + node);
+				SpellEngine.debug(3, "Loaded no-magic zone: " + node);
 			}
 		}
 
-		MagicSpells.debug(1, "No-magic zones loaded: " + zones.size());
+		SpellEngine.debug(1, "No-magic zones loaded: " + zones.size());
 	}
 
 	public boolean willFizzle(LivingEntity livingEntity, Spell spell) {

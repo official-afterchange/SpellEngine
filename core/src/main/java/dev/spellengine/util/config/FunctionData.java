@@ -19,7 +19,7 @@ import org.apache.commons.numbers.core.Precision;
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.parser.ParseException;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.RegexUtil;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.variables.Variable;
@@ -132,14 +132,14 @@ public class FunctionData<T extends Number> implements ConfigData<T> {
 		}
 		matcher.appendTail(builder);
 
-		ExpressionDictionary dictionary = MagicSpells.getExpressionDictionary();
+		ExpressionDictionary dictionary = SpellEngine.getExpressionDictionary();
 		Expression expression = new Expression(builder.toString(), dictionary.getExpressionConfiguration()).withValues(dictionary.getConstants());
 		try {
 			expression.validate();
 			return expression;
 		} catch (ParseException e) {
 			if (!silent) {
-				MagicSpells.error("Invalid expression '" + expressionString + "'.");
+				SpellEngine.error("Invalid expression '" + expressionString + "'.");
 				e.printStackTrace();
 			}
 
@@ -288,7 +288,7 @@ public class FunctionData<T extends Number> implements ConfigData<T> {
 
 		@Override
 		public Double get(@NotNull SpellData data) {
-			Variable var = MagicSpells.getVariableManager().getVariable(variable);
+			Variable var = SpellEngine.getVariableManager().getVariable(variable);
 			if (var == null) return 0d;
 
 			String player = data.recipient() instanceof Player p ? p.getName() : null;
@@ -326,7 +326,7 @@ public class FunctionData<T extends Number> implements ConfigData<T> {
 
 		@Override
 		public Double get(@NotNull SpellData data) {
-			Variable var = MagicSpells.getVariableManager().getVariable(variable);
+			Variable var = SpellEngine.getVariableManager().getVariable(variable);
 			if (var == null) return 0d;
 
 			String player = data.caster() instanceof Player p ? p.getName() : null;
@@ -364,7 +364,7 @@ public class FunctionData<T extends Number> implements ConfigData<T> {
 
 		@Override
 		public Double get(@NotNull SpellData data) {
-			Variable var = MagicSpells.getVariableManager().getVariable(variable);
+			Variable var = SpellEngine.getVariableManager().getVariable(variable);
 			if (var == null) return 0d;
 
 			String player = data.target() instanceof Player p ? p.getName() : null;
@@ -404,7 +404,7 @@ public class FunctionData<T extends Number> implements ConfigData<T> {
 
 		@Override
 		public Double get(@NotNull SpellData data) {
-			Variable var = MagicSpells.getVariableManager().getVariable(variable);
+			Variable var = SpellEngine.getVariableManager().getVariable(variable);
 			if (var == null) return 0d;
 
 			double value;

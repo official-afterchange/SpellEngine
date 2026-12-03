@@ -2,7 +2,7 @@ package dev.spellengine.listeners;
 
 import dev.spellengine.Spell;
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 
 import io.papermc.paper.event.player.AsyncChatEvent;
@@ -30,24 +30,24 @@ public class MagicChatListener implements Listener {
 		if (message.contains(" ")) {
 			String[] split = message.split(" ");
 
-			Spell spell = MagicSpells.getIncantations().get(split[0].toLowerCase() + " *");
+			Spell spell = SpellEngine.getIncantations().get(split[0].toLowerCase() + " *");
 			if (spell == null) break argument_check;
 
-			if (!spell.isHelperSpell() && !MagicSpells.getSpellbook(player).hasSpell(spell))
+			if (!spell.isHelperSpell() && !SpellEngine.getSpellbook(player).hasSpell(spell))
 				return false;
 
 			String[] args = new String[split.length - 1];
 			System.arraycopy(split, 1, args, 0, args.length);
 
-			MagicSpells.scheduleDelayedTask(() -> spell.hardCast(new SpellData(player, 1f, args)), 0);
+			SpellEngine.scheduleDelayedTask(() -> spell.hardCast(new SpellData(player, 1f, args)), 0);
 			return true;
 		}
 
-		Spell spell = MagicSpells.getIncantations().get(message.toLowerCase());
-		if (spell == null || !spell.isHelperSpell() && !MagicSpells.getSpellbook(player).hasSpell(spell))
+		Spell spell = SpellEngine.getIncantations().get(message.toLowerCase());
+		if (spell == null || !spell.isHelperSpell() && !SpellEngine.getSpellbook(player).hasSpell(spell))
 			return false;
 
-		MagicSpells.scheduleDelayedTask(() -> spell.hardCast(new SpellData(player)), 0);
+		SpellEngine.scheduleDelayedTask(() -> spell.hardCast(new SpellData(player)), 0);
 		return true;
 	}
 

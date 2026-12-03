@@ -13,7 +13,7 @@ import org.bukkit.entity.LivingEntity;
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.events.SpellTargetLocationEvent;
 
@@ -170,11 +170,11 @@ public final class TargetedMultiSpell extends TargetedSpell implements TargetedE
 	private record DelayedSpells(IntCollection tasks, SpellData data, boolean passTargeting, boolean stopOnFail, boolean stopOnSuccess) {
 
 		private void cancel() {
-			tasks.forEach(MagicSpells::cancelTask);
+			tasks.forEach(SpellEngine::cancelTask);
 		}
 
 		private void scheduleSpell(Subspell subspell, int delay) {
-			tasks.add(MagicSpells.scheduleDelayedTask(() -> {
+			tasks.add(SpellEngine.scheduleDelayedTask(() -> {
 				if (!data.isValid()) {
 					cancel();
 					return;

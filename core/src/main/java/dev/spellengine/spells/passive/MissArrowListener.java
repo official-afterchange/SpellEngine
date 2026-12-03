@@ -21,7 +21,7 @@ import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.OverridePriority;
 import dev.spellengine.util.magicitems.MagicItems;
 import dev.spellengine.util.magicitems.MagicItemData;
@@ -39,7 +39,7 @@ public class MissArrowListener extends PassiveListener {
 	public void initialize(@NotNull String var) {
 		if (tracker == null) {
 			tracker = new ArrowTracker();
-			MagicSpells.registerEvents(tracker);
+			SpellEngine.registerEvents(tracker);
 		}
 
 		if (var.isEmpty()) return;
@@ -49,7 +49,7 @@ public class MissArrowListener extends PassiveListener {
 
 			MagicItemData itemData = MagicItems.getMagicItemDataFromString(s);
 			if (itemData == null) {
-				MagicSpells.error("Invalid magic item '" + s + "' in missarrow trigger on passive spell '" + passiveSpell.getInternalName() + "'");
+				SpellEngine.error("Invalid magic item '" + s + "' in missarrow trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 				continue;
 			}
 

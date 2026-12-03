@@ -12,7 +12,7 @@ import org.bukkit.Keyed;
 
 import io.papermc.paper.registry.RegistryKey;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.grammars.GrammarUtils;
 import dev.spellengine.util.grammars.RegistryEntryPredicateLexer;
 import dev.spellengine.util.grammars.RegistryEntryPredicateParser;
@@ -35,7 +35,7 @@ public final class RegistryEntryPredicate {
 			RegistryEntryPredicateVisitorImpl<@NotNull T> visitor = new RegistryEntryPredicateVisitorImpl<>(string, registryKey);
 			return visitor.visit(parser.parse());
 		} catch (Exception e) {
-			MagicSpells.error("Encountered an error while parsing " + getRegistryName(registryKey) + " predicate '" + string + "'");
+			SpellEngine.error("Encountered an error while parsing " + getRegistryName(registryKey) + " predicate '" + string + "'");
 			e.printStackTrace();
 
 			return null;

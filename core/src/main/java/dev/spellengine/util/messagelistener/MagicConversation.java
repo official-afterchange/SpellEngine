@@ -6,7 +6,7 @@ import org.bukkit.conversations.*;
 import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 
 /**
  * A Conversation implementation that sends one {@link StringPrompt} with prompt text and blocks chat until abandoned.
@@ -16,7 +16,7 @@ import dev.spellengine.MagicSpells;
 public class MagicConversation extends Conversation {
 
 	public MagicConversation(@NotNull Conversable forWhom, String strBlockedOutput) {
-		super(MagicSpells.getInstance(), forWhom, fromPromptText(strBlockedOutput));
+		super(SpellEngine.getInstance(), forWhom, fromPromptText(strBlockedOutput));
 	}
 
 	private static Prompt fromPromptText(String promptText) {

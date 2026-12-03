@@ -4,7 +4,7 @@ import org.bukkit.entity.Player;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.variables.Variable;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
@@ -63,9 +63,9 @@ public class SlotSelectSpell extends TargetedSpell implements TargetedEntitySpel
 
 		int slot;
 		if (variable != null) {
-			Variable var = MagicSpells.getVariableManager().getVariable(variable);
+			Variable var = SpellEngine.getVariableManager().getVariable(variable);
 			if (var == null) {
-				MagicSpells.error("SlotSelectSpell '" + internalName + "' has an invalid variable specified in 'slot'!");
+				SpellEngine.error("SlotSelectSpell '" + internalName + "' has an invalid variable specified in 'slot'!");
 				return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 			}
 
@@ -76,7 +76,7 @@ public class SlotSelectSpell extends TargetedSpell implements TargetedEntitySpel
 			target.getInventory().setHeldItemSlot(slot);
 		} catch (IllegalArgumentException e) {
 			if (!ignoreSlotBounds.get(data)) {
-				MagicSpells.error("SlotSelectSpell '" + internalName + "' attempted to set to a slot outside bounds (0-8)! If this is intended, set 'ignore-slot-bounds' to true.");
+				SpellEngine.error("SlotSelectSpell '" + internalName + "' attempted to set to a slot outside bounds (0-8)! If this is intended, set 'ignore-slot-bounds' to true.");
 				return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 			}
 		}

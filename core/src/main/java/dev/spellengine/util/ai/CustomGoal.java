@@ -14,7 +14,7 @@ import com.destroystokyo.paper.entity.ai.Goal;
 import com.destroystokyo.paper.entity.ai.GoalKey;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 
 /**
@@ -39,7 +39,7 @@ public abstract class CustomGoal implements Goal<@NotNull Mob> {
 	public final GoalKey<@NotNull Mob> getKey() {
 		Name name = getClass().getAnnotation(Name.class);
 		if (name == null) throw new IllegalStateException("Missing 'Name' annotation on Goal class: " + getClass().getName());
-		return GoalKey.of(Mob.class, new NamespacedKey(MagicSpells.getInstance(), name.value()));
+		return GoalKey.of(Mob.class, new NamespacedKey(SpellEngine.getInstance(), name.value()));
 	}
 
 }

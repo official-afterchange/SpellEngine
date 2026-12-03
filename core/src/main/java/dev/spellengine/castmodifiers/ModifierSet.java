@@ -9,7 +9,7 @@ import org.bukkit.entity.LivingEntity;
 import dev.spellengine.util.MessageUtil;
 import dev.spellengine.Spell;
 import dev.spellengine.events.*;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.ModifierResult;
 
@@ -19,7 +19,7 @@ public class ModifierSet {
 
 	public static void initializeModifierListeners() {
 		modifierListener = new ModifierListener();
-		MagicSpells.registerEvents(modifierListener);
+		SpellEngine.registerEvents(modifierListener);
 	}
 
 	public static void unload() {
@@ -53,9 +53,9 @@ public class ModifierSet {
 				String extra = "";
 				if (m.getCustomActionData() != null) extra = ": " + m.getCustomActionData().getInvalidText();
 
-				if (isFromManaSystem) MagicSpells.error("Mana system has a problem with modifier '" + s + "'" + extra);
-				else if (spell != null) MagicSpells.error("Spell '" + spell.getInternalName() + "' has a problem with modifier '" + s + "'" + extra);
-				else MagicSpells.error("Problem with modifier: '" + s + "'" + extra);
+				if (isFromManaSystem) SpellEngine.error("Mana system has a problem with modifier '" + s + "'" + extra);
+				else if (spell != null) SpellEngine.error("Spell '" + spell.getInternalName() + "' has a problem with modifier '" + s + "'" + extra);
+				else SpellEngine.error("Problem with modifier: '" + s + "'" + extra);
 				continue;
 			}
 
@@ -64,9 +64,9 @@ public class ModifierSet {
 
 			modifiers.add(m);
 
-			if (isFromManaSystem) MagicSpells.debug(3, "    Modifier added for mana system: " + s);
-			else if (spell != null) MagicSpells.debug(3, "    Modifier added for spell '" + spell.getInternalName() + "': " + s);
-			else MagicSpells.debug(3, "    Modifier added: " + s);
+			if (isFromManaSystem) SpellEngine.debug(3, "    Modifier added for mana system: " + s);
+			else if (spell != null) SpellEngine.debug(3, "    Modifier added for spell '" + spell.getInternalName() + "': " + s);
+			else SpellEngine.debug(3, "    Modifier added: " + s);
 		}
 	}
 
@@ -85,7 +85,7 @@ public class ModifierSet {
 			boolean cont = modifier.apply(event);
 			if (cont) continue;
 
-			if (modifier.getStrModifierFailed() != null) MessageUtil.sendMessage(modifier.getStrModifierFailed(), event.getPlayer(), MagicSpells.NULL_ARGS);
+			if (modifier.getStrModifierFailed() != null) MessageUtil.sendMessage(modifier.getStrModifierFailed(), event.getPlayer(), SpellEngine.NULL_ARGS);
 			break;
 		}
 	}
@@ -100,12 +100,12 @@ public class ModifierSet {
 		}
 	}
 
-	public void apply(MagicSpellsGenericPlayerEvent event) {
+	public void apply(SpellEngineGenericPlayerEvent event) {
 		for (Modifier modifier : modifiers) {
 			boolean cont = modifier.apply(event);
 			if (cont) continue;
 
-			if (modifier.getStrModifierFailed() != null) MessageUtil.sendMessage(modifier.getStrModifierFailed(), event.getPlayer(), MagicSpells.NULL_ARGS);
+			if (modifier.getStrModifierFailed() != null) MessageUtil.sendMessage(modifier.getStrModifierFailed(), event.getPlayer(), SpellEngine.NULL_ARGS);
 			break;
 		}
 	}

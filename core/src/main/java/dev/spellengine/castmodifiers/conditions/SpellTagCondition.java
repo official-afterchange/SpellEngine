@@ -15,7 +15,7 @@ import dev.spellengine.castmodifiers.Condition;
 import dev.spellengine.castmodifiers.IModifier;
 import dev.spellengine.events.SpellTargetEvent;
 import dev.spellengine.events.SpellTargetLocationEvent;
-import dev.spellengine.events.MagicSpellsGenericPlayerEvent;
+import dev.spellengine.events.SpellEngineGenericPlayerEvent;
 
 @Name("spelltag")
 public class SpellTagCondition extends Condition implements IModifier {
@@ -50,7 +50,7 @@ public class SpellTagCondition extends Condition implements IModifier {
 	}
 
 	@Override
-	public boolean apply(MagicSpellsGenericPlayerEvent event) {
+	public boolean apply(SpellEngineGenericPlayerEvent event) {
 		return false;
 	}
 

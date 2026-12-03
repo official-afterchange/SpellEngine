@@ -13,7 +13,7 @@ import org.bukkit.inventory.SmithingInventory;
 import org.bukkit.event.inventory.PrepareSmithingEvent;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.OverridePriority;
 import dev.spellengine.util.magicitems.MagicItems;
 import dev.spellengine.util.magicitems.MagicItemData;
@@ -40,7 +40,7 @@ public class SmithListener extends PassiveListener {
 				for (String item : items) {
 					MagicItemData itemData = MagicItems.getMagicItemDataFromString(item);
 					if (itemData == null) {
-						MagicSpells.error("Invalid magic item '" + item + "' in smith trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
+						SpellEngine.error("Invalid magic item '" + item + "' in smith trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
 						continue;
 					}
 
@@ -57,7 +57,7 @@ public class SmithListener extends PassiveListener {
 				for (String item : items) {
 					MagicItemData itemData = MagicItems.getMagicItemDataFromString(item);
 					if (itemData == null) {
-						MagicSpells.error("Invalid magic item '" + item + "' in smith trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
+						SpellEngine.error("Invalid magic item '" + item + "' in smith trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
 						continue;
 					}
 
@@ -74,7 +74,7 @@ public class SmithListener extends PassiveListener {
 				for (String item : items) {
 					MagicItemData itemData = MagicItems.getMagicItemDataFromString(item);
 					if (itemData == null) {
-						MagicSpells.error("Invalid magic item '" + item + "' in smith trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
+						SpellEngine.error("Invalid magic item '" + item + "' in smith trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
 						continue;
 					}
 

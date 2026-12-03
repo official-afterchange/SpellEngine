@@ -7,7 +7,7 @@ import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.Spell;
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.castmodifiers.Condition;
 import dev.spellengine.spells.instant.LeapSpell;
 
@@ -18,7 +18,7 @@ public class LeapingCondition extends Condition {
 	
 	@Override
 	public boolean initialize(@NotNull String var) {
-		Spell spell = MagicSpells.getSpellByInternalName(var);
+		Spell spell = SpellEngine.getSpellByInternalName(var);
 		if (!(spell instanceof LeapSpell)) return false;
 		leapSpell = (LeapSpell) spell;
 		return true;

@@ -22,7 +22,7 @@ import dev.spellengine.PostCastAction;
 import dev.spellengine.Spell;
 import dev.spellengine.util.*;
 import dev.spellengine.Spellbook;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.CommandSpell;
 import dev.spellengine.spelleffects.EffectPosition;
 import dev.spellengine.commands.parsers.SpellParser;
@@ -44,9 +44,9 @@ public class UnbindSpell extends CommandSpell implements BlockingSuggestionProvi
 		if (allowedSpellsNames != null && !allowedSpellsNames.isEmpty()) {
 			allowedSpells = new HashSet<>();
 			for (String n: allowedSpellsNames) {
-				Spell s = MagicSpells.getSpellByInternalName(n);
+				Spell s = SpellEngine.getSpellByInternalName(n);
 				if (s != null) allowedSpells.add(s);
-				else MagicSpells.plugin.getLogger().warning("Invalid spell defined: " + n);
+				else SpellEngine.plugin.getLogger().warning("Invalid spell defined: " + n);
 			}
 		}
 
@@ -67,7 +67,7 @@ public class UnbindSpell extends CommandSpell implements BlockingSuggestionProvi
 		}
 
 		CastItem item = new CastItem(caster.getEquipment().getItemInMainHand());
-		Spellbook spellbook = MagicSpells.getSpellbook(caster);
+		Spellbook spellbook = SpellEngine.getSpellbook(caster);
 
 		if (data.args()[0] != null && data.args()[0].equalsIgnoreCase("*")) {
 			List<Spell> spells = new ArrayList<>();
@@ -88,7 +88,7 @@ public class UnbindSpell extends CommandSpell implements BlockingSuggestionProvi
 			return new CastResult(PostCastAction.NO_MESSAGES, data);
 		}
 
-		Spell spell = MagicSpells.getSpellByName(Util.arrayJoin(data.args(), ' '));
+		Spell spell = SpellEngine.getSpellByName(Util.arrayJoin(data.args(), ' '));
 		if (spell == null) {
 			sendMessage(strNoSpell, caster, data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
@@ -129,7 +129,7 @@ public class UnbindSpell extends CommandSpell implements BlockingSuggestionProvi
 		CommandSender executor = Objects.requireNonNullElse(stack.getExecutor(), stack.getSender());
 		if (!(executor instanceof Player caster)) return Collections.emptyList();
 
-		Spellbook spellbook = MagicSpells.getSpellbook(caster);
+		Spellbook spellbook = SpellEngine.getSpellbook(caster);
 		CastItem castItem = new CastItem(caster.getInventory().getItemInMainHand());
 
 		List<Spell> spells = spellbook.getItemSpells().get(castItem);

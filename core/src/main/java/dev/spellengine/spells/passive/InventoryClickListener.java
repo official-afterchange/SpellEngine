@@ -12,7 +12,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.OverridePriority;
 import dev.spellengine.util.config.ConfigData;
@@ -42,7 +42,7 @@ public class InventoryClickListener extends PassiveListener {
 				InventoryAction invAction = InventoryAction.valueOf(splits[0].toUpperCase());
 				action = data -> invAction;
 			} catch (IllegalArgumentException e) {
-				MagicSpells.error("Invalid inventory action '" + splits[0] + "' in 'inventoryclick' trigger on PassiveSpell '" + passiveSpell.getInternalName() + "'");
+				SpellEngine.error("Invalid inventory action '" + splits[0] + "' in 'inventoryclick' trigger on PassiveSpell '" + passiveSpell.getInternalName() + "'");
 			}
 		}
 
@@ -50,7 +50,7 @@ public class InventoryClickListener extends PassiveListener {
 			itemCurrent = MagicItems.getMagicItemDataFromString(splits[1]);
 
 			if (itemCurrent == null) {
-				MagicSpells.error("Invalid magic item '" + splits[1] + "' in 'inventoryclick' trigger on PassiveSpell '" + passiveSpell.getInternalName() + "'");
+				SpellEngine.error("Invalid magic item '" + splits[1] + "' in 'inventoryclick' trigger on PassiveSpell '" + passiveSpell.getInternalName() + "'");
 			}
 		}
 
@@ -58,7 +58,7 @@ public class InventoryClickListener extends PassiveListener {
 			itemCursor = MagicItems.getMagicItemDataFromString(splits[2]);
 
 			if (itemCursor == null) {
-				MagicSpells.error("Invalid magic item '" + splits[2] + "' in 'inventoryclick' trigger on PassiveSpell '" + passiveSpell.getInternalName() + "'");
+				SpellEngine.error("Invalid magic item '" + splits[2] + "' in 'inventoryclick' trigger on PassiveSpell '" + passiveSpell.getInternalName() + "'");
 			}
 		}
 	}
@@ -72,21 +72,21 @@ public class InventoryClickListener extends PassiveListener {
 		String hotbarString = config.getString("hotbar-item");
 		itemHotbar = MagicItems.getMagicItemDataFromString(hotbarString);
 		if (hotbarString != null && itemHotbar == null) {
-			MagicSpells.error("Invalid 'hotbar-item' Magic Item specified in 'inventoryclick' trigger on PassiveSpell '" + passiveSpell.getInternalName() + "': " + hotbarString);
+			SpellEngine.error("Invalid 'hotbar-item' Magic Item specified in 'inventoryclick' trigger on PassiveSpell '" + passiveSpell.getInternalName() + "': " + hotbarString);
 			return false;
 		}
 
 		String currentString = config.getString("current-item");
 		itemCurrent = MagicItems.getMagicItemDataFromString(currentString);
 		if (currentString != null && itemCurrent == null) {
-			MagicSpells.error("Invalid 'current-item' Magic Item specified in 'inventoryclick' trigger on PassiveSpell '" + passiveSpell.getInternalName() + "': " + currentString);
+			SpellEngine.error("Invalid 'current-item' Magic Item specified in 'inventoryclick' trigger on PassiveSpell '" + passiveSpell.getInternalName() + "': " + currentString);
 			return false;
 		}
 
 		String cursorString = config.getString("cursor-item");
 		itemCursor = MagicItems.getMagicItemDataFromString(cursorString);
 		if (cursorString != null && itemCursor == null) {
-			MagicSpells.error("Invalid 'cursor-item' Magic Item specified in 'inventoryclick' trigger on PassiveSpell '" + passiveSpell.getInternalName() + "': " + cursorString);
+			SpellEngine.error("Invalid 'cursor-item' Magic Item specified in 'inventoryclick' trigger on PassiveSpell '" + passiveSpell.getInternalName() + "': " + cursorString);
 			return false;
 		}
 

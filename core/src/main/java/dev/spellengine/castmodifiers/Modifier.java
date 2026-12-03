@@ -6,7 +6,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.LivingEntity;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.ModifierResult;
 import dev.spellengine.events.SpellCastEvent;
@@ -14,7 +14,7 @@ import dev.spellengine.events.ManaChangeEvent;
 import dev.spellengine.events.SpellTargetEvent;
 import dev.spellengine.events.SpellTargetLocationEvent;
 import dev.spellengine.castmodifiers.customdata.CustomData;
-import dev.spellengine.events.MagicSpellsGenericPlayerEvent;
+import dev.spellengine.events.SpellEngineGenericPlayerEvent;
 
 public class Modifier implements IModifier {
 
@@ -39,7 +39,7 @@ public class Modifier implements IModifier {
 	}
 
 	public boolean process(String string) {
-		if (MagicSpells.getConditionManager() == null) return false;
+		if (SpellEngine.getConditionManager() == null) return false;
 
 		String[] s = MODIFIER_STR_FAILED_PATTERN.split(string);
 		if (s == null || s.length == 0) return false;
@@ -53,7 +53,7 @@ public class Modifier implements IModifier {
 			data[0] = data[0].substring(1);
 		}
 
-		condition = MagicSpells.getConditionManager().getConditionByName(data[0].replace("_", ""));
+		condition = SpellEngine.getConditionManager().getConditionByName(data[0].replace("_", ""));
 		if (condition == null) return false;
 
 		// Get type and vars
@@ -152,7 +152,7 @@ public class Modifier implements IModifier {
 	}
 
 	@Override
-	public boolean apply(MagicSpellsGenericPlayerEvent event) {
+	public boolean apply(SpellEngineGenericPlayerEvent event) {
 		boolean check = condition.check(event.getPlayer());
 		if (negated) check = !check;
 		return type.apply(event, check, customActionData);

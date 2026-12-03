@@ -22,7 +22,7 @@ import de.slikey.effectlib.effect.ModifiedEffect;
 
 import dev.spellengine.util.*;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.events.TrackerMoveEvent;
 import dev.spellengine.events.SpellTargetEvent;
 import dev.spellengine.spelleffects.SpellEffect;
@@ -188,7 +188,7 @@ public class ParticleProjectileTracker implements Runnable, Tracker {
 
 	@Override
 	public void initialize() {
-		zoneManager = MagicSpells.getNoMagicZoneManager();
+		zoneManager = SpellEngine.getNoMagicZoneManager();
 		counter = 0;
 
 		float yaw = currentLocation.getYaw(), pitch = currentLocation.getPitch();
@@ -248,7 +248,7 @@ public class ParticleProjectileTracker implements Runnable, Tracker {
 			ParticleProjectileSpell.getProjectileTrackers().add(this);
 		}
 
-		taskId = MagicSpells.scheduleRepeatingTask(this, 0, tickInterval);
+		taskId = SpellEngine.scheduleRepeatingTask(this, 0, tickInterval);
 	}
 
 	@Override
@@ -629,7 +629,7 @@ public class ParticleProjectileTracker implements Runnable, Tracker {
 	public void stop(Location location, boolean removeTracker) {
 		if (removeTracker && spell != null) ParticleProjectileSpell.getProjectileTrackers().remove(this);
 		if (spell != null) spell.playEffects(EffectPosition.DELAYED, location, data.location(location));
-		MagicSpells.cancelTask(taskId);
+		SpellEngine.cancelTask(taskId);
 		if (effectSet != null) {
 			for (EffectlibSpellEffect spellEffect : effectSet) {
 				spellEffect.getEffect().cancel();

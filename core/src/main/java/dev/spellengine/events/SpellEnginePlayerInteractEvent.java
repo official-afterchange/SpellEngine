@@ -7,9 +7,9 @@ import org.bukkit.event.block.Action;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.event.player.PlayerInteractEvent;
 
-public class MagicSpellsPlayerInteractEvent extends PlayerInteractEvent implements IMagicSpellsCompatEvent {
+public class SpellEnginePlayerInteractEvent extends PlayerInteractEvent implements ISpellEngineCompatEvent {
 
-	public MagicSpellsPlayerInteractEvent(Player who, Action action, ItemStack item, Block clickedBlock, BlockFace clickedFace) {
+	public SpellEnginePlayerInteractEvent(Player who, Action action, ItemStack item, Block clickedBlock, BlockFace clickedFace) {
 		super(who, action, item, clickedBlock, clickedFace);
 	}
 

@@ -7,7 +7,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.mana.ManaChangeReason;
 import dev.spellengine.events.SpellCastEvent;
 import dev.spellengine.events.ManaChangeEvent;
@@ -63,7 +63,7 @@ public class ModifierListener implements Listener {
 	@EventHandler(priority = EventPriority.LOW)
 	public void onManaRegen(ManaChangeEvent event) {
 		if (event.getReason() != ManaChangeReason.REGEN) return;
-		ModifierSet modifiers = MagicSpells.getManaHandler().getModifiers();
+		ModifierSet modifiers = SpellEngine.getManaHandler().getModifiers();
 		for (IModifier preMod : preModifierHooks) {
 			if (!preMod.apply(event)) return;
 		}

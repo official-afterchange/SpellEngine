@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
 
 import dev.spellengine.Spell;
 import dev.spellengine.util.*;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.castmodifiers.ModifierSet;
 import dev.spellengine.util.config.ConfigDataUtil;
@@ -247,7 +247,7 @@ public abstract class SpellEffect {
 		if (delay <= 0) return playEffectEntity(entity, data);
 
 		SpellData finalData = data;
-		MagicSpells.scheduleDelayedTask(() -> playEffectEntity(entity, finalData), delay);
+		SpellEngine.scheduleDelayedTask(() -> playEffectEntity(entity, finalData), delay);
 
 		return null;
 	}
@@ -274,7 +274,7 @@ public abstract class SpellEffect {
 		if (delay <= 0) return playEffectLocationReal(location, data);
 
 		SpellData finalData = data;
-		MagicSpells.scheduleDelayedTask(() -> playEffectLocationReal(location, finalData), delay);
+		SpellEngine.scheduleDelayedTask(() -> playEffectLocationReal(location, finalData), delay);
 
 		return null;
 	}
@@ -291,7 +291,7 @@ public abstract class SpellEffect {
 		if (delay <= 0) return playEffectLibLocationReal(location, data);
 
 		SpellData finalData = data;
-		MagicSpells.scheduleDelayedTask(() -> playEffectLibLocationReal(location, finalData), delay);
+		SpellEngine.scheduleDelayedTask(() -> playEffectLibLocationReal(location, finalData), delay);
 
 		return null;
 	}

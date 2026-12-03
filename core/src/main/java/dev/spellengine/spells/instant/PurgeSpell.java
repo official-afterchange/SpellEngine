@@ -10,7 +10,7 @@ import org.bukkit.entity.LivingEntity;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.InstantSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spelleffects.EffectPosition;
@@ -37,7 +37,7 @@ public class PurgeSpell extends InstantSpell implements TargetedLocationSpell {
 			for (String s : list) {
 				EntityType t = MobUtil.getEntityType(s);
 				if (t != null) entities.add(t);
-				else MagicSpells.error("PurgeSpell '" + internalName + "' has an invalid entity defined: " + s);
+				else SpellEngine.error("PurgeSpell '" + internalName + "' has an invalid entity defined: " + s);
 			}
 
 			if (entities.isEmpty()) entities = null;
@@ -55,7 +55,7 @@ public class PurgeSpell extends InstantSpell implements TargetedLocationSpell {
 
 		double radius = this.radius.get(data);
 		if (powerAffectsRadius.get(data)) radius *= data.power();
-		radius = Math.min(radius, MagicSpells.getGlobalRadius());
+		radius = Math.min(radius, SpellEngine.getGlobalRadius());
 
 		boolean killed = false;
 		for (LivingEntity target : loc.getNearbyLivingEntities(radius)) {

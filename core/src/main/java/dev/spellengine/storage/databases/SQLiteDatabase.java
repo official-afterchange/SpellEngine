@@ -6,12 +6,12 @@ import java.io.File;
 import java.io.IOException;
 
 import dev.spellengine.Spellbook;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.storage.Database;
 
 public class SQLiteDatabase extends Database {
 
-	public SQLiteDatabase(MagicSpells plugin, String dbLocation) {
+	public SQLiteDatabase(SpellEngine plugin, String dbLocation) {
 		super(plugin, dbLocation);
 	}
 
@@ -25,7 +25,7 @@ public class SQLiteDatabase extends Database {
 			try {
 				file.createNewFile();
 			} catch (IOException e) {
-				MagicSpells.error("There was an error with creating the SQLiteDatabase file: " + e.getMessage());
+				SpellEngine.error("There was an error with creating the SQLiteDatabase file: " + e.getMessage());
 			}
 		}
 
@@ -34,7 +34,7 @@ public class SQLiteDatabase extends Database {
 			Class.forName("org.sqlite.JDBC");
 			connection = DriverManager.getConnection("jdbc:sqlite:" + folder.toPath() + "/" + dbLocation);
 		} catch (Exception e) {
-			MagicSpells.error("There was an error with creating a connection for the SQLiteDatabase: " + e.getMessage());
+			SpellEngine.error("There was an error with creating a connection for the SQLiteDatabase: " + e.getMessage());
 		}
 		return connection;
 	}
@@ -70,7 +70,7 @@ public class SQLiteDatabase extends Database {
 			);
 
 		} catch (SQLException e) {
-			MagicSpells.error("There was an error with creating a table for the SQLiteDatabase: " + e.getMessage());
+			SpellEngine.error("There was an error with creating a table for the SQLiteDatabase: " + e.getMessage());
 		}
 	}
 
@@ -84,7 +84,7 @@ public class SQLiteDatabase extends Database {
 
 		String worldSeparate = "";
 
-		if (MagicSpells.arePlayerSpellsSeparatedPerWorld()) {
+		if (SpellEngine.arePlayerSpellsSeparatedPerWorld()) {
 			//worldSeparate = " and "
 		}
 
@@ -106,7 +106,7 @@ public class SQLiteDatabase extends Database {
 
 		}
 
-		if (MagicSpells.arePlayerSpellsSeparatedPerWorld()) {
+		if (SpellEngine.arePlayerSpellsSeparatedPerWorld()) {
 
 		}*/
 	}

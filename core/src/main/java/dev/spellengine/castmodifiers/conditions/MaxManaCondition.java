@@ -7,7 +7,7 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.mana.ManaHandler;
 import dev.spellengine.handlers.DebugHandler;
 import dev.spellengine.castmodifiers.conditions.util.OperatorCondition;
@@ -23,7 +23,7 @@ public class MaxManaCondition extends OperatorCondition {
 	public boolean initialize(@NotNull String var) {
 		if (var.length() < 2 || !super.initialize(var)) return false;
 
-		mana = MagicSpells.getManaHandler();
+		mana = SpellEngine.getManaHandler();
 		if (mana == null) return false;
 
 		try {

@@ -13,7 +13,7 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 
 import dev.spellengine.Perm;
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.volatilecode.VolatileCodeHandle;
 
 public class TaskInfoCommand {
@@ -29,11 +29,11 @@ public class TaskInfoCommand {
 
 	private static void taskInfo(CommandContext<CommandSourceStack> context) {
 		long msTasks = Bukkit.getScheduler().getPendingTasks().stream()
-			.filter(task -> MagicSpells.getInstance().equals(task.getOwner()))
+			.filter(task -> SpellEngine.getInstance().equals(task.getOwner()))
 			.count();
 
-		int effectLibTasks = MagicSpells.getEffectManager().getEffects().size();
-		VolatileCodeHandle handler = MagicSpells.getVolatileCodeHandler();
+		int effectLibTasks = SpellEngine.getEffectManager().getEffects().size();
+		VolatileCodeHandle handler = SpellEngine.getVolatileCodeHandler();
 
 		context.sender().getSender().sendMessage(Util.getMessageText(
 			Component.text()

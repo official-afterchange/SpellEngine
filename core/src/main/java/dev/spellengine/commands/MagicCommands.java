@@ -37,7 +37,7 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.MessageComponentSerializer;
 
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.commands.parsers.*;
 import dev.spellengine.commands.exceptions.GenericCommandException;
 import dev.spellengine.commands.exceptions.InvalidCommandArgumentException;
@@ -92,7 +92,7 @@ public class MagicCommands {
 			})
 		);
 
-		BukkitBrigadierMapper<CommandSourceStack> brigadierMapper = new BukkitBrigadierMapper<>(MagicSpells.getInstance().getLogger(), brigadierManager);
+		BukkitBrigadierMapper<CommandSourceStack> brigadierMapper = new BukkitBrigadierMapper<>(SpellEngine.getInstance().getLogger(), brigadierManager);
 		brigadierMapper.mapSimpleNMS(new TypeToken<AngleParser<CommandSourceStack>>() {}, "angle");
 		brigadierMapper.mapSimpleNMS(new TypeToken<RotationParser<CommandSourceStack>>() {}, "rotation");
 
@@ -126,7 +126,7 @@ public class MagicCommands {
 		controller.registerHandler(CommandExecutionException.class, ExceptionHandler.unwrappingHandler(InvalidCommandArgumentException.class));
 
 		manager.registerCommandPreProcessor(context -> {
-			if (!MagicSpells.isLoaded()) {
+			if (!SpellEngine.isLoaded()) {
 				CommandSender sender = context.commandContext().sender().getSender();
 				sender.sendMessage(Component.text("SpellEngine is not currently loaded.", NamedTextColor.RED));
 

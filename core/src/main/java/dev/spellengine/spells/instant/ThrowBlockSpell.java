@@ -24,7 +24,7 @@ import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.InstantSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.events.SpellTargetEvent;
@@ -78,7 +78,7 @@ public class ThrowBlockSpell extends InstantSpell implements TargetedLocationSpe
 			} catch (NumberFormatException e) {
 				tntFuse = FunctionData.build(split[1], Double::intValue, 0);
 				if (tntFuse == null)
-					MagicSpells.error("Invalid tnt fuse '" + split[1] + "' for ThrowBlockSpell '" + internalName + "'.");
+					SpellEngine.error("Invalid tnt fuse '" + split[1] + "' for ThrowBlockSpell '" + internalName + "'.");
 			}
 			this.tntFuse = tntFuse;
 		} else {
@@ -111,7 +111,7 @@ public class ThrowBlockSpell extends InstantSpell implements TargetedLocationSpe
 		super.initialize();
 
 		if (material == null && tntFuse == null) {
-			MagicSpells.error("ThrowBlockSpell '" + internalName + "' has an invalid block-type defined!");
+			SpellEngine.error("ThrowBlockSpell '" + internalName + "' has an invalid block-type defined!");
 		}
 
 		spellOnLand = initSubspell(spellOnLandName,
@@ -126,7 +126,7 @@ public class ThrowBlockSpell extends InstantSpell implements TargetedLocationSpe
 
 	@Override
 	public void turnOff() {
-		MagicSpells.cancelTask(cleanTask);
+		SpellEngine.cancelTask(cleanTask);
 		throwBlockListener = null;
 
 		for (Map.Entry<Entity, FallingBlockInfo> entry : fallingBlocks.entrySet()) {
@@ -248,7 +248,7 @@ public class ThrowBlockSpell extends InstantSpell implements TargetedLocationSpe
 	private static void startCleanTask() {
 		if (cleanTask > -1) return;
 
-		cleanTask = MagicSpells.scheduleDelayedTask(() -> {
+		cleanTask = SpellEngine.scheduleDelayedTask(() -> {
 			Iterator<Map.Entry<Entity, FallingBlockInfo>> iter = fallingBlocks.entrySet().iterator();
 			while (iter.hasNext()) {
 				Map.Entry<Entity, FallingBlockInfo> entry = iter.next();
@@ -293,7 +293,7 @@ public class ThrowBlockSpell extends InstantSpell implements TargetedLocationSpe
 			this.stickyBlocks = stickyBlocks;
 			this.ensureSpellCast = ensureSpellCast;
 
-			task = MagicSpells.scheduleRepeatingTask(this, TimeUtil.TICKS_PER_SECOND, 1);
+			task = SpellEngine.scheduleRepeatingTask(this, TimeUtil.TICKS_PER_SECOND, 1);
 		}
 
 		@Override
@@ -320,10 +320,10 @@ public class ThrowBlockSpell extends InstantSpell implements TargetedLocationSpe
 					info.spellActivated = true;
 				}
 
-				MagicSpells.cancelTask(task);
+				SpellEngine.cancelTask(task);
 			}
 
-			if (counter++ > 1500) MagicSpells.cancelTask(task);
+			if (counter++ > 1500) SpellEngine.cancelTask(task);
 		}
 
 	}

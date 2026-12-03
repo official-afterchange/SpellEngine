@@ -20,7 +20,7 @@ import org.bukkit.persistence.PersistentDataType;
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.InstantSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.events.SpellTargetEvent;
@@ -35,7 +35,7 @@ import dev.spellengine.spells.TargetedEntityFromLocationSpell;
 
 public class BlockBeamSpell extends InstantSpell implements TargetedLocationSpell, TargetedEntitySpell, TargetedEntityFromLocationSpell {
 
-	private static final NamespacedKey MS_BLOCK_BEAM = new NamespacedKey(MagicSpells.getInstance(), "block_beam");
+	private static final NamespacedKey MS_BLOCK_BEAM = new NamespacedKey(SpellEngine.getInstance(), "block_beam");
 
 	private final Set<List<LivingEntity>> entities;
 
@@ -88,7 +88,7 @@ public class BlockBeamSpell extends InstantSpell implements TargetedLocationSpel
 		String item = getConfigString("block-type", "stone");
 		MagicItem magicItem = MagicItems.getMagicItemFromString(item);
 		if (magicItem != null && magicItem.getItemStack() != null) headItem = magicItem.getItemStack();
-		else MagicSpells.error("BlockBeamSpell '" + internalName + "' has an invalid 'block-type' defined!");
+		else SpellEngine.error("BlockBeamSpell '" + internalName + "' has an invalid 'block-type' defined!");
 
 		relativeOffset = getConfigDataVector("relative-offset", new Vector(0, 0.5, 0));
 		targetRelativeOffset = getConfigDataVector("target-relative-offset", new Vector(0, 0.5, 0));
@@ -140,7 +140,7 @@ public class BlockBeamSpell extends InstantSpell implements TargetedLocationSpel
 				error.formatted("spell-on-hit-ground"),
 				true);
 		
-		zoneManager = MagicSpells.getNoMagicZoneManager();
+		zoneManager = SpellEngine.getNoMagicZoneManager();
 	}
 
 	@Override
@@ -349,7 +349,7 @@ public class BlockBeamSpell extends InstantSpell implements TargetedLocationSpel
 		entities.add(armorStandList);
 
 		int removeDelay = this.removeDelay.get(data);
-		MagicSpells.scheduleDelayedTask(() -> {
+		SpellEngine.scheduleDelayedTask(() -> {
 			for (LivingEntity entity : armorStandList) entity.remove();
 			entities.remove(armorStandList);
 		}, removeDelay);

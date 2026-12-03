@@ -5,7 +5,7 @@ import org.bukkit.event.HandlerList;
 
 import org.jetbrains.annotations.NotNull;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.managers.PassiveManager;
 
 /**
@@ -15,11 +15,11 @@ public class PassiveListenersLoadingEvent extends Event {
 
 	private static final HandlerList handlers = new HandlerList();
 
-	private final MagicSpells plugin;
+	private final SpellEngine plugin;
 
 	private final PassiveManager passiveManager;
 
-	public PassiveListenersLoadingEvent(MagicSpells plugin, PassiveManager passiveManager) {
+	public PassiveListenersLoadingEvent(SpellEngine plugin, PassiveManager passiveManager) {
 		this.plugin = plugin;
 		this.passiveManager = passiveManager;
 	}
@@ -28,7 +28,7 @@ public class PassiveListenersLoadingEvent extends Event {
 	 * Gets the instance of the SpellEngine plugin
 	 * @return plugin instance
 	 */
-	public MagicSpells getPlugin() {
+	public SpellEngine getPlugin() {
 		return plugin;
 	}
 

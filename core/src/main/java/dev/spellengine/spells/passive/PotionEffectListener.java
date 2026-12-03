@@ -14,7 +14,7 @@ import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.event.entity.EntityPotionEffectEvent.*;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.handlers.PotionEffectHandler;
 import dev.spellengine.spells.passive.util.PassiveListener;
 
@@ -37,7 +37,7 @@ public class PotionEffectListener extends PassiveListener {
 				PotionEffectType type = PotionEffectHandler.getPotionEffectType(s);
 
 				if (type == null) {
-					MagicSpells.error("Invalid effect '" + s + "' in potioneffect trigger on passive spell '" + passiveSpell.getInternalName() + "'");
+					SpellEngine.error("Invalid effect '" + s + "' in potioneffect trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 				}
 				else types.add(type);
 			}
@@ -49,7 +49,7 @@ public class PotionEffectListener extends PassiveListener {
 					Action action = Action.valueOf(s);
 					actions.add(action);
 				} catch (IllegalArgumentException e) {
-					MagicSpells.error("Invalid action '" + s + "' in potioneffect trigger on passive spell '" + passiveSpell.getInternalName() + "'");
+					SpellEngine.error("Invalid action '" + s + "' in potioneffect trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 				}
 			}
 		} else actions = EnumSet.allOf(Action.class);
@@ -60,7 +60,7 @@ public class PotionEffectListener extends PassiveListener {
 					Cause cause = Cause.valueOf(s);
 					causes.add(cause);
 				} catch (IllegalArgumentException e) {
-					MagicSpells.error("Invalid cause '" + s + "' in potioneffect trigger on passive spell '" + passiveSpell.getInternalName() + "'");
+					SpellEngine.error("Invalid cause '" + s + "' in potioneffect trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 				}
 			}
 		} else causes = EnumSet.allOf(Cause.class);

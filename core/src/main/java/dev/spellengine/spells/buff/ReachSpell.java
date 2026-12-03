@@ -22,8 +22,8 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import dev.spellengine.util.*;
 import dev.spellengine.spells.BuffSpell;
 import dev.spellengine.util.config.ConfigData;
-import dev.spellengine.events.MagicSpellsBlockBreakEvent;
-import dev.spellengine.events.MagicSpellsBlockPlaceEvent;
+import dev.spellengine.events.SpellEngineBlockBreakEvent;
+import dev.spellengine.events.SpellEngineBlockPlaceEvent;
 
 // TODO this needs exemptions for anticheat
 public class ReachSpell extends BuffSpell {
@@ -120,7 +120,7 @@ public class ReachSpell extends BuffSpell {
 			// Check for disallowed
 			if (disallowedBreakBlocks.contains(targetBlock.getType())) return;
 
-			MagicSpellsBlockBreakEvent evt = new MagicSpellsBlockBreakEvent(targetBlock, player);
+			SpellEngineBlockBreakEvent evt = new SpellEngineBlockBreakEvent(targetBlock, player);
 			if (!evt.callEvent()) return;
 
 			// Remove block
@@ -150,7 +150,7 @@ public class ReachSpell extends BuffSpell {
 			airBlock.setBlockData(blockData);
 
 			// Call event
-			MagicSpellsBlockPlaceEvent evt = new MagicSpellsBlockPlaceEvent(airBlock, oldState, targetBlock, item, player, true);
+			SpellEngineBlockPlaceEvent evt = new SpellEngineBlockPlaceEvent(airBlock, oldState, targetBlock, item, player, true);
 			if (!evt.callEvent()) {
 				// Cancelled, revert
 				oldState.update(true);

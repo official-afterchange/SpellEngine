@@ -18,7 +18,7 @@ import dev.spellengine.SpellCastState;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Spell;
 import dev.spellengine.util.*;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.InstantSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spelleffects.EffectPosition;
@@ -76,8 +76,8 @@ public class RitualSpell extends InstantSpell {
 	public void initialize() {
 		super.initialize();
 
-		spellToCast = MagicSpells.getSpellByInternalName(spellToCastName);
-		if (spellToCast == null) MagicSpells.error("RitualSpell '" + internalName + "' has an invalid spell defined!");
+		spellToCast = SpellEngine.getSpellByInternalName(spellToCastName);
+		if (spellToCast == null) SpellEngine.error("RitualSpell '" + internalName + "' has an invalid spell defined!");
 		spellToCastName = null;
 	}
 
@@ -141,7 +141,7 @@ public class RitualSpell extends InstantSpell {
 	}
 
 	private boolean hasThisSpell(Player player) {
-		return MagicSpells.getSpellbook(player).hasSpell(this);
+		return SpellEngine.getSpellbook(player).hasSpell(this);
 	}
 
 	private class ActiveRitual implements Runnable {
@@ -183,16 +183,16 @@ public class RitualSpell extends InstantSpell {
 			ritualDuration = RitualSpell.this.ritualDuration.get(data);
 			reqParticipants = RitualSpell.this.reqParticipants.get(data);
 
-			taskId = Bukkit.getScheduler().scheduleSyncRepeatingTask(MagicSpells.plugin, this, tickInterval, tickInterval);
+			taskId = Bukkit.getScheduler().scheduleSyncRepeatingTask(SpellEngine.plugin, this, tickInterval, tickInterval);
 
-			if (showProgressOnExpBar) MagicSpells.getExpBarManager().lock(caster, this);
+			if (showProgressOnExpBar) SpellEngine.getExpBarManager().lock(caster, this);
 			playSpellEffects(EffectPosition.CASTER, caster, data);
 		}
 
 		private void addChanneler(Player player) {
 			if (channelers.containsKey(player)) return;
 			channelers.put(player, player.getLocation());
-			if (showProgressOnExpBar) MagicSpells.getExpBarManager().lock(player, this);
+			if (showProgressOnExpBar) SpellEngine.getExpBarManager().lock(player, this);
 			playSpellEffects(EffectPosition.CASTER, player, data);
 		}
 
@@ -231,7 +231,7 @@ public class RitualSpell extends InstantSpell {
 				}
 				// Send exp bar update
 				if (showProgressOnExpBar)
-					MagicSpells.getExpBarManager().update(player, count, (float) duration / (float) ritualDuration, this);
+					SpellEngine.getExpBarManager().update(player, count, (float) duration / (float) ritualDuration, this);
 
 				// Spell effect
 				if (duration % effectInterval == 0) playSpellEffects(EffectPosition.CASTER, player, data);
@@ -273,9 +273,9 @@ public class RitualSpell extends InstantSpell {
 		}
 
 		private void resetManaBar(Player player) {
-			MagicSpells.getExpBarManager().unlock(player, this);
-			MagicSpells.getExpBarManager().update(player, player.getLevel(), player.getExp());
-			if (MagicSpells.getManaHandler() != null) MagicSpells.getManaHandler().showMana(player);
+			SpellEngine.getExpBarManager().unlock(player, this);
+			SpellEngine.getExpBarManager().update(player, player.getLevel(), player.getExp());
+			if (SpellEngine.getManaHandler() != null) SpellEngine.getManaHandler().showMana(player);
 		}
 
 	}

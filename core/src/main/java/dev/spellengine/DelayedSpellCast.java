@@ -57,11 +57,11 @@ public class DelayedSpellCast implements Runnable, Listener {
 		interruptOnTeleport = spell.interruptOnTeleport.get(data);
 
 		if (showBar) {
-			if (caster instanceof Player player) MagicSpells.getExpBarManager().lock(player, this);
-			taskId = MagicSpells.scheduleRepeatingTask(this, BAR_UPDATE_INTERVAL, BAR_UPDATE_INTERVAL);
-		} else taskId = MagicSpells.scheduleDelayedTask(this, castTime);
+			if (caster instanceof Player player) SpellEngine.getExpBarManager().lock(player, this);
+			taskId = SpellEngine.scheduleRepeatingTask(this, BAR_UPDATE_INTERVAL, BAR_UPDATE_INTERVAL);
+		} else taskId = SpellEngine.scheduleDelayedTask(this, castTime);
 
-		MagicSpells.registerEvents(this);
+		SpellEngine.registerEvents(this);
 	}
 
 	@Override
@@ -81,7 +81,7 @@ public class DelayedSpellCast implements Runnable, Listener {
 
 			if (elapsed < castTime) {
 				if (caster instanceof Player player)
-					MagicSpells.getExpBarManager().update(player, 0, (float) elapsed / (float) castTime, this);
+					SpellEngine.getExpBarManager().update(player, 0, (float) elapsed / (float) castTime, this);
 				return;
 			}
 		}
@@ -144,15 +144,15 @@ public class DelayedSpellCast implements Runnable, Listener {
 	}
 
 	private void end() {
-		MagicSpells.cancelTask(taskId);
+		SpellEngine.cancelTask(taskId);
 		HandlerList.unregisterAll(this);
 
 		if (!showBar || !(caster instanceof Player player)) return;
 
-		MagicSpells.getExpBarManager().unlock(player, this);
-		MagicSpells.getExpBarManager().update(player, player.getLevel(), player.getExp());
+		SpellEngine.getExpBarManager().unlock(player, this);
+		SpellEngine.getExpBarManager().update(player, player.getLevel(), player.getExp());
 
-		ManaHandler mana = MagicSpells.getManaHandler();
+		ManaHandler mana = SpellEngine.getManaHandler();
 		if (mana != null) mana.showMana(player);
 	}
 

@@ -18,7 +18,7 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.CastResult;
 import dev.spellengine.util.MagicConfig;
@@ -55,12 +55,12 @@ public class AnvilInputSpell extends InstantSpell implements TargetedEntitySpell
 		super.initializeVariables();
 
 		String variableName = getConfigString("variable-name", null);
-		Variable variable = MagicSpells.getVariableManager().getVariable(variableName);
+		Variable variable = SpellEngine.getVariableManager().getVariable(variableName);
 		if (variable instanceof PlayerStringVariable || variable instanceof GlobalStringVariable) {
 			this.variable = variable;
 			return;
 		}
-		MagicSpells.error("AnvilInputSpell '" + internalName + "' has an invalid 'variable-name' defined!");
+		SpellEngine.error("AnvilInputSpell '" + internalName + "' has an invalid 'variable-name' defined!");
 	}
 
 	@Override

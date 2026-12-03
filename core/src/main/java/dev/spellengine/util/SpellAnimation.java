@@ -6,7 +6,7 @@ import java.util.HashSet;
 import org.bukkit.Bukkit;
 import org.bukkit.scheduler.BukkitTask;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 
 /**
  * This class represents a spell animation. It facilitates creating a spell effect that happens over a period of time,
@@ -72,8 +72,8 @@ public abstract class SpellAnimation implements Runnable {
 	 * Start the spell animation.
 	 */
 	public void play() {
-		if (async) task = Bukkit.getScheduler().runTaskTimerAsynchronously(MagicSpells.getInstance(), this, delay, interval);
-		else task = Bukkit.getScheduler().runTaskTimer(MagicSpells.getInstance(), this, delay, interval);
+		if (async) task = Bukkit.getScheduler().runTaskTimerAsynchronously(SpellEngine.getInstance(), this, delay, interval);
+		else task = Bukkit.getScheduler().runTaskTimer(SpellEngine.getInstance(), this, delay, interval);
 	}
 
 	/**

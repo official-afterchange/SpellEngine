@@ -88,9 +88,9 @@ import dev.spellengine.spelleffects.effecttypes.EffectLibEffect;
 import dev.spellengine.util.config.expression.ExpressionDictionary;
 import dev.spellengine.spells.targeted.cleanse.util.CleanserManager;
 
-public class MagicSpells extends JavaPlugin {
+public class SpellEngine extends JavaPlugin {
 
-	public static MagicSpells plugin;
+	public static SpellEngine plugin;
 
 	private static final FilenameFilter CLASS_DIRECTORY_FILTER = (File dir, String name) -> name.startsWith("classes");
 
@@ -267,7 +267,7 @@ public class MagicSpells extends JavaPlugin {
 		}
 		config = new MagicConfig();
 		if (!config.isLoaded()) {
-			MagicSpells.log(Level.SEVERE, "Error in config file, stopping config load");
+			SpellEngine.log(Level.SEVERE, "Error in config file, stopping config load");
 			return;
 		}
 
@@ -392,7 +392,7 @@ public class MagicSpells extends JavaPlugin {
 		expressionDictionary = new ExpressionDictionary();
 
 		// Call loading event
-		Bukkit.getPluginManager().callEvent(new MagicSpellsLoadingEvent(this));
+		Bukkit.getPluginManager().callEvent(new SpellEngineLoadingEvent(this));
 
 		// Load magic items
 		log("Loading magic items...");
@@ -414,7 +414,7 @@ public class MagicSpells extends JavaPlugin {
 
 						magicItem = MagicItems.getMagicItemFromString(str);
 						if (magicItem != null) MagicItems.getMagicItems().put(key, magicItem);
-						else MagicSpells.error("Invalid magic item: " + key + ": " + str);
+						else SpellEngine.error("Invalid magic item: " + key + ": " + str);
 
 					} else if (config.isSection(path + itemStr + "." + key)) {
 						section = config.getSection(path + itemStr + "." + key);
@@ -422,9 +422,9 @@ public class MagicSpells extends JavaPlugin {
 
 						magicItem = MagicItems.getMagicItemFromSection(section);
 						if (magicItem != null) MagicItems.getMagicItems().put(key, magicItem);
-						else MagicSpells.error("Invalid magic item: " + key + ": (section)");
+						else SpellEngine.error("Invalid magic item: " + key + ": (section)");
 
-					} else MagicSpells.error("Invalid magic item: " + key);
+					} else SpellEngine.error("Invalid magic item: " + key);
 				}
 			}
 		}
@@ -439,7 +439,7 @@ public class MagicSpells extends JavaPlugin {
 		// Load spells
 		loadSpells();
 		if (spells.isEmpty()) {
-			MagicSpells.error("No spells loaded!");
+			SpellEngine.error("No spells loaded!");
 			return;
 		}
 
@@ -552,7 +552,7 @@ public class MagicSpells extends JavaPlugin {
 				spellsOrdered.remove(spell);
 				it.remove();
 
-				MagicSpells.error(spell.getClass().getSimpleName() + " '" + spell.internalName + "' could not be loaded.");
+				SpellEngine.error(spell.getClass().getSimpleName() + " '" + spell.internalName + "' could not be loaded.");
 				continue;
 			}
 
@@ -596,7 +596,7 @@ public class MagicSpells extends JavaPlugin {
 		log("...done");
 
 		// Call loaded event
-		Bukkit.getPluginManager().callEvent(new MagicSpellsLoadedEvent(this));
+		Bukkit.getPluginManager().callEvent(new SpellEngineLoadedEvent(this));
 		loaded = true;
 
 		deprecationHandler.printDeprecationNotices();
@@ -951,7 +951,7 @@ public class MagicSpells extends JavaPlugin {
 	}
 
 	public static void resetEffectlib() {
-		for (Spell s : MagicSpells.getSpells().values()) {
+		for (Spell s : SpellEngine.getSpells().values()) {
 			Set<EffectTracker> effectTrackers = s.getEffectTrackers();
 			for (EffectTracker tracker : effectTrackers) {
 				if (!(tracker.getEffect() instanceof EffectLibEffect)) continue;
@@ -974,7 +974,7 @@ public class MagicSpells extends JavaPlugin {
 	 * Gets the instance of the SpellEngine plugin
 	 * @return the SpellEngine plugin
 	 */
-	public static MagicSpells getInstance() {
+	public static SpellEngine getInstance() {
 		return plugin;
 	}
 

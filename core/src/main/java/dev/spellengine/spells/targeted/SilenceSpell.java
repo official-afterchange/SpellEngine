@@ -17,7 +17,7 @@ import dev.spellengine.PostCastAction;
 import dev.spellengine.Spell;
 import dev.spellengine.util.*;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.PassiveSpell;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.events.SpellCastEvent;
@@ -142,7 +142,7 @@ public class SilenceSpell extends TargetedSpell implements TargetedEntitySpell {
 			Spell spell = event.getSpell();
 			if (filter.check(spell)) return;
 			event.setCancelled(true);
-			Bukkit.getScheduler().scheduleSyncDelayedTask(MagicSpells.plugin, () -> {
+			Bukkit.getScheduler().scheduleSyncDelayedTask(SpellEngine.plugin, () -> {
 				if (preventCastSpell != null) preventCastSpell.subcast(event.getSpellData().noTargeting());
 				if (spell.isHelperSpell() && !notifyHelperSpells) return;
 				if (spell instanceof PassiveSpell && !notifyPassiveSpells) return;
@@ -184,7 +184,7 @@ public class SilenceSpell extends TargetedSpell implements TargetedEntitySpell {
 
 		private Unsilencer(UUID uuid, int delay) {
 			this.uuid = uuid;
-			taskId = MagicSpells.scheduleDelayedTask(this, delay);
+			taskId = SpellEngine.scheduleDelayedTask(this, delay);
 		}
 
 		@Override
@@ -194,7 +194,7 @@ public class SilenceSpell extends TargetedSpell implements TargetedEntitySpell {
 
 		private void cancel() {
 			canceled = true;
-			if (taskId > 0) MagicSpells.cancelTask(taskId);
+			if (taskId > 0) SpellEngine.cancelTask(taskId);
 		}
 
 	}

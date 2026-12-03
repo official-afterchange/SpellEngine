@@ -18,7 +18,7 @@ import dev.spellengine.PostCastAction;
 import dev.spellengine.Spell;
 import dev.spellengine.util.*;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.castmodifiers.ModifierSet;
@@ -162,7 +162,7 @@ public class LoopSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 					String[] data = s.split(" ", 2);
 					variableModsLoop.put(data[0], new VariableMod(data[1]));
 				} catch (Exception e) {
-					MagicSpells.error("Invalid variable-mods-loop option for spell '" + internalName + "': " + s);
+					SpellEngine.error("Invalid variable-mods-loop option for spell '" + internalName + "': " + s);
 				}
 			}
 
@@ -177,7 +177,7 @@ public class LoopSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 					String[] data = s.split(" ", 2);
 					variableModsTargetLoop.put(data[0], new VariableMod(data[1]));
 				} catch (Exception e) {
-					MagicSpells.error("Invalid variable-mods-target-loop option for spell '" + internalName + "': " + s);
+					SpellEngine.error("Invalid variable-mods-target-loop option for spell '" + internalName + "': " + s);
 				}
 			}
 
@@ -338,17 +338,17 @@ public class LoopSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 					return;
 				}
 
-				MagicSpells.scheduleDelayedTask(() -> {
+				SpellEngine.scheduleDelayedTask(() -> {
 					while (!cancelled) run();
 				}, delay);
 
 				return;
 			}
 
-			taskId = MagicSpells.scheduleRepeatingTask(this, delay, interval);
+			taskId = SpellEngine.scheduleRepeatingTask(this, delay, interval);
 
 			long duration = LoopSpell.this.duration.get(data);
-			if (duration > 0) MagicSpells.scheduleDelayedTask(this::cancel, duration);
+			if (duration > 0) SpellEngine.scheduleDelayedTask(this::cancel, duration);
 		}
 
 		@Override
@@ -360,7 +360,7 @@ public class LoopSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 			}
 
 			if (variableModsLoop != null && (!skipFirstVariableModsLoop || !firstIteration) && data.caster() instanceof Player playerCaster) {
-				VariableManager variableManager = MagicSpells.getVariableManager();
+				VariableManager variableManager = SpellEngine.getVariableManager();
 
 				for (Map.Entry<String, VariableMod> entry : variableModsLoop.entries()) {
 					VariableMod mod = entry.getValue();
@@ -371,7 +371,7 @@ public class LoopSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 			}
 
 			if (variableModsTargetLoop != null && (!skipFirstVariableModsTargetLoop || !firstIteration) && data.target() instanceof Player playerTarget) {
-				VariableManager variableManager = MagicSpells.getVariableManager();
+				VariableManager variableManager = SpellEngine.getVariableManager();
 
 				for (Map.Entry<String, VariableMod> entry : variableModsTargetLoop.entries()) {
 					VariableMod mod = entry.getValue();
@@ -457,7 +457,7 @@ public class LoopSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 
 			cancelled = true;
 
-			MagicSpells.cancelTask(taskId);
+			SpellEngine.cancelTask(taskId);
 
 			if (remove) {
 				UUID key = null;
@@ -485,7 +485,7 @@ public class LoopSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 		public void onDeath(PlayerDeathEvent event) {
 			UUID uuid = event.getEntity().getUniqueId();
 
-			for (Spell spell : MagicSpells.getSpellsOrdered()) {
+			for (Spell spell : SpellEngine.getSpellsOrdered()) {
 				if (!(spell instanceof LoopSpell loopSpell)) continue;
 
 				Collection<Loop> loops = loopSpell.getActiveLoops().get(uuid);

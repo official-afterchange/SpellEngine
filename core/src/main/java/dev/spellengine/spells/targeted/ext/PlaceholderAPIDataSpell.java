@@ -6,7 +6,7 @@ import me.clip.placeholderapi.PlaceholderAPI;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spells.TargetedEntitySpell;
@@ -37,15 +37,15 @@ public class PlaceholderAPIDataSpell extends TargetedSpell implements TargetedEn
 		super.initializeVariables();
 
 		if (variableName == null) {
-			MagicSpells.error("variable-name is null for '" + internalName + "'");
-			MagicSpells.error("In most cases, this should be set to the name of a string variable, but non string variables may work depending on values.");
+			SpellEngine.error("variable-name is null for '" + internalName + "'");
+			SpellEngine.error("In most cases, this should be set to the name of a string variable, but non string variables may work depending on values.");
 			return;
 		}
 
 		// You have to REALLY screw up for this to happen.
 		if (placeholderAPITemplate == null) {
-			MagicSpells.error("placeholderapi-template is null (you made it worse than the default) in '" + internalName + "'");
-			MagicSpells.error("This was probably because you put something similar to \"placeholderapi-template\" and did not specify a value.");
+			SpellEngine.error("placeholderapi-template is null (you made it worse than the default) in '" + internalName + "'");
+			SpellEngine.error("This was probably because you put something similar to \"placeholderapi-template\" and did not specify a value.");
 		}
 	}
 
@@ -82,7 +82,7 @@ public class PlaceholderAPIDataSpell extends TargetedSpell implements TargetedEn
 		value = PlaceholderAPI.setBracketPlaceholders(setTargetPlaceholders ? target : caster, value);
 		value = PlaceholderAPI.setPlaceholders(setTargetPlaceholders ? target : caster, value);
 
-		MagicSpells.getVariableManager().set(variableName, setTargetVariable ? target : caster, value);
+		SpellEngine.getVariableManager().set(variableName, setTargetVariable ? target : caster, value);
 		playSpellEffects(caster, target, data);
 	}
 

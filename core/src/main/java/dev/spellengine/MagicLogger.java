@@ -29,13 +29,13 @@ public class MagicLogger implements Listener {
 
 	private FileWriter writer;
 	
-	MagicLogger(MagicSpells plugin) {
+	MagicLogger(SpellEngine plugin) {
 		File file = new File(plugin.getDataFolder(), "log-" + System.currentTimeMillis() + ".txt");
 		try {
 			writer = new FileWriter(file, true);
-			MagicSpells.registerEvents(this);
+			SpellEngine.registerEvents(this);
 		} catch (IOException e) {
-			MagicSpells.handleException(e);
+			SpellEngine.handleException(e);
 		}
 	}
 	
@@ -45,7 +45,7 @@ public class MagicLogger implements Listener {
 				writer.flush();
 				writer.close();
 			} catch (IOException e) {
-				MagicSpells.handleException(e);
+				SpellEngine.handleException(e);
 			}
 		}
 		writer = null;

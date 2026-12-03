@@ -24,7 +24,7 @@ import net.kyori.adventure.text.Component;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.events.SpellTargetEvent;
@@ -252,7 +252,7 @@ public class ParticleCloudSpell extends TargetedSpell implements TargetedLocatio
 	}
 
 	private Object getParticleData(@NotNull Particle particle, @NotNull SpellData data) {
-		Object nmsData = MagicSpells.getVolatileCodeHandler().getVolatileParticleData(
+		Object nmsData = SpellEngine.getVolatileCodeHandler().getVolatileParticleData(
 			particle,
 			() -> geyserWaterBlocks.get(data),
 			() -> geyserBurstImpulse.get(data)

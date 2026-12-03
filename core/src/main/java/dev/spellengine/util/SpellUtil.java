@@ -17,7 +17,7 @@ import org.bukkit.inventory.meta.Damageable;
 
 import dev.spellengine.Perm;
 import dev.spellengine.Spell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.mana.ManaSystem;
 import dev.spellengine.mana.ManaChangeReason;
 import dev.spellengine.handlers.MoneyHandler;
@@ -68,7 +68,7 @@ public class SpellUtil {
 		// player reagents
 		if (livingEntity instanceof Player player) {
 			// Mana costs
-			if (manaCost > 0 && (MagicSpells.getManaHandler() == null || !MagicSpells.getManaHandler().hasMana(player, manaCost))) return false;
+			if (manaCost > 0 && (SpellEngine.getManaHandler() == null || !SpellEngine.getManaHandler().hasMana(player, manaCost))) return false;
 
 			// Hunger costs
 			if (hungerCost > 0 && player.getFoodLevel() < hungerCost) return false;
@@ -81,7 +81,7 @@ public class SpellUtil {
 
 			// Money costs
 			if (moneyCost > 0) {
-				MoneyHandler handler = MagicSpells.getMoneyHandler();
+				MoneyHandler handler = SpellEngine.getMoneyHandler();
 				if (handler == null || !handler.hasMoney(player, moneyCost)) {
 					return false;
 				}
@@ -89,7 +89,7 @@ public class SpellUtil {
 
 			// Variable costs
 			if (variables != null) {
-				VariableManager manager = MagicSpells.getVariableManager();
+				VariableManager manager = SpellEngine.getVariableManager();
 				if (manager == null) return false;
 				for (Map.Entry<String, Double> var : variables.entrySet()) {
 					double val = var.getValue();
@@ -164,7 +164,7 @@ public class SpellUtil {
 		}
 
 		if (livingEntity instanceof Player player) {
-			if (manaCost != 0) MagicSpells.getManaHandler().addMana(player, -manaCost, ManaChangeReason.SPELL_COST);
+			if (manaCost != 0) SpellEngine.getManaHandler().addMana(player, -manaCost, ManaChangeReason.SPELL_COST);
 
 			if (hungerCost != 0) {
 				int f = player.getFoodLevel() - hungerCost;
@@ -176,7 +176,7 @@ public class SpellUtil {
 			if (experienceCost != 0) Util.addExperience(player, -experienceCost);
 
 			if (moneyCost != 0) {
-				MoneyHandler handler = MagicSpells.getMoneyHandler();
+				MoneyHandler handler = SpellEngine.getMoneyHandler();
 				if (handler != null) {
 					if (moneyCost > 0) handler.removeMoney(player, moneyCost);
 					else handler.addMoney(player, -moneyCost);
@@ -190,7 +190,7 @@ public class SpellUtil {
 			}
 
 			if (variables != null) {
-				VariableManager manager = MagicSpells.getVariableManager();
+				VariableManager manager = SpellEngine.getVariableManager();
 				if (manager != null) {
 					for (Map.Entry<String, Double> var : variables.entrySet()) {
 						manager.set(var.getKey(), player, manager.getValue(var.getKey(), player) - var.getValue());
@@ -226,9 +226,9 @@ public class SpellUtil {
 	}
 
 	public static void updateManaBar(Player player) {
-		if (!(MagicSpells.getManaHandler() instanceof ManaSystem system)) return;
+		if (!(SpellEngine.getManaHandler() instanceof ManaSystem system)) return;
 		if (!system.usingHungerBar()) return;
-		MagicSpells.scheduleDelayedTask(() -> system.showMana(player), 1);
+		SpellEngine.scheduleDelayedTask(() -> system.showMana(player), 1);
 	}
 	
 }

@@ -33,7 +33,7 @@ import dev.spellengine.util.*;
 import dev.spellengine.SpellCastState;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.events.SpellCastEvent;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.util.managers.BuffManager;
@@ -215,7 +215,7 @@ public abstract class BuffSpell extends TargetedSpell implements TargetedEntityS
 			setDuration(data.target(), duration);
 
 			if (!realTimeDuration) {
-				MagicSpells.scheduleDelayedTask(
+				SpellEngine.scheduleDelayedTask(
 					() -> {
 						if (isExpired(data.target()))
 							turnOff(data.target());
@@ -223,7 +223,7 @@ public abstract class BuffSpell extends TargetedSpell implements TargetedEntityS
 					Math.round(duration * TimeUtil.TICKS_PER_SECOND)
 				);
 			} else {
-				MagicSpells instance = MagicSpells.getInstance();
+				SpellEngine instance = SpellEngine.getInstance();
 				Bukkit.getAsyncScheduler().runDelayed(
 					instance,
 					task -> {
@@ -238,7 +238,7 @@ public abstract class BuffSpell extends TargetedSpell implements TargetedEntityS
 
 		playSpellEffectsBuff(data.target(), entity -> isActiveAndNotExpired((LivingEntity) entity), data);
 
-		BuffManager manager = MagicSpells.getBuffManager();
+		BuffManager manager = SpellEngine.getBuffManager();
 		if (manager != null) manager.startBuff(data.target(), this);
 	}
 
@@ -340,7 +340,7 @@ public abstract class BuffSpell extends TargetedSpell implements TargetedEntityS
 		if (useCounter != null) useCounter.remove(entity.getUniqueId());
 		if (durationEndTime != null) durationEndTime.removeLong(entity.getUniqueId());
 
-		BuffManager manager = MagicSpells.getBuffManager();
+		BuffManager manager = SpellEngine.getBuffManager();
 		if (manager != null && removeFromMap) manager.endBuff(entity, this);
 
 		turnOffBuff(entity);

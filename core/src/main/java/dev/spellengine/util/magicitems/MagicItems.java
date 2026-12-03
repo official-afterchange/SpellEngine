@@ -15,7 +15,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.itemreader.*;
 import dev.spellengine.handlers.DebugHandler;
 import dev.spellengine.handlers.EnchantmentHandler;
@@ -380,7 +380,7 @@ public class MagicItems {
 					String[] data = enchant.split(" ");
 					Enchantment e = EnchantmentHandler.getEnchantment(data[0]);
 					if (e == null) {
-						MagicSpells.error('\'' + data[0] + "' could not be connected to an enchantment");
+						SpellEngine.error('\'' + data[0] + "' could not be connected to an enchantment");
 						continue;
 					}
 
@@ -455,7 +455,7 @@ public class MagicItems {
 				itemData.setAttribute(UNBREAKABLE, unbreakable);
 			}
 
-			if (MagicSpells.hideMagicItemTooltips()) {
+			if (SpellEngine.hideMagicItemTooltips()) {
 				meta.addItemFlags(ItemFlag.values());
 				itemData.setAttribute(HIDE_TOOLTIP, true);
 			} else if (section.isBoolean("hide-tooltip")) {

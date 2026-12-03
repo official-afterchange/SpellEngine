@@ -13,7 +13,7 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.event.player.PlayerToggleSprintEvent;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.spells.BuffSpell;
 import dev.spellengine.util.MagicConfig;
@@ -78,7 +78,7 @@ public class HasteSpell extends BuffSpell {
 		HasteData data = players.remove(entity.getUniqueId());
 		if (data == null) return;
 
-		MagicSpells.cancelTask(data.task);
+		SpellEngine.cancelTask(data.task);
 		entity.removePotionEffect(PotionEffectType.SPEED);
 	}
 
@@ -107,9 +107,9 @@ public class HasteSpell extends BuffSpell {
 			player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, data.boostDuration, data.strength, data.ambient, !data.hidden, data.icon));
 
 			if (data.acceleration) {
-				data.task = MagicSpells.scheduleRepeatingTask(() -> {
+				data.task = SpellEngine.scheduleRepeatingTask(() -> {
 					if (data.count >= data.accelerationAmount) {
-						MagicSpells.cancelTask(data.task);
+						SpellEngine.cancelTask(data.task);
 						return;
 					}
 					data.count++;
@@ -119,7 +119,7 @@ public class HasteSpell extends BuffSpell {
 		} else {
 			player.removePotionEffect(PotionEffectType.SPEED);
 			playSpellEffects(EffectPosition.DISABLED, player, data.data);
-			MagicSpells.cancelTask(data.task);
+			SpellEngine.cancelTask(data.task);
 			data.count = 0;
 		}
 	}
@@ -134,7 +134,7 @@ public class HasteSpell extends BuffSpell {
 		HasteData data = players.get(player.getUniqueId());
 		if (data == null) return;
 
-		MagicSpells.cancelTask(data.task);
+		SpellEngine.cancelTask(data.task);
 	}
 
 	private class HasteData {

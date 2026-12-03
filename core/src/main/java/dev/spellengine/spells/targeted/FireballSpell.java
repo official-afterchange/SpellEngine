@@ -24,7 +24,7 @@ import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spelleffects.EffectPosition;
@@ -86,13 +86,13 @@ public class FireballSpell extends TargetedSpell implements TargetedEntityFromLo
 		relativeCastLocationOffset = getConfigDataVector("relative-cast-position-offset", new Vector());
 		absoluteCastLocationOffset = getConfigDataVector("absolute-cast-position-offset", new Vector());
 
-		taskId = MagicSpells.scheduleRepeatingTask(() -> fireballs.entrySet().removeIf(fireballFloatEntry ->
+		taskId = SpellEngine.scheduleRepeatingTask(() -> fireballs.entrySet().removeIf(fireballFloatEntry ->
 			fireballFloatEntry.getKey().isDead()), TimeUtil.TICKS_PER_MINUTE, TimeUtil.TICKS_PER_MINUTE);
 	}
 
 	@Override
 	public void turnOff() {
-		MagicSpells.cancelTask(taskId);
+		SpellEngine.cancelTask(taskId);
 	}
 
 	@Override
@@ -224,7 +224,7 @@ public class FireballSpell extends TargetedSpell implements TargetedEntityFromLo
 				}
 				fireball.remove();
 				if (!fires.isEmpty()) {
-					MagicSpells.scheduleDelayedTask(() -> fires.stream().filter(b -> b.getType() == Material.FIRE).forEachOrdered(b -> b.setType(Material.AIR)), TimeUtil.TICKS_PER_SECOND);
+					SpellEngine.scheduleDelayedTask(() -> fires.stream().filter(b -> b.getType() == Material.FIRE).forEachOrdered(b -> b.setType(Material.AIR)), TimeUtil.TICKS_PER_SECOND);
 				}
 			}
 		} else {
@@ -235,7 +235,7 @@ public class FireballSpell extends TargetedSpell implements TargetedEntityFromLo
 		}
 
 		if (noExplosion.get(data)) fireballs.remove(fireball);
-		else MagicSpells.scheduleDelayedTask(() -> fireballs.remove(fireball), 1);
+		else SpellEngine.scheduleDelayedTask(() -> fireballs.remove(fireball), 1);
 	}
 
 	@EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)

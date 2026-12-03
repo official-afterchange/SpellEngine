@@ -6,7 +6,7 @@ import org.bukkit.event.Cancellable;
 import org.bukkit.entity.LivingEntity;
 
 import dev.spellengine.Spell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.handlers.DebugHandler;
 
@@ -23,7 +23,7 @@ public class SpellPreImpactEvent extends SpellEvent implements Cancellable {
 		super(spellPayload, spellData.caster());
 		this.deliverySpell = deliverySpell;
 		this.spellData = spellData;
-		if (DebugHandler.isSpellPreImpactEventCheckEnabled()) MagicSpells.plugin.getLogger().info(toString());
+		if (DebugHandler.isSpellPreImpactEventCheckEnabled()) SpellEngine.plugin.getLogger().info(toString());
 	}
 
 	@Override

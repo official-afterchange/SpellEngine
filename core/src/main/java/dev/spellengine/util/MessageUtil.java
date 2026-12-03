@@ -15,7 +15,7 @@ import org.bukkit.entity.LivingEntity;
 
 import me.clip.placeholderapi.PlaceholderAPI;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.variables.Variable;
 import dev.spellengine.variables.variabletypes.GlobalVariable;
 import dev.spellengine.variables.variabletypes.GlobalStringVariable;
@@ -86,7 +86,7 @@ public final class MessageUtil {
 
 	private static final Pattern chatVarMatchPattern = Pattern.compile("%var:(\\w+)(?::(\\d+))?%", Pattern.CASE_INSENSITIVE | Pattern.MULTILINE);
 	public static String doSubjectVariableReplacements(Player player, String string) {
-		if (string == null || string.isEmpty() || MagicSpells.getVariableManager() == null) return string;
+		if (string == null || string.isEmpty() || SpellEngine.getVariableManager() == null) return string;
 
 		Matcher matcher = chatVarMatchPattern.matcher(string);
 		StringBuilder builder = new StringBuilder();
@@ -94,7 +94,7 @@ public final class MessageUtil {
 		while (matcher.find()) {
 			String varName = matcher.group(1), place = matcher.group(2);
 
-			Variable variable = MagicSpells.getVariableManager().getVariable(varName);
+			Variable variable = SpellEngine.getVariableManager().getVariable(varName);
 			if (variable == null) {
 				matcher.appendReplacement(builder, "0");
 				continue;
@@ -120,7 +120,7 @@ public final class MessageUtil {
 	private static final Pattern chatPlayerVarMatchPattern = Pattern.compile("%playervar:([^:]+):(\\w+)(?::(\\d+))?%", Pattern.CASE_INSENSITIVE | Pattern.MULTILINE);
 	public static String doVariableReplacements(Player player, String string) {
 		string = doSubjectVariableReplacements(player, string);
-		if (string == null || string.isEmpty() || MagicSpells.getVariableManager() == null) return string;
+		if (string == null || string.isEmpty() || SpellEngine.getVariableManager() == null) return string;
 
 		Matcher matcher = chatPlayerVarMatchPattern.matcher(string);
 		StringBuilder builder = new StringBuilder();
@@ -128,7 +128,7 @@ public final class MessageUtil {
 		while (matcher.find()) {
 			String variableOwnerName = matcher.group(1), varName = matcher.group(2), place = matcher.group(3);
 
-			Variable variable = MagicSpells.getVariableManager().getVariable(varName);
+			Variable variable = SpellEngine.getVariableManager().getVariable(varName);
 			if (variable == null) {
 				matcher.appendReplacement(builder, "0");
 				continue;
@@ -153,7 +153,7 @@ public final class MessageUtil {
 
 	private static final Pattern chatTargetedVarMatchPattern = Pattern.compile("%(castervar|targetvar):(\\w+)(?::(\\d+))?%", Pattern.CASE_INSENSITIVE | Pattern.MULTILINE);
 	public static String doTargetedVariableReplacements(Player caster, Player target, String string) {
-		if (string == null || string.isEmpty() || MagicSpells.getVariableManager() == null) return string;
+		if (string == null || string.isEmpty() || SpellEngine.getVariableManager() == null) return string;
 
 		Matcher matcher = chatTargetedVarMatchPattern.matcher(string);
 		StringBuilder builder = new StringBuilder();
@@ -161,7 +161,7 @@ public final class MessageUtil {
 
 		while (matcher.find()) {
 			String varName = matcher.group(2);
-			Variable variable = MagicSpells.getVariableManager().getVariable(varName);
+			Variable variable = SpellEngine.getVariableManager().getVariable(varName);
 			if (variable == null) {
 				matcher.appendReplacement(builder, "0");
 				continue;
@@ -257,7 +257,7 @@ public final class MessageUtil {
 		while (matcher.find()) {
 			String placeString = matcher.group(4);
 
-			Variable variable = MagicSpells.getVariableManager().getVariable(matcher.group(3));
+			Variable variable = SpellEngine.getVariableManager().getVariable(matcher.group(3));
 			if (variable == null) continue;
 
 			int place = -1;
@@ -399,7 +399,7 @@ public final class MessageUtil {
 		if (target.customName() != null) return Util.getStrictString(target.customName());
 
 		EntityType type = target.getType();
-		String name = MagicSpells.getEntityNames().get(type);
+		String name = SpellEngine.getEntityNames().get(type);
 		if (name != null) return name;
 
 		return Util.getStrictString(target.name());

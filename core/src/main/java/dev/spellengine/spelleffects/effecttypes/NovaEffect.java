@@ -17,7 +17,7 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.configuration.ConfigurationSection;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.SpellAnimation;
 import dev.spellengine.util.config.ConfigData;
@@ -53,12 +53,12 @@ public class NovaEffect extends SpellEffect {
 				try {
 					data = Bukkit.createBlockData(str.toLowerCase());
 				} catch (IllegalArgumentException e) {
-					MagicSpells.error("Wrong nova type defined: '" + str + "'");
+					SpellEngine.error("Wrong nova type defined: '" + str + "'");
 					continue;
 				}
 
 				if (!data.getMaterial().isBlock()) {
-					MagicSpells.error("Wrong nova type defined: '" + str + "'");
+					SpellEngine.error("Wrong nova type defined: '" + str + "'");
 					continue;
 				}
 
@@ -86,7 +86,7 @@ public class NovaEffect extends SpellEffect {
 		if (blockData == null) return null;
 
 		double range = this.range.get(data);
-		range = Math.max(Math.min(range, MagicSpells.getGlobalRadius()), 1);
+		range = Math.max(Math.min(range, SpellEngine.getGlobalRadius()), 1);
 
 		Collection<Player> nearbyPlayers = location.getWorld().getNearbyPlayers(location, range, range, range);
 

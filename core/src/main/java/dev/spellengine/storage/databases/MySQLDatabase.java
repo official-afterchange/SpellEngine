@@ -8,12 +8,12 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.DriverManager;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.storage.Database;
 
 public class MySQLDatabase extends Database {
 
-	public MySQLDatabase(MagicSpells plugin, String dbLocation) {
+	public MySQLDatabase(SpellEngine plugin, String dbLocation) {
 		super(plugin, dbLocation);
 	}
 
@@ -27,7 +27,7 @@ public class MySQLDatabase extends Database {
 			try {
 				file.createNewFile();
 			} catch (IOException e) {
-				MagicSpells.error("There was an error with creating the MySQLDatabase file: " + e.getMessage());
+				SpellEngine.error("There was an error with creating the MySQLDatabase file: " + e.getMessage());
 			}
 		}
 
@@ -36,7 +36,7 @@ public class MySQLDatabase extends Database {
 			Class.forName("org.sqlite.JDBC");
 			connection = DriverManager.getConnection("jdbc:sqlite:" + folder.toPath() + "/" + dbLocation);
 		} catch (Exception e) {
-			MagicSpells.error("There was an error with creating a connection for the MySQLDatabase: " + e.getMessage());
+			SpellEngine.error("There was an error with creating a connection for the MySQLDatabase: " + e.getMessage());
 		}
 		return connection;
 	}
@@ -72,7 +72,7 @@ public class MySQLDatabase extends Database {
 			);
 
 		} catch (SQLException e) {
-			MagicSpells.error("There was an error with creating a table for the MySQLDatabase: " + e.getMessage());
+			SpellEngine.error("There was an error with creating a table for the MySQLDatabase: " + e.getMessage());
 		}
 	}
 

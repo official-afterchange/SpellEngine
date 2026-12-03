@@ -11,7 +11,7 @@ import org.bukkit.util.NumberConversions;
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.events.SpellTargetEvent;
@@ -79,7 +79,7 @@ public class AreaEffectSpell extends TargetedSpell implements TargetedLocationSp
 		String prefix = "AreaEffectSpell '" + internalName + "' ";
 
 		if (spellNames == null || spellNames.isEmpty()) {
-			MagicSpells.error(prefix + "has no spells defined!");
+			SpellEngine.error(prefix + "has no spells defined!");
 			return;
 		}
 
@@ -140,12 +140,12 @@ public class AreaEffectSpell extends TargetedSpell implements TargetedLocationSp
 		double cone = this.cone.get(data);
 		double horizontalCone = this.horizontalCone.get(data);
 
-		double vRadius = Math.min(this.vRadius.get(data), MagicSpells.getGlobalRadius());
-		double hRadius = Math.min(this.hRadius.get(data), MagicSpells.getGlobalRadius());
+		double vRadius = Math.min(this.vRadius.get(data), SpellEngine.getGlobalRadius());
+		double hRadius = Math.min(this.hRadius.get(data), SpellEngine.getGlobalRadius());
 		double hRadiusSquared = hRadius * hRadius;
 
-		double minVRadius = Math.min(this.minVRadius.get(data), MagicSpells.getGlobalRadius());
-		double minHRadius = Math.min(this.minHRadius.get(data), MagicSpells.getGlobalRadius());
+		double minVRadius = Math.min(this.minVRadius.get(data), SpellEngine.getGlobalRadius());
+		double minHRadius = Math.min(this.minHRadius.get(data), SpellEngine.getGlobalRadius());
 		double minHRadiusSquared = minHRadius * minHRadius;
 
 		if (validTargetList.canTargetOnlyCaster()) {
