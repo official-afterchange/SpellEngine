@@ -120,7 +120,6 @@ str-cant-cast: You can't cast that spell right now.
 str-cant-bind: You cannot bind that spell to that item.
 str-wrong-world: You cannot cast that spell here.
 str-console-name: Admin
-allow-anticheat-integrations: false
 buff-check-interval: 1
 ops-ignore-reagents: false
 ops-ignore-cooldowns: false

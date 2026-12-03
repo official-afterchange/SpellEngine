@@ -7,7 +7,6 @@ import org.bukkit.event.Listener;
 
 import me.afterchange.spellengine.SpellEngine;
 
-// TODO add a utility to wrap operations in anticheat systems exemption
 public class EventUtil {
 
 	public static void call(Event event) {

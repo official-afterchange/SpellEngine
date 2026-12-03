@@ -9,7 +9,6 @@ import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
-import me.afterchange.spellengine.util.compat.CompatBasics;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
 import me.afterchange.spellengine.events.SpellApplyDamageEvent;
 
@@ -43,9 +42,6 @@ public class PainSpell extends TargetedSpell implements TargetedEntitySpell {
 	public CastResult cast(SpellData data) {
 		TargetInfo<LivingEntity> info = getTargetedEntity(data);
 		if (info.noTarget()) return noTarget(info);
-
-		if (data.caster() instanceof Player caster)
-			return CompatBasics.exemptAction(() -> castAtEntity(info.spellData()), caster, CompatBasics.activeExemptionAssistant.getPainExemptions());
 
 		return castAtEntity(info.spellData());
 	}

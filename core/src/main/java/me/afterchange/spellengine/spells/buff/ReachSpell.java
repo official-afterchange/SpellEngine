@@ -25,7 +25,6 @@ import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.events.SpellEngineBlockBreakEvent;
 import me.afterchange.spellengine.events.SpellEngineBlockPlaceEvent;
 
-// TODO this needs exemptions for anticheat
 public class ReachSpell extends BuffSpell {
 
 	private final Map<UUID, ReachData> players;
