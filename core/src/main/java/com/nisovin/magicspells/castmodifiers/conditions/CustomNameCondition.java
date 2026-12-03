@@ -5,6 +5,7 @@ import org.bukkit.entity.LivingEntity;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.nisovin.magicspells.util.MessageUtil;
 import com.nisovin.magicspells.util.Name;
 import com.nisovin.magicspells.util.Util;
 import com.nisovin.magicspells.MagicSpells;
@@ -21,7 +22,7 @@ public class CustomNameCondition extends Condition {
 	public boolean initialize(@NotNull String var) {
 		if (var.isEmpty()) return false;
 
-		requireReplacement = MagicSpells.requireReplacement(var);
+		requireReplacement = MessageUtil.requireReplacement(var);
 		name = var.replace("__", " ");
 
 		return true;
@@ -43,7 +44,7 @@ public class CustomNameCondition extends Condition {
 	}
 
 	private boolean checkName(LivingEntity caster, LivingEntity target) {
-		String checkedName = requireReplacement ? MagicSpells.doReplacements(name, caster, new SpellData(caster, target)) : name;
+		String checkedName = requireReplacement ? MessageUtil.doReplacements(name, caster, new SpellData(caster, target)) : name;
 		return target.customName() != null && Util.getMiniMessage(checkedName).equals(target.customName());
 	}
 

@@ -10,6 +10,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 
+import com.nisovin.magicspells.util.MessageUtil;
 import com.nisovin.magicspells.util.Util;
 import com.nisovin.magicspells.MagicSpells;
 
@@ -45,7 +46,7 @@ public class DataEntity {
 		});
 		dataElements.put("lastdamagecause.attacker", entity -> {
 			if (!(entity.getLastDamageCause() instanceof EntityDamageByEntityEvent event)) return "";
-			return MagicSpells.getTargetName(event.getDamager());
+			return MessageUtil.getTargetName(event.getDamager());
 		});
 		dataElements.put("velocity", entity -> entity.getVelocity().toString());
 		dataElements.put("velocity.x", entity -> entity.getVelocity().getX() + "");

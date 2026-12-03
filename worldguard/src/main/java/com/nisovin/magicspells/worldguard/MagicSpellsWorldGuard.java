@@ -27,6 +27,7 @@ import com.sk89q.worldguard.protection.regions.RegionQuery;
 import com.sk89q.worldguard.protection.flags.registry.FlagRegistry;
 import com.sk89q.worldguard.protection.flags.registry.FlagConflictException;
 
+import com.nisovin.magicspells.util.MessageUtil;
 import com.nisovin.magicspells.Spell;
 import com.nisovin.magicspells.MagicSpells;
 import com.nisovin.magicspells.util.SpellData;
@@ -180,7 +181,7 @@ public class MagicSpellsWorldGuard extends JavaPlugin implements Listener {
 		if (last != null && now - last < messageCooldown) return;
 		lastMessage.put(player.getUniqueId(), now);
 
-		MagicSpells.sendMessage(denyMessage, player, data, "%spell", spell.getName());
+		MessageUtil.sendMessage(denyMessage, player, data, "%spell", spell.getName());
 	}
 
 	public static StateFlag getCastFlag() {

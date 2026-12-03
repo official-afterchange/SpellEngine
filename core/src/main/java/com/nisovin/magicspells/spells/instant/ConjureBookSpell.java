@@ -114,7 +114,7 @@ public class ConjureBookSpell extends InstantSpell implements TargetedLocationSp
 		if (player != null) {
 			raw = NAME_VARIABLE_PATTERN.matcher(raw).replaceAll(player.getName());
 			if (displayName != null) raw = DISPLAY_NAME_VARIABLE_PATTERN.matcher(raw).replaceAll(displayName);
-			raw = MagicSpells.doReplacements(raw, player, data);
+			raw = MessageUtil.doReplacements(raw, player, data);
 		}
 		return Util.getItemMiniMessage(raw);
 	}

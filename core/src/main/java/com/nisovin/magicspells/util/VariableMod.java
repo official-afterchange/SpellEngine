@@ -115,7 +115,7 @@ public class VariableMod {
 	}
 
 	public String getStringValue(SpellData data) {
-		return MagicSpells.doReplacements(value, data);
+		return MessageUtil.doReplacements(value, data);
 	}
 
 	public String getValue() {

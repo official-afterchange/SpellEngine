@@ -8,6 +8,7 @@ import org.bukkit.entity.LivingEntity;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.nisovin.magicspells.util.MessageUtil;
 import com.nisovin.magicspells.util.Name;
 import com.nisovin.magicspells.MagicSpells;
 import com.nisovin.magicspells.util.SpellData;
@@ -110,7 +111,7 @@ public class MultiCondition extends Condition implements IModifier {
 			else {
 				fail++;
 				String msg = m.getStrModifierFailed();
-				if (msg != null) MagicSpells.sendMessage(msg, caster, null);
+				if (msg != null) MessageUtil.sendMessage(msg, caster, null);
 			}
 			if (!passCondition.shouldContinue(pass, fail)) return passCondition.hasPassed(pass, fail);
 		}
@@ -127,7 +128,7 @@ public class MultiCondition extends Condition implements IModifier {
 			else {
 				fail++;
 				String msg = m.getStrModifierFailed();
-				if (msg != null) MagicSpells.sendMessage(msg, caster, null);
+				if (msg != null) MessageUtil.sendMessage(msg, caster, null);
 			}
 			if (!passCondition.shouldContinue(pass, fail)) return passCondition.hasPassed(pass, fail);
 		}
@@ -144,7 +145,7 @@ public class MultiCondition extends Condition implements IModifier {
 			else {
 				fail++;
 				String msg = m.getStrModifierFailed();
-				if (msg != null) MagicSpells.sendMessage(msg, caster, null);
+				if (msg != null) MessageUtil.sendMessage(msg, caster, null);
 			}
 			if (!passCondition.shouldContinue(pass, fail)) return passCondition.hasPassed(pass, fail);
 		}
@@ -161,7 +162,7 @@ public class MultiCondition extends Condition implements IModifier {
 			else {
 				fail++;
 				String msg = m.getStrModifierFailed();
-				if (msg != null) MagicSpells.sendMessage(msg, event.getCaster(), event.getSpellData());
+				if (msg != null) MessageUtil.sendMessage(msg, event.getCaster(), event.getSpellData());
 			}
 			if (!passCondition.shouldContinue(pass, fail)) return passCondition.hasPassed(pass, fail);
 		}
@@ -178,7 +179,7 @@ public class MultiCondition extends Condition implements IModifier {
 			else {
 				fail++;
 				String msg = m.getStrModifierFailed();
-				if (msg != null) MagicSpells.sendMessage(msg, event.getPlayer(), null);
+				if (msg != null) MessageUtil.sendMessage(msg, event.getPlayer(), null);
 			}
 
 			if (!passCondition.shouldContinue(pass, fail)) return passCondition.hasPassed(pass, fail);
@@ -196,7 +197,7 @@ public class MultiCondition extends Condition implements IModifier {
 			else {
 				fail++;
 				String msg = m.getStrModifierFailed();
-				if (msg != null) MagicSpells.sendMessage(msg, event.getCaster(), event.getSpellData());
+				if (msg != null) MessageUtil.sendMessage(msg, event.getCaster(), event.getSpellData());
 			}
 
 			if (!passCondition.shouldContinue(pass, fail)) return passCondition.hasPassed(pass, fail);
@@ -214,7 +215,7 @@ public class MultiCondition extends Condition implements IModifier {
 			else {
 				fail++;
 				String msg = m.getStrModifierFailed();
-				if (msg != null) MagicSpells.sendMessage(msg, event.getCaster(), event.getSpellData());
+				if (msg != null) MessageUtil.sendMessage(msg, event.getCaster(), event.getSpellData());
 			}
 
 			if (!passCondition.shouldContinue(pass, fail)) return passCondition.hasPassed(pass, fail);
@@ -232,7 +233,7 @@ public class MultiCondition extends Condition implements IModifier {
 			else {
 				fail++;
 				String msg = m.getStrModifierFailed();
-				if (msg != null) MagicSpells.sendMessage(msg, event.getPlayer(), null);
+				if (msg != null) MessageUtil.sendMessage(msg, event.getPlayer(), null);
 			}
 
 			if (!passCondition.shouldContinue(pass, fail)) return passCondition.hasPassed(pass, fail);
@@ -251,7 +252,7 @@ public class MultiCondition extends Condition implements IModifier {
 			else {
 				fail++;
 				String msg = m.getStrModifierFailed();
-				if (msg != null) MagicSpells.sendMessage(msg, caster, result.data());
+				if (msg != null) MessageUtil.sendMessage(msg, caster, result.data());
 			}
 			if (!passCondition.shouldContinue(pass, fail)) return new ModifierResult(data, passCondition.hasPassed(pass, fail));
 		}
@@ -269,7 +270,7 @@ public class MultiCondition extends Condition implements IModifier {
 			else {
 				fail++;
 				String msg = m.getStrModifierFailed();
-				if (msg != null) MagicSpells.sendMessage(msg, caster, result.data());
+				if (msg != null) MessageUtil.sendMessage(msg, caster, result.data());
 			}
 			if (!passCondition.shouldContinue(pass, fail)) return new ModifierResult(data, passCondition.hasPassed(pass, fail));
 		}
@@ -287,7 +288,7 @@ public class MultiCondition extends Condition implements IModifier {
 			else {
 				fail++;
 				String msg = m.getStrModifierFailed();
-				if (msg != null) MagicSpells.sendMessage(msg, caster, result.data());
+				if (msg != null) MessageUtil.sendMessage(msg, caster, result.data());
 			}
 			if (!passCondition.shouldContinue(pass, fail)) return new ModifierResult(data, passCondition.hasPassed(pass, fail));
 		}
