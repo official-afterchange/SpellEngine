@@ -1,6 +1,5 @@
 package com.nisovin.magicspells.worldguard;
 
-import java.util.Set;
 import java.util.Map;
 import java.util.UUID;
 import java.util.HashMap;
@@ -156,21 +155,12 @@ public class MagicSpellsWorldGuard extends JavaPlugin implements Listener {
 		RegionQuery query = WorldGuard.getInstance().getPlatform().getRegionContainer().createQuery();
 		com.sk89q.worldedit.util.Location weLocation = BukkitAdapter.adapt(location);
 
-		String name = spell.getInternalName();
-
-		Set<String> blocked = query.queryValue(weLocation, subject, blockedSpellsFlag);
-		if (containsIgnoreCase(blocked, name)) return false;
-
-		if (query.queryState(weLocation, subject, castFlag) != StateFlag.State.DENY) return true;
-
-		Set<String> allowed = query.queryValue(weLocation, subject, allowedSpellsFlag);
-		return containsIgnoreCase(allowed, name);
-	}
-
-	private static boolean containsIgnoreCase(Set<String> set, String value) {
-		if (set == null || set.isEmpty() || value == null) return false;
-		for (String s : set) if (s.equalsIgnoreCase(value)) return true;
-		return false;
+		return SpellRegionRules.isAllowed(
+			spell.getInternalName(),
+			query.queryState(weLocation, subject, castFlag) == StateFlag.State.DENY,
+			query.queryValue(weLocation, subject, blockedSpellsFlag),
+			query.queryValue(weLocation, subject, allowedSpellsFlag)
+		);
 	}
 
 	private void sendDenyMessage(LivingEntity caster, Spell spell, SpellData data) {
