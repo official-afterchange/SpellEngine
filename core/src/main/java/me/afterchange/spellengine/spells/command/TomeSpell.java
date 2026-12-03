@@ -2,6 +2,9 @@ package me.afterchange.spellengine.spells.command;
 
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Set;
+import java.util.List;
+import java.util.EnumSet;
 import java.util.Objects;
 import java.util.Collections;
 import java.util.regex.Pattern;
@@ -36,11 +39,12 @@ import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.commands.parsers.OwnedSpellParser;
 import me.afterchange.spellengine.events.SpellLearnEvent.LearnSource;
 
-// TODO this should not be hardcoded to use a book
 public class TomeSpell extends CommandSpell implements BlockingSuggestionProvider.Strings<CommandSourceStack> {
 
 	private static final Pattern INT_PATTERN = Pattern.compile("^\\d+$");
 	private static final NamespacedKey KEY = new NamespacedKey(SpellEngine.getInstance(), "tome_data");
+
+	private final Set<Material> tomeItems;
 
 	private boolean consumeBook;
 	private boolean cancelReadOnLearn;
@@ -62,6 +66,17 @@ public class TomeSpell extends CommandSpell implements BlockingSuggestionProvide
 
 	public TomeSpell(MagicConfig config, String spellName) {
 		super(config, spellName);
+
+		tomeItems = EnumSet.noneOf(Material.class);
+		for (String name : getConfigStringList("tome-items", List.of("written_book"))) {
+			Material material = Material.matchMaterial(name);
+			if (material == null || !material.isItem() || material.isAir()) {
+				SpellEngine.error("TomeSpell '" + internalName + "' has an invalid item in 'tome-items': " + name);
+				continue;
+			}
+			tomeItems.add(material);
+		}
+		if (tomeItems.isEmpty()) tomeItems.add(Material.WRITTEN_BOOK);
 
 		consumeBook = getConfigBoolean("consume-book", false);
 		allowOverwrite = getConfigDataBoolean("allow-overwrite", false);
@@ -102,7 +117,7 @@ public class TomeSpell extends CommandSpell implements BlockingSuggestionProvide
 		}
 
 		ItemStack item = player.getInventory().getItemInMainHand();
-		if (item.getType() != Material.WRITTEN_BOOK) {
+		if (!tomeItems.contains(item.getType())) {
 			sendMessage(strNoBook, player, data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
@@ -158,8 +173,7 @@ public class TomeSpell extends CommandSpell implements BlockingSuggestionProvide
 		if (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
 		if (!event.hasItem()) return;
 		ItemStack item = event.getItem();
-		if (item == null) return;
-		if (item.getType() != Material.WRITTEN_BOOK) return;
+		if (item == null || !item.hasItemMeta()) return;
 
 		String spellData = item.getItemMeta().getPersistentDataContainer().get(KEY, PersistentDataType.STRING);
 		if (spellData == null || spellData.isEmpty()) return;
