@@ -1,7 +1,0 @@
-dependencies {
-    compileOnly project(":core")
-}
-
-jar {
-    archiveFileName = "MagicSpellsMemory.jar"
-}
