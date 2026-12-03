@@ -477,7 +477,7 @@ public class SpellEngine extends JavaPlugin {
 						}
 					}
 				} catch (Exception e) {
-					e.printStackTrace();
+					error("Failed to load saved cooldowns from 'cooldowns.txt'.", e);
 				} finally {
 					if (scanner != null) scanner.close();
 					file.delete();
@@ -755,8 +755,7 @@ public class SpellEngine extends JavaPlugin {
 			try {
 				spell = constructor.newInstance(config, spellName);
 			} catch (Exception e) {
-				error("Unable to load spell " + spellName + " (general error)");
-				e.printStackTrace();
+				error("Unable to load spell " + spellName + " (general error)", e);
 				continue;
 			}
 
@@ -927,7 +926,7 @@ public class SpellEngine extends JavaPlugin {
 			}
 			cl = new URLClassLoader(urls, getClassLoader());
 		} catch (MalformedURLException e) {
-			e.printStackTrace();
+			error("Failed to create the spell class loader.", e);
 		}
 
 		return cl;
@@ -1582,7 +1581,7 @@ public class SpellEngine extends JavaPlugin {
 
 	public static void handleException(@NotNull Exception ex) {
 		if (!plugin.enableErrorLogging) {
-			ex.printStackTrace();
+			plugin.getLogger().log(Level.SEVERE, "AN EXCEPTION HAS OCCURED:", ex);
 			return;
 		}
 
@@ -1604,9 +1603,8 @@ public class SpellEngine extends JavaPlugin {
 			writer.println("SpellEngine version: " + plugin.getPluginMeta().getVersion());
 			writer.println("Error log date: " + new Date());
 		} catch (Exception e) {
-			plugin.getLogger().severe("ERROR WHILE HANDLING EXCEPTION:");
-			e.printStackTrace();
-			ex.printStackTrace();
+			plugin.getLogger().log(Level.SEVERE, "ERROR WHILE HANDLING EXCEPTION:", e);
+			plugin.getLogger().log(Level.SEVERE, "Original exception:", ex);
 		}
 
 		// Delete old errors if the folder exceeds the limit.
@@ -1619,8 +1617,7 @@ public class SpellEngine extends JavaPlugin {
 					.skip(limit)
 					.forEach(File::delete);
 			} catch (Exception e) {
-				plugin.getLogger().severe("Error while cleaning up error folder:");
-				e.printStackTrace();
+				plugin.getLogger().log(Level.SEVERE, "Error while cleaning up error folder:", e);
 			}
 		}
 	}
@@ -1676,6 +1673,15 @@ public class SpellEngine extends JavaPlugin {
 
 	public static void error(String message) {
 		log(Level.WARNING, message);
+	}
+
+	/**
+	 * Writes an error message and the stack trace of its cause to the console.
+	 * @param message the error message
+	 * @param cause the exception that caused the error
+	 */
+	public static void error(String message, Throwable cause) {
+		plugin.getLogger().log(Level.WARNING, message, cause);
 	}
 
 	/**
@@ -1792,7 +1798,7 @@ public class SpellEngine extends JavaPlugin {
 					}
 				}
 			} catch (IOException e) {
-				e.printStackTrace();
+				error("Failed to save cooldowns to 'cooldowns.txt'.", e);
 				file.delete();
 			}
 		}
