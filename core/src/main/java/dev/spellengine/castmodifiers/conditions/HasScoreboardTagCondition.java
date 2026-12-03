@@ -7,7 +7,7 @@ import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.util.MessageUtil;
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.castmodifiers.Condition;
 

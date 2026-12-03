@@ -4,7 +4,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.CastResult;
 import dev.spellengine.util.TargetInfo;
@@ -50,7 +50,7 @@ public class SaveLocationSpell extends TargetedSpell implements TargetedLocation
 	public CastResult castAtLocation(SpellData data) {
 		if (!(data.caster() instanceof Player caster)) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
-		VariableManager manager = MagicSpells.getVariableManager();
+		VariableManager manager = SpellEngine.getVariableManager();
 		Location loc = data.location();
 
 		manager.set(variableWorld.get(data), caster, loc.getWorld().getName());

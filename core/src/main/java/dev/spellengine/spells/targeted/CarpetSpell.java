@@ -11,7 +11,7 @@ import org.bukkit.entity.LivingEntity;
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.events.SpellTargetEvent;
@@ -154,7 +154,7 @@ public class CarpetSpell extends TargetedSpell implements TargetedLocationSpell 
 
 		int duration = this.duration.get(data);
 		if (duration > 0 && !blockList.isEmpty()) {
-			MagicSpells.scheduleDelayedTask(() -> {
+			SpellEngine.scheduleDelayedTask(() -> {
 				for (Block b1 : blockList) {
 					if (!material.equals(b1.getType())) continue;
 
@@ -177,7 +177,7 @@ public class CarpetSpell extends TargetedSpell implements TargetedLocationSpell 
 		private final int taskId;
 
 		private TouchChecker() {
-			taskId = MagicSpells.scheduleRepeatingTask(this, touchCheckInterval, touchCheckInterval);
+			taskId = SpellEngine.scheduleRepeatingTask(this, touchCheckInterval, touchCheckInterval);
 		}
 
 		@Override
@@ -205,7 +205,7 @@ public class CarpetSpell extends TargetedSpell implements TargetedLocationSpell 
 		}
 
 		private void stop() {
-			MagicSpells.cancelTask(taskId);
+			SpellEngine.cancelTask(taskId);
 		}
 
 	}

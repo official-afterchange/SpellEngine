@@ -34,7 +34,7 @@ import com.destroystokyo.paper.profile.ProfileProperty;
 
 import io.papermc.paper.block.fluid.FluidData;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.handlers.DebugHandler;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.util.config.ConfigDataUtil;
@@ -68,7 +68,7 @@ public class Util {
 		PotionEffectType type = PotionEffectHandler.getPotionEffectType(data[0]);
 
 		if (type == null) {
-			MagicSpells.error('\'' + data[0] + "' could not be connected to a potion effect type");
+			SpellEngine.error('\'' + data[0] + "' could not be connected to a potion effect type");
 			return null;
 		}
 
@@ -105,7 +105,7 @@ public class Util {
 		PotionEffectType t = PotionEffectHandler.getPotionEffectType(data[0]);
 
 		if (t == null) {
-			MagicSpells.error('\'' + data[0] + "' could not be connected to a potion effect type");
+			SpellEngine.error('\'' + data[0] + "' could not be connected to a potion effect type");
 			return null;
 		}
 
@@ -158,7 +158,7 @@ public class Util {
 
 				PotionEffectType type = PotionEffectHandler.getPotionEffectType(data[0]);
 				if (type == null) {
-					MagicSpells.error("Invalid potion effect string '" + potionEffectString + "'" + (internalName == null ? "" : " in spell '" + internalName + "'."));
+					SpellEngine.error("Invalid potion effect string '" + potionEffectString + "'" + (internalName == null ? "" : " in spell '" + internalName + "'."));
 					continue;
 				}
 
@@ -167,7 +167,7 @@ public class Util {
 					try {
 						duration = Integer.parseInt(data[1]);
 					} catch (NumberFormatException e) {
-						MagicSpells.error("Invalid duration '" + duration + "' in potion effect string '" + potionEffectString + "'" + (internalName == null ? "" : " in spell '" + internalName + "'."));
+						SpellEngine.error("Invalid duration '" + duration + "' in potion effect string '" + potionEffectString + "'" + (internalName == null ? "" : " in spell '" + internalName + "'."));
 						continue;
 					}
 				}
@@ -177,7 +177,7 @@ public class Util {
 					try {
 						strength = Integer.parseInt(data[2]);
 					} catch (NumberFormatException e) {
-						MagicSpells.error("Invalid strength '" + strength + "' in potion effect string '" + potionEffectString + "'" + (internalName == null ? "" : " in spell '" + internalName + "'."));
+						SpellEngine.error("Invalid strength '" + strength + "' in potion effect string '" + potionEffectString + "'" + (internalName == null ? "" : " in spell '" + internalName + "'."));
 						continue;
 					}
 				}
@@ -187,7 +187,7 @@ public class Util {
 				boolean icon = data.length < 6 || Boolean.parseBoolean(data[5]);
 
 				if (data.length > 6)
-					MagicSpells.error("Trailing data found in potion effect string '" + potionEffectString + "'" + (internalName == null ? "" : " in spell '" + internalName + "'."));
+					SpellEngine.error("Trailing data found in potion effect string '" + potionEffectString + "'" + (internalName == null ? "" : " in spell '" + internalName + "'."));
 
 				if (spellPowerAffectsDuration || spellPowerAffectsStrength) {
 					int finalDuration = duration;
@@ -257,7 +257,7 @@ public class Util {
 		}
 
 		receiver.playHurtAnimation(angle);
-		MagicSpells.getVolatileCodeHandler().playHurtSound(receiver);
+		SpellEngine.getVolatileCodeHandler().playHurtSound(receiver);
 	}
 
 	public static String arrayJoin(String[] array, char with) {
@@ -625,7 +625,7 @@ public class Util {
 		boolean all = true;
 		for (String plugin : plugins) {
 			if (Bukkit.getPluginManager().isPluginEnabled(plugin)) continue;
-			MagicSpells.error("Plugin '" + plugin + "' is not enabled.");
+			SpellEngine.error("Plugin '" + plugin + "' is not enabled.");
 			all = false;
 		}
 		return all;
@@ -718,13 +718,13 @@ public class Util {
 	public static Component getMessageText(String input) {
 		if (input == null) return null;
 
-		return MiniMessage.miniMessage().deserialize(MagicSpells.getTextFormat(), Placeholder.parsed("text", getMiniMessageFromLegacy(input)));
+		return MiniMessage.miniMessage().deserialize(SpellEngine.getTextFormat(), Placeholder.parsed("text", getMiniMessageFromLegacy(input)));
 	}
 
 	public static Component getMessageText(ComponentLike input) {
 		if (input == null) return null;
 
-		return MiniMessage.miniMessage().deserialize(MagicSpells.getTextFormat(), Placeholder.component("text", input));
+		return MiniMessage.miniMessage().deserialize(SpellEngine.getTextFormat(), Placeholder.component("text", input));
 	}
 
 	public static Component getMiniMessage(String input) {

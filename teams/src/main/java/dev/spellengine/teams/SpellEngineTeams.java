@@ -20,8 +20,8 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import dev.spellengine.MagicSpells;
-import dev.spellengine.events.MagicSpellsLoadedEvent;
+import dev.spellengine.SpellEngine;
+import dev.spellengine.events.SpellEngineLoadedEvent;
 import dev.spellengine.events.SpellTargetEvent;
 
 public class SpellEngineTeams extends JavaPlugin implements Listener {
@@ -51,13 +51,13 @@ public class SpellEngineTeams extends JavaPlugin implements Listener {
 		this.clearCacheOnDeath = config.getBoolean("clear-cache-on-death", false);
 		
 		// Setup teams
-		MagicSpells.debug(1, "Loading teams...");
+		SpellEngine.debug(1, "Loading teams...");
 		Set<String> teamKeys = config.getConfigurationSection("teams").getKeys(false);
 		for (String name : teamKeys) {
 			Team team = new Team(config.getConfigurationSection("teams." + name), name);
 			this.teams.add(team);
 			this.teamNames.put(name, team);
-			MagicSpells.debug(2, "    Team " + name + " loaded");
+			SpellEngine.debug(2, "    Team " + name + " loaded");
 		}
 		for (Team team : this.teams) {
 			team.initialize(this);
@@ -92,7 +92,7 @@ public class SpellEngineTeams extends JavaPlugin implements Listener {
 	}
 	
 	@EventHandler
-	public void onSpellEngineLoad(MagicSpellsLoadedEvent event) {
+	public void onSpellEngineLoad(SpellEngineLoadedEvent event) {
 		onDisable();
 		onEnable();
 	}

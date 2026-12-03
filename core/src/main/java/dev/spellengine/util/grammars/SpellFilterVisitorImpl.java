@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.function.Predicate;
 
 import dev.spellengine.Spell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import static dev.spellengine.util.grammars.SpellFilterParser.*;
 
 public class SpellFilterVisitorImpl extends SpellFilterBaseVisitor<Predicate<Spell>> {
@@ -51,9 +51,9 @@ public class SpellFilterVisitorImpl extends SpellFilterBaseVisitor<Predicate<Spe
 	public Predicate<Spell> visitTag(TagContext ctx) {
 		String tag = ctx.tag.getText();
 
-		Set<Spell> spells = MagicSpells.getSpellsByTag().get(tag);
+		Set<Spell> spells = SpellEngine.getSpellsByTag().get(tag);
 		if (spells.isEmpty()) {
-			MagicSpells.error("Unused tag '" + tag + "' at line " + ctx.start.getLine() + " position " + ctx.start.getCharPositionInLine() + " of spell filter '" + originalText + "'.");
+			SpellEngine.error("Unused tag '" + tag + "' at line " + ctx.start.getLine() + " position " + ctx.start.getCharPositionInLine() + " of spell filter '" + originalText + "'.");
 			return spell -> false;
 		}
 
@@ -64,9 +64,9 @@ public class SpellFilterVisitorImpl extends SpellFilterBaseVisitor<Predicate<Spe
 	public Predicate<Spell> visitSpell(SpellContext ctx) {
 		String spellName = ctx.spell.getText();
 
-		Spell s = MagicSpells.getSpellByInternalName(spellName);
+		Spell s = SpellEngine.getSpellByInternalName(spellName);
 		if (s == null) {
-			MagicSpells.error("Invalid spell '" + spellName + "' at line " + ctx.spell.getLine() + " position " + ctx.spell.getCharPositionInLine() + " of spell filter '" + originalText + "'.");
+			SpellEngine.error("Invalid spell '" + spellName + "' at line " + ctx.spell.getLine() + " position " + ctx.spell.getCharPositionInLine() + " of spell filter '" + originalText + "'.");
 			return spell -> false;
 		}
 

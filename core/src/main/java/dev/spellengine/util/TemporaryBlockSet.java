@@ -11,9 +11,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.block.BlockState;
 import org.bukkit.entity.LivingEntity;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.compat.EventUtil;
-import dev.spellengine.events.MagicSpellsBlockPlaceEvent;
+import dev.spellengine.events.SpellEngineBlockPlaceEvent;
 
 public class TemporaryBlockSet implements Runnable {
 
@@ -62,8 +62,8 @@ public class TemporaryBlockSet implements Runnable {
 
 		BlockState state = block.getState();
 		block.setType(replaceMaterials.get(r), false);
-		MagicSpellsBlockPlaceEvent event = null;
-		if (livingEntity instanceof Player) event = new MagicSpellsBlockPlaceEvent(block, state, block, livingEntity.getEquipment().getItemInMainHand(), (Player) livingEntity, true);
+		SpellEngineBlockPlaceEvent event = null;
+		if (livingEntity instanceof Player) event = new SpellEngineBlockPlaceEvent(block, state, block, livingEntity.getEquipment().getItemInMainHand(), (Player) livingEntity, true);
 		if (event != null) EventUtil.call(event);
 		if (event != null && event.isCancelled()) BlockUtils.setTypeAndData(block, original, original.createBlockData(), false);
 		else blocks.add(block);
@@ -84,7 +84,7 @@ public class TemporaryBlockSet implements Runnable {
 	public void removeAfter(int ticks, BlockSetRemovalCallback callback) {
 		if (blocks.isEmpty()) return;
 		this.callback = callback;
-		MagicSpells.scheduleDelayedTask(this, ticks);
+		SpellEngine.scheduleDelayedTask(this, ticks);
 	}
 	
 	@Override

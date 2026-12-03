@@ -14,7 +14,7 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.event.player.PlayerMoveEvent;
 
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.spells.BuffSpell;
 import dev.spellengine.util.MagicConfig;
@@ -45,7 +45,7 @@ public class LightwalkSpell extends BuffSpell {
 		for (String str : blockList) {
 			Material material = Util.getMaterial(str);
 			if (material == null)
-				MagicSpells.error("LightwalkSpell " + internalName + " has an invalid block defined: " + str);
+				SpellEngine.error("LightwalkSpell " + internalName + " has an invalid block defined: " + str);
 			else allowedTypes.add(material);
 		}
 	}

@@ -18,7 +18,7 @@ import io.papermc.paper.event.entity.EntityMoveEvent;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spells.TargetedEntitySpell;
@@ -54,7 +54,7 @@ public class StunSpell extends TargetedSpell implements TargetedEntitySpell {
 		super.initialize();
 
 		if ((stunBody.isConstant() && !stunBody.get()) && (stunMonitor.isConstant() && !stunMonitor.get())) {
-			MagicSpells.error("StunSpell '" + internalName + "' is not attempting to stun the body or the monitor.");
+			SpellEngine.error("StunSpell '" + internalName + "' is not attempting to stun the body or the monitor.");
 			return;
 		}
 
@@ -85,10 +85,10 @@ public class StunSpell extends TargetedSpell implements TargetedEntitySpell {
 		stunned.put(data.target().getUniqueId(), info);
 
 		Bukkit.getAsyncScheduler().runDelayed(
-			MagicSpells.getInstance(),
+			SpellEngine.getInstance(),
 			_ -> {
 				if (info.until > System.currentTimeMillis()) return;
-				MagicSpells.scheduleDelayedTask(() -> removeStun(data.target()), 0);
+				SpellEngine.scheduleDelayedTask(() -> removeStun(data.target()), 0);
 			},
 			duration,
 			TimeUnit.MILLISECONDS

@@ -6,7 +6,7 @@ import org.bukkit.entity.LivingEntity;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spells.TargetedEntitySpell;
@@ -49,7 +49,7 @@ public class TagEntitySpell extends TargetedSpell implements TargetedEntitySpell
 			case "add", "insert" -> data.target().addScoreboardTag(tag);
 			case "remove", "take" -> data.target().removeScoreboardTag(tag);
 			default -> {
-				MagicSpells.error("TagEntitySpell '" + internalName + "' has an invalid operation defined!");
+				SpellEngine.error("TagEntitySpell '" + internalName + "' has an invalid operation defined!");
 				return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 			}
 		}

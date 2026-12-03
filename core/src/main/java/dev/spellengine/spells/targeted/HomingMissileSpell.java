@@ -16,7 +16,7 @@ import de.slikey.effectlib.effect.ModifiedEffect;
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.events.SpellTargetEvent;
@@ -159,7 +159,7 @@ public class HomingMissileSpell extends TargetedSpell implements TargetedEntityS
 				error.formatted("spell-on-entity-location"),
 				true);
 
-		zoneManager = MagicSpells.getNoMagicZoneManager();
+		zoneManager = SpellEngine.getNoMagicZoneManager();
 	}
 
 	@Override
@@ -296,7 +296,7 @@ public class HomingMissileSpell extends TargetedSpell implements TargetedEntityS
 
 			if (data.hasCaster()) playSpellEffects(EffectPosition.CASTER, data.caster(), data);
 
-			taskId = MagicSpells.scheduleRepeatingTask(this, 0, tickInterval);
+			taskId = SpellEngine.scheduleRepeatingTask(this, 0, tickInterval);
 		}
 
 		@Override
@@ -458,7 +458,7 @@ public class HomingMissileSpell extends TargetedSpell implements TargetedEntityS
 			if (removeTracker) trackers.remove(this);
 
 			playSpellEffects(EffectPosition.DELAYED, currentLocation, data);
-			MagicSpells.cancelTask(taskId);
+			SpellEngine.cancelTask(taskId);
 			if (effectSet != null) {
 				for (EffectlibSpellEffect spellEffect : effectSet) {
 					spellEffect.getEffect().cancel();

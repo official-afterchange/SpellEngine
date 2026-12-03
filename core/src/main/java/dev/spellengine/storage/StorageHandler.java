@@ -1,13 +1,13 @@
 package dev.spellengine.storage;
 
 import dev.spellengine.Spellbook;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 
 public abstract class StorageHandler {
 
-	protected MagicSpells plugin;
+	protected SpellEngine plugin;
 
-	public StorageHandler(MagicSpells plugin) {
+	public StorageHandler(SpellEngine plugin) {
 		this.plugin = plugin;
 	}
 

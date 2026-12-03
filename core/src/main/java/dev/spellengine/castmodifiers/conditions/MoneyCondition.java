@@ -7,7 +7,7 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.DependsOn;
 import dev.spellengine.castmodifiers.conditions.util.OperatorCondition;
 
@@ -46,7 +46,7 @@ public class MoneyCondition extends OperatorCondition {
 
 	private boolean money(LivingEntity target) {
 		if (!(target instanceof Player pl)) return false;
-		return compare(MagicSpells.getMoneyHandler().checkMoney(pl), money);
+		return compare(SpellEngine.getMoneyHandler().checkMoney(pl), money);
 	}
 
 }

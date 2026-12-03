@@ -11,7 +11,7 @@ import org.bukkit.block.data.BlockData;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spells.TargetedLocationSpell;
@@ -34,7 +34,7 @@ public class TransmuteSpell extends TargetedSpell implements TargetedLocationSpe
 					BlockData data = Bukkit.createBlockData(s.toLowerCase());
 					blockTypes.add(data);
 				} catch (IllegalArgumentException e) {
-					MagicSpells.error("Invalid transmutable type '" + s + "' in TransmuteSpell '" + internalName + "'.");
+					SpellEngine.error("Invalid transmutable type '" + s + "' in TransmuteSpell '" + internalName + "'.");
 				}
 			}
 		} else blockTypes.add(Material.IRON_BLOCK.createBlockData());

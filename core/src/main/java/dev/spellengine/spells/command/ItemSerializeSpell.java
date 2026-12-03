@@ -11,7 +11,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.CommandSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.util.itemreader.alternative.AlternativeReaderManager;
@@ -43,7 +43,7 @@ public class ItemSerializeSpell extends CommandSpell {
 	@Override
 	protected void initialize() {
 		// Setup data folder
-		dataFolder = new File(MagicSpells.getInstance().getDataFolder(), "items");
+		dataFolder = new File(SpellEngine.getInstance().getDataFolder(), "items");
 		if (!dataFolder.exists()) dataFolder.mkdirs();
 	}
 

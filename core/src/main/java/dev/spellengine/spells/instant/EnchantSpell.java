@@ -10,7 +10,7 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.EntityEquipment;
 
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.CastResult;
 import dev.spellengine.util.MagicConfig;
@@ -33,7 +33,7 @@ public class EnchantSpell extends InstantSpell {
 
 		List<String> enchantList = getConfigStringList("enchantments", List.of());
 		if (enchantList.isEmpty()) {
-			MagicSpells.error("EnchantSpell '" + internalName + "' has no 'enchantments' defined!");
+			SpellEngine.error("EnchantSpell '" + internalName + "' has no 'enchantments' defined!");
 			return;
 		}
 
@@ -41,7 +41,7 @@ public class EnchantSpell extends InstantSpell {
 			String[] splits = enchantList.get(i).split(" ", 2);
 			Enchantment enchant = EnchantmentHandler.getEnchantment(splits[0]);
 			if (enchant == null) {
-				MagicSpells.error("EnchantSpell '" + internalName + "' has an invalid enchantment key '" + splits[0] + "' on element '#" + i + "'");
+				SpellEngine.error("EnchantSpell '" + internalName + "' has an invalid enchantment key '" + splits[0] + "' on element '#" + i + "'");
 				continue;
 			}
 
@@ -50,7 +50,7 @@ public class EnchantSpell extends InstantSpell {
 				try {
 					level = Integer.parseInt(splits[1]);
 				} catch (NumberFormatException _) {
-					MagicSpells.error("EnchantSpell '" + internalName + "' has an invalid enchantment level '" + splits[1] + "' on element '#" + i + "'");
+					SpellEngine.error("EnchantSpell '" + internalName + "' has an invalid enchantment level '" + splits[1] + "' on element '#" + i + "'");
 					continue;
 				}
 			}

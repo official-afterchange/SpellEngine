@@ -10,7 +10,7 @@ import dev.spellengine.PostCastAction;
 import dev.spellengine.Spell;
 import dev.spellengine.util.*;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.config.ConfigData;
 
 public final class MultiSpell extends InstantSpell {
@@ -60,7 +60,7 @@ public final class MultiSpell extends InstantSpell {
 				int maxDelay = Integer.parseInt(splits[2]);
 
 				if (minDelay <= 0 || minDelay >= maxDelay) {
-					MagicSpells.error("MultiSpell '" + internalName + "' has an invalid ranged DELAY interval specified in '" + spellString + "'");
+					SpellEngine.error("MultiSpell '" + internalName + "' has an invalid ranged DELAY interval specified in '" + spellString + "'");
 					continue;
 				}
 				actions.add(new ActionChance(new Action(minDelay, maxDelay), chance));
@@ -70,7 +70,7 @@ public final class MultiSpell extends InstantSpell {
 			} else {
 				Subspell spell = new Subspell(spellString);
 				if (spell.process()) actions.add(new ActionChance(new Action(spell), chance));
-				else MagicSpells.error("MultiSpell '" + internalName + "' has an invalid spell '" + spellString + "' defined!");
+				else SpellEngine.error("MultiSpell '" + internalName + "' has an invalid spell '" + spellString + "' defined!");
 			}
 		}
 
@@ -90,7 +90,7 @@ public final class MultiSpell extends InstantSpell {
 					Subspell spell = action.getSpell();
 
 					if (delay == 0) spell.subcast(data);
-					else MagicSpells.scheduleDelayedTask(new DelayedSpell(spell, data), delay);
+					else SpellEngine.scheduleDelayedTask(new DelayedSpell(spell, data), delay);
 				}
 			}
 		} else {
@@ -143,7 +143,7 @@ public final class MultiSpell extends InstantSpell {
 					Spell spell = action.getSpell().getSpell();
 
 					if (delay == 0) spell.castFromConsole(sender, args);
-					else MagicSpells.scheduleDelayedTask(() -> spell.castFromConsole(sender, args), delay);
+					else SpellEngine.scheduleDelayedTask(() -> spell.castFromConsole(sender, args), delay);
 				}
 			}
 		} else {

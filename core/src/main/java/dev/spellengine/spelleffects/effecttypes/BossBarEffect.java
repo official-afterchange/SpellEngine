@@ -14,7 +14,7 @@ import org.bukkit.configuration.ConfigurationSection;
 
 import dev.spellengine.util.Name;
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.variables.Variable;
 import dev.spellengine.util.config.ConfigData;
@@ -115,9 +115,9 @@ public class BossBarEffect extends SpellEffect {
 		boolean remove = this.remove.get(data);
 
 		String namespaceKey = this.namespaceKey.get(data);
-		if (namespaceKey != null && !MagicSpells.getBossBarManager().isNamespaceKey(namespaceKey)) return;
+		if (namespaceKey != null && !SpellEngine.getBossBarManager().isNamespaceKey(namespaceKey)) return;
 
-		Bar bar = MagicSpells.getBossBarManager().getBar(player, namespaceKey, !remove);
+		Bar bar = SpellEngine.getBossBarManager().getBar(player, namespaceKey, !remove);
 		if (remove) {
 			if (bar != null) bar.remove();
 			return;
@@ -126,7 +126,7 @@ public class BossBarEffect extends SpellEffect {
 		double maxValue;
 		String maxVariable = this.maxVariable.get(data);
 		if (maxVariable != null) {
-			Variable maxVar = MagicSpells.getVariableManager().getVariable(maxVariable);
+			Variable maxVar = SpellEngine.getVariableManager().getVariable(maxVariable);
 
 			if (maxVar != null) maxValue = maxVar.getValue(player);
 			else maxValue = this.maxValue.get(data);
@@ -135,7 +135,7 @@ public class BossBarEffect extends SpellEffect {
 		double progress;
 		String variable = this.variable.get(data);
 		if (variable != null) {
-			Variable var = MagicSpells.getVariableManager().getVariable(variable);
+			Variable var = SpellEngine.getVariableManager().getVariable(variable);
 
 			if (var != null) progress = var.getValue(player) / maxValue;
 			else progress = this.progress.get(data);
@@ -150,7 +150,7 @@ public class BossBarEffect extends SpellEffect {
 		if (duration > 0) {
 			TaskData taskData = new TaskData(bar.getNamespaceKey(), player.getUniqueId());
 
-			int newTask = MagicSpells.scheduleDelayedTask(() -> {
+			int newTask = SpellEngine.scheduleDelayedTask(() -> {
 				tasks.removeInt(taskData);
 				bar.remove();
 			}, duration);

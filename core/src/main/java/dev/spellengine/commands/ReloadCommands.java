@@ -25,7 +25,7 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import dev.spellengine.Perm;
 import dev.spellengine.Spellbook;
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.events.SpellbookReloadEvent;
 
 public class ReloadCommands {
@@ -62,7 +62,7 @@ public class ReloadCommands {
 	}
 
 	private static void reload(CommandContext<CommandSourceStack> context) {
-		MagicSpells plugin = MagicSpells.getInstance();
+		SpellEngine plugin = SpellEngine.getInstance();
 		plugin.unload();
 		plugin.load();
 
@@ -73,7 +73,7 @@ public class ReloadCommands {
 		MultiplePlayerSelector selector = context.get(TARGET_PLAYERS_KEY);
 		Collection<Player> players = selector.values();
 
-		Map<UUID, Spellbook> spellBooks = MagicSpells.getSpellbooks();
+		Map<UUID, Spellbook> spellBooks = SpellEngine.getSpellbooks();
 		players.forEach(player -> {
 			Spellbook spellbook = spellBooks.computeIfPresent(player.getUniqueId(), (uuid, oldSpellbook) -> {
 				oldSpellbook.destroy();
@@ -111,7 +111,7 @@ public class ReloadCommands {
 	}
 
 	private static void reloadEffectLib(CommandContext<CommandSourceStack> context) {
-		MagicSpells.resetEffectlib();
+		SpellEngine.resetEffectlib();
 		context.sender().getSender().sendMessage(Util.getMessageText(Component.text("EffectLib reloaded.")));
 	}
 

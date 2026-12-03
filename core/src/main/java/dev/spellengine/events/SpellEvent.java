@@ -8,7 +8,7 @@ import dev.spellengine.Spell;
 
 import org.jetbrains.annotations.NotNull;
 
-public abstract class SpellEvent extends Event implements IMagicSpellsCompatEvent {
+public abstract class SpellEvent extends Event implements ISpellEngineCompatEvent {
 
 	protected static final HandlerList handlers = new HandlerList();
 

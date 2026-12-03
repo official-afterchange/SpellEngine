@@ -16,7 +16,7 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.InstantSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spelleffects.EffectPosition;
@@ -88,7 +88,7 @@ public class LeapSpell extends InstantSpell {
 		v = Util.makeFinite(v);
 
 		if (clientOnly.get(data) && data.caster() instanceof Player caster) {
-			MagicSpells.getVolatileCodeHandler().setClientVelocity(caster, v);
+			SpellEngine.getVolatileCodeHandler().setClientVelocity(caster, v);
 		} else {
 			if (addVelocityInstead.get(data)) data.caster().setVelocity(data.caster().getVelocity().add(v));
 			else data.caster().setVelocity(v);
@@ -139,15 +139,15 @@ public class LeapSpell extends InstantSpell {
 		public void start() {
 			if (taskId != -1) return;
 
-			MagicSpells.registerEvents(this);
-			taskId = MagicSpells.scheduleRepeatingTask(this, 0, 1);
+			SpellEngine.registerEvents(this);
+			taskId = SpellEngine.scheduleRepeatingTask(this, 0, 1);
 		}
 
 		public void stop() {
 			if (taskId == -1) return;
 
 			EntityDamageEvent.getHandlerList().unregister(this);
-			MagicSpells.cancelTask(taskId);
+			SpellEngine.cancelTask(taskId);
 			taskId = -1;
 
 			jumping.clear();

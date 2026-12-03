@@ -20,7 +20,7 @@ import de.slikey.effectlib.util.CustomSound;
 import de.slikey.effectlib.effect.ModifiedEffect;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spelleffects.SpellEffect;
@@ -43,11 +43,11 @@ public class EffectLibEffect extends SpellEffect {
 		if (effectLibSection == null) return;
 
 		className = effectLibSection.getString("class");
-		manager = MagicSpells.getEffectManager();
+		manager = SpellEngine.getEffectManager();
 
 		Effect effect = manager.getEffectByClassName(className);
 		if (effect == null) {
-			MagicSpells.error("Invalid EffectLib effect class '" + className + "' defined!");
+			SpellEngine.error("Invalid EffectLib effect class '" + className + "' defined!");
 			return;
 		}
 		Class<? extends Effect> effectClass = effect.getClass();
@@ -69,7 +69,7 @@ public class EffectLibEffect extends SpellEffect {
 			try {
 				field = effectClass.getField(key);
 			} catch (NoSuchFieldException e) {
-				MagicSpells.error("Invalid option '" + actualKey + "' on EffectLib effect.");
+				SpellEngine.error("Invalid option '" + actualKey + "' on EffectLib effect.");
 				e.printStackTrace();
 				continue;
 			}
@@ -154,9 +154,9 @@ public class EffectLibEffect extends SpellEffect {
 
 	protected boolean initialize() {
 		updateManager();
-		if (manager.getEffects().size() >= MagicSpells.getEffectlibInstanceLimit()) {
-			if (MagicSpells.shouldTerminateEffectlibEffects()) {
-				MagicSpells.resetEffectlib();
+		if (manager.getEffects().size() >= SpellEngine.getEffectlibInstanceLimit()) {
+			if (SpellEngine.shouldTerminateEffectlibEffects()) {
+				SpellEngine.resetEffectlib();
 				updateManager();
 			} else return false;
 		}
@@ -164,7 +164,7 @@ public class EffectLibEffect extends SpellEffect {
 	}
 
 	protected void updateManager() {
-		if (manager == null || manager.isDisposed()) manager = MagicSpells.getEffectManager();
+		if (manager == null || manager.isDisposed()) manager = SpellEngine.getEffectManager();
 	}
 
 	protected ConfigurationSection getParameters(SpellData data) {

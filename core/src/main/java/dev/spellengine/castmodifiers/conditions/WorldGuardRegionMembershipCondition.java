@@ -6,7 +6,7 @@ import com.sk89q.worldguard.LocalPlayer;
 import com.sk89q.worldguard.protection.regions.ProtectedRegion;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.DependsOn;
 import dev.spellengine.castmodifiers.conditions.util.AbstractWorldGuardCondition;
 
@@ -22,7 +22,7 @@ public class WorldGuardRegionMembershipCondition extends AbstractWorldGuardCondi
 		try {
 			type = Type.valueOf(var.toUpperCase());
 		} catch (IllegalArgumentException ignored) {
-			MagicSpells.error("Invalid type defined on 'worldguardmembership': " + var);
+			SpellEngine.error("Invalid type defined on 'worldguardmembership': " + var);
 			return false;
 		}
 		return true;

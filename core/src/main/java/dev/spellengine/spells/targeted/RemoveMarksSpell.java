@@ -10,7 +10,7 @@ import org.bukkit.Location;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Spell;
 import dev.spellengine.util.*;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spells.instant.MarkSpell;
@@ -42,14 +42,14 @@ public class RemoveMarksSpell extends TargetedSpell implements TargetedLocationS
 	public void initialize() {
 		super.initialize();
 
-		Spell spell = MagicSpells.getSpellByInternalName(markSpellName);
+		Spell spell = SpellEngine.getSpellByInternalName(markSpellName);
 		if (spell instanceof MarkSpell mark) {
 			markSpell = mark;
 			markSpellName = null;
 			return;
 		}
 
-		MagicSpells.error("RemoveMarksSpell '" + internalName + "' has an invalid mark-spell '" + markSpellName + "' defined!");
+		SpellEngine.error("RemoveMarksSpell '" + internalName + "' has an invalid mark-spell '" + markSpellName + "' defined!");
 		markSpellName = null;
 	}
 

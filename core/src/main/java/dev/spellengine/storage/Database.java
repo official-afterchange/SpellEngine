@@ -4,7 +4,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 
 import dev.spellengine.Spellbook;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 
 public abstract class Database extends StorageHandler {
 
@@ -12,7 +12,7 @@ public abstract class Database extends StorageHandler {
 
 	protected String dbLocation;
 
-	public Database(MagicSpells plugin, String dbLocation) {
+	public Database(SpellEngine plugin, String dbLocation) {
 		super(plugin);
 		this.dbLocation = dbLocation;
 	}

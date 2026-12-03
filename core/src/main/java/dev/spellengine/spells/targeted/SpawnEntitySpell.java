@@ -38,7 +38,7 @@ import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.util.magicitems.MagicItem;
@@ -224,7 +224,7 @@ public class SpawnEntitySpell extends TargetedSpell implements TargetedLocationS
 					ambient = split.length > 3 && split[3].equalsIgnoreCase("ambient");
 					potionEffects.add(new PotionEffect(type, duration, strength, ambient));
 				} catch (Exception e) {
-					MagicSpells.error("SpawnEntitySpell '" + spellName + "' has an invalid potion effect defined: " + data);
+					SpellEngine.error("SpawnEntitySpell '" + spellName + "' has an invalid potion effect defined: " + data);
 				}
 			}
 		}
@@ -237,7 +237,7 @@ public class SpawnEntitySpell extends TargetedSpell implements TargetedLocationS
 		String prefix = "SpawnEntitySpell '" + internalName + "' has an invalid ";
 
 		if (entityData == null || entityData.getEntityType() == null) {
-			MagicSpells.error(prefix + "entity defined!");
+			SpellEngine.error(prefix + "entity defined!");
 			entityData = null;
 		}
 
@@ -454,7 +454,7 @@ public class SpawnEntitySpell extends TargetedSpell implements TargetedLocationS
 
 		if (duration > 0) {
 			entity.getScheduler().runDelayed(
-				MagicSpells.getInstance(),
+				SpellEngine.getInstance(),
 				task -> {
 					entity.remove();
 					entities.remove(uuid);
@@ -475,9 +475,9 @@ public class SpawnEntitySpell extends TargetedSpell implements TargetedLocationS
 
 			if (attackSpell != null) {
 				AttackMonitor monitor = new AttackMonitor(mob, data);
-				MagicSpells.registerEvents(monitor);
+				SpellEngine.registerEvents(monitor);
 
-				if (duration > 0) MagicSpells.scheduleDelayedTask(() -> HandlerList.unregisterAll(monitor), duration);
+				if (duration > 0) SpellEngine.scheduleDelayedTask(() -> HandlerList.unregisterAll(monitor), duration);
 			}
 		}
 
@@ -678,13 +678,13 @@ public class SpawnEntitySpell extends TargetedSpell implements TargetedLocationS
 			this.data = data.noTargeting();
 			this.mob = mob;
 
-			this.taskId = MagicSpells.scheduleRepeatingTask(this, 1, interval);
+			this.taskId = SpellEngine.scheduleRepeatingTask(this, 1, interval);
 		}
 
 		@Override
 		public void run() {
 			if (!mob.isValid()) {
-				MagicSpells.cancelTask(taskId);
+				SpellEngine.cancelTask(taskId);
 				return;
 			}
 

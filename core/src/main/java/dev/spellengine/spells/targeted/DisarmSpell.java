@@ -19,7 +19,7 @@ import org.bukkit.event.entity.EntityPickupItemEvent;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.util.magicitems.MagicItems;
@@ -108,7 +108,7 @@ public class DisarmSpell extends TargetedSpell implements TargetedEntitySpell {
 		}
 
 		setItemInHand(target, null);
-		MagicSpells.scheduleDelayedTask(() -> {
+		SpellEngine.scheduleDelayedTask(() -> {
 			ItemStack inHand2 = getItemInHand(target);
 			if (inHand2 == null || inHand2.getType() == Material.AIR) {
 				setItemInHand(target, inHand);
@@ -151,7 +151,7 @@ public class DisarmSpell extends TargetedSpell implements TargetedEntitySpell {
 	private static class PickupListener implements Listener {
 
 		public PickupListener() {
-			MagicSpells.registerEvents(this);
+			SpellEngine.registerEvents(this);
 		}
 
 		@EventHandler(ignoreCancelled = true)

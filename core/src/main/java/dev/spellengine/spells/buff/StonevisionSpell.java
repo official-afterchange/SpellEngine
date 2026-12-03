@@ -15,7 +15,7 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.event.player.PlayerMoveEvent;
 
 import dev.spellengine.util.*;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.BuffSpell;
 import dev.spellengine.util.config.ConfigData;
 
@@ -50,7 +50,7 @@ public class StonevisionSpell extends BuffSpell {
 		}
 
 		if (transparentTypes.isEmpty())
-			MagicSpells.error("StonevisionSpell '" + internalName + "' does not define any transparent types");
+			SpellEngine.error("StonevisionSpell '" + internalName + "' does not define any transparent types");
 
 		players = new HashMap<>();
 	}

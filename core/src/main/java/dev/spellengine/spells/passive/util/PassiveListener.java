@@ -10,7 +10,7 @@ import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.Spellbook;
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.DependsOn;
 import dev.spellengine.spells.PassiveSpell;
 import dev.spellengine.util.ValidTargetList;
@@ -53,7 +53,7 @@ public abstract class PassiveListener implements Listener {
 		if (!triggerList.canTarget(caster, ignoreGameMode)) return false;
 
 		if (caster instanceof Player player && !passiveSpell.isHelperSpell()) {
-			Spellbook spellbook = MagicSpells.getSpellbook(player);
+			Spellbook spellbook = SpellEngine.getSpellbook(player);
 			return spellbook.hasSpell(passiveSpell, true);
 		}
 

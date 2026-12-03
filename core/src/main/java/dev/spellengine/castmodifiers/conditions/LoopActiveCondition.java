@@ -10,7 +10,7 @@ import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.Spell;
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.targeted.LoopSpell;
 import dev.spellengine.castmodifiers.conditions.util.OperatorCondition;
 
@@ -24,7 +24,7 @@ public class LoopActiveCondition extends OperatorCondition {
 
 	@Override
 	public boolean initialize(@NotNull String var) {
-		Spell spell = MagicSpells.getSpellByInternalName(var);
+		Spell spell = SpellEngine.getSpellByInternalName(var);
 		if (spell instanceof LoopSpell loopSpell) {
 			loop = loopSpell;
 			moreThan = true;
@@ -35,7 +35,7 @@ public class LoopActiveCondition extends OperatorCondition {
 
 		Matcher matcher = OPERATORS.matcher(var);
 		while (matcher.find()) {
-			spell = MagicSpells.getSpellByInternalName(var.substring(0, matcher.start()));
+			spell = SpellEngine.getSpellByInternalName(var.substring(0, matcher.start()));
 			if (!(spell instanceof LoopSpell loopSpell)) continue;
 
 			String number = var.substring(matcher.start());

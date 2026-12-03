@@ -62,7 +62,7 @@ public class CastCondition extends Condition implements IModifier {
 	}
 
 	@Override
-	public boolean apply(MagicSpellsGenericPlayerEvent event) {
+	public boolean apply(SpellEngineGenericPlayerEvent event) {
 		return spell.subcast(new SpellData(event.getPlayer())).success();
 	}
 

@@ -28,7 +28,7 @@ import com.sk89q.worldguard.protection.flags.registry.FlagConflictException;
 
 import dev.spellengine.util.MessageUtil;
 import dev.spellengine.Spell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.SpellCastState;
 import dev.spellengine.events.SpellCastEvent;

@@ -12,7 +12,7 @@ import org.jetbrains.annotations.NotNull;
 /**
  * This event is fired whenever a player is about to learn a spell, either from
  * the teach spell, a spellbook, a tome, or from an external plugin calling the
- * MagicSpells.teachSpell method.
+ * SpellEngine.teachSpell method.
  *
  */
 public class SpellLearnEvent extends Event implements Cancellable {

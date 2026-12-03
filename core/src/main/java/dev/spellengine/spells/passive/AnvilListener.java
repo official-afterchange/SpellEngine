@@ -12,7 +12,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.OverridePriority;
 import dev.spellengine.util.magicitems.MagicItems;
 import dev.spellengine.util.magicitems.MagicItemData;
@@ -39,7 +39,7 @@ public class AnvilListener extends PassiveListener {
 				for (String item : items) {
 					MagicItemData itemData = MagicItems.getMagicItemDataFromString(item);
 					if (itemData == null) {
-						MagicSpells.error("Invalid magic item '" + item + "' in anvil trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
+						SpellEngine.error("Invalid magic item '" + item + "' in anvil trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
 						continue;
 					}
 
@@ -56,7 +56,7 @@ public class AnvilListener extends PassiveListener {
 				for (String item : items) {
 					MagicItemData itemData = MagicItems.getMagicItemDataFromString(item);
 					if (itemData == null) {
-						MagicSpells.error("Invalid magic item '" + item + "' in anvil trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
+						SpellEngine.error("Invalid magic item '" + item + "' in anvil trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
 						continue;
 					}
 
@@ -73,7 +73,7 @@ public class AnvilListener extends PassiveListener {
 				for (String item : items) {
 					MagicItemData itemData = MagicItems.getMagicItemDataFromString(item);
 					if (itemData == null) {
-						MagicSpells.error("Invalid magic item '" + item + "' in anvil trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
+						SpellEngine.error("Invalid magic item '" + item + "' in anvil trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
 						continue;
 					}
 

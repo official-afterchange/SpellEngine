@@ -7,7 +7,7 @@ import org.bukkit.scoreboard.Objective;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.variables.Variable;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
@@ -43,14 +43,14 @@ public class ScoreboardDataSpell extends TargetedSpell implements TargetedEntity
 	}
 
 	private CastResult setScore(Player caster, SpellData data) {
-		Variable variable = MagicSpells.getVariableManager().getVariable(variableName.get(data));
+		Variable variable = SpellEngine.getVariableManager().getVariable(variableName.get(data));
 		if (variable == null) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
 		Objective objective = Bukkit.getScoreboardManager().getMainScoreboard().getObjective(objectiveName.get(data));
 		if (objective == null) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
 		int score = objective.getScoreFor(data.target()).getScore();
-		MagicSpells.getVariableManager().set(variable, caster, String.valueOf(score));
+		SpellEngine.getVariableManager().set(variable, caster, String.valueOf(score));
 
 		playSpellEffects(data);
 		return new CastResult(PostCastAction.HANDLE_NORMALLY, data);

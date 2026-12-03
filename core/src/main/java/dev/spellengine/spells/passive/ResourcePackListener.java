@@ -10,7 +10,7 @@ import org.bukkit.event.player.PlayerResourcePackStatusEvent;
 import org.bukkit.event.player.PlayerResourcePackStatusEvent.Status;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.OverridePriority;
 import dev.spellengine.spells.passive.util.PassiveListener;
 
@@ -37,7 +37,7 @@ public class ResourcePackListener extends PassiveListener {
 						Status status = Status.valueOf(s);
 						packStatus.add(status);
 					} catch (IllegalArgumentException e) {
-						MagicSpells.error("Invalid resource pack status '" + s + "' in resourcepack trigger on passive spell '" + passiveSpell.getInternalName() + "'");
+						SpellEngine.error("Invalid resource pack status '" + s + "' in resourcepack trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 					}
 			}
 		}

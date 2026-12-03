@@ -12,7 +12,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerTeleportEvent;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.OverridePriority;
 import dev.spellengine.spells.passive.util.PassiveListener;
 
@@ -27,7 +27,7 @@ public class WorldChangeListener extends PassiveListener {
 		for (String worldName : var.split(",")) {
 			World world = Bukkit.getWorld(worldName);
 			if (world == null) {
-				MagicSpells.error("Invalid world '" + worldName + "' in worldchange trigger on passive spell '" + passiveSpell.getInternalName() + "'");
+				SpellEngine.error("Invalid world '" + worldName + "' in worldchange trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 				continue;
 			}
 

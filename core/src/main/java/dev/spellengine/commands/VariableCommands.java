@@ -24,7 +24,7 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 
 import dev.spellengine.Perm;
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.VariableMod;
 import dev.spellengine.variables.Variable;
@@ -47,7 +47,7 @@ public class VariableCommands {
 			.key(VARIABLE_KEY)
 			.parser(LenientQuotedStringParser.lenientQuotedStringParser())
 			.suggestionProvider(SuggestionProvider.suggestingStrings(
-				() -> MagicSpells.getVariableManager().getVariables().keySet().iterator()
+				() -> SpellEngine.getVariableManager().getVariables().keySet().iterator()
 			));
 
 		manager.command(base
@@ -88,7 +88,7 @@ public class VariableCommands {
 	private static void show(CommandContext<CommandSourceStack> context) {
 		String variableName = context.get(VARIABLE_KEY);
 
-		Variable variable = MagicSpells.getVariableManager().getVariable(variableName);
+		Variable variable = SpellEngine.getVariableManager().getVariable(variableName);
 		if (variable == null)
 			throw new InvalidCommandArgumentException("No matching variable found: '" + variableName + "'");
 
@@ -112,7 +112,7 @@ public class VariableCommands {
 	}
 
 	private static void modify(CommandContext<CommandSourceStack> context) {
-		VariableManager variableManager = MagicSpells.getVariableManager();
+		VariableManager variableManager = SpellEngine.getVariableManager();
 		String variableName = context.get(VARIABLE_KEY);
 
 		Variable variable = variableManager.getVariable(variableName);

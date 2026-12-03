@@ -18,7 +18,7 @@ import dev.spellengine.PostCastAction;
 import dev.spellengine.Spell;
 import dev.spellengine.util.*;
 import dev.spellengine.Spellbook;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.CommandSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.commands.parsers.SpellParser;
@@ -53,8 +53,8 @@ public class HelpSpell extends CommandSpell implements BlockingSuggestionProvide
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 
-		Spell spell = MagicSpells.getSpellByName(Util.arrayJoin(data.args(), ' '));
-		Spellbook spellbook = MagicSpells.getSpellbook(caster);
+		Spell spell = SpellEngine.getSpellByName(Util.arrayJoin(data.args(), ' '));
+		Spellbook spellbook = SpellEngine.getSpellbook(caster);
 
 		if (spell == null || requireKnownSpell.get(data) && !spellbook.hasSpell(spell)) {
 			sendMessage(strNoSpell, caster, data);

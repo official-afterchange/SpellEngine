@@ -7,7 +7,7 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.event.Listener;
 import org.bukkit.configuration.file.YamlConfiguration;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.volatilecode.latest.VolatileCodeLatest;
 
 public class ManagerVolatile {
@@ -19,32 +19,32 @@ public class ManagerVolatile {
 
 		@Override
 		public void error(String message) {
-			MagicSpells.error(message);
+			SpellEngine.error(message);
 		}
 
 		@Override
 		public int scheduleDelayedTask(Runnable task, long delay) {
-			return MagicSpells.scheduleDelayedTask(task, delay);
+			return SpellEngine.scheduleDelayedTask(task, delay);
 		}
 
 		@Override
 		public void cancelTask(int id) {
-			MagicSpells.cancelTask(id);
+			SpellEngine.cancelTask(id);
 		}
 
 		@Override
 		public void registerEvents(Listener listener) {
-			MagicSpells.registerEvents(listener);
+			SpellEngine.registerEvents(listener);
 		}
 
 		@Override
 		public YamlConfiguration getMainConfig() {
-			return MagicSpells.getMagicConfig().getMainConfig();
+			return SpellEngine.getMagicConfig().getMainConfig();
 		}
 
 		@Override
 		public Plugin getPlugin() {
-			return MagicSpells.getInstance();
+			return SpellEngine.getInstance();
 		}
 
 	};
@@ -60,17 +60,17 @@ public class ManagerVolatile {
 				volatileCode = Class.forName("dev.spellengine.volatilecode." + version + ".VolatileCode_" + version);
 			} catch (ClassNotFoundException _) {
 				VolatileCodeHandle handle = new VolatileCodeLatest(helper);
-				MagicSpells.log("Using latest volatile code handler.");
+				SpellEngine.log("Using latest volatile code handler.");
 
 				return handle;
 			}
 
 			VolatileCodeHandle handle = (VolatileCodeHandle) volatileCode.getConstructor(VolatileCodeHelper.class).newInstance(helper);
-			MagicSpells.log("Found volatile code handler for '" + mcVersion + "'.");
+			SpellEngine.log("Found volatile code handler for '" + mcVersion + "'.");
 
 			return handle;
 		} catch (Throwable throwable) {
-			MagicSpells.error("Failed to initialize volatile code handler for '" + mcVersion + "'.");
+			SpellEngine.error("Failed to initialize volatile code handler for '" + mcVersion + "'.");
 			throwable.printStackTrace();
 
 			return new VolatileCodeDisabled();

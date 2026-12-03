@@ -11,7 +11,7 @@ import org.bukkit.block.data.BlockData;
 
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.DependsOn;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.EntityData;
@@ -55,7 +55,7 @@ public class DisguiseSpell extends BuffSpell {
 		if (!isConfigSection("disguise")) return;
 
 		entityData = new EntityData(getConfigSection("disguise"));
-		MagicSpells.error("DisguiseSpell '" + internalName + "' is using the legacy 'disguise' section, which is planned for removal. Please switch to a 'disguise' string.");
+		SpellEngine.error("DisguiseSpell '" + internalName + "' is using the legacy 'disguise' section, which is planned for removal. Please switch to a 'disguise' string.");
 	}
 
 	@Override
@@ -66,7 +66,7 @@ public class DisguiseSpell extends BuffSpell {
 
 		String disguiseString = getConfigString("disguise", null);
 		if (disguiseString == null) {
-			MagicSpells.error("DisguiseSpell '" + internalName + "' has an invalid 'disguise' defined!");
+			SpellEngine.error("DisguiseSpell '" + internalName + "' has an invalid 'disguise' defined!");
 			return;
 		}
 
@@ -76,7 +76,7 @@ public class DisguiseSpell extends BuffSpell {
 				Disguise disguise = DisguiseParser.parseDisguise(disguiseString);
 				disguiseData = data -> disguise;
 			} catch (Throwable t) {
-				MagicSpells.error("DisguiseSpell '" + internalName + "' has an invalid 'disguise' defined.");
+				SpellEngine.error("DisguiseSpell '" + internalName + "' has an invalid 'disguise' defined.");
 				DebugHandler.debug(t);
 			}
 

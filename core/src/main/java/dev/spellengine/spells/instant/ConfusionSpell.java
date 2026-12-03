@@ -10,7 +10,7 @@ import org.bukkit.entity.LivingEntity;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.InstantSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spelleffects.EffectPosition;
@@ -37,7 +37,7 @@ public class ConfusionSpell extends InstantSpell implements TargetedLocationSpel
 	public CastResult castAtLocation(SpellData data) {
 		double castingRange = radius.get(data);
 		if (powerAffectsRadius.get(data)) castingRange = castingRange * data.power();
-		castingRange = Math.min(castingRange, MagicSpells.getGlobalRadius());
+		castingRange = Math.min(castingRange, SpellEngine.getGlobalRadius());
 
 		Location location = data.location();
 		Collection<Entity> entities = location.getWorld().getNearbyEntities(location, castingRange, castingRange, castingRange);

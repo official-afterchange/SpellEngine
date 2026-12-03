@@ -9,7 +9,7 @@ import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spelleffects.SpellEffect;
@@ -56,7 +56,7 @@ public class SmokeTrailEffect extends SpellEffect {
 		}
 
 		public void start(int interval) {
-			this.id = MagicSpells.scheduleRepeatingTask(this, interval, interval);
+			this.id = SpellEngine.scheduleRepeatingTask(this, interval, interval);
 		}
 
 		void showNoAnimation() {
@@ -68,7 +68,7 @@ public class SmokeTrailEffect extends SpellEffect {
 		@Override
 		public void run() {
 			if (i > locationsForProjection.size() - 1) {
-				MagicSpells.cancelTask(id);
+				SpellEngine.cancelTask(id);
 				return;
 			}
 			Location loc = locationsForProjection.get(i);

@@ -14,7 +14,7 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityToggleGlideEvent;
 
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.spells.BuffSpell;
 import dev.spellengine.util.MagicConfig;
@@ -182,7 +182,7 @@ public class WindglideSpell extends BuffSpell {
 		private final int taskId;
 
 		private GlideMonitor() {
-			taskId = MagicSpells.scheduleRepeatingTask(this, interval, interval);
+			taskId = SpellEngine.scheduleRepeatingTask(this, interval, interval);
 		}
 
 		@Override
@@ -216,7 +216,7 @@ public class WindglideSpell extends BuffSpell {
 		}
 
 		public void stop() {
-			MagicSpells.cancelTask(taskId);
+			SpellEngine.cancelTask(taskId);
 		}
 
 	}

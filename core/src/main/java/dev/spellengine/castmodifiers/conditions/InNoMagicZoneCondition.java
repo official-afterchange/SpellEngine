@@ -6,7 +6,7 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.castmodifiers.Condition;
 import dev.spellengine.zones.NoMagicZoneManager;
 
@@ -38,7 +38,7 @@ public class InNoMagicZoneCondition extends Condition {
 	}
 
 	private boolean checkZone(Location location) {
-		NoMagicZoneManager manager = MagicSpells.getNoMagicZoneManager();
+		NoMagicZoneManager manager = SpellEngine.getNoMagicZoneManager();
 		if (manager == null) return false;
 		return manager.inZone(location, zone);
 	}

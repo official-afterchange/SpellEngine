@@ -10,7 +10,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.TimeUtil;
 import dev.spellengine.util.MagicConfig;
 import dev.spellengine.castmodifiers.ModifierSet;
@@ -42,11 +42,11 @@ public class ManaSystem extends ManaHandler {
 		String defaultBarFormat = config.getString(path + "default-bar-format", null);
 		boolean legacyFormat = defaultBarFormat == null;
 		if (legacyFormat) {
-			defaultBarFormat = "<" + MagicSpells.getLegacyTextColor() + ">"
+			defaultBarFormat = "<" + SpellEngine.getLegacyTextColor() + ">"
 				+ legacyDefaultBarPrefix
 				+ " {<" + legacyDefaultColorFull + "><full_segment></" + legacyDefaultColorFull + ">"
 				+ "<" + legacyDefaultColorEmpty + "><empty_segment></" + legacyDefaultColorEmpty + ">} [<mana>/<max_mana>]"
-				+ "</" + MagicSpells.getLegacyTextColor() + ">";
+				+ "</" + SpellEngine.getLegacyTextColor() + ">";
 		}
 
 		char defaultSymbol = config.getString(path + "default-symbol", "=").charAt(0);
@@ -83,11 +83,11 @@ public class ManaSystem extends ManaHandler {
 					NamedTextColor legacyColorFull = Util.getLegacyColor(config.getString(keyPath + "color-full", null), legacyDefaultColorFull);
 					NamedTextColor legacyColorEmpty = Util.getLegacyColor(config.getString(keyPath + "color-empty", null), legacyDefaultColorEmpty);
 
-					barFormat = "<" + MagicSpells.getLegacyTextColor() + ">"
+					barFormat = "<" + SpellEngine.getLegacyTextColor() + ">"
 						+ legacyBarPrefix
 						+ " {<" + legacyColorFull + "><full_segment></" + legacyColorFull + ">"
 						+ "<" + legacyColorEmpty + "><empty_segment></" + legacyColorEmpty + ">} [<mana>/<max_mana>]"
-						+ "</" + MagicSpells.getLegacyTextColor() + ">";
+						+ "</" + SpellEngine.getLegacyTextColor() + ">";
 				}
 
 				ManaRank r = new ManaRank();
@@ -114,7 +114,7 @@ public class ManaSystem extends ManaHandler {
 	@Override
 	public void initialize() {
 		if (modifierList != null && !modifierList.isEmpty()) {
-			MagicSpells.debug(2, "Adding mana modifiers");
+			SpellEngine.debug(2, "Adding mana modifiers");
 			modifiers = new ModifierSet(modifierList, true);
 			modifierList = null;
 		}
@@ -127,7 +127,7 @@ public class ManaSystem extends ManaHandler {
 			// Create the mana bar
 			ManaRank rank = getRank(player);
 			bar = new ManaBar(player, rank);
-			MagicSpells.debug(1, "Creating mana bar for player " + player.getName() + " with rank " + rank.getName());
+			SpellEngine.debug(1, "Creating mana bar for player " + player.getName() + " with rank " + rank.getName());
 			manaBars.put(player.getUniqueId(), bar);
 		}
 		return bar;
@@ -141,11 +141,11 @@ public class ManaSystem extends ManaHandler {
 		if (update) {
 			ManaRank rank = getRank(player);
 			if (rank != bar.getManaRank()) {
-				MagicSpells.debug(1, "Updating mana bar for player " + player.getName() + " with rank " + rank.getName());
+				SpellEngine.debug(1, "Updating mana bar for player " + player.getName() + " with rank " + rank.getName());
 				bar.setRank(rank);
 			}
 		}
-		MagicSpells.scheduleDelayedTask(() -> showMana(player), 11);
+		SpellEngine.scheduleDelayedTask(() -> showMana(player), 11);
 	}
 
 	@Override
@@ -167,15 +167,15 @@ public class ManaSystem extends ManaHandler {
 	// DEBUG INFO: level 3, rank found
 	// DEBUG INFO: level 3, no rank found
 	private ManaRank getRank(Player player) {
-		MagicSpells.debug(3, "Fetching mana rank for player " + player.getName() + "...");
+		SpellEngine.debug(3, "Fetching mana rank for player " + player.getName() + "...");
 		for (ManaRank rank : ranks) {
-			MagicSpells.debug(3, "    checking rank " + rank.getName());
+			SpellEngine.debug(3, "    checking rank " + rank.getName());
 			if (player.hasPermission("spellengine.rank." + rank.getName())) {
-				MagicSpells.debug(3, "    rank found");
+				SpellEngine.debug(3, "    rank found");
 				return rank;
 			}
 		}
-		MagicSpells.debug(3, "    no rank found");
+		SpellEngine.debug(3, "    no rank found");
 		return defaultRank;
 	}
 
@@ -289,7 +289,7 @@ public class ManaSystem extends ManaHandler {
 	}
 
 	private void showManaOnExperienceBar(Player player, ManaBar bar) {
-		MagicSpells.getExpBarManager().update(player, bar.getMana(), (float) bar.getMana() / (float) bar.getMaxMana());
+		SpellEngine.getExpBarManager().update(player, bar.getMana(), (float) bar.getMana() / (float) bar.getMaxMana());
 	}
 
 	public boolean usingHungerBar() {
@@ -310,7 +310,7 @@ public class ManaSystem extends ManaHandler {
 		manaBars.clear();
 
 		for (Regenerator regenerator : regenerators) {
-			MagicSpells.cancelTask(regenerator.taskId);
+			SpellEngine.cancelTask(regenerator.taskId);
 		}
 		regenerators.clear();
 	}
@@ -323,7 +323,7 @@ public class ManaSystem extends ManaHandler {
 
 		private Regenerator(ManaRank rank, int regenInterval) {
 			this.rank = rank;
-			taskId = MagicSpells.scheduleRepeatingTask(this, regenInterval, regenInterval);
+			taskId = SpellEngine.scheduleRepeatingTask(this, regenInterval, regenInterval);
 		}
 
 		@Override

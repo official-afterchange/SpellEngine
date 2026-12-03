@@ -12,7 +12,7 @@ import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 
 import dev.spellengine.Spellbook;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellUtil;
 import dev.spellengine.util.recipes.CustomRecipes;
 
@@ -22,9 +22,9 @@ public class MagicPlayerListener implements Listener {
 	public void onPlayerJoin(PlayerJoinEvent event) {
 		Player player = event.getPlayer();
 
-		MagicSpells.getSpellbooks().put(player.getUniqueId(), new Spellbook(player));
+		SpellEngine.getSpellbooks().put(player.getUniqueId(), new Spellbook(player));
 
-		if (MagicSpells.getManaHandler() != null) MagicSpells.getManaHandler().createManaBar(player);
+		if (SpellEngine.getManaHandler() != null) SpellEngine.getManaHandler().createManaBar(player);
 
 		player.discoverRecipes(CustomRecipes.getAutoDiscover());
 	}
@@ -33,7 +33,7 @@ public class MagicPlayerListener implements Listener {
 	public void onPlayerQuit(PlayerQuitEvent event) {
 		Player player = event.getPlayer();
 
-		Spellbook spellbook = MagicSpells.getSpellbooks().remove(player.getUniqueId());
+		Spellbook spellbook = SpellEngine.getSpellbooks().remove(player.getUniqueId());
 		if (spellbook != null) spellbook.destroy();
 
 		player.undiscoverRecipes(CustomRecipes.getAutoDiscover());
@@ -41,10 +41,10 @@ public class MagicPlayerListener implements Listener {
 	
 	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
 	public void onPlayerChangeWorld(PlayerChangedWorldEvent event) {
-		if (!MagicSpells.arePlayerSpellsSeparatedPerWorld()) return;
+		if (!SpellEngine.arePlayerSpellsSeparatedPerWorld()) return;
 		Player player = event.getPlayer();
-		MagicSpells.debug("Player '" + player.getName() + "' changed from world '" + event.getFrom().getName() + "' to '" + player.getWorld().getName() + "', reloading spells");
-		MagicSpells.getSpellbook(player).reload();
+		SpellEngine.debug("Player '" + player.getName() + "' changed from world '" + event.getFrom().getName() + "' to '" + player.getWorld().getName() + "', reloading spells");
+		SpellEngine.getSpellbook(player).reload();
 	}
 
 	@EventHandler(ignoreCancelled = true)

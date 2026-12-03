@@ -18,7 +18,7 @@ import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spells.TargetedLocationSpell;
 import dev.spellengine.events.SpellTargetLocationEvent;
-import dev.spellengine.events.MagicSpellsPlayerInteractEvent;
+import dev.spellengine.events.SpellEnginePlayerInteractEvent;
 
 public class TelekinesisSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -71,7 +71,7 @@ public class TelekinesisSpell extends TargetedSpell implements TargetedLocationS
 
 	private CastResult activate(Block block, SpellData data) {
 		if (checkPlugins.get(data) && data.caster() instanceof Player caster) {
-			MagicSpellsPlayerInteractEvent event = new MagicSpellsPlayerInteractEvent(caster, Action.RIGHT_CLICK_BLOCK, caster.getEquipment().getItemInMainHand(), block, BlockFace.SELF);
+			SpellEnginePlayerInteractEvent event = new SpellEnginePlayerInteractEvent(caster, Action.RIGHT_CLICK_BLOCK, caster.getEquipment().getItemInMainHand(), block, BlockFace.SELF);
 			event.callEvent();
 
 			if (event.useInteractedBlock() == Result.DENY) return noTarget(data);

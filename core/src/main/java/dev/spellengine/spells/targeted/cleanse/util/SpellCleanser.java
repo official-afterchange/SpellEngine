@@ -11,7 +11,7 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.Spell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellFilter;
 
 public abstract class SpellCleanser<T extends Spell> implements Cleanser {
@@ -29,7 +29,7 @@ public abstract class SpellCleanser<T extends Spell> implements Cleanser {
 		// If the string is a filter, we need to loop through all spells to find them.
 		if (FILTER_CHARS.matcher(string).find()) {
 			SpellFilter filter = SpellFilter.fromLegacyString(string);
-			for (Spell spell : MagicSpells.getSpellsOrdered()) {
+			for (Spell spell : SpellEngine.getSpellsOrdered()) {
 				if (!getSpellClass().isInstance(spell)) continue;
 				if (!filter.check(spell)) continue;
 				spells.add(getSpellClass().cast(spell));
@@ -37,7 +37,7 @@ public abstract class SpellCleanser<T extends Spell> implements Cleanser {
 			return true;
 		}
 
-		Spell spell = MagicSpells.getSpellByInternalName(string);
+		Spell spell = SpellEngine.getSpellByInternalName(string);
 		if (!getSpellClass().isInstance(spell)) return false;
 		spells.add(getSpellClass().cast(spell));
 		return true;

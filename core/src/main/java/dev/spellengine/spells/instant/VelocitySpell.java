@@ -17,7 +17,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.entity.EntityDamageEvent;
 
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.CastResult;
 import dev.spellengine.util.MagicConfig;
@@ -132,15 +132,15 @@ public class VelocitySpell extends InstantSpell implements TargetedEntitySpell, 
 		public void start() {
 			if (taskId != -1) return;
 
-			MagicSpells.registerEvents(this);
-			taskId = MagicSpells.scheduleRepeatingTask(this, 0, 1);
+			SpellEngine.registerEvents(this);
+			taskId = SpellEngine.scheduleRepeatingTask(this, 0, 1);
 		}
 
 		public void stop() {
 			if (taskId == -1) return;
 
 			EntityDamageEvent.getHandlerList().unregister(this);
-			MagicSpells.cancelTask(taskId);
+			SpellEngine.cancelTask(taskId);
 			taskId = -1;
 
 			jumping.clear();

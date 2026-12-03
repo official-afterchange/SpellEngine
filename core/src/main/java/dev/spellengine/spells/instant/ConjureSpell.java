@@ -30,7 +30,7 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Spell;
 import dev.spellengine.util.*;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.InstantSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spells.command.TomeSpell;
@@ -128,7 +128,7 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 
 					// checks if all brackets are properly closed
 					if (brackets != closedBrackets) {
-						MagicSpells.error("ConjureSpell '" + internalName + "' has an invalid item defined (e1): " + str);
+						SpellEngine.error("ConjureSpell '" + internalName + "' has an invalid item defined (e1): " + str);
 						continue;
 					}
 
@@ -164,14 +164,14 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 
 					if (strItemData.startsWith("TOME:")) {
 						String[] tomeData = strItemData.split(":");
-						TomeSpell tomeSpell = (TomeSpell) MagicSpells.getSpellByInternalName(tomeData[1]);
-						Spell spell = MagicSpells.getSpellByInternalName(tomeData[2]);
+						TomeSpell tomeSpell = (TomeSpell) SpellEngine.getSpellByInternalName(tomeData[1]);
+						Spell spell = SpellEngine.getSpellByInternalName(tomeData[2]);
 						int uses = tomeData.length > 3 ? Integer.parseInt(tomeData[3].trim()) : -1;
 						itemTypes[i] = tomeSpell.createTome(spell, uses, null, SpellData.NULL);
 					} else if (strItemData.startsWith("SCROLL:")) {
 						String[] scrollData = strItemData.split(":");
-						ScrollSpell scrollSpell = (ScrollSpell) MagicSpells.getSpellByInternalName(scrollData[1]);
-						Spell spell = MagicSpells.getSpellByInternalName(scrollData[2]);
+						ScrollSpell scrollSpell = (ScrollSpell) SpellEngine.getSpellByInternalName(scrollData[1]);
+						Spell spell = SpellEngine.getSpellByInternalName(scrollData[2]);
 						int uses = scrollData.length > 3 ? Integer.parseInt(scrollData[3].trim()) : -1;
 						itemTypes[i] = scrollSpell.createScroll(spell, uses, null);
 					} else {
@@ -215,7 +215,7 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 					itemChances[i] = chance;
 
 				} catch (Exception e) {
-					MagicSpells.error("ConjureSpell '" + internalName + "' has specified invalid item (e2): " + itemList.get(i));
+					SpellEngine.error("ConjureSpell '" + internalName + "' has specified invalid item (e2): " + itemList.get(i));
 					itemTypes[i] = null;
 				}
 			}
@@ -228,7 +228,7 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 		if (data.caster() instanceof Player caster) {
 			int delay = this.delay.get(data);
 			if (delay < 0) conjureItems(caster, data);
-			else MagicSpells.scheduleDelayedTask(() -> conjureItems(caster, data), delay);
+			else SpellEngine.scheduleDelayedTask(() -> conjureItems(caster, data), delay);
 
 			return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
 		}
@@ -247,7 +247,7 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 
 		int delay = this.delay.get(data);
 		if (delay < 0) conjureItems(loc, data);
-		else MagicSpells.scheduleDelayedTask(() -> conjureItems(loc, finalData), delay);
+		else SpellEngine.scheduleDelayedTask(() -> conjureItems(loc, finalData), delay);
 
 		return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
 	}
@@ -257,7 +257,7 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 		if (data.target() instanceof Player target) {
 			int delay = this.delay.get(data);
 			if (delay < 0) conjureItems(target, data);
-			else MagicSpells.scheduleDelayedTask(() -> conjureItems(target, data), delay);
+			else SpellEngine.scheduleDelayedTask(() -> conjureItems(target, data), delay);
 
 			return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
 		}
@@ -459,7 +459,7 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 		private final String expPrefix = ChatColor.BLACK + ChatColor.MAGIC.toString() + "MSExp:";
 
 		private ExpirationHandler() {
-			MagicSpells.registerEvents(this);
+			SpellEngine.registerEvents(this);
 		}
 
 		private void addExpiresLine(ItemStack item, double expireHours) {

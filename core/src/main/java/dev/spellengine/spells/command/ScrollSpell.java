@@ -36,7 +36,7 @@ import dev.spellengine.Perm;
 import dev.spellengine.Spell;
 import dev.spellengine.util.*;
 import dev.spellengine.Spellbook;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.CommandSpell;
 import dev.spellengine.commands.parsers.SpellParser;
 import dev.spellengine.commands.parsers.OwnedSpellParser;
@@ -45,7 +45,7 @@ public class ScrollSpell extends CommandSpell implements BlockingSuggestionProvi
 
 	private static final Pattern SCROLL_DATA_USES_PATTERN = Pattern.compile("^\\d+$");
 	private static final Pattern CAST_ARGUMENT_USE_COUNT_PATTERN = Pattern.compile("^-?\\d+$");
-	private static final NamespacedKey KEY = new NamespacedKey(MagicSpells.getInstance(), "scroll_data");
+	private static final NamespacedKey KEY = new NamespacedKey(SpellEngine.getInstance(), "scroll_data");
 
 	private final List<String> predefinedScrolls;
 
@@ -121,15 +121,15 @@ public class ScrollSpell extends CommandSpell implements BlockingSuggestionProvi
 			String[] data = s.split(" ");
 			try {
 				int id = Integer.parseInt(data[0]);
-				Spell spell = MagicSpells.getSpellByInternalName(data[1]);
+				Spell spell = SpellEngine.getSpellByInternalName(data[1]);
 				int uses = defaultUses;
 				if (data.length > 2) uses = Integer.parseInt(data[2]);
 				if (id > 0 && spell != null) {
 					predefinedScrollSpells.put(id, spell);
 					predefinedScrollUses.put(id, uses);
-				} else MagicSpells.error("ScrollSpell '" + internalName + "' has invalid predefined scroll: " + s);
+				} else SpellEngine.error("ScrollSpell '" + internalName + "' has invalid predefined scroll: " + s);
 			} catch (Exception e) {
-				MagicSpells.error("ScrollSpell '" + internalName + "' has invalid predefined scroll: " + s);
+				SpellEngine.error("ScrollSpell '" + internalName + "' has invalid predefined scroll: " + s);
 			}
 		}
 	}
@@ -149,8 +149,8 @@ public class ScrollSpell extends CommandSpell implements BlockingSuggestionProvi
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 
-		Spell spell = MagicSpells.getSpellByName(data.args()[0]);
-		Spellbook spellbook = MagicSpells.getSpellbook(caster);
+		Spell spell = SpellEngine.getSpellByName(data.args()[0]);
+		Spellbook spellbook = SpellEngine.getSpellbook(caster);
 		if (spell == null || !spellbook.hasSpell(spell)) {
 			sendMessage(strNoSpell, caster, data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
@@ -194,7 +194,7 @@ public class ScrollSpell extends CommandSpell implements BlockingSuggestionProvi
 			return false;
 		}
 
-		Spell spell = MagicSpells.getSpellByName(args[1]);
+		Spell spell = SpellEngine.getSpellByName(args[1]);
 		if (spell == null) {
 			sender.sendMessage(strNoSpell);
 			return false;
@@ -248,7 +248,7 @@ public class ScrollSpell extends CommandSpell implements BlockingSuggestionProvi
 
 		CommandSender executor = Objects.requireNonNullElse(stack.getExecutor(), stack.getSender());
 		if (executor instanceof Player caster)
-			return OwnedSpellParser.suggest(caster, requireTeachPerm ? MagicSpells.getSpellbook(caster)::canTeach : null);
+			return OwnedSpellParser.suggest(caster, requireTeachPerm ? SpellEngine.getSpellbook(caster)::canTeach : null);
 
 		if (!(executor instanceof ConsoleCommandSender)) return Collections.emptyList();
 
@@ -284,18 +284,18 @@ public class ScrollSpell extends CommandSpell implements BlockingSuggestionProvi
 		String scrollDataString = meta.getPersistentDataContainer().get(KEY, PersistentDataType.STRING);
 		if (scrollDataString == null || scrollDataString.isEmpty()) return;
 		String[] scrollData = scrollDataString.split(",");
-		Spell spell = MagicSpells.getSpellByInternalName(scrollData[0]);
+		Spell spell = SpellEngine.getSpellByInternalName(scrollData[0]);
 		if (spell == null) return;
 		int uses = 0;
 		if (scrollData.length > 1 && SCROLL_DATA_USES_PATTERN.asMatchPredicate().test(scrollData[1])) uses = Integer.parseInt(scrollData[1]);
 
-		if (requireScrollCastPermOnUse && !MagicSpells.getSpellbook(player).canCast(this)) {
+		if (requireScrollCastPermOnUse && !SpellEngine.getSpellbook(player).canCast(this)) {
 			sendMessage(strUseFail, player, SpellData.NULL);
 			return;
 		}
 
-		if (ignoreCastPerm && !Perm.CAST.has(player, spell)) player.addAttachment(MagicSpells.plugin, Perm.CAST.getNode(spell), true, 1);
-		if (castForFree && !Perm.NO_REAGENTS.has(player)) player.addAttachment(MagicSpells.plugin, Perm.NO_REAGENTS.getNode(), true, 1);
+		if (ignoreCastPerm && !Perm.CAST.has(player, spell)) player.addAttachment(SpellEngine.plugin, Perm.CAST.getNode(spell), true, 1);
+		if (castForFree && !Perm.NO_REAGENTS.has(player)) player.addAttachment(SpellEngine.plugin, Perm.NO_REAGENTS.getNode(), true, 1);
 
 		SpellData data = new SpellData(player);
 
@@ -325,7 +325,7 @@ public class ScrollSpell extends CommandSpell implements BlockingSuggestionProvi
 			}
 		}
 
-		sendMessage(strOnUse, player, MagicSpells.NULL_ARGS, "%s", spell.getName(), "%u", uses >= 0 ? String.valueOf(uses) : "many");
+		sendMessage(strOnUse, player, SpellEngine.NULL_ARGS, "%s", spell.getName(), "%u", uses >= 0 ? String.valueOf(uses) : "many");
 	}
 	
 	@EventHandler

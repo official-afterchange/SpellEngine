@@ -9,7 +9,7 @@ import org.jetbrains.annotations.Nullable;
 
 import dev.spellengine.Spell;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellFilter;
 import dev.spellengine.util.ValidTargetList;
 import dev.spellengine.util.ConfigReaderUtil;
@@ -45,7 +45,7 @@ public record Interaction(
 				String collisionName = splits[1];
 				Subspell collisionSpell = new Subspell(collisionName);
 				if (!collisionSpell.process()) {
-					MagicSpells.error(logPrefix + "has an invalid interaction because the collision spell '" + collisionName + "' is not a valid spell!");
+					SpellEngine.error(logPrefix + "has an invalid interaction because the collision spell '" + collisionName + "' is not a valid spell!");
 					continue;
 				}
 
@@ -64,7 +64,7 @@ public record Interaction(
 			String collisionName = config.getString("collision-spell", "");
 			Subspell collisionSpell = collisionName.isEmpty() ? null : new Subspell(collisionName);
 			if (collisionSpell != null && !collisionSpell.process()) {
-				MagicSpells.error(logPrefix + "has an invalid interaction because their collision spell '" + collisionName + "' is not a valid spell!");
+				SpellEngine.error(logPrefix + "has an invalid interaction because their collision spell '" + collisionName + "' is not a valid spell!");
 				continue;
 			}
 

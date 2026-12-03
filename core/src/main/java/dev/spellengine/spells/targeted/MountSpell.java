@@ -11,7 +11,7 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spells.TargetedEntitySpell;
@@ -55,7 +55,7 @@ public class MountSpell extends TargetedSpell implements TargetedEntitySpell {
 			caster.addPassenger(target);
 			if (duration > 0) {
 				LivingEntity finalTarget = target;
-				MagicSpells.scheduleDelayedTask(() -> caster.removePassenger(finalTarget), duration);
+				SpellEngine.scheduleDelayedTask(() -> caster.removePassenger(finalTarget), duration);
 			}
 
 			playSpellEffects(data);
@@ -76,7 +76,7 @@ public class MountSpell extends TargetedSpell implements TargetedEntitySpell {
 			for (Entity e : passengers) {
 				veh.addPassenger(e);
 				if (duration > 0) {
-					MagicSpells.scheduleDelayedTask(() -> veh.removePassenger(e), duration);
+					SpellEngine.scheduleDelayedTask(() -> veh.removePassenger(e), duration);
 				}
 			}
 
@@ -94,7 +94,7 @@ public class MountSpell extends TargetedSpell implements TargetedEntitySpell {
 		target.addPassenger(caster);
 		if (duration > 0) {
 			LivingEntity finalTarget = target;
-			MagicSpells.scheduleDelayedTask(() -> finalTarget.removePassenger(caster), duration);
+			SpellEngine.scheduleDelayedTask(() -> finalTarget.removePassenger(caster), duration);
 		}
 
 		playSpellEffects(data);

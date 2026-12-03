@@ -17,7 +17,7 @@ import org.bukkit.block.data.BlockData;
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spells.TargetedEntitySpell;
@@ -178,7 +178,7 @@ public class NovaSpell extends TargetedSpell implements TargetedLocationSpell, T
 			nearby = new HashSet<>();
 
 			this.data = data.noTarget();
-			taskId = MagicSpells.scheduleRepeatingTask(this, 0, expandInterval.get(data));
+			taskId = SpellEngine.scheduleRepeatingTask(this, 0, expandInterval.get(data));
 		}
 
 		protected boolean step() {
@@ -245,7 +245,7 @@ public class NovaSpell extends TargetedSpell implements TargetedLocationSpell, T
 
 		protected void stop() {
 			removeBlocks(spellOnEnd);
-			MagicSpells.cancelTask(taskId);
+			SpellEngine.cancelTask(taskId);
 		}
 
 	}

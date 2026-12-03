@@ -12,7 +12,7 @@ import org.bukkit.event.player.PlayerFishEvent;
 import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.MobUtil;
 import dev.spellengine.util.OverridePriority;
 import dev.spellengine.spells.passive.util.PassiveListener;
@@ -33,7 +33,7 @@ public class FishListener extends PassiveListener {
 			} catch (IllegalArgumentException e) {
 				EntityType type = MobUtil.getEntityType(val);
 				if (type == null) {
-					MagicSpells.error("Invalid fish event state or entity type '" + val
+					SpellEngine.error("Invalid fish event state or entity type '" + val
 						+ "' in fish trigger on passive spell '" + passiveSpell.getName() + "'");
 					continue;
 				}

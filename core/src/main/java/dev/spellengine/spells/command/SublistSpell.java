@@ -26,7 +26,7 @@ import dev.spellengine.PostCastAction;
 import dev.spellengine.Spell;
 import dev.spellengine.util.*;
 import dev.spellengine.Spellbook;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.CommandSpell;
 import dev.spellengine.spells.PassiveSpell;
 import dev.spellengine.util.config.ConfigData;
@@ -61,12 +61,12 @@ public class SublistSpell extends CommandSpell implements BlockingSuggestionProv
 	public CastResult cast(SpellData data) {
 		if (!(data.caster() instanceof Player caster)) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
-		Spellbook spellbook = MagicSpells.getSpellbook(caster);
+		Spellbook spellbook = SpellEngine.getSpellbook(caster);
 		ComponentLike extra = Component.space();
 		if (data.hasArgs() && spellbook.hasAdvancedPerm("list")) {
 			Player player = Bukkit.getPlayer(data.args()[0]);
 			if (player != null) {
-				spellbook = MagicSpells.getSpellbook(player);
+				spellbook = SpellEngine.getSpellbook(player);
 
 				extra = Component.text()
 					.append(Component.text(" ("))
@@ -80,7 +80,7 @@ public class SublistSpell extends CommandSpell implements BlockingSuggestionProv
 		boolean onlyShowCastableSpells = this.onlyShowCastableSpells.get(data);
 		Spellbook finalSpellbook = spellbook;
 
-		List<Spell> spells = MagicSpells.getSpellsOrdered()
+		List<Spell> spells = SpellEngine.getSpellsOrdered()
 			.stream()
 			.filter(spell -> shouldListSpell(spell, finalSpellbook, onlyShowCastableSpells))
 			.sorted()
@@ -115,7 +115,7 @@ public class SublistSpell extends CommandSpell implements BlockingSuggestionProv
 	public boolean castFromConsole(CommandSender sender, String[] args) {
 		Component message;
 
-		Collection<Spell> spells = MagicSpells.spells();
+		Collection<Spell> spells = SpellEngine.spells();
 		if (args != null && args.length > 0) {
 			Player player = Bukkit.getPlayer(args[0]);
 			if (player == null) {
@@ -123,7 +123,7 @@ public class SublistSpell extends CommandSpell implements BlockingSuggestionProv
 				return true;
 			}
 
-			spells = MagicSpells.getSpellbook(player).getSpells();
+			spells = SpellEngine.getSpellbook(player).getSpells();
 			message = Component.text(player.getName() + "'s spells: ");
 		} else message = Component.text("All spells: ");
 
@@ -146,7 +146,7 @@ public class SublistSpell extends CommandSpell implements BlockingSuggestionProv
 
 		CommandSender executor = Objects.requireNonNullElse(stack.getExecutor(), stack.getSender());
 		if (executor instanceof Player caster) {
-			Spellbook spellbook = MagicSpells.getSpellbook(caster);
+			Spellbook spellbook = SpellEngine.getSpellbook(caster);
 			if (!spellbook.hasAdvancedPerm("list")) return Collections.emptyList();
 		} else if (!(executor instanceof ConsoleCommandSender)) return Collections.emptyList();
 

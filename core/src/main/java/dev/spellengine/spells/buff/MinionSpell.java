@@ -26,7 +26,7 @@ import org.bukkit.configuration.ConfigurationSection;
 
 import dev.spellengine.util.*;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.BuffSpell;
 import dev.spellengine.events.SpellTargetEvent;
 import dev.spellengine.util.config.ConfigData;
@@ -103,14 +103,14 @@ public class MinionSpell extends BuffSpell {
 
 			EntityType type = MobUtil.getEntityType(splits[0]);
 			if (type == null) {
-				MagicSpells.error("MinionSpell '" + internalName + "' has an invalid Entity Type specified in 'mob-chances' at index " + i + ": " + splits[0]);
+				SpellEngine.error("MinionSpell '" + internalName + "' has an invalid Entity Type specified in 'mob-chances' at index " + i + ": " + splits[0]);
 				continue;
 			}
 
 			try {
 				mobChances.put(type, Integer.parseInt(splits[1]));
 			} catch (NumberFormatException ignored) {
-				MagicSpells.error("MinionSpell '" + internalName + "' has an invalid chance value specified in 'mob-chances' at index " + i + ": " + splits[1]);
+				SpellEngine.error("MinionSpell '" + internalName + "' has an invalid chance value specified in 'mob-chances' at index " + i + ": " + splits[1]);
 			}
 		}
 
@@ -130,7 +130,7 @@ public class MinionSpell extends BuffSpell {
 					boolean ambient = split.length > 3 && split[3].equalsIgnoreCase("ambient");
 					potionEffects.add(new PotionEffect(type, duration, strength, ambient));
 				} catch (Exception e) {
-					MagicSpells.error("MinionSpell '" + internalName + "' has an invalid potion effect string " + potion);
+					SpellEngine.error("MinionSpell '" + internalName + "' has an invalid potion effect string " + potion);
 				}
 			}
 		}
@@ -250,12 +250,12 @@ public class MinionSpell extends BuffSpell {
 		}
 
 		if (entityType == null) {
-			MagicSpells.error("MinionSpell '" + internalName + "' is missing entity type!");
+			SpellEngine.error("MinionSpell '" + internalName + "' is missing entity type!");
 			return false;
 		}
 		Class<? extends Entity> entityClass = entityType.getEntityClass();
 		if (!entityType.isSpawnable() || entityClass == null || !Mob.class.isAssignableFrom(entityClass)) {
-			MagicSpells.error("MinionSpell '" + internalName + "' can only summon mobs!");
+			SpellEngine.error("MinionSpell '" + internalName + "' can only summon mobs!");
 			return false;
 		}
 		//noinspection unchecked
@@ -452,7 +452,7 @@ public class MinionSpell extends BuffSpell {
 		if (damager instanceof Player pl) {
 			// Check if player's damaged target is his minion, if it's not, make him attack your target
 			if (!isActive(pl)) return;
-			for (BuffSpell buff : MagicSpells.getBuffManager().getActiveBuffs(pl)) {
+			for (BuffSpell buff : SpellEngine.getBuffManager().getActiveBuffs(pl)) {
 				if (!(buff instanceof MinionSpell minionBuff)) continue;
 				if (entity.equals(minionBuff.minions.get(pl.getUniqueId()))) {
 					e.setCancelled(true);

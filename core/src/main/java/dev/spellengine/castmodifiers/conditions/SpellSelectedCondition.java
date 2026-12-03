@@ -9,7 +9,7 @@ import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.util.Name;
 import dev.spellengine.Spellbook;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellFilter;
 import dev.spellengine.castmodifiers.Condition;
 
@@ -42,7 +42,7 @@ public class SpellSelectedCondition extends Condition {
 
 	private boolean spellSelected(LivingEntity target) {
 		if (!(target instanceof Player pl)) return false;
-		Spellbook spellbook = MagicSpells.getSpellbook(pl);
+		Spellbook spellbook = SpellEngine.getSpellbook(pl);
 		ItemStack item = pl.getInventory().getItemInMainHand();
 
 		return filter != null && filter.check(spellbook.getActiveSpell(item));

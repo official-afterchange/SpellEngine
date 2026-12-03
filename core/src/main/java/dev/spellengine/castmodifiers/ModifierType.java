@@ -9,7 +9,7 @@ import org.bukkit.entity.LivingEntity;
 
 import dev.spellengine.util.MessageUtil;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.VariableMod;
 import dev.spellengine.variables.Variable;
@@ -20,7 +20,7 @@ import dev.spellengine.events.SpellTargetEvent;
 import dev.spellengine.util.VariableMod.VariableOwner;
 import dev.spellengine.events.SpellTargetLocationEvent;
 import dev.spellengine.castmodifiers.customdata.CustomData;
-import dev.spellengine.events.MagicSpellsGenericPlayerEvent;
+import dev.spellengine.events.SpellEngineGenericPlayerEvent;
 import dev.spellengine.castmodifiers.customdata.CustomDataFloat;
 
 public enum ModifierType {
@@ -52,7 +52,7 @@ public enum ModifierType {
 		}
 
 		@Override
-		public boolean apply(MagicSpellsGenericPlayerEvent event, boolean check, CustomData customData) {
+		public boolean apply(SpellEngineGenericPlayerEvent event, boolean check, CustomData customData) {
 			if (!check) event.setCancelled(true);
 			return check;
 		}
@@ -101,7 +101,7 @@ public enum ModifierType {
 		}
 
 		@Override
-		public boolean apply(MagicSpellsGenericPlayerEvent event, boolean check, CustomData customData) {
+		public boolean apply(SpellEngineGenericPlayerEvent event, boolean check, CustomData customData) {
 			if (check) event.setCancelled(true);
 			return !check;
 		}
@@ -155,7 +155,7 @@ public enum ModifierType {
 		}
 
 		@Override
-		public boolean apply(MagicSpellsGenericPlayerEvent event, boolean check, CustomData customData) {
+		public boolean apply(SpellEngineGenericPlayerEvent event, boolean check, CustomData customData) {
 			return true;
 		}
 
@@ -227,7 +227,7 @@ public enum ModifierType {
 		}
 
 		@Override
-		public boolean apply(MagicSpellsGenericPlayerEvent event, boolean check, CustomData customData) {
+		public boolean apply(SpellEngineGenericPlayerEvent event, boolean check, CustomData customData) {
 			return true;
 		}
 
@@ -292,7 +292,7 @@ public enum ModifierType {
 		}
 
 		@Override
-		public boolean apply(MagicSpellsGenericPlayerEvent event, boolean check, CustomData customData) {
+		public boolean apply(SpellEngineGenericPlayerEvent event, boolean check, CustomData customData) {
 			return true;
 		}
 
@@ -342,7 +342,7 @@ public enum ModifierType {
 		}
 
 		@Override
-		public boolean apply(MagicSpellsGenericPlayerEvent event, boolean check, CustomData customData) {
+		public boolean apply(SpellEngineGenericPlayerEvent event, boolean check, CustomData customData) {
 			return true;
 		}
 
@@ -392,7 +392,7 @@ public enum ModifierType {
 		}
 
 		@Override
-		public boolean apply(MagicSpellsGenericPlayerEvent event, boolean check, CustomData customData) {
+		public boolean apply(SpellEngineGenericPlayerEvent event, boolean check, CustomData customData) {
 			return true;
 		}
 
@@ -441,7 +441,7 @@ public enum ModifierType {
 		}
 
 		@Override
-		public boolean apply(MagicSpellsGenericPlayerEvent event, boolean check, CustomData customData) {
+		public boolean apply(SpellEngineGenericPlayerEvent event, boolean check, CustomData customData) {
 			return !check;
 		}
 
@@ -485,7 +485,7 @@ public enum ModifierType {
 		}
 
 		@Override
-		public boolean apply(MagicSpellsGenericPlayerEvent event, boolean check, CustomData customData) {
+		public boolean apply(SpellEngineGenericPlayerEvent event, boolean check, CustomData customData) {
 			return check;
 		}
 
@@ -555,7 +555,7 @@ public enum ModifierType {
 		}
 
 		@Override
-		public boolean apply(MagicSpellsGenericPlayerEvent event, boolean check, CustomData customData) {
+		public boolean apply(SpellEngineGenericPlayerEvent event, boolean check, CustomData customData) {
 			CastData data = (CastData) customData;
 			if (check && data.isValid()) data.spell.subcast(new SpellData(event.getPlayer()));
 			return true;
@@ -657,7 +657,7 @@ public enum ModifierType {
 		}
 
 		@Override
-		public boolean apply(MagicSpellsGenericPlayerEvent event, boolean check, CustomData customData) {
+		public boolean apply(SpellEngineGenericPlayerEvent event, boolean check, CustomData customData) {
 			CustomInsteadData data = (CustomInsteadData) customData;
 			if (check && data.isValid()) data.spell.subcast(new SpellData(event.getPlayer()));
 			return !check;
@@ -730,7 +730,7 @@ public enum ModifierType {
 			LivingEntity owner = data.variableOwner == VariableOwner.CASTER ? spellData.caster() : spellData.target();
 			if (!(owner instanceof Player playerOwner)) return;
 
-			MagicSpells.getVariableManager().processVariableMods(data.variable, data.mod, playerOwner, spellData);
+			SpellEngine.getVariableManager().processVariableMods(data.variable, data.mod, playerOwner, spellData);
 		}
 
 		@Override
@@ -758,7 +758,7 @@ public enum ModifierType {
 		}
 
 		@Override
-		public boolean apply(MagicSpellsGenericPlayerEvent event, boolean check, CustomData customData) {
+		public boolean apply(SpellEngineGenericPlayerEvent event, boolean check, CustomData customData) {
 			if (check) modifyVariable(customData, new SpellData(event.getPlayer()));
 			return true;
 		}
@@ -820,7 +820,7 @@ public enum ModifierType {
 
 			data.variableOwner = variableOwner;
 			data.mod = new VariableMod(splits[1]);
-			data.variable = MagicSpells.getVariableManager().getVariable(variableName);
+			data.variable = SpellEngine.getVariableManager().getVariable(variableName);
 			if (data.variable == null) data.invalidText = "Variable does not exist.";
 			return data;
 		}
@@ -855,7 +855,7 @@ public enum ModifierType {
 			if (!(spellData.caster() instanceof Player caster)) return;
 
 			String value = MessageUtil.doReplacements(data.value, spellData);
-			MagicSpells.getVariableManager().set(data.variable, caster, value);
+			SpellEngine.getVariableManager().set(data.variable, caster, value);
 		}
 
 		@Override
@@ -883,7 +883,7 @@ public enum ModifierType {
 		}
 
 		@Override
-		public boolean apply(MagicSpellsGenericPlayerEvent event, boolean check, CustomData customData) {
+		public boolean apply(SpellEngineGenericPlayerEvent event, boolean check, CustomData customData) {
 			if (check) setVariable(customData, new SpellData(event.getPlayer()));
 			return true;
 		}
@@ -924,7 +924,7 @@ public enum ModifierType {
 			}
 
 			String[] splits = text.split(" ", 2);
-			data.variable = MagicSpells.getVariableManager().getVariable(splits[0]);
+			data.variable = SpellEngine.getVariableManager().getVariable(splits[0]);
 			if (data.variable == null) data.invalidText = "Variable does not exist.";
 			data.value = splits[1];
 			return data;
@@ -987,7 +987,7 @@ public enum ModifierType {
 		}
 
 		@Override
-		public boolean apply(MagicSpellsGenericPlayerEvent event, boolean check, CustomData customData) {
+		public boolean apply(SpellEngineGenericPlayerEvent event, boolean check, CustomData customData) {
 			if (check && customData.isValid())
 				MessageUtil.sendMessage(event.getPlayer(), ((MessageData) customData).message);
 
@@ -1045,7 +1045,7 @@ public enum ModifierType {
 	public abstract boolean apply(ManaChangeEvent event, boolean check, CustomData customData);
 	public abstract boolean apply(SpellTargetEvent event, boolean check, CustomData customData);
 	public abstract boolean apply(SpellTargetLocationEvent event, boolean check, CustomData customData);
-	public abstract boolean apply(MagicSpellsGenericPlayerEvent event, boolean check, CustomData customData);
+	public abstract boolean apply(SpellEngineGenericPlayerEvent event, boolean check, CustomData customData);
 
 	public abstract ModifierResult apply(LivingEntity caster, ModifierResult result, CustomData customData);
 	public abstract ModifierResult apply(LivingEntity caster, LivingEntity target, ModifierResult result, CustomData customData);

@@ -16,7 +16,7 @@ import org.bukkit.util.NumberConversions;
 
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.CastResult;
 import dev.spellengine.util.TargetInfo;
@@ -159,15 +159,15 @@ public class PathfindToSpell extends TargetedSpell implements TargetedEntitySpel
 		public void start() {
 			if (taskId != -1) return;
 
-			MagicSpells.registerEvents(this);
-			taskId = MagicSpells.scheduleRepeatingTask(this, 0, 1);
+			SpellEngine.registerEvents(this);
+			taskId = SpellEngine.scheduleRepeatingTask(this, 0, 1);
 		}
 
 		public void stop() {
 			if (taskId == -1) return;
 
 			EntityPathfindEvent.getHandlerList().unregister(this);
-			MagicSpells.cancelTask(taskId);
+			SpellEngine.cancelTask(taskId);
 			taskId = -1;
 		}
 

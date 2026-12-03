@@ -7,7 +7,7 @@ import org.bukkit.entity.Player;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spells.TargetedEntitySpell;
@@ -51,34 +51,34 @@ public class ParseSpell extends TargetedSpell implements TargetedEntitySpell {
 			case "translate", "normal" -> {
 				String expectedValue = this.expectedValue.get(data);
 
-				String receivedValue = MagicSpells.getVariableManager().getStringValue(variableToParse.get(data), target);
+				String receivedValue = SpellEngine.getVariableManager().getStringValue(variableToParse.get(data), target);
 				if (!receivedValue.equalsIgnoreCase(expectedValue) && !expectedValue.contains("any")) break;
 
-				MagicSpells.getVariableManager().set(parseToVariable.get(data), target, parseTo.get(data));
+				SpellEngine.getVariableManager().set(parseToVariable.get(data), target, parseTo.get(data));
 			}
 			case "difference" -> {
-				double primary = MagicSpells.getVariableManager().getValue(firstVariable.get(data), target);
-				double secondary = MagicSpells.getVariableManager().getValue(secondVariable.get(data), target);
+				double primary = SpellEngine.getVariableManager().getValue(firstVariable.get(data), target);
+				double secondary = SpellEngine.getVariableManager().getValue(secondVariable.get(data), target);
 				double diff = Math.abs(primary - secondary);
 
-				MagicSpells.getVariableManager().set(parseToVariable.get(data), target, diff);
+				SpellEngine.getVariableManager().set(parseToVariable.get(data), target, diff);
 			}
 			case "append" -> {
 				String expectedValue = this.expectedValue.get(data);
 
-				String receivedValue = MagicSpells.getVariableManager().getStringValue(variableToParse.get(data), target);
+				String receivedValue = SpellEngine.getVariableManager().getStringValue(variableToParse.get(data), target);
 				if (!receivedValue.equalsIgnoreCase(expectedValue) && !expectedValue.contains("any")) break;
 
 				String parseToVariable = this.parseToVariable.get(data);
-				receivedValue = MagicSpells.getVariableManager().getStringValue(parseToVariable, target) + receivedValue + parseTo.get(data);
+				receivedValue = SpellEngine.getVariableManager().getStringValue(parseToVariable, target) + receivedValue + parseTo.get(data);
 
-				MagicSpells.getVariableManager().set(parseToVariable, target, receivedValue);
+				SpellEngine.getVariableManager().set(parseToVariable, target, receivedValue);
 			}
 			case "regex", "regexp" -> {
 				Pattern pattern = Pattern.compile(expectedValue.get(data));
 				String parseTo = this.parseTo.get(data);
 
-				String receivedValue = MagicSpells.getVariableManager().getStringValue(variableToParse.get(data), target);
+				String receivedValue = SpellEngine.getVariableManager().getStringValue(variableToParse.get(data), target);
 				Matcher matcher = pattern.matcher(receivedValue);
 
 				StringBuilder found = new StringBuilder();
@@ -94,7 +94,7 @@ public class ParseSpell extends TargetedSpell implements TargetedEntitySpell {
 					found.append(matcher.group());
 				}
 
-				MagicSpells.getVariableManager().set(parseToVariable.get(data), target, found.toString());
+				SpellEngine.getVariableManager().set(parseToVariable.get(data), target, found.toString());
 			}
 			default -> {
 				return new CastResult(PostCastAction.ALREADY_HANDLED, data);

@@ -20,7 +20,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.magicitems.MagicItems;
 import dev.spellengine.util.magicitems.MagicItemData;
 import dev.spellengine.util.itemreader.PotionHandler;
@@ -60,23 +60,23 @@ public class CastItem {
 
 		type = item.getType();
 		if (isTypeValid()) {
-			if (!MagicSpells.ignoreCastItemNames()) {
-				if (MagicSpells.ignoreCastItemNameColors())
+			if (!SpellEngine.ignoreCastItemNames()) {
+				if (SpellEngine.ignoreCastItemNameColors())
 					name = PlainTextComponentSerializer.plainText().serializeOrNull(meta.displayName());
 				else
 					name = LegacyComponentSerializer.legacySection().serializeOrNull(meta.displayName());
 			}
-			if (!MagicSpells.ignoreCastItemAmount()) amount = item.getAmount();
-			if (!MagicSpells.ignoreCastItemDurability(type) && type.getMaxDurability() > 0) durability = DurabilityHandler.getDurability(meta);
-			if (!MagicSpells.ignoreCastItemCustomModelData()) customModelData = ItemUtil.getCustomModelData(meta);
-			if (!MagicSpells.ignoreCastItemItemModel()) itemModel = meta.getItemModel();
-			if (!MagicSpells.ignoreCastItemBreakability()) unbreakable = meta.isUnbreakable();
-			if (!MagicSpells.ignoreCastItemColor()) color = LeatherArmorHandler.getColor(meta);
-			if (!MagicSpells.ignoreCastItemPotionType()) potionType = PotionHandler.getPotionType(meta);
-			if (!MagicSpells.ignoreCastItemTitle()) title = LegacyComponentSerializer.legacySection().serializeOrNull(WrittenBookHandler.getTitle(meta));
-			if (!MagicSpells.ignoreCastItemAuthor()) author = LegacyComponentSerializer.legacySection().serializeOrNull(WrittenBookHandler.getAuthor(meta));
-			if (!MagicSpells.ignoreCastItemEnchants()) enchants = meta.getEnchants();
-			if (!MagicSpells.ignoreCastItemLore() && meta.hasLore()) {
+			if (!SpellEngine.ignoreCastItemAmount()) amount = item.getAmount();
+			if (!SpellEngine.ignoreCastItemDurability(type) && type.getMaxDurability() > 0) durability = DurabilityHandler.getDurability(meta);
+			if (!SpellEngine.ignoreCastItemCustomModelData()) customModelData = ItemUtil.getCustomModelData(meta);
+			if (!SpellEngine.ignoreCastItemItemModel()) itemModel = meta.getItemModel();
+			if (!SpellEngine.ignoreCastItemBreakability()) unbreakable = meta.isUnbreakable();
+			if (!SpellEngine.ignoreCastItemColor()) color = LeatherArmorHandler.getColor(meta);
+			if (!SpellEngine.ignoreCastItemPotionType()) potionType = PotionHandler.getPotionType(meta);
+			if (!SpellEngine.ignoreCastItemTitle()) title = LegacyComponentSerializer.legacySection().serializeOrNull(WrittenBookHandler.getTitle(meta));
+			if (!SpellEngine.ignoreCastItemAuthor()) author = LegacyComponentSerializer.legacySection().serializeOrNull(WrittenBookHandler.getAuthor(meta));
+			if (!SpellEngine.ignoreCastItemEnchants()) enchants = meta.getEnchants();
+			if (!SpellEngine.ignoreCastItemLore() && meta.hasLore()) {
 				List<Component> itemLore = meta.lore();
 				lore = itemLore.stream().map(LegacyComponentSerializer.legacySection()::serialize).collect(Collectors.toList());
 			}
@@ -88,44 +88,44 @@ public class CastItem {
 		if (data != null) {
 			type = (Material) data.getAttribute(TYPE);
 			if (isTypeValid()) {
-				if (!MagicSpells.ignoreCastItemNames() && data.hasAttribute(NAME)) {
-					if (MagicSpells.ignoreCastItemNameColors())
+				if (!SpellEngine.ignoreCastItemNames() && data.hasAttribute(NAME)) {
+					if (SpellEngine.ignoreCastItemNameColors())
 						name = PlainTextComponentSerializer.plainText().serialize((Component) data.getAttribute(NAME));
 					else
 						name = LegacyComponentSerializer.legacySection().serialize((Component) data.getAttribute(NAME));
 				}
 
-				if (!MagicSpells.ignoreCastItemAmount() && data.hasAttribute(AMOUNT))
+				if (!SpellEngine.ignoreCastItemAmount() && data.hasAttribute(AMOUNT))
 					amount = (int) data.getAttribute(AMOUNT);
 
-				if (!MagicSpells.ignoreCastItemDurability(type) && type.getMaxDurability() > 0 && data.hasAttribute(DURABILITY))
+				if (!SpellEngine.ignoreCastItemDurability(type) && type.getMaxDurability() > 0 && data.hasAttribute(DURABILITY))
 					durability = (int) data.getAttribute(DURABILITY);
 
-				if (!MagicSpells.ignoreCastItemCustomModelData() && data.hasAttribute(CUSTOM_MODEL_DATA))
+				if (!SpellEngine.ignoreCastItemCustomModelData() && data.hasAttribute(CUSTOM_MODEL_DATA))
 					customModelData = (int) data.getAttribute(CUSTOM_MODEL_DATA);
 
-				if (!MagicSpells.ignoreCastItemItemModel() && data.hasAttribute(ITEM_MODEL))
+				if (!SpellEngine.ignoreCastItemItemModel() && data.hasAttribute(ITEM_MODEL))
 					itemModel = (NamespacedKey) data.getAttribute(ITEM_MODEL);
 
-				if (!MagicSpells.ignoreCastItemBreakability() && data.hasAttribute(UNBREAKABLE))
+				if (!SpellEngine.ignoreCastItemBreakability() && data.hasAttribute(UNBREAKABLE))
 					unbreakable = (boolean) data.getAttribute(UNBREAKABLE);
 
-				if (!MagicSpells.ignoreCastItemColor() && data.hasAttribute(COLOR))
+				if (!SpellEngine.ignoreCastItemColor() && data.hasAttribute(COLOR))
 					color = (Color) data.getAttribute(COLOR);
 
-				if (!MagicSpells.ignoreCastItemPotionType() && data.hasAttribute(POTION_TYPE))
+				if (!SpellEngine.ignoreCastItemPotionType() && data.hasAttribute(POTION_TYPE))
 					potionType = (PotionType) data.getAttribute(POTION_TYPE);
 
-				if (!MagicSpells.ignoreCastItemTitle() && data.hasAttribute(TITLE))
+				if (!SpellEngine.ignoreCastItemTitle() && data.hasAttribute(TITLE))
 					title = LegacyComponentSerializer.legacySection().serialize((Component) data.getAttribute(TITLE));
 
-				if (!MagicSpells.ignoreCastItemAuthor() && data.hasAttribute(AUTHOR))
+				if (!SpellEngine.ignoreCastItemAuthor() && data.hasAttribute(AUTHOR))
 					author = LegacyComponentSerializer.legacySection().serialize((Component) data.getAttribute(AUTHOR));
 
-				if (!MagicSpells.ignoreCastItemEnchants() && data.hasAttribute(ENCHANTS))
+				if (!SpellEngine.ignoreCastItemEnchants() && data.hasAttribute(ENCHANTS))
 					enchants = (Map<Enchantment, Integer>) data.getAttribute(ENCHANTS);
 
-				if (!MagicSpells.ignoreCastItemLore() && data.hasAttribute(LORE)) {
+				if (!SpellEngine.ignoreCastItemLore() && data.hasAttribute(LORE)) {
 					List<Component> itemLore = (List<Component>) data.getAttribute(LORE);
 					lore = itemLore.stream().map(LegacyComponentSerializer.legacySection()::serialize).collect(Collectors.toList());
 				}
@@ -152,18 +152,18 @@ public class CastItem {
 		if (i == null) return false;
 
 		return type == i.type
-			&& (MagicSpells.ignoreCastItemDurability(type) || durability == i.durability)
-			&& (MagicSpells.ignoreCastItemAmount() || amount == i.amount)
-			&& (MagicSpells.ignoreCastItemNames() || Objects.equals(name, i.name))
-			&& (MagicSpells.ignoreCastItemCustomModelData() || customModelData == i.customModelData)
-			&& (MagicSpells.ignoreCastItemItemModel() || Objects.equals(itemModel, i.itemModel))
-			&& (MagicSpells.ignoreCastItemBreakability() || unbreakable == i.unbreakable)
-			&& (MagicSpells.ignoreCastItemColor() || Objects.equals(color, i.color))
-			&& (MagicSpells.ignoreCastItemPotionType() || Objects.equals(potionType, i.potionType))
-			&& (MagicSpells.ignoreCastItemTitle() || Objects.equals(title, i.title))
-			&& (MagicSpells.ignoreCastItemAuthor() || Objects.equals(author, i.author))
-			&& (MagicSpells.ignoreCastItemEnchants() || Objects.equals(enchants, i.enchants))
-			&& (MagicSpells.ignoreCastItemLore() || Objects.equals(lore, i.lore));
+			&& (SpellEngine.ignoreCastItemDurability(type) || durability == i.durability)
+			&& (SpellEngine.ignoreCastItemAmount() || amount == i.amount)
+			&& (SpellEngine.ignoreCastItemNames() || Objects.equals(name, i.name))
+			&& (SpellEngine.ignoreCastItemCustomModelData() || customModelData == i.customModelData)
+			&& (SpellEngine.ignoreCastItemItemModel() || Objects.equals(itemModel, i.itemModel))
+			&& (SpellEngine.ignoreCastItemBreakability() || unbreakable == i.unbreakable)
+			&& (SpellEngine.ignoreCastItemColor() || Objects.equals(color, i.color))
+			&& (SpellEngine.ignoreCastItemPotionType() || Objects.equals(potionType, i.potionType))
+			&& (SpellEngine.ignoreCastItemTitle() || Objects.equals(title, i.title))
+			&& (SpellEngine.ignoreCastItemAuthor() || Objects.equals(author, i.author))
+			&& (SpellEngine.ignoreCastItemEnchants() || Objects.equals(enchants, i.enchants))
+			&& (SpellEngine.ignoreCastItemLore() || Objects.equals(lore, i.lore));
 	}
 
 	@Override
@@ -177,39 +177,39 @@ public class CastItem {
 
 		JsonObject castItem = new JsonObject();
 
-		if (!MagicSpells.ignoreCastItemNames() && name != null)
+		if (!SpellEngine.ignoreCastItemNames() && name != null)
 			castItem.addProperty("name", name);
 
-		if (!MagicSpells.ignoreCastItemAmount())
+		if (!SpellEngine.ignoreCastItemAmount())
 			castItem.addProperty("amount", amount);
 
-		if (!MagicSpells.ignoreCastItemDurability(type) && type.getMaxDurability() > 0)
+		if (!SpellEngine.ignoreCastItemDurability(type) && type.getMaxDurability() > 0)
 			castItem.addProperty("durability", durability);
 
-		if (!MagicSpells.ignoreCastItemCustomModelData())
+		if (!SpellEngine.ignoreCastItemCustomModelData())
 			castItem.addProperty("custommodeldata", customModelData);
 
-		if (!MagicSpells.ignoreCastItemItemModel() && itemModel != null)
+		if (!SpellEngine.ignoreCastItemItemModel() && itemModel != null)
 			castItem.addProperty("itemmodel", itemModel.asString());
 
-		if (!MagicSpells.ignoreCastItemBreakability())
+		if (!SpellEngine.ignoreCastItemBreakability())
 			castItem.addProperty("unbreakable", unbreakable);
 
-		if (!MagicSpells.ignoreCastItemColor() && color != null)
+		if (!SpellEngine.ignoreCastItemColor() && color != null)
 			castItem.addProperty("color", Integer.toHexString(color.asRGB()));
 
-		if (!MagicSpells.ignoreCastItemPotionType() && potionType != null) {
+		if (!SpellEngine.ignoreCastItemPotionType() && potionType != null) {
 			String potionDataString = potionType.getKey().getKey();
 			castItem.addProperty("potiondata", potionDataString);
 		}
 
-		if (!MagicSpells.ignoreCastItemTitle() && title != null)
+		if (!SpellEngine.ignoreCastItemTitle() && title != null)
 			castItem.addProperty("title", title);
 
-		if (!MagicSpells.ignoreCastItemAuthor() && author != null)
+		if (!SpellEngine.ignoreCastItemAuthor() && author != null)
 			castItem.addProperty("author", author);
 
-		if (!MagicSpells.ignoreCastItemEnchants() && enchants != null) {
+		if (!SpellEngine.ignoreCastItemEnchants() && enchants != null) {
 			JsonObject enchantsObject = new JsonObject();
 			for (Map.Entry<Enchantment, Integer> entry : enchants.entrySet())
 				enchantsObject.addProperty(entry.getKey().getKey().getKey(), entry.getValue());
@@ -217,7 +217,7 @@ public class CastItem {
 			castItem.add("enchants", enchantsObject);
 		}
 
-		if (!MagicSpells.ignoreCastItemLore() && lore != null) {
+		if (!SpellEngine.ignoreCastItemLore() && lore != null) {
 			JsonArray loreArray = new JsonArray(lore.size());
 			for (String line : lore) loreArray.add(line);
 

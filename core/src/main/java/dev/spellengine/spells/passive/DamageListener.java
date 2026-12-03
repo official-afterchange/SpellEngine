@@ -26,7 +26,7 @@ import io.papermc.paper.registry.RegistryKey;
 import io.papermc.paper.registry.RegistryAccess;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.OverridePriority;
 import dev.spellengine.util.config.ConfigData;
@@ -53,7 +53,7 @@ public class DamageListener extends PassiveListener {
 
 	@Override
 	public void initialize(@NotNull String var) {
-		MagicSpells.error("PassiveSpell '" + passiveSpell.getInternalName() + "' attempted to create a 'damage' trigger using the string format, which it does not support.");
+		SpellEngine.error("PassiveSpell '" + passiveSpell.getInternalName() + "' attempted to create a 'damage' trigger using the string format, which it does not support.");
 	}
 
 	@Override
@@ -76,7 +76,7 @@ public class DamageListener extends PassiveListener {
 	private Mode getMode(@NotNull ConfigurationSection config) {
 		String modeString = config.getString("mode");
 		if (modeString == null) {
-			MagicSpells.error("No 'mode' defined in damage trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
+			SpellEngine.error("No 'mode' defined in damage trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
 			return null;
 		}
 
@@ -84,7 +84,7 @@ public class DamageListener extends PassiveListener {
 			case "give" -> Mode.GIVE;
 			case "take" -> Mode.TAKE;
 			default -> {
-				MagicSpells.error("Invalid 'mode' value '" + modeString + "' defined in damage trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
+				SpellEngine.error("Invalid 'mode' value '" + modeString + "' defined in damage trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
 				yield null;
 			}
 		};
@@ -106,7 +106,7 @@ public class DamageListener extends PassiveListener {
 			if (!damageTypeString.startsWith("#")) {
 				NamespacedKey key = NamespacedKey.fromString(damageTypeString);
 				if (key == null || registry.get(key) == null) {
-					MagicSpells.error("Invalid damage type '" + damageTypeString + "' found in damage trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
+					SpellEngine.error("Invalid damage type '" + damageTypeString + "' found in damage trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
 					continue;
 				}
 
@@ -116,13 +116,13 @@ public class DamageListener extends PassiveListener {
 
 			NamespacedKey key = NamespacedKey.fromString(damageTypeString.substring(1));
 			if (key == null) {
-				MagicSpells.error("Invalid damage type tag '" + damageTypeString + "' found in damage trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
+				SpellEngine.error("Invalid damage type tag '" + damageTypeString + "' found in damage trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
 				continue;
 			}
 
 			TagKey<DamageType> tagKey = TagKey.create(RegistryKey.DAMAGE_TYPE, key);
 			if (!registry.hasTag(tagKey)) {
-				MagicSpells.error("Invalid damage type tag '" + damageTypeString + "' found in damage trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
+				SpellEngine.error("Invalid damage type tag '" + damageTypeString + "' found in damage trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
 				continue;
 			}
 
@@ -142,7 +142,7 @@ public class DamageListener extends PassiveListener {
 		for (String itemString : itemStrings) {
 			MagicItemData itemData = MagicItems.getMagicItemDataFromString(itemString);
 			if (itemData == null) {
-				MagicSpells.error("Invalid magic item '" + itemString + "' in damage trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
+				SpellEngine.error("Invalid magic item '" + itemString + "' in damage trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
 				continue;
 			}
 

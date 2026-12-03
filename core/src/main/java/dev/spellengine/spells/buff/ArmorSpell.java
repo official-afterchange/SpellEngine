@@ -31,7 +31,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.event.inventory.InventoryType.SlotType;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.spells.BuffSpell;
 import dev.spellengine.util.MagicConfig;
@@ -42,7 +42,7 @@ import dev.spellengine.util.magicitems.MagicItems;
 
 public class ArmorSpell extends BuffSpell {
 
-	private static final NamespacedKey MARKER = new NamespacedKey(MagicSpells.getInstance(), "armor_spell_item");
+	private static final NamespacedKey MARKER = new NamespacedKey(SpellEngine.getInstance(), "armor_spell_item");
 
 	private final Set<UUID> entities;
 
@@ -233,7 +233,7 @@ public class ArmorSpell extends BuffSpell {
 			if (!isActive(player) || isExpired(player)) return;
 
 			EntityEquipment eq = player.getEquipment();
-			Bukkit.getScheduler().scheduleSyncDelayedTask(MagicSpells.plugin, () -> setArmor(eq));
+			Bukkit.getScheduler().scheduleSyncDelayedTask(SpellEngine.plugin, () -> setArmor(eq));
 		}
 
 		@EventHandler

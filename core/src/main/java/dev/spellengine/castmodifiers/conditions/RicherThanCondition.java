@@ -7,7 +7,7 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.DependsOn;
 import dev.spellengine.castmodifiers.Condition;
 
@@ -42,7 +42,7 @@ public class RicherThanCondition extends Condition {
 
 	private boolean richer(LivingEntity caster, LivingEntity target) {
 		if (!(caster instanceof Player c) || !(target instanceof Player t)) return false;
-		return MagicSpells.getMoneyHandler().checkMoney(c) > MagicSpells.getMoneyHandler().checkMoney(t);
+		return SpellEngine.getMoneyHandler().checkMoney(c) > SpellEngine.getMoneyHandler().checkMoney(t);
 	}
 
 }

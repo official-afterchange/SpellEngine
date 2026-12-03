@@ -14,7 +14,7 @@ import org.bukkit.block.banner.PatternType;
 import org.bukkit.inventory.meta.BannerMeta;
 import org.bukkit.configuration.ConfigurationSection;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.handlers.DebugHandler;
 import dev.spellengine.util.magicitems.MagicItemData;
 import static dev.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.PATTERNS;
@@ -42,7 +42,7 @@ public class BannerHandler {
 				if (key != null) patternType = RegistryAccess.registryAccess().getRegistry(RegistryKey.BANNER_PATTERN).get(key);
 
 				if (patternType == null) {
-					MagicSpells.error("Invalid banner pattern type '" + args[0] + "' when parsing magic item.");
+					SpellEngine.error("Invalid banner pattern type '" + args[0] + "' when parsing magic item.");
 					continue;
 				}
 			}

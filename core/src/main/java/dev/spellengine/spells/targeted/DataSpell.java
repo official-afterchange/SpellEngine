@@ -8,7 +8,7 @@ import org.bukkit.entity.LivingEntity;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.variables.Variable;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
@@ -61,14 +61,14 @@ public class DataSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 	}
 
 	private CastResult applyValue(SpellData data, String value) {
-		Variable variable = MagicSpells.getVariableManager().getVariable(variableName.get(data));
+		Variable variable = SpellEngine.getVariableManager().getVariable(variableName.get(data));
 		if (variable == null) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
 		Player caster = data.caster() instanceof Player player ? player : null;
 		if (caster == null && !(variable instanceof GlobalVariable) && !(variable instanceof GlobalStringVariable))
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
-		MagicSpells.getVariableManager().set(variable, caster == null ? null : caster.getName(), value);
+		SpellEngine.getVariableManager().set(variable, caster == null ? null : caster.getName(), value);
 
 		playSpellEffects(data);
 		return new CastResult(PostCastAction.HANDLE_NORMALLY, data);

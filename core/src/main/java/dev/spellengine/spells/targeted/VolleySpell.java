@@ -22,7 +22,7 @@ import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.util.magicitems.MagicItem;
@@ -228,7 +228,7 @@ public class VolleySpell extends TargetedSpell implements TargetedLocationSpell,
 			if (shootInterval <= 0) {
 				for (int i = 0; i < arrows; i++) run();
 				taskId = -1;
-			} else taskId = MagicSpells.scheduleRepeatingTask(this, 0, shootInterval);
+			} else taskId = SpellEngine.scheduleRepeatingTask(this, 0, shootInterval);
 
 			playSpellEffects(data);
 		}
@@ -285,7 +285,7 @@ public class VolleySpell extends TargetedSpell implements TargetedLocationSpell,
 
 			if (fire > 0) arrow.setFireTicks(fire);
 			if (data.hasCaster()) arrow.setShooter(data.caster(), false);
-			if (removeDelay > 0) MagicSpells.scheduleDelayedTask(arrow::remove, removeDelay);
+			if (removeDelay > 0) SpellEngine.scheduleDelayedTask(arrow::remove, removeDelay);
 
 			arrow.setPickupStatus(AbstractArrow.PickupStatus.DISALLOWED);
 
@@ -294,7 +294,7 @@ public class VolleySpell extends TargetedSpell implements TargetedLocationSpell,
 
 			if (taskId != -1) {
 				count++;
-				if (count >= arrows) MagicSpells.cancelTask(taskId);
+				if (count >= arrows) SpellEngine.cancelTask(taskId);
 			}
 		}
 

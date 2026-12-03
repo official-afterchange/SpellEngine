@@ -7,7 +7,7 @@ import org.bukkit.conversations.ConversationFactory;
 import org.bukkit.configuration.MemoryConfiguration;
 import org.bukkit.configuration.ConfigurationSection;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.prompt.PromptType;
 
 public class ConfigReaderUtil {
@@ -33,7 +33,7 @@ public class ConfigReaderUtil {
 	// escape-sequence accepts a string and defaults to null
 	@SuppressWarnings("removal")
 	public static ConversationFactory readConversationFactory(ConfigurationSection section) {
-		ConversationFactory ret = new ConversationFactory(MagicSpells.plugin);
+		ConversationFactory ret = new ConversationFactory(SpellEngine.plugin);
 
 		// Handle the prefix
 		String prefix = section.getString("prefix", null);

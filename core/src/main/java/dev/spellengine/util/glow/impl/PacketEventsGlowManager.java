@@ -27,7 +27,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerTe
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerTeams.*;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.glow.LibsDisguiseHelper;
 import dev.spellengine.util.glow.PacketBasedGlowManager;
 
@@ -38,7 +38,7 @@ public class PacketEventsGlowManager extends PacketBasedGlowManager<PacketWrappe
 	public PacketEventsGlowManager() {
 		listener = new GlowPacketListener();
 
-		MagicSpells.registerEvents(this);
+		SpellEngine.registerEvents(this);
 	}
 
 	@Override
@@ -57,13 +57,13 @@ public class PacketEventsGlowManager extends PacketBasedGlowManager<PacketWrappe
 
 	@Override
 	protected Collection<WrapperPlayServerTeams> createAddTeamPackets() {
-		ConfigurationSection config = MagicSpells.getMagicConfig().getMainConfig();
+		ConfigurationSection config = SpellEngine.getMagicConfig().getMainConfig();
 
 		boolean seeFriendlyInvisibles = config.getBoolean("general.glow-spell-scoreboard-teams.see-friendly-invisibles", false);
 		OptionData optionData = seeFriendlyInvisibles ? OptionData.ALL : OptionData.FRIENDLY_FIRE;
 
-		NameTagVisibility visibility = getStringOption("name-tag-visibility", NameTagVisibility.ALWAYS, NameTagVisibility::fromID, config, MagicSpells::error);
-		CollisionRule collisionRule = getStringOption("collision-rule", CollisionRule.ALWAYS, CollisionRule::fromID, config, MagicSpells::error);
+		NameTagVisibility visibility = getStringOption("name-tag-visibility", NameTagVisibility.ALWAYS, NameTagVisibility::fromID, config, SpellEngine::error);
+		CollisionRule collisionRule = getStringOption("collision-rule", CollisionRule.ALWAYS, CollisionRule::fromID, config, SpellEngine::error);
 
 		return NamedTextColor.NAMES.values()
 			.stream()
@@ -100,7 +100,7 @@ public class PacketEventsGlowManager extends PacketBasedGlowManager<PacketWrappe
 
 	@Override
 	protected WrapperPlayServerEntityMetadata createEntityDataPacket(@NotNull Entity entity, boolean forceGlow) {
-		byte metadata = MagicSpells.getVolatileCodeHandler().getEntityMetadata(entity);
+		byte metadata = SpellEngine.getVolatileCodeHandler().getEntityMetadata(entity);
 		if (forceGlow) metadata |= 0x40;
 
 		return new WrapperPlayServerEntityMetadata(
@@ -150,17 +150,17 @@ public class PacketEventsGlowManager extends PacketBasedGlowManager<PacketWrappe
 
 	@Override
 	protected void registerEvents(Listener listener) {
-		MagicSpells.registerEvents(listener);
+		SpellEngine.registerEvents(listener);
 	}
 
 	@Override
 	protected void cancelTask(int taskId) {
-		MagicSpells.cancelTask(taskId);
+		SpellEngine.cancelTask(taskId);
 	}
 
 	@Override
 	public int scheduleDelayedTask(Runnable runnable, long delay) {
-		return MagicSpells.scheduleDelayedTask(runnable, delay);
+		return SpellEngine.scheduleDelayedTask(runnable, delay);
 	}
 
 	private final class GlowPacketListener extends PacketListenerAbstract {
@@ -180,7 +180,7 @@ public class PacketEventsGlowManager extends PacketBasedGlowManager<PacketWrappe
 				if (event.getPacketType() == PacketType.Play.Server.ENTITY_METADATA) handleEntityData(event);
 				else if (event.getPacketType() == PacketType.Play.Server.TEAMS) handleTeams(event);
 			} catch (Throwable throwable) {
-				MagicSpells.error("Encountered an error while intercepting a packet - cancelling packet send.");
+				SpellEngine.error("Encountered an error while intercepting a packet - cancelling packet send.");
 				throwable.printStackTrace();
 
 				event.setCancelled(true);
@@ -205,7 +205,7 @@ public class PacketEventsGlowManager extends PacketBasedGlowManager<PacketWrappe
 
 			UUID uuid;
 			if (!libsDisguisesLoaded || packet.getEntityId() != LibsDisguiseHelper.getSelfDisguiseId()) {
-				Entity entity = MagicSpells.getVolatileCodeHandler().getEntityFromId(player.getWorld(), packet.getEntityId());
+				Entity entity = SpellEngine.getVolatileCodeHandler().getEntityFromId(player.getWorld(), packet.getEntityId());
 				if (entity == null) return;
 
 				uuid = entity.getUniqueId();

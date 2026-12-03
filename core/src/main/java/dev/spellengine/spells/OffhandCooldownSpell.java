@@ -11,7 +11,7 @@ import org.bukkit.inventory.PlayerInventory;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Spell;
 import dev.spellengine.util.*;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.magicitems.MagicItem;
 import dev.spellengine.util.magicitems.MagicItems;
 
@@ -42,12 +42,12 @@ public class OffhandCooldownSpell extends InstantSpell {
 	public void initialize() {
 		super.initialize();
 
-		spellToCheck = MagicSpells.getSpellByInternalName(spellToCheckName);
+		spellToCheck = SpellEngine.getSpellByInternalName(spellToCheckName);
 		spellToCheckName = null;
 
 		if (spellToCheck == null || item == null) return;
 		
-		MagicSpells.scheduleRepeatingTask(() -> {
+		SpellEngine.scheduleRepeatingTask(() -> {
 			Iterator<Player> iter = players.iterator();
 			while (iter.hasNext()) {
 				Player pl = iter.next();

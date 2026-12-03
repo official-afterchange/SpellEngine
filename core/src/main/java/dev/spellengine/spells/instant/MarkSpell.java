@@ -20,7 +20,7 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.InstantSpell;
 import dev.spellengine.spells.TargetedLocationSpell;
 
@@ -46,8 +46,8 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 		if (enableDefaultMarks) {
 			defaultMark = LocationUtil.fromString(getConfigString("default-mark", "world,0,0,0"));
 			if (defaultMark == null) {
-				MagicSpells.error("MarkSpell '" + internalName + "' has an invalid default-mark defined!");
-				MagicSpells.error("Invalid default mark on MarkSpell '" + spellName + '\'');
+				SpellEngine.error("MarkSpell '" + internalName + "' has an invalid default-mark defined!");
+				SpellEngine.error("Invalid default mark on MarkSpell '" + spellName + '\'');
 			}
 		}
 
@@ -130,7 +130,7 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 
 	private void loadMarks() {
 		try {
-			Scanner scanner = new Scanner(new File(MagicSpells.plugin.getDataFolder(), "marks-" + internalName + ".txt"));
+			Scanner scanner = new Scanner(new File(SpellEngine.plugin.getDataFolder(), "marks-" + internalName + ".txt"));
 			while (scanner.hasNext()) {
 				String line = scanner.nextLine();
 				if (!line.isEmpty()) {
@@ -147,19 +147,19 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 
 						marks.put(uuid, new Location(world, x, y, z, yaw, pitch));
 					} catch (Exception e) {
-						MagicSpells.error("MarkSpell '" + internalName + "' failed to load mark: " + line);
+						SpellEngine.error("MarkSpell '" + internalName + "' failed to load mark: " + line);
 					}
 				}
 			}
 			scanner.close();
 		} catch (Exception e) {
-			MagicSpells.debug("Failed to load marks file (does it exist?) " + e.getCause() + " " + e.getMessage());
+			SpellEngine.debug("Failed to load marks file (does it exist?) " + e.getCause() + " " + e.getMessage());
 		}
 	}
 
 	private void saveMarks() {
 		try {
-			BufferedWriter writer = new BufferedWriter(new FileWriter(new File(MagicSpells.plugin.getDataFolder(), "marks-" + internalName + ".txt"), false));
+			BufferedWriter writer = new BufferedWriter(new FileWriter(new File(SpellEngine.plugin.getDataFolder(), "marks-" + internalName + ".txt"), false));
 			for (Map.Entry<UUID, Location> entry : marks.entrySet()) {
 				UUID uuid = entry.getKey();
 				Location loc = entry.getValue();
@@ -182,7 +182,7 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 			}
 			writer.close();
 		} catch (Exception e) {
-			MagicSpells.error("Error saving marks with MarkSpell: " + internalName);
+			SpellEngine.error("Error saving marks with MarkSpell: " + internalName);
 		}
 	}
 

@@ -27,7 +27,7 @@ import dev.spellengine.PostCastAction;
 import dev.spellengine.Spell;
 import dev.spellengine.util.*;
 import dev.spellengine.Spellbook;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.CommandSpell;
 import dev.spellengine.util.compat.EventUtil;
 import dev.spellengine.events.SpellLearnEvent;
@@ -40,7 +40,7 @@ import dev.spellengine.events.SpellLearnEvent.LearnSource;
 public class TomeSpell extends CommandSpell implements BlockingSuggestionProvider.Strings<CommandSourceStack> {
 
 	private static final Pattern INT_PATTERN = Pattern.compile("^\\d+$");
-	private static final NamespacedKey KEY = new NamespacedKey(MagicSpells.getInstance(), "tome_data");
+	private static final NamespacedKey KEY = new NamespacedKey(SpellEngine.getInstance(), "tome_data");
 
 	private boolean consumeBook;
 	private boolean cancelReadOnLearn;
@@ -90,13 +90,13 @@ public class TomeSpell extends CommandSpell implements BlockingSuggestionProvide
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 
-		Spellbook spellbook = MagicSpells.getSpellbook(player);
-		Spell spell = MagicSpells.getSpellByName(data.args()[0]);
+		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		Spell spell = SpellEngine.getSpellByName(data.args()[0]);
 		if (spell == null || !spellbook.hasSpell(spell)) {
 			sendMessage(strNoSpell, player, data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
-		if (requireTeachPerm.get(data) && !MagicSpells.getSpellbook(player).canTeach(spell)) {
+		if (requireTeachPerm.get(data) && !SpellEngine.getSpellbook(player).canTeach(spell)) {
 			sendMessage(strCantTeach, player, data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
@@ -134,7 +134,7 @@ public class TomeSpell extends CommandSpell implements BlockingSuggestionProvide
 		if (!(executor instanceof Player caster)) return Collections.emptyList();
 
 		return OwnedSpellParser.suggest(caster,
-			requireTeachPerm.get(new SpellData(caster)) ? MagicSpells.getSpellbook(caster)::canTeach : null
+			requireTeachPerm.get(new SpellData(caster)) ? SpellEngine.getSpellbook(caster)::canTeach : null
 		);
 	}
 
@@ -165,29 +165,29 @@ public class TomeSpell extends CommandSpell implements BlockingSuggestionProvide
 		if (spellData == null || spellData.isEmpty()) return;
 
 		String[] data = spellData.split(",");
-		Spell spell = MagicSpells.getSpellByInternalName(data[0]);
+		Spell spell = SpellEngine.getSpellByInternalName(data[0]);
 		int uses = -1;
 		if (data.length > 1) uses = Integer.parseInt(data[1]);
-		Spellbook spellbook = MagicSpells.getSpellbook(event.getPlayer());
+		Spellbook spellbook = SpellEngine.getSpellbook(event.getPlayer());
 		if (spell == null) return;
 
 		if (spellbook.hasSpell(spell)) {
-			sendMessage(strAlreadyKnown, event.getPlayer(), MagicSpells.NULL_ARGS, "%s", spell.getName());
+			sendMessage(strAlreadyKnown, event.getPlayer(), SpellEngine.NULL_ARGS, "%s", spell.getName());
 			return;
 		}
 		if (!spellbook.canLearn(spell)) {
-			sendMessage(strCantLearn, event.getPlayer(), MagicSpells.NULL_ARGS, "%s", spell.getName());
+			sendMessage(strCantLearn, event.getPlayer(), SpellEngine.NULL_ARGS, "%s", spell.getName());
 			return;
 		}
 		SpellLearnEvent learnEvent = new SpellLearnEvent(spell, event.getPlayer(), LearnSource.TOME, event.getPlayer().getInventory().getItemInMainHand());
 		EventUtil.call(learnEvent);
 		if (learnEvent.isCancelled()) {
-			sendMessage(strCantLearn, event.getPlayer(), MagicSpells.NULL_ARGS, "%s", spell.getName());
+			sendMessage(strCantLearn, event.getPlayer(), SpellEngine.NULL_ARGS, "%s", spell.getName());
 			return;
 		}
 		spellbook.addSpell(spell);
 		spellbook.save();
-		sendMessage(strLearned, event.getPlayer(), MagicSpells.NULL_ARGS, "%s", spell.getName());
+		sendMessage(strLearned, event.getPlayer(), SpellEngine.NULL_ARGS, "%s", spell.getName());
 		if (cancelReadOnLearn) event.setCancelled(true);
 
 		if (uses > 0) {

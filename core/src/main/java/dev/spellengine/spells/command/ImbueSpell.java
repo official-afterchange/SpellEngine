@@ -28,7 +28,7 @@ import dev.spellengine.PostCastAction;
 import dev.spellengine.Perm;
 import dev.spellengine.Spell;
 import dev.spellengine.util.*;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.CommandSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.commands.parsers.OwnedSpellParser;
@@ -38,7 +38,7 @@ import dev.spellengine.commands.parsers.OwnedSpellParser;
 public class ImbueSpell extends CommandSpell implements BlockingSuggestionProvider.Strings<CommandSourceStack> {
 
 	private static final Pattern CAST_ARG_USES_PATTERN = Pattern.compile("\\d+");
-	private static final NamespacedKey KEY = new NamespacedKey(MagicSpells.getInstance(), "imbue_data");
+	private static final NamespacedKey KEY = new NamespacedKey(SpellEngine.getInstance(), "imbue_data");
 
 	private final Set<Material> allowedItemTypes;
 	private final List<Material> allowedItemMaterials;
@@ -115,13 +115,13 @@ public class ImbueSpell extends CommandSpell implements BlockingSuggestionProvid
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 
-		Spell spell = MagicSpells.getSpellByName(data.args()[0]);
-		if (spell == null || !MagicSpells.getSpellbook(caster).hasSpell(spell)) {
+		Spell spell = SpellEngine.getSpellByName(data.args()[0]);
+		if (spell == null || !SpellEngine.getSpellbook(caster).hasSpell(spell)) {
 			sendMessage(strCantImbueSpell, caster, data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 
-		if (requireTeachPerm.get(data) && !MagicSpells.getSpellbook(caster).canTeach(spell)) {
+		if (requireTeachPerm.get(data) && !SpellEngine.getSpellbook(caster).canTeach(spell)) {
 			sendMessage(strCantImbueSpell, caster, data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
@@ -164,7 +164,7 @@ public class ImbueSpell extends CommandSpell implements BlockingSuggestionProvid
 		if (!(executor instanceof Player caster)) return Collections.emptyList();
 
 		return OwnedSpellParser.suggest(caster,
-			requireTeachPerm.get(new SpellData(caster)) ? MagicSpells.getSpellbook(caster)::canTeach : null
+			requireTeachPerm.get(new SpellData(caster)) ? SpellEngine.getSpellbook(caster)::canTeach : null
 		);
 	}
 
@@ -191,7 +191,7 @@ public class ImbueSpell extends CommandSpell implements BlockingSuggestionProvid
 		String imbueData = meta.getPersistentDataContainer().get(KEY, PersistentDataType.STRING);
 		if (imbueData == null || imbueData.isEmpty()) return;
 		String[] data = imbueData.split(",");
-		Spell spell = MagicSpells.getSpellByInternalName(data[0]);
+		Spell spell = SpellEngine.getSpellByInternalName(data[0]);
 		int uses = Integer.parseInt(data[1]);
 
 		if (spell == null || uses <= 0) {
@@ -199,7 +199,7 @@ public class ImbueSpell extends CommandSpell implements BlockingSuggestionProvid
 			return;
 		}
 
-		spell.cast(new SpellData(event.getPlayer(), 1.0F, MagicSpells.NULL_ARGS));
+		spell.cast(new SpellData(event.getPlayer(), 1.0F, SpellEngine.NULL_ARGS));
 		uses--;
 		if (uses <= 0) {
 			if (consumeItem) event.getPlayer().getInventory().setItemInMainHand(null);

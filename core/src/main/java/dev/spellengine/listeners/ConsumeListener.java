@@ -9,7 +9,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 
 import dev.spellengine.Spell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.CastItem;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.SpellCastState;
@@ -21,11 +21,11 @@ public class ConsumeListener implements Listener {
 	private Map<String, Long> lastCast = new HashMap<>();
 	
 	public ConsumeListener() {
-		for (Spell spell : MagicSpells.getSpells().values()) {
+		for (Spell spell : SpellEngine.getSpells().values()) {
 			for (CastItem item : spell.getConsumeCastItems()) {
 				Spell old = consumeCastItems.put(item, spell);
 				if (old == null) continue;
-				MagicSpells.error("The spell '" + spell.getInternalName() + "' has same consume-cast-item as '" + old.getInternalName() + "'!");
+				SpellEngine.error("The spell '" + spell.getInternalName() + "' has same consume-cast-item as '" + old.getInternalName() + "'!");
 			}
 		}
 	}
@@ -42,10 +42,10 @@ public class ConsumeListener implements Listener {
 
 		Player player = event.getPlayer();
 		Long lastCastTime = lastCast.get(player.getName());
-		if (lastCastTime != null && lastCastTime + MagicSpells.getGlobalCooldown() > System.currentTimeMillis()) return;
+		if (lastCastTime != null && lastCastTime + SpellEngine.getGlobalCooldown() > System.currentTimeMillis()) return;
 		lastCast.put(player.getName(), System.currentTimeMillis());
 
-		if (MagicSpells.getSpellbook(player).canCast(spell)) {
+		if (SpellEngine.getSpellbook(player).canCast(spell)) {
 			SpellCastResult result = spell.hardCast(new SpellData(player));
 			if (result.state != SpellCastState.NORMAL) event.setCancelled(true);
 		}

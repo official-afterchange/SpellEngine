@@ -5,7 +5,7 @@ import org.bukkit.Location;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Spell;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.CastResult;
 import dev.spellengine.util.MagicConfig;
@@ -37,9 +37,9 @@ public class CastAtMarkSpell extends InstantSpell {
 
 		if (initialized) return;
 
-		Spell spell = MagicSpells.getSpellByInternalName(markSpellName);
+		Spell spell = SpellEngine.getSpellByInternalName(markSpellName);
 		if (!(spell instanceof MarkSpell mark)) {
-			MagicSpells.error("CastAtMarkSpell '" + internalName + "' has an invalid mark-spell defined!");
+			SpellEngine.error("CastAtMarkSpell '" + internalName + "' has an invalid mark-spell defined!");
 			return;
 		}
 		

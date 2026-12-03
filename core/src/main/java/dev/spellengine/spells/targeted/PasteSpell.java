@@ -34,7 +34,7 @@ import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormats;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.util.config.ConfigDataUtil;
@@ -64,11 +64,11 @@ public class PasteSpell extends TargetedSpell implements TargetedLocationSpell {
 	public PasteSpell(MagicConfig config, String spellName) {
 		super(config, spellName);
 
-		File folder = new File(MagicSpells.plugin.getDataFolder(), "schematics");
+		File folder = new File(SpellEngine.plugin.getDataFolder(), "schematics");
 		if (!folder.exists()) folder.mkdir();
 		String schematic = getConfigString("schematic", "none");
 		file = new File(folder, schematic);
-		if (!file.exists()) MagicSpells.error("PasteSpell " + spellName + " has non-existant schematic: " + schematic);
+		if (!file.exists()) SpellEngine.error("PasteSpell " + spellName + " has non-existant schematic: " + schematic);
 
 		yOffset = getConfigDataInt("y-offset", 0);
 		undoDelay = getConfigDataInt("undo-delay", 0);
@@ -117,7 +117,7 @@ public class PasteSpell extends TargetedSpell implements TargetedLocationSpell {
 					});
 				}
 				case "inverse" -> transformations.add((_, transform) -> transform.inverse());
-				default -> MagicSpells.error("PasteSpell '" + internalName + "' has an invalid 'type' in 'transformations[" + i + "]': '" + type + "'");
+				default -> SpellEngine.error("PasteSpell '" + internalName + "' has an invalid 'type' in 'transformations[" + i + "]': '" + type + "'");
 			}
 		}
 	}
@@ -135,7 +135,7 @@ public class PasteSpell extends TargetedSpell implements TargetedLocationSpell {
 			}
 		}
 
-		if (clipboard == null) MagicSpells.error("PasteSpell " + internalName + " has a wrong schematic!");
+		if (clipboard == null) SpellEngine.error("PasteSpell " + internalName + " has a wrong schematic!");
 	}
 
 	@Override
@@ -223,7 +223,7 @@ public class PasteSpell extends TargetedSpell implements TargetedLocationSpell {
 
 			int undoDelay = this.undoDelay.get(data);
 			if (undoDelay > 0) {
-				MagicSpells.scheduleDelayedTask(() -> {
+				SpellEngine.scheduleDelayedTask(() -> {
 					editSession.undo(editSession);
 					sessions.remove(editSession);
 				}, undoDelay);

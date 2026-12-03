@@ -11,7 +11,7 @@ import org.bukkit.event.entity.EntityPoseChangeEvent;
 import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.OverridePriority;
 import dev.spellengine.spells.passive.util.PassiveListener;
 
@@ -30,7 +30,7 @@ public class StopPoseListener extends PassiveListener {
 			try {
 				poses.add(Pose.valueOf(pose.trim().toUpperCase()));
 			} catch (IllegalArgumentException e) {
-				MagicSpells.error("Invalid pose '" + pose + "' in startpose trigger on passive spell '" + passiveSpell.getInternalName() + "'");
+				SpellEngine.error("Invalid pose '" + pose + "' in startpose trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 			}
 		}
 	}

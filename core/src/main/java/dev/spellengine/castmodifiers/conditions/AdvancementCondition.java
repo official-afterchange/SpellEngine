@@ -13,7 +13,7 @@ import org.bukkit.advancement.Advancement;
 import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.castmodifiers.Condition;
 
 @Name("advancement")
@@ -30,7 +30,7 @@ public class AdvancementCondition extends Condition {
 		// minecraft advancements must start with minecraft:
 		String[] split = var.split(",");
 		for (String data : split) {
-			NamespacedKey key = NamespacedKey.fromString(data, MagicSpells.getInstance());
+			NamespacedKey key = NamespacedKey.fromString(data, SpellEngine.getInstance());
 			if (key == null) continue;
 
 			Advancement advancement = Bukkit.getAdvancement(key);

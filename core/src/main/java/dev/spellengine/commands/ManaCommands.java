@@ -33,7 +33,7 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 
 import dev.spellengine.Perm;
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.mana.ManaHandler;
 import dev.spellengine.mana.ManaChangeReason;
 import dev.spellengine.commands.exceptions.InvalidCommandArgumentException;
@@ -157,14 +157,14 @@ public class ManaCommands {
 			return;
 		}
 
-		MagicSpells.getManaHandler().showMana(player, true);
+		SpellEngine.getManaHandler().showMana(player, true);
 	}
 
 	private static void add(CommandContext<CommandSourceStack> context) {
 		Collection<Player> players = context.get(PLAYERS_KEY);
 		int amount = context.get(AMOUNT_KEY);
 
-		ManaHandler handler = MagicSpells.getManaHandler();
+		ManaHandler handler = SpellEngine.getManaHandler();
 		players.forEach(player -> handler.addMana(player, amount, ManaChangeReason.OTHER));
 
 		context.sender().getSender().sendMessage(Util.getMessageText(
@@ -176,7 +176,7 @@ public class ManaCommands {
 		Collection<Player> players = context.get(PLAYERS_KEY);
 		int amount = context.get(AMOUNT_KEY);
 
-		ManaHandler handler = MagicSpells.getManaHandler();
+		ManaHandler handler = SpellEngine.getManaHandler();
 		players.forEach(player -> handler.setMana(player, amount, ManaChangeReason.OTHER));
 
 		context.sender().getSender().sendMessage(Util.getMessageText(
@@ -188,7 +188,7 @@ public class ManaCommands {
 		Collection<Player> players = context.get(PLAYERS_KEY);
 		int amount = context.get(AMOUNT_KEY);
 
-		ManaHandler handler = MagicSpells.getManaHandler();
+		ManaHandler handler = SpellEngine.getManaHandler();
 		players.forEach(player -> handler.setMaxMana(player, amount));
 
 		context.sender().getSender().sendMessage(Util.getMessageText(
@@ -199,7 +199,7 @@ public class ManaCommands {
 	private static void reset(CommandContext<CommandSourceStack> context) {
 		Collection<Player> players = context.get(PLAYERS_KEY);
 
-		ManaHandler handler = MagicSpells.getManaHandler();
+		ManaHandler handler = SpellEngine.getManaHandler();
 		players.forEach(handler::createManaBar);
 
 		context.sender().getSender().sendMessage(Util.getMessageText(
@@ -210,7 +210,7 @@ public class ManaCommands {
 	private static void updateRank(CommandContext<CommandSourceStack> context) {
 		Collection<Player> players = context.get(PLAYERS_KEY);
 
-		ManaHandler handler = MagicSpells.getManaHandler();
+		ManaHandler handler = SpellEngine.getManaHandler();
 		boolean updated = players.stream().anyMatch(handler::updateManaRankIfNecessary);
 
 		if (!updated) {
@@ -237,7 +237,7 @@ public class ManaCommands {
 
 		@Override
 		public boolean evaluateRequirement(@NotNull CommandContext<CommandSourceStack> commandContext) {
-			return MagicSpells.isManaSystemEnabled();
+			return SpellEngine.isManaSystemEnabled();
 		}
 
 	}

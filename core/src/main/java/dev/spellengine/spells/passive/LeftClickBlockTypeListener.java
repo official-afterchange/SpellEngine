@@ -14,7 +14,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 
 import dev.spellengine.util.Name;
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.OverridePriority;
 import dev.spellengine.spells.passive.util.PassiveListener;
 
@@ -31,7 +31,7 @@ public class LeftClickBlockTypeListener extends PassiveListener {
 			s = s.trim();
 			Material m = Util.getMaterial(s);
 			if (m == null) {
-				MagicSpells.error("Invalid block type on leftclickblocktype trigger '" + s + "' on passive spell '" + passiveSpell.getInternalName() + "'");
+				SpellEngine.error("Invalid block type on leftclickblocktype trigger '" + s + "' on passive spell '" + passiveSpell.getInternalName() + "'");
 				continue;
 			}
 

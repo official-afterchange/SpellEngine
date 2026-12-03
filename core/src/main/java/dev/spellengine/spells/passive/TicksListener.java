@@ -22,7 +22,7 @@ import org.bukkit.event.world.EntitiesUnloadEvent;
 
 import dev.spellengine.Spell;
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.PassiveSpell;
 import dev.spellengine.events.SpellLearnEvent;
 import dev.spellengine.events.SpellForgetEvent;
@@ -163,8 +163,8 @@ public class TicksListener extends PassiveListener {
 
 		public Ticker(PassiveSpell passiveSpell, int interval) {
 			this.passiveSpell = passiveSpell;
-			taskId = MagicSpells.scheduleRepeatingTask(this, interval, interval);
-			profilingKey = MagicSpells.profilingEnabled() ? "PassiveTick:" + interval : null;
+			taskId = SpellEngine.scheduleRepeatingTask(this, interval, interval);
+			profilingKey = SpellEngine.profilingEnabled() ? "PassiveTick:" + interval : null;
 			entities = new HashSet<>();
 		}
 
@@ -188,11 +188,11 @@ public class TicksListener extends PassiveListener {
 				passiveSpell.activate(entity);
 			}
 
-			if (profilingKey != null) MagicSpells.addProfile(profilingKey, System.nanoTime() - start);
+			if (profilingKey != null) SpellEngine.addProfile(profilingKey, System.nanoTime() - start);
 		}
 
 		public void turnOff() {
-			MagicSpells.cancelTask(taskId);
+			SpellEngine.cancelTask(taskId);
 		}
 
 	}

@@ -11,7 +11,7 @@ import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.configuration.ConfigurationSection;
 
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.handlers.DebugHandler;
 import dev.spellengine.util.magicitems.MagicItemData;
 import static dev.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.*;
@@ -58,7 +58,7 @@ public class PotionHandler {
 
 			PotionType potionType = getPotionType(potionTypeString);
 			if (potionType == null) {
-				MagicSpells.error("Invalid potion type '" + potionTypeString + "' found while parsing magic item.");
+				SpellEngine.error("Invalid potion type '" + potionTypeString + "' found while parsing magic item.");
 				return;
 			}
 

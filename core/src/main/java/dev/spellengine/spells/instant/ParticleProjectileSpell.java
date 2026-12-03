@@ -14,7 +14,7 @@ import org.bukkit.FluidCollisionMode;
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.InstantSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spelleffects.SpellEffect;
@@ -249,60 +249,60 @@ public class ParticleProjectileSpell extends InstantSpell implements TargetedLoc
 		String subSpellError = "ParticleProjectileSpell '" + internalName + "' has an invalid '%s' defined!";
 
 		Subspell defaultSpell = new Subspell(defaultSpellName);
-		if (!defaultSpell.process() && !defaultSpellName.isEmpty()) MagicSpells.error(subSpellError.formatted("spell"));
+		if (!defaultSpell.process() && !defaultSpellName.isEmpty()) SpellEngine.error(subSpellError.formatted("spell"));
 
 		airSpell = new Subspell(airSpellName);
 		if (!airSpell.process()) {
-			if (!airSpellName.equals(defaultSpellName)) MagicSpells.error(subSpellError.formatted("spell-on-hit-air"));
+			if (!airSpellName.equals(defaultSpellName)) SpellEngine.error(subSpellError.formatted("spell-on-hit-air"));
 			airSpell = null;
 		}
 		airSpellName = null;
 
 		selfSpell = new Subspell(selfSpellName);
 		if (!selfSpell.process()) {
-			if (!selfSpellName.equals(defaultSpellName)) MagicSpells.error(subSpellError.formatted("spell-on-hit-self"));
+			if (!selfSpellName.equals(defaultSpellName)) SpellEngine.error(subSpellError.formatted("spell-on-hit-self"));
 			selfSpell = null;
 		}
 		selfSpellName = null;
 
 		tickSpell = new Subspell(tickSpellName);
 		if (!tickSpell.process()) {
-			if (!tickSpellName.equals(defaultSpellName)) MagicSpells.error(subSpellError.formatted("spell-on-tick"));
+			if (!tickSpellName.equals(defaultSpellName)) SpellEngine.error(subSpellError.formatted("spell-on-tick"));
 			tickSpell = null;
 		}
 		tickSpellName = null;
 
 		groundSpell = new Subspell(groundSpellName);
 		if (!groundSpell.process()) {
-			if (!groundSpellName.equals(defaultSpellName)) MagicSpells.error(subSpellError.formatted("spell-on-hit-ground"));
+			if (!groundSpellName.equals(defaultSpellName)) SpellEngine.error(subSpellError.formatted("spell-on-hit-ground"));
 			groundSpell = null;
 		}
 		groundSpellName = null;
 
 		entitySpell = new Subspell(entitySpellName);
 		if (!entitySpell.process()) {
-			if (!entitySpellName.equals(defaultSpellName)) MagicSpells.error(subSpellError.formatted("spell-on-hit-entity"));
+			if (!entitySpellName.equals(defaultSpellName)) SpellEngine.error(subSpellError.formatted("spell-on-hit-entity"));
 			entitySpell = null;
 		}
 		entitySpellName = null;
 
 		durationSpell = new Subspell(durationSpellName);
 		if (!durationSpell.process()) {
-			if (!durationSpellName.equals(defaultSpellName)) MagicSpells.error(subSpellError.formatted("spell-on-duration-end"));
+			if (!durationSpellName.equals(defaultSpellName)) SpellEngine.error(subSpellError.formatted("spell-on-duration-end"));
 			durationSpell = null;
 		}
 		durationSpellName = null;
 
 		modifierSpell = new Subspell(modifierSpellName);
 		if (!modifierSpell.process()) {
-			if (!modifierSpellName.equals(defaultSpellName)) MagicSpells.error(subSpellError.formatted("spell-on-modifier-fail"));
+			if (!modifierSpellName.equals(defaultSpellName)) SpellEngine.error(subSpellError.formatted("spell-on-modifier-fail"));
 			modifierSpell = null;
 		}
 		modifierSpellName = null;
 
 		entityLocationSpell = new Subspell(entityLocationSpellName);
 		if (!entityLocationSpell.process()) {
-			if (!entityLocationSpellName.isEmpty()) MagicSpells.error(subSpellError.formatted("spell-on-entity-location"));
+			if (!entityLocationSpellName.isEmpty()) SpellEngine.error(subSpellError.formatted("spell-on-entity-location"));
 			entityLocationSpell = null;
 		}
 		entityLocationSpellName = null;

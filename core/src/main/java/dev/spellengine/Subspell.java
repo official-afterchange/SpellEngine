@@ -68,7 +68,7 @@ public class Subspell {
 			for (String castArgument : castArguments) {
 				String[] keyValue = castArgument.split("=", 2);
 				if (keyValue.length != 2) {
-					MagicSpells.error("Invalid cast argument '" + castArgument + "' on subspell '" + subspell + "'.");
+					SpellEngine.error("Invalid cast argument '" + castArgument + "' on subspell '" + subspell + "'.");
 					continue;
 				}
 
@@ -79,7 +79,7 @@ public class Subspell {
 						try {
 							targeting = CastTargeting.valueOf(value.toUpperCase());
 						} catch (IllegalArgumentException e) {
-							MagicSpells.error("Invalid target type '" + value + "' on subspell '" + subspell + "'.");
+							SpellEngine.error("Invalid target type '" + value + "' on subspell '" + subspell + "'.");
 							DebugHandler.debugIllegalArgumentException(e);
 						}
 					}
@@ -151,7 +151,7 @@ public class Subspell {
 								return ret;
 							};
 						} catch (Exception e) {
-							MagicSpells.error("Invalid spell arguments '" + value + "' on subspell '" + subspell + "'.");
+							SpellEngine.error("Invalid spell arguments '" + value + "' on subspell '" + subspell + "'.");
 							DebugHandler.debug(e);
 						}
 					}
@@ -162,7 +162,7 @@ public class Subspell {
 						} catch (NumberFormatException e) {
 							FunctionData<Float> subPowerData = FunctionData.build(value, Double::floatValue, true);
 							if (subPowerData == null) {
-								MagicSpells.error("Invalid power '" + value + "' on subspell '" + subspell + "'.");
+								SpellEngine.error("Invalid power '" + value + "' on subspell '" + subspell + "'.");
 								continue;
 							}
 
@@ -176,7 +176,7 @@ public class Subspell {
 						} catch (NumberFormatException e) {
 							FunctionData<Integer> delayData = FunctionData.build(value, Double::intValue, true);
 							if (delayData == null) {
-								MagicSpells.error("Invalid delay '" + value + "' on subspell '" + subspell + "'.");
+								SpellEngine.error("Invalid delay '" + value + "' on subspell '" + subspell + "'.");
 								continue;
 							}
 
@@ -190,7 +190,7 @@ public class Subspell {
 						} catch (NumberFormatException e) {
 							FunctionData<Double> chanceData = FunctionData.build(value, Function.identity(), true);
 							if (chanceData == null) {
-								MagicSpells.error("Invalid chance '" + value + "' on subspell '" + subspell + "'.");
+								SpellEngine.error("Invalid chance '" + value + "' on subspell '" + subspell + "'.");
 								continue;
 							}
 
@@ -198,14 +198,14 @@ public class Subspell {
 						}
 					}
 					default ->
-						MagicSpells.error("Invalid cast argument '" + castArgument + "' on subspell '" + subspell + "'.");
+						SpellEngine.error("Invalid cast argument '" + castArgument + "' on subspell '" + subspell + "'.");
 				}
 			}
 		}
 	}
 
 	public boolean process() {
-		spell = MagicSpells.getSpellByInternalName(spellName);
+		spell = SpellEngine.getSpellByInternalName(spellName);
 		if (spell != null) {
 			isTargetedEntity = spell instanceof TargetedEntitySpell;
 			isTargetedLocation = spell instanceof TargetedLocationSpell;
@@ -345,7 +345,7 @@ public class Subspell {
 		if (delay < 0) return castReal(data.noTargeting());
 
 		SpellData finalData = data.noTargeting();
-		MagicSpells.scheduleDelayedTask(() -> castReal(finalData), delay);
+		SpellEngine.scheduleDelayedTask(() -> castReal(finalData), delay);
 
 		return new SpellCastResult(SpellCastState.NORMAL, PostCastAction.DELAYED, data);
 	}
@@ -390,7 +390,7 @@ public class Subspell {
 		if (delay < 0) return castAtEntityReal(data.noLocation());
 
 		SpellData finalData = data.noLocation();
-		MagicSpells.scheduleDelayedTask(() -> castAtEntityReal(finalData), delay);
+		SpellEngine.scheduleDelayedTask(() -> castAtEntityReal(finalData), delay);
 
 		return new SpellCastResult(SpellCastState.NORMAL, PostCastAction.DELAYED, data);
 	}
@@ -461,7 +461,7 @@ public class Subspell {
 		if (delay < 0) return castAtLocationReal(data.noTarget());
 
 		SpellData finalData = data.noTarget();
-		MagicSpells.scheduleDelayedTask(() -> castAtLocationReal(finalData), delay);
+		SpellEngine.scheduleDelayedTask(() -> castAtLocationReal(finalData), delay);
 
 		return new SpellCastResult(SpellCastState.NORMAL, PostCastAction.DELAYED, data);
 	}
@@ -537,7 +537,7 @@ public class Subspell {
 		if (delay < 0) return castAtEntityFromLocationReal(data);
 
 		SpellData finalData = data;
-		MagicSpells.scheduleDelayedTask(() -> castAtEntityFromLocationReal(finalData), delay);
+		SpellEngine.scheduleDelayedTask(() -> castAtEntityFromLocationReal(finalData), delay);
 
 		return new SpellCastResult(SpellCastState.NORMAL, PostCastAction.DELAYED, data);
 	}

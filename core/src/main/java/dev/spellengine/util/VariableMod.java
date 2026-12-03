@@ -9,7 +9,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.LivingEntity;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.util.config.FunctionData;
 
@@ -101,7 +101,7 @@ public class VariableMod {
 			LivingEntity owner = variableOwner == VariableOwner.CASTER ? data.caster() : data.target();
 			Player variableHolder = owner instanceof Player p ? p : null;
 
-			return MagicSpells.getVariableManager().getValue(modifyingVariableName, variableHolder) * negationFactor;
+			return SpellEngine.getVariableManager().getValue(modifyingVariableName, variableHolder) * negationFactor;
 		}
 
 		if (functionModifier != null) return functionModifier.get(data);

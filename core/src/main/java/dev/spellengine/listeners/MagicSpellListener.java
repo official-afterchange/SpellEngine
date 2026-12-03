@@ -15,7 +15,7 @@ import org.bukkit.event.inventory.InventoryPickupItemEvent;
 import dev.spellengine.Perm;
 import dev.spellengine.Spell;
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.EntityData;
 import dev.spellengine.events.SpellTargetEvent;
 import dev.spellengine.zones.NoMagicZoneManager;
@@ -24,7 +24,7 @@ import dev.spellengine.events.ParticleProjectileHitEvent;
 
 public class MagicSpellListener implements Listener {
 
-	private final NoMagicZoneManager noMagicZoneManager = MagicSpells.getNoMagicZoneManager();
+	private final NoMagicZoneManager noMagicZoneManager = SpellEngine.getNoMagicZoneManager();
 
 	@EventHandler
 	public void onSpellTarget(SpellTargetEvent event) {

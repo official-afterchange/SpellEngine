@@ -16,7 +16,7 @@ import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
 
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.spells.BuffSpell;
 import dev.spellengine.util.MagicConfig;
@@ -81,19 +81,19 @@ public class InvisibilitySpell extends BuffSpell {
 		private final Map<UUID, InvisibilityData> entities = new Object2ObjectArrayMap<>();
 
 		public InvisibilityManager() {
-			MagicSpells.registerEvents(this);
+			SpellEngine.registerEvents(this);
 		}
 
 		public void castBuff(InvisibilitySpell spell, LivingEntity caster, double radius, boolean preventPickups) {
 			InvisibilityData data = entities.computeIfAbsent(caster.getUniqueId(), uuid -> {
-				Util.forEachPlayerOnline(player -> player.hideEntity(MagicSpells.getInstance(), caster));
+				Util.forEachPlayerOnline(player -> player.hideEntity(SpellEngine.getInstance(), caster));
 				return new InvisibilityData();
 			});
 
 			data.spells.put(spell.internalName, preventPickups);
 			data.preventPickups |= preventPickups;
 
-			radius = Math.min(radius, MagicSpells.getGlobalRadius());
+			radius = Math.min(radius, SpellEngine.getGlobalRadius());
 			for (Entity entity : caster.getNearbyEntities(radius, radius, radius)) {
 				if (!(entity instanceof Mob mob)) continue;
 
@@ -123,7 +123,7 @@ public class InvisibilitySpell extends BuffSpell {
 			boolean preventPickups = data.spells.removeBoolean(spell.internalName);
 			if (data.spells.isEmpty()) {
 				entities.remove(uuid);
-				Util.forEachPlayerOnline(player -> player.showEntity(MagicSpells.getInstance(), entity));
+				Util.forEachPlayerOnline(player -> player.showEntity(SpellEngine.getInstance(), entity));
 				return;
 			}
 
@@ -170,7 +170,7 @@ public class InvisibilitySpell extends BuffSpell {
 			if (!(entity instanceof LivingEntity caster) || !entities.containsKey(caster.getUniqueId())) return;
 
 			event.setCancelled(true);
-			event.getPlayer().hideEntity(MagicSpells.getInstance(), caster);
+			event.getPlayer().hideEntity(SpellEngine.getInstance(), caster);
 		}
 
 	}

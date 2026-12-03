@@ -18,7 +18,7 @@ import net.kyori.adventure.text.Component;
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
 import dev.spellengine.Subspell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.events.SpellTargetEvent;
@@ -151,7 +151,7 @@ public class HomingProjectileSpell extends TargetedSpell implements TargetedEnti
 				error.formatted("spell-on-modifier-fail"),
 				true);
 
-		zoneManager = MagicSpells.getNoMagicZoneManager();
+		zoneManager = SpellEngine.getNoMagicZoneManager();
 	}
 
 	@Override
@@ -314,7 +314,7 @@ public class HomingProjectileSpell extends TargetedSpell implements TargetedEnti
 			monitors.add(this);
 
 			int tickInterval = HomingProjectileSpell.this.tickInterval.get(data);
-			taskId = MagicSpells.scheduleRepeatingTask(this, 0, tickInterval);
+			taskId = SpellEngine.scheduleRepeatingTask(this, 0, tickInterval);
 
 			playSpellEffects(EffectPosition.CASTER, currentLocation, data);
 			playSpellEffects(EffectPosition.PROJECTILE, projectile, data);
@@ -433,7 +433,7 @@ public class HomingProjectileSpell extends TargetedSpell implements TargetedEnti
 
 		private void stop(boolean remove) {
 			playSpellEffects(EffectPosition.DELAYED, currentLocation, data);
-			MagicSpells.cancelTask(taskId);
+			SpellEngine.cancelTask(taskId);
 			projectile.remove();
 			if (remove) monitors.remove(this);
 		}

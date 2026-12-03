@@ -12,7 +12,7 @@ import org.bukkit.entity.LivingEntity;
 
 import dev.spellengine.Spell;
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.targeted.PulserSpell;
 import dev.spellengine.spells.targeted.PulserSpell.Pulser;
 import dev.spellengine.castmodifiers.conditions.util.OperatorCondition;
@@ -27,7 +27,7 @@ public class PulserActiveCondition extends OperatorCondition {
 
 	@Override
 	public boolean initialize(@NotNull String var) {
-		Spell spell = MagicSpells.getSpellByInternalName(var);
+		Spell spell = SpellEngine.getSpellByInternalName(var);
 		if (spell instanceof PulserSpell pulserSpell) {
 			pulser = pulserSpell;
 			moreThan = true;
@@ -38,7 +38,7 @@ public class PulserActiveCondition extends OperatorCondition {
 
 		Matcher matcher = OPERATORS.matcher(var);
 		while (matcher.find()) {
-			spell = MagicSpells.getSpellByInternalName(var.substring(0, matcher.start()));
+			spell = SpellEngine.getSpellByInternalName(var.substring(0, matcher.start()));
 			if (!(spell instanceof PulserSpell pulserSpell)) continue;
 
 			String number = var.substring(matcher.start());

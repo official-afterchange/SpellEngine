@@ -10,7 +10,7 @@ import org.bukkit.entity.LivingEntity;
 import net.kyori.adventure.text.format.NamedTextColor;
 
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.CastResult;
 import dev.spellengine.util.TargetInfo;
@@ -44,7 +44,7 @@ public class GlowSpell extends TargetedSpell implements TargetedEntitySpell {
 
 		if (glowManager == null) {
 			if (Bukkit.getPluginManager().isPluginEnabled("packetevents")) glowManager = new PacketEventsGlowManager();
-			else glowManager = MagicSpells.getVolatileCodeHandler().getGlowManager();
+			else glowManager = SpellEngine.getVolatileCodeHandler().getGlowManager();
 
 			glowManager.load();
 		}
@@ -70,7 +70,7 @@ public class GlowSpell extends TargetedSpell implements TargetedEntitySpell {
 			} else {
 				glowManager.applyGlow(
 					data.target(),
-					key != null ? key : new NamespacedKey(MagicSpells.getInstance(), UUID.randomUUID().toString()),
+					key != null ? key : new NamespacedKey(SpellEngine.getInstance(), UUID.randomUUID().toString()),
 					color.get(data),
 					priority.get(data),
 					duration.get(data)
@@ -93,7 +93,7 @@ public class GlowSpell extends TargetedSpell implements TargetedEntitySpell {
 			glowManager.applyGlow(
 				caster,
 				data.target(),
-				key != null ? key : new NamespacedKey(MagicSpells.getInstance(), UUID.randomUUID().toString()),
+				key != null ? key : new NamespacedKey(SpellEngine.getInstance(), UUID.randomUUID().toString()),
 				color.get(data),
 				priority.get(data),
 				duration.get(data)

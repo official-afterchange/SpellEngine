@@ -1,5 +1,5 @@
 name: SpellEngine
-main: dev.spellengine.MagicSpells
+main: dev.spellengine.SpellEngine
 version: $version
 authors: [nisovin, TheComputerGeek2, Chronoken, tonythemacaroni, JasperLorelai]
 api-version: "26.1.2"

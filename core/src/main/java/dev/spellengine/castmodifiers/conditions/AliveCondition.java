@@ -7,7 +7,7 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.handlers.DebugHandler;
 import dev.spellengine.castmodifiers.conditions.util.OperatorCondition;
 
@@ -46,7 +46,7 @@ public class AliveCondition extends OperatorCondition {
 
 	private boolean alive(LivingEntity target) {
 		if (!(target instanceof Player p)) return false;
-		return compare(MagicSpells.getLifeLengthTracker().getCurrentLifeLength(p), time);
+		return compare(SpellEngine.getLifeLengthTracker().getCurrentLifeLength(p), time);
 	}
 
 }

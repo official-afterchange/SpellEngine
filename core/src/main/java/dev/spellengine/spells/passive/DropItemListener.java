@@ -11,7 +11,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.event.player.PlayerDropItemEvent;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.OverridePriority;
 import dev.spellengine.util.magicitems.MagicItems;
 import dev.spellengine.util.magicitems.MagicItemData;
@@ -32,7 +32,7 @@ public class DropItemListener extends PassiveListener {
 
 			MagicItemData itemData = MagicItems.getMagicItemDataFromString(s);
 			if (itemData == null) {
-				MagicSpells.error("Invalid magic item '" + s + "' in dropitem trigger on passive spell '" + passiveSpell.getInternalName() + "'");
+				SpellEngine.error("Invalid magic item '" + s + "' in dropitem trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 				continue;
 			}
 

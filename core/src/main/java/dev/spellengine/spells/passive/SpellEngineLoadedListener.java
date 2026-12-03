@@ -9,7 +9,7 @@ import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.util.Name;
 import dev.spellengine.util.OverridePriority;
-import dev.spellengine.events.MagicSpellsLoadedEvent;
+import dev.spellengine.events.SpellEngineLoadedEvent;
 import dev.spellengine.spells.passive.util.PassiveListener;
 
 @Name("spellengineloaded")
@@ -21,7 +21,7 @@ public class SpellEngineLoadedListener extends PassiveListener {
 
 	@OverridePriority
 	@EventHandler
-	public void onLoaded(MagicSpellsLoadedEvent e) {
+	public void onLoaded(SpellEngineLoadedEvent e) {
 		for (World world : Bukkit.getWorlds())
 			for (LivingEntity livingEntity : world.getLivingEntities())
 				if (canTrigger(livingEntity)) passiveSpell.activate(livingEntity);

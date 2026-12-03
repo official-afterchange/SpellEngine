@@ -14,7 +14,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerInteractEvent;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.LocationUtil;
 import dev.spellengine.util.OverridePriority;
 import dev.spellengine.spells.passive.util.PassiveListener;
@@ -34,7 +34,7 @@ public class LeftClickBlockCoordListener extends PassiveListener {
 		for (String string : var.split(";")) {
 			Location location = LocationUtil.fromString(string);
 			if (location == null) {
-				MagicSpells.error("Invalid coords on leftclickblockcoord trigger for spell '" + passiveSpell.getInternalName() + "': " + string);
+				SpellEngine.error("Invalid coords on leftclickblockcoord trigger for spell '" + passiveSpell.getInternalName() + "': " + string);
 				continue;
 			}
 			locations.add(location);

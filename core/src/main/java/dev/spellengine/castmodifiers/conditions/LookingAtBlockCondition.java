@@ -12,7 +12,7 @@ import org.bukkit.block.data.BlockData;
 import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.castmodifiers.Condition;
 
 @Name("lookingatblock")
@@ -60,10 +60,10 @@ public class LookingAtBlockCondition extends Condition {
 	}
 
 	private boolean lookingAt(LivingEntity target) {
-		Set<Material> transparent = MagicSpells.getTransparentBlocks();
+		Set<Material> transparent = SpellEngine.getTransparentBlocks();
 		Location location = target.getEyeLocation();
 
-		RayTraceResult result = location.getWorld().rayTraceBlocks(location, location.getDirection(), dist, MagicSpells.getFluidCollisionMode(), MagicSpells.isIgnoringPassableBlocks(), block -> !transparent.contains(block.getType()));
+		RayTraceResult result = location.getWorld().rayTraceBlocks(location, location.getDirection(), dist, SpellEngine.getFluidCollisionMode(), SpellEngine.isIgnoringPassableBlocks(), block -> !transparent.contains(block.getType()));
 		if (result == null) return false;
 
 		return result.getHitBlock().getBlockData().matches(blockData);

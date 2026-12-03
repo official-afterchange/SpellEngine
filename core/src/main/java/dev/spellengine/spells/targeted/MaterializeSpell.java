@@ -14,15 +14,15 @@ import org.bukkit.util.RayTraceResult;
 
 import dev.spellengine.util.*;
 import dev.spellengine.PostCastAction;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.compat.EventUtil;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spelleffects.EffectPosition;
 import dev.spellengine.spells.TargetedLocationSpell;
 import dev.spellengine.events.SpellTargetLocationEvent;
-import dev.spellengine.events.MagicSpellsBlockPlaceEvent;
-import dev.spellengine.events.MagicSpellsBlockBreakEvent;
+import dev.spellengine.events.SpellEngineBlockPlaceEvent;
+import dev.spellengine.events.SpellEngineBlockBreakEvent;
 
 public class MaterializeSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -67,7 +67,7 @@ public class MaterializeSpell extends TargetedSpell implements TargetedLocationS
 
 		String blockType = getConfigString("block-type", "stone");
 		material = Util.getMaterial(blockType);
-		if (material == null || !material.isBlock()) MagicSpells.error("MaterializeSpell '" + internalName + "' has an invalid block-type defined!");
+		if (material == null || !material.isBlock()) SpellEngine.error("MaterializeSpell '" + internalName + "' has an invalid block-type defined!");
 
 		resetDelay = getConfigInt("reset-delay", 0);
 		falling = getConfigBoolean("falling", false);
@@ -108,7 +108,7 @@ public class MaterializeSpell extends TargetedSpell implements TargetedLocationS
 		hasMiddle = ((rowSize * columnSize) % 2) == 1;
 
 		if (!hasMiddle && patterns != null) {
-			MagicSpells.error("MaterializeSpell " + internalName + " is using a shape array without a geometrical center! A single block will spawn instead.");
+			SpellEngine.error("MaterializeSpell " + internalName + " is using a shape array without a geometrical center! A single block will spawn instead.");
 		}
 
 		//After the reset-delay passes, we need to remove all the blocks that were materialized.
@@ -326,7 +326,7 @@ public class MaterializeSpell extends TargetedSpell implements TargetedLocationS
 
 		if (checkPlugins && player != null) {
 			block.setType(material, false);
-			MagicSpellsBlockPlaceEvent event = new MagicSpellsBlockPlaceEvent(block, blockState, against, player.getEquipment().getItemInMainHand(), player, true);
+			SpellEngineBlockPlaceEvent event = new SpellEngineBlockPlaceEvent(block, blockState, against, player.getEquipment().getItemInMainHand(), player, true);
 			EventUtil.call(event);
 			blockState.update(true);
 			if (event.isCancelled()) return false;
@@ -347,12 +347,12 @@ public class MaterializeSpell extends TargetedSpell implements TargetedLocationS
 		if (removeBlocks) blocks.add(block);
 
 		if (resetDelay > 0 && !falling) {
-			MagicSpells.scheduleDelayedTask(() -> {
+			SpellEngine.scheduleDelayedTask(() -> {
 				if (materials.contains(block.getType())) {
 					blocks.remove(block);
 					playSpellEffects(EffectPosition.DELAYED, block.getLocation(), data);
 					if (checkPlugins && player != null) {
-						MagicSpellsBlockBreakEvent event = new MagicSpellsBlockBreakEvent(block, player);
+						SpellEngineBlockBreakEvent event = new SpellEngineBlockBreakEvent(block, player);
 						EventUtil.call(event);
 						if (event.isCancelled()) return;
 					}

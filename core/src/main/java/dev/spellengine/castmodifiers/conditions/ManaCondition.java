@@ -7,7 +7,7 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.mana.ManaHandler;
 import dev.spellengine.handlers.DebugHandler;
 import dev.spellengine.castmodifiers.conditions.util.OperatorCondition;
@@ -26,7 +26,7 @@ public class ManaCondition extends OperatorCondition {
 
 		String number = var.substring(1);
 
-		mana = MagicSpells.getManaHandler();
+		mana = SpellEngine.getManaHandler();
 		if (mana == null) return false;
 
 		try {

@@ -8,7 +8,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.RegisteredServiceProvider;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 
 public class CompatBasics {
 	
@@ -56,7 +56,7 @@ public class CompatBasics {
 		// Already set up
 		if (activeExemptionAssistant != null) return;
 		
-		if (!MagicSpells.hasAnticheatIntegrations()) {
+		if (!SpellEngine.hasAnticheatIntegrations()) {
 			activeExemptionAssistant = new DummyExemptionAssistant();
 			return;
 		}

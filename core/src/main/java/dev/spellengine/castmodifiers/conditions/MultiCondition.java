@@ -10,7 +10,7 @@ import org.jetbrains.annotations.NotNull;
 
 import dev.spellengine.util.MessageUtil;
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.SpellData;
 import dev.spellengine.util.MagicConfig;
 import dev.spellengine.util.ModifierResult;
@@ -21,7 +21,7 @@ import dev.spellengine.events.SpellTargetEvent;
 import dev.spellengine.castmodifiers.Condition;
 import dev.spellengine.castmodifiers.IModifier;
 import dev.spellengine.events.SpellTargetLocationEvent;
-import dev.spellengine.events.MagicSpellsGenericPlayerEvent;
+import dev.spellengine.events.SpellEngineGenericPlayerEvent;
 
 /*
  * Just a heads-up that for the modifier actions inside this, I recommend that you use
@@ -64,7 +64,7 @@ public class MultiCondition extends Condition implements IModifier {
 	@Override
 	public boolean initialize(@NotNull String var) {
 		configPrefix += var;
-		MagicConfig config = MagicSpells.getMagicConfig();
+		MagicConfig config = SpellEngine.getMagicConfig();
 		if (!(config.contains(configPrefix) && config.isSection(configPrefix))) return false;
 		
 		List<String> modifierStrings = config.getStringList(configPrefix + ".checks", null);
@@ -74,9 +74,9 @@ public class MultiCondition extends Condition implements IModifier {
 		try {
 			passCondition = PassCondition.valueOf(passConditionString);
 		} catch (IllegalArgumentException badPassCondition) {
-			MagicSpells.error("Invalid value for \"pass-condition\" of \"" + passConditionString + "\".");
+			SpellEngine.error("Invalid value for \"pass-condition\" of \"" + passConditionString + "\".");
 			// To preserve old behavior, just default it to "ALL"
-			MagicSpells.error("Defaulting pass-condition to \"ALL\"");
+			SpellEngine.error("Defaulting pass-condition to \"ALL\"");
 			passCondition = PassCondition.ALL;
 		}
 		
@@ -89,12 +89,12 @@ public class MultiCondition extends Condition implements IModifier {
 			else {
 				String extra = "";
 				if (m.getCustomActionData() != null) extra = ": " + m.getCustomActionData().getInvalidText();
-				MagicSpells.error("Problem in reading predefined modifier '" + modString + "' from '" + var + "'" + extra);
+				SpellEngine.error("Problem in reading predefined modifier '" + modString + "' from '" + var + "'" + extra);
 			}
 		}
 		
 		if (modifiers == null || modifiers.isEmpty()) {
-			MagicSpells.error("Could not load any modifier checks for predefined modifier \"" + var + '\"');
+			SpellEngine.error("Could not load any modifier checks for predefined modifier \"" + var + '\"');
 			return false;
 		}
 		
@@ -224,7 +224,7 @@ public class MultiCondition extends Condition implements IModifier {
 	}
 
 	@Override
-	public boolean apply(MagicSpellsGenericPlayerEvent event) {
+	public boolean apply(SpellEngineGenericPlayerEvent event) {
 		int pass = 0;
 		int fail = 0;
 		for (Modifier m : modifiers) {

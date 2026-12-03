@@ -22,7 +22,7 @@ import dev.spellengine.PostCastAction;
 import dev.spellengine.Spell;
 import dev.spellengine.util.*;
 import dev.spellengine.Spellbook;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.spells.InstantSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spells.TargetedEntitySpell;
@@ -62,16 +62,16 @@ public class RecallSpell extends InstantSpell implements TargetedEntitySpell, Bl
 	public void initialize() {
 		super.initialize();
 
-		Spell spell = MagicSpells.getSpellByInternalName(markSpellName);
+		Spell spell = SpellEngine.getSpellByInternalName(markSpellName);
 		if (spell instanceof MarkSpell) markSpell = (MarkSpell) spell;
-		else MagicSpells.error("RecallSpell '" + internalName + "' has an invalid mark-spell defined!");
+		else SpellEngine.error("RecallSpell '" + internalName + "' has an invalid mark-spell defined!");
 	}
 
 	@Override
 	public CastResult cast(SpellData data) {
 		Location markLocation;
 
-		boolean hasPerm = data.caster() instanceof Player caster && MagicSpells.getSpellbook(caster).hasAdvancedPerm(internalName);
+		boolean hasPerm = data.caster() instanceof Player caster && SpellEngine.getSpellbook(caster).hasAdvancedPerm(internalName);
 		if (data.hasArgs() && data.args().length == 1 && hasPerm) {
 			Player target = Bukkit.getPlayer(data.args()[0]);
 			markLocation = getRecallLocation(target, data);
@@ -93,7 +93,7 @@ public class RecallSpell extends InstantSpell implements TargetedEntitySpell, Bl
 		CommandSender executor = Objects.requireNonNullElse(stack.getExecutor(), stack.getSender());
 		if (!(executor instanceof Player caster)) return Collections.emptyList();
 
-		Spellbook spellbook = MagicSpells.getSpellbook(caster);
+		Spellbook spellbook = SpellEngine.getSpellbook(caster);
 		if (!spellbook.hasAdvancedPerm(internalName)) return Collections.emptyList();
 
 		return TxtUtil.tabCompletePlayerName(executor);
@@ -119,7 +119,7 @@ public class RecallSpell extends InstantSpell implements TargetedEntitySpell, Bl
 		}
 
 		if (data.caster() instanceof Vehicle || !data.caster().isValid()) {
-			MagicSpells.error("Recall teleport blocked for " + data.caster().getName());
+			SpellEngine.error("Recall teleport blocked for " + data.caster().getName());
 			sendMessage(strRecallFailed, data.caster(), data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}

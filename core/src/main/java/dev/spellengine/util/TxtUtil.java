@@ -7,7 +7,7 @@ import java.util.Collections;
 import java.math.RoundingMode;
 
 import dev.spellengine.Spell;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -34,9 +34,9 @@ public class TxtUtil {
 	public static List<String> tabCompleteSpellName(CommandSender sender) {
 		List<Spell> spells;
 		if (sender instanceof ConsoleCommandSender) {
-			spells = MagicSpells.getSpellsOrdered();
+			spells = SpellEngine.getSpellsOrdered();
 		} else if (sender instanceof Player player) {
-			spells = new ArrayList<>(MagicSpells.getSpellbook(player).getSpells());
+			spells = new ArrayList<>(SpellEngine.getSpellbook(player).getSpells());
 		} else return null;
 
 		boolean added;
@@ -46,7 +46,7 @@ public class TxtUtil {
 			if (!spell.canCastByCommand()) continue;
 
 			added = false;
-			if (MagicSpells.tabCompleteInternalNames()) {
+			if (SpellEngine.tabCompleteInternalNames()) {
 				options.add(spell.getInternalName());
 				added = true;
 			}

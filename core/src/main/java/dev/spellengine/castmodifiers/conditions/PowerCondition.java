@@ -13,7 +13,7 @@ import dev.spellengine.events.ManaChangeEvent;
 import dev.spellengine.castmodifiers.IModifier;
 import dev.spellengine.events.SpellTargetEvent;
 import dev.spellengine.events.SpellTargetLocationEvent;
-import dev.spellengine.events.MagicSpellsGenericPlayerEvent;
+import dev.spellengine.events.SpellEngineGenericPlayerEvent;
 import dev.spellengine.castmodifiers.conditions.util.OperatorCondition;
 
 @Name("power")
@@ -55,7 +55,7 @@ public class PowerCondition extends OperatorCondition implements IModifier {
 	}
 
 	@Override
-	public boolean apply(MagicSpellsGenericPlayerEvent event) {
+	public boolean apply(SpellEngineGenericPlayerEvent event) {
 		// No power to check
 		return false;
 	}

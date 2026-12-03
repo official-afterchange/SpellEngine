@@ -17,7 +17,7 @@ import org.bukkit.entity.Player;
 import dev.spellengine.Spell;
 import dev.spellengine.Spellbook;
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.util.CastItem;
 import dev.spellengine.handlers.DebugHandler;
 import dev.spellengine.storage.StorageHandler;
@@ -25,7 +25,7 @@ import dev.spellengine.util.magicitems.MagicItemDataParser;
 
 public class TXTFileStorage extends StorageHandler {
 
-	public TXTFileStorage(MagicSpells plugin) {
+	public TXTFileStorage(SpellEngine plugin) {
 		super(plugin);
 	}
 
@@ -40,10 +40,10 @@ public class TXTFileStorage extends StorageHandler {
 		String worldName = pl.getWorld().getName();
 		String id = Util.getUniqueId(pl);
 		try {
-			MagicSpells.debug("  ...retrieving files...");
+			SpellEngine.debug("  ...retrieving files...");
 			File file;
 			String path = "spellbooks" + File.separator;
-			if (MagicSpells.arePlayerSpellsSeparatedPerWorld()) {
+			if (SpellEngine.arePlayerSpellsSeparatedPerWorld()) {
 				File folder = new File(plugin.getDataFolder(), path + worldName);
 				if (!folder.exists()) folder.mkdir();
 
@@ -74,13 +74,13 @@ public class TXTFileStorage extends StorageHandler {
 				if (line.isEmpty()) continue;
 
 				if (!line.contains(":")) {
-					spell = MagicSpells.getSpellByInternalName(line);
+					spell = SpellEngine.getSpellByInternalName(line);
 					if (spell == null) continue;
 					spellbook.addSpell(spell);
 				}
 
 				data = line.split(":", 2);
-				spell = MagicSpells.getSpellByInternalName(data[0]);
+				spell = SpellEngine.getSpellByInternalName(data[0]);
 
 				if (spell == null) continue;
 				if (data.length == 1) continue;
@@ -112,7 +112,7 @@ public class TXTFileStorage extends StorageHandler {
 		try {
 			File file;
 			String path = "spellbooks" + File.separator;
-			if (MagicSpells.arePlayerSpellsSeparatedPerWorld()) {
+			if (SpellEngine.arePlayerSpellsSeparatedPerWorld()) {
 				File folder = new File(plugin.getDataFolder(), path + worldName);
 				if (!folder.exists()) folder.mkdirs();
 				File oldFile = new File(plugin.getDataFolder(), path + worldName + File.separator + pl.getName() + ".txt");
@@ -151,7 +151,7 @@ public class TXTFileStorage extends StorageHandler {
 
 			writer.flush();
 			writer.close();
-			MagicSpells.debug("Saved spellbook for player '" + pl.getName() + "'.");
+			SpellEngine.debug("Saved spellbook for player '" + pl.getName() + "'.");
 		} catch (Exception e) {
 			plugin.getLogger().severe("Error saving spellbook for player '" + pl.getName() + "'.");
 			e.printStackTrace();

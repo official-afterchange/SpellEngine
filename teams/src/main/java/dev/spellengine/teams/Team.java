@@ -8,7 +8,7 @@ import java.util.TreeSet;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.LivingEntity;
 
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 
 public class Team {
 
@@ -37,7 +37,7 @@ public class Team {
 				if (team != null) {
 					this.canTargetTeams.add(team);
 				} else {
-					MagicSpells.error("Invalid team defined in can-target list");
+					SpellEngine.error("Invalid team defined in can-target list");
 				}
 			}
 			if (this.canTargetTeams.isEmpty()) {
@@ -52,7 +52,7 @@ public class Team {
 				if (team != null) {
 					this.cantTargetTeams.add(team);
 				} else {
-					MagicSpells.error("Invalid team defined in cant-target list");
+					SpellEngine.error("Invalid team defined in cant-target list");
 				}
 			}
 			if (this.cantTargetTeams.isEmpty()) {

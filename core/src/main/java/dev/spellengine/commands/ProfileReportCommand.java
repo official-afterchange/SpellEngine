@@ -10,7 +10,7 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 
 import dev.spellengine.Perm;
 import dev.spellengine.util.Util;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 
 public class ProfileReportCommand {
 
@@ -24,7 +24,7 @@ public class ProfileReportCommand {
 	}
 
 	private static void profileReport(CommandContext<CommandSourceStack> context) {
-		MagicSpells.profilingReport();
+		SpellEngine.profilingReport();
 
 		context.sender().getSender().sendMessage(Util.getMessageText(Component.text("Created profiling report.")));
 	}

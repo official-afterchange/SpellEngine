@@ -8,7 +8,7 @@ import dev.spellengine.PostCastAction;
 import dev.spellengine.spells.TargetedSpell;
 import dev.spellengine.util.config.ConfigData;
 import dev.spellengine.spells.TargetedEntitySpell;
-import dev.spellengine.events.MagicSpellsEntityRegainHealthEvent;
+import dev.spellengine.events.SpellEngineEntityRegainHealthEvent;
 
 public class HealSpell extends TargetedSpell implements TargetedEntitySpell {
 
@@ -61,7 +61,7 @@ public class HealSpell extends TargetedSpell implements TargetedEntitySpell {
 		} else healAmount = maxHealth * (healPercent / 100);
 
 		if (checkPlugins.get(data)) {
-			MagicSpellsEntityRegainHealthEvent event = new MagicSpellsEntityRegainHealthEvent(data.target(), healAmount, RegainReason.CUSTOM);
+			SpellEngineEntityRegainHealthEvent event = new SpellEngineEntityRegainHealthEvent(data.target(), healAmount, RegainReason.CUSTOM);
 			if (!event.callEvent()) return noTarget(data);
 
 			healAmount = event.getAmount();

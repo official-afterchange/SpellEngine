@@ -16,7 +16,7 @@ import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.EquipmentSlotGroup;
 
 import dev.spellengine.util.Name;
-import dev.spellengine.MagicSpells;
+import dev.spellengine.SpellEngine;
 import dev.spellengine.castmodifiers.Condition;
 import dev.spellengine.util.magicitems.MagicItems;
 import dev.spellengine.util.magicitems.MagicItemData;
@@ -56,7 +56,7 @@ public class WearingInSlotCondition extends Condition {
 			};
 
 			if (group == null) {
-				MagicSpells.error("Invalid equipment slot group '" + groupString + "'.");
+				SpellEngine.error("Invalid equipment slot group '" + groupString + "'.");
 				return false;
 			}
 
@@ -87,7 +87,7 @@ public class WearingInSlotCondition extends Condition {
 
 			MagicItemData itemData = MagicItems.getMagicItemDataFromString(magicItemString);
 			if (itemData == null) {
-				MagicSpells.error("Invalid magic item '" + magicItemString + "'.");
+				SpellEngine.error("Invalid magic item '" + magicItemString + "'.");
 				return false;
 			}
 
