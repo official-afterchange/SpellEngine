@@ -27,6 +27,7 @@ import org.bukkit.event.inventory.InventoryOpenEvent;
 import io.papermc.paper.datacomponent.item.Equippable;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 
+import com.nisovin.magicspells.PostCastAction;
 import com.nisovin.magicspells.Spell;
 import com.nisovin.magicspells.util.*;
 import com.nisovin.magicspells.MagicSpells;

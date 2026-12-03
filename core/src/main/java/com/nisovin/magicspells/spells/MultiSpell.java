@@ -6,6 +6,7 @@ import java.util.regex.Pattern;
 
 import org.bukkit.command.CommandSender;
 
+import com.nisovin.magicspells.PostCastAction;
 import com.nisovin.magicspells.Spell;
 import com.nisovin.magicspells.util.*;
 import com.nisovin.magicspells.Subspell;

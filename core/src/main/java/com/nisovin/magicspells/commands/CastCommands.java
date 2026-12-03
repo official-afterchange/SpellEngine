@@ -33,6 +33,7 @@ import org.bukkit.command.ConsoleCommandSender;
 
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 
+import com.nisovin.magicspells.PostCastAction;
 import com.nisovin.magicspells.Perm;
 import com.nisovin.magicspells.Spell;
 import com.nisovin.magicspells.util.Rotation;
@@ -222,7 +223,7 @@ public class CastCommands {
 			throw new InvalidCommandArgumentException("Spell is not a targeted entity spell");
 
 		CastResult result = targetedEntitySpell.castAtEntity(new SpellData(caster, target, power, arguments));
-		if (result.action() == Spell.PostCastAction.ALREADY_HANDLED)
+		if (result.action() == PostCastAction.ALREADY_HANDLED)
 			sender.sendMessage(Util.getMessageText(Component.text("Spell cast failed.")));
 	}
 
@@ -248,7 +249,7 @@ public class CastCommands {
 			throw new InvalidCommandArgumentException("Spell is not a targeted location spell");
 
 		CastResult result = targetedLocationSpell.castAtLocation(new SpellData(caster, location, power, arguments));
-		if (result.action() == Spell.PostCastAction.ALREADY_HANDLED)
+		if (result.action() == PostCastAction.ALREADY_HANDLED)
 			sender.sendMessage(Util.getMessageText(Component.text("Spell cast failed.")));
 	}
 

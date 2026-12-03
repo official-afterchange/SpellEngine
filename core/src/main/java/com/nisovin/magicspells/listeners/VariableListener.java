@@ -9,6 +9,8 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+import com.nisovin.magicspells.SpellCastState;
+import com.nisovin.magicspells.PostCastAction;
 import com.nisovin.magicspells.Spell;
 import com.nisovin.magicspells.util.Util;
 import com.nisovin.magicspells.MagicSpells;
@@ -46,7 +48,7 @@ public class VariableListener implements Listener {
 	// DEBUG INFO: Debug log level 3, variable was modified for player by amount because of spell cast
 	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
 	public void variableModsCast(SpellCastEvent event) {
-		if (event.getSpellCastState() != Spell.SpellCastState.NORMAL) return;
+		if (event.getSpellCastState() != SpellCastState.NORMAL) return;
 		Multimap<String, VariableMod> varMods = event.getSpell().getVariableModsCast();
 		if (varMods == null || varMods.isEmpty()) return;
 		if (!(event.getCaster() instanceof Player caster)) return;
@@ -62,7 +64,7 @@ public class VariableListener implements Listener {
 	// DEBUG INFO: Debug log level 3, variable was modified for player by amount because of spell casted
 	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
 	public void variableModsCasted(SpellCastedEvent event) {
-		if (event.getSpellCastState() != Spell.SpellCastState.NORMAL || event.getPostCastAction() == Spell.PostCastAction.ALREADY_HANDLED) return;
+		if (event.getSpellCastState() != SpellCastState.NORMAL || event.getPostCastAction() == PostCastAction.ALREADY_HANDLED) return;
 		Multimap<String, VariableMod> varMods = event.getSpell().getVariableModsCasted();
 		if (varMods == null || varMods.isEmpty()) return;
 		if (!(event.getCaster() instanceof Player caster)) return;

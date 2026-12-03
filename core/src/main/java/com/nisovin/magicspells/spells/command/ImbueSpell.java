@@ -24,6 +24,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 
+import com.nisovin.magicspells.PostCastAction;
 import com.nisovin.magicspells.Perm;
 import com.nisovin.magicspells.Spell;
 import com.nisovin.magicspells.util.*;

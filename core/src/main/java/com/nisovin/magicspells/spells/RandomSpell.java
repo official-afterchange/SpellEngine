@@ -3,6 +3,8 @@ package com.nisovin.magicspells.spells;
 import java.util.List;
 import java.util.ArrayList;
 
+import com.nisovin.magicspells.PostCastAction;
+import com.nisovin.magicspells.SpellCastResult;
 import com.nisovin.magicspells.Subspell;
 import com.nisovin.magicspells.MagicSpells;
 import com.nisovin.magicspells.util.SpellData;

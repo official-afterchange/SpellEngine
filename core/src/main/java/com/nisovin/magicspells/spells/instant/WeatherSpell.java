@@ -6,6 +6,7 @@ import org.bukkit.entity.Player;
 
 import net.kyori.adventure.util.TriState;
 
+import com.nisovin.magicspells.PostCastAction;
 import com.nisovin.magicspells.util.SpellData;
 import com.nisovin.magicspells.util.CastResult;
 import com.nisovin.magicspells.util.MagicConfig;

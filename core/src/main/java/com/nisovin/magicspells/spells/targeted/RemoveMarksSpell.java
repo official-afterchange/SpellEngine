@@ -7,6 +7,7 @@ import java.util.Iterator;
 import org.bukkit.World;
 import org.bukkit.Location;
 
+import com.nisovin.magicspells.PostCastAction;
 import com.nisovin.magicspells.Spell;
 import com.nisovin.magicspells.util.*;
 import com.nisovin.magicspells.MagicSpells;
