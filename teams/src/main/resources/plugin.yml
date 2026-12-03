@@ -4,7 +4,7 @@ main: com.nisovin.magicspells.teams.MagicSpellsTeams
 authors: [nisovin, TheComputerGeek2]
 depend: [SpellEngine]
 commands:
-    magicspellsteams:
+    spellengineteams:
         usage: |
             /<command> <create|new|make> <teamname> - makes a new team
             /<command> list - lists the existing teams

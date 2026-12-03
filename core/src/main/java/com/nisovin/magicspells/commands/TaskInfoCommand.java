@@ -19,7 +19,7 @@ import com.nisovin.magicspells.volatilecode.VolatileCodeHandle;
 public class TaskInfoCommand {
 
 	public static void register(PaperCommandManager<CommandSourceStack> manager) {
-		manager.command(manager.commandBuilder("ms", "magicspells")
+		manager.command(manager.commandBuilder("se", "spellengine")
 			.literal("taskinfo")
 			.commandDescription(Description.of("Display info for the tasks currently scheduled by MagicSpells."))
 			.permission(Perm.COMMAND_TASKINFO)
