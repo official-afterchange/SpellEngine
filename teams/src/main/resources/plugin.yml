@@ -1,8 +1,8 @@
-name: MagicSpellsTeams
+name: SpellEngineTeams
 version: $version
 main: com.nisovin.magicspells.teams.MagicSpellsTeams
 authors: [nisovin, TheComputerGeek2]
-depend: [MagicSpells]
+depend: [SpellEngine]
 commands:
     magicspellsteams:
         usage: |

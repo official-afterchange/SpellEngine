@@ -1,4 +1,4 @@
-MagicSpells is licensed under **GNU General Public License v3**. For details, see `LICENSE` file in the root directory.
+SpellEngine (a fork of MagicSpells) is licensed under **GNU General Public License v3**. For details, see `LICENSE` file in the root directory.
 
 The project includes software developed by third parties. For their full license terms and conditions, please refer to the respective license files provided in the `3rd_party_licenses` directory.
 
@@ -31,11 +31,6 @@ The project includes software developed by third parties. For their full license
 - Cloud Command Framework:
   - Repository: `Incendo/cloud`
   - Licensed by: **Alexander Söderberg**
-  - License: **MIT License** (See `3rd_party_licenses/LICENSE-MIT`)
-
-- bStats:
-  - Repository: `Bastian/bStats`
-  - Licensed by: **Bastian Oppermann**
   - License: **MIT License** (See `3rd_party_licenses/LICENSE-MIT`)
 
 - ProtocolLib:
