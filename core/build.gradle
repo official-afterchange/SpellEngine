@@ -50,14 +50,14 @@ base {
 }
 
 shadowJar {
-    relocate("com.github.benmanes.caffeine", "com.nisovin.magicspells.shaded.com.github.benmanes.caffeine")
-    relocate("org.apache.commons.math4", "com.nisovin.magicspells.shaded.org.apache.commons.math4")
-    relocate("de.slikey.effectlib", "com.nisovin.magicspells.shaded.effectlib")
-    relocate("org.incendo.cloud", "com.nisovin.magicspells.shaded.cloud")
-    relocate("io.leangen.geantyref", "com.nisovin.magicspells.shaded.geantyref")
-    relocate("xyz.jpenilla.reflectionremapper", "com.nisovin.magicspells.shaded.reflectionremapper")
-    relocate("net.fabricmc.mappingio", "com.nisovin.magicspells.shaded.mappingio")
-    relocate("com.ezylang.evalex", "com.nisovin.magicspells.shaded.evalex")
+    relocate("com.github.benmanes.caffeine", "dev.spellengine.shaded.com.github.benmanes.caffeine")
+    relocate("org.apache.commons.math4", "dev.spellengine.shaded.org.apache.commons.math4")
+    relocate("de.slikey.effectlib", "dev.spellengine.shaded.effectlib")
+    relocate("org.incendo.cloud", "dev.spellengine.shaded.cloud")
+    relocate("io.leangen.geantyref", "dev.spellengine.shaded.geantyref")
+    relocate("xyz.jpenilla.reflectionremapper", "dev.spellengine.shaded.reflectionremapper")
+    relocate("net.fabricmc.mappingio", "dev.spellengine.shaded.mappingio")
+    relocate("com.ezylang.evalex", "dev.spellengine.shaded.evalex")
 
     // Included by apache/commons-math, copied by this project.
     exclude("META-INF/LICENSE")
@@ -81,7 +81,7 @@ shadow {
 }
 
 generateGrammarSource {
-    packageName = "com.nisovin.magicspells.util.grammars"
+    packageName = "dev.spellengine.util.grammars"
     arguments += ["-visitor", "-no-listener"]
 }
 

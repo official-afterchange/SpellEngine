@@ -1,0 +1,49 @@
+package dev.spellengine.util.config.dialog.types;
+
+import org.jetbrains.annotations.NotNull;
+
+import org.bukkit.configuration.ConfigurationSection;
+
+import io.papermc.paper.registry.data.dialog.ActionButton;
+import io.papermc.paper.registry.data.dialog.type.DialogType;
+
+import dev.spellengine.util.config.ConfigData;
+import dev.spellengine.util.config.dialog.Debugger;
+import dev.spellengine.util.config.dialog.BuildContext;
+import dev.spellengine.util.config.dialog.NullConfigData;
+import dev.spellengine.util.config.dialog.action.ActionButtonBuilder;
+
+@SuppressWarnings("UnstableApiUsage")
+public class ConfirmationBuilder extends BuildContext<DialogType> {
+
+	private final ConfigurationSection config;
+	private final String basePath;
+
+	protected static NullConfigData<DialogType> create(Debugger debugger, ConfigurationSection config, String basePath) {
+		return new ConfirmationBuilder(debugger, config, basePath).build();
+	}
+
+	private ConfirmationBuilder(Debugger debugger, ConfigurationSection config, String basePath) {
+		super(debugger);
+		this.config = config;
+		this.basePath = basePath;
+	}
+
+	@Override
+	protected @NotNull NullConfigData<DialogType> build() {
+		ConfigurationSection yesSection = config.getConfigurationSection("button-yes");
+		ConfigurationSection noSection = config.getConfigurationSection("button-no");
+
+		ConfigData<ActionButton> yesData = ActionButtonBuilder.createRequired(debugger, yesSection, basePath, "button-yes");
+		ConfigData<ActionButton> noData = ActionButtonBuilder.createRequired(debugger, noSection, basePath, "button-no");
+
+		return data -> {
+			ActionButton yes = yesData.get(data);
+			ActionButton no = noData.get(data);
+			if (yes == null || no == null) return null;
+
+			return DialogType.confirmation(yes, no);
+		};
+	}
+
+}
