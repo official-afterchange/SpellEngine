@@ -1,29 +1,28 @@
 package me.afterchange.spellengine.util.recipes.wrapper;
 
 import org.bukkit.Bukkit;
-
-import io.papermc.paper.potion.PotionMix;
+import org.bukkit.inventory.BrewingRecipe;
 
 import org.jetbrains.annotations.NotNull;
 
 public class PotionRecipe extends CustomRecipe {
 
 	@NotNull
-	private final PotionMix mix;
+	private final BrewingRecipe recipe;
 
-	public PotionRecipe(@NotNull PotionMix mix) {
-		super(mix.getKey());
-		this.mix = mix;
+	public PotionRecipe(@NotNull BrewingRecipe recipe) {
+		super(recipe.getKey());
+		this.recipe = recipe;
 	}
 
 	@Override
 	public void add() {
-		Bukkit.getPotionBrewer().addPotionMix(mix);
+		Bukkit.addRecipe(recipe);
 	}
 
 	@Override
 	public void remove() {
-		Bukkit.getPotionBrewer().removePotionMix(getKey());
+		Bukkit.removeRecipe(getKey());
 	}
 
 }
