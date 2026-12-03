@@ -7,6 +7,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.LivingEntity;
 
+import com.nisovin.magicspells.util.MessageUtil;
 import com.nisovin.magicspells.Subspell;
 import com.nisovin.magicspells.MagicSpells;
 import com.nisovin.magicspells.util.SpellData;
@@ -853,7 +854,7 @@ public enum ModifierType {
 
 			if (!(spellData.caster() instanceof Player caster)) return;
 
-			String value = MagicSpells.doReplacements(data.value, spellData);
+			String value = MessageUtil.doReplacements(data.value, spellData);
 			MagicSpells.getVariableManager().set(data.variable, caster, value);
 		}
 
@@ -956,7 +957,7 @@ public enum ModifierType {
 		@Override
 		public boolean apply(SpellCastEvent event, boolean check, CustomData customData) {
 			if (check && customData.isValid())
-				MagicSpells.sendMessage(((MessageData) customData).message, event.getCaster(), event.getSpellData());
+				MessageUtil.sendMessage(((MessageData) customData).message, event.getCaster(), event.getSpellData());
 
 			return true;
 		}
@@ -964,7 +965,7 @@ public enum ModifierType {
 		@Override
 		public boolean apply(ManaChangeEvent event, boolean check, CustomData customData) {
 			if (check && customData.isValid())
-				MagicSpells.sendMessage(event.getPlayer(), ((MessageData) customData).message);
+				MessageUtil.sendMessage(event.getPlayer(), ((MessageData) customData).message);
 
 			return true;
 		}
@@ -972,7 +973,7 @@ public enum ModifierType {
 		@Override
 		public boolean apply(SpellTargetEvent event, boolean check, CustomData customData) {
 			if (check && customData.isValid())
-				MagicSpells.sendMessage(((MessageData) customData).message, event.getCaster(), event.getSpellData());
+				MessageUtil.sendMessage(((MessageData) customData).message, event.getCaster(), event.getSpellData());
 
 			return true;
 		}
@@ -980,7 +981,7 @@ public enum ModifierType {
 		@Override
 		public boolean apply(SpellTargetLocationEvent event, boolean check, CustomData customData) {
 			if (check && customData.isValid())
-				MagicSpells.sendMessage(((MessageData) customData).message, event.getCaster(), event.getSpellData());
+				MessageUtil.sendMessage(((MessageData) customData).message, event.getCaster(), event.getSpellData());
 
 			return true;
 		}
@@ -988,7 +989,7 @@ public enum ModifierType {
 		@Override
 		public boolean apply(MagicSpellsGenericPlayerEvent event, boolean check, CustomData customData) {
 			if (check && customData.isValid())
-				MagicSpells.sendMessage(event.getPlayer(), ((MessageData) customData).message);
+				MessageUtil.sendMessage(event.getPlayer(), ((MessageData) customData).message);
 
 			return true;
 		}
@@ -996,7 +997,7 @@ public enum ModifierType {
 		@Override
 		public ModifierResult apply(LivingEntity caster, ModifierResult result, CustomData customData) {
 			if (result.check() && customData.isValid())
-				MagicSpells.sendMessage(((MessageData) customData).message, caster, result.data());
+				MessageUtil.sendMessage(((MessageData) customData).message, caster, result.data());
 
 			return new ModifierResult(result.data(), true);
 		}
@@ -1004,7 +1005,7 @@ public enum ModifierType {
 		@Override
 		public ModifierResult apply(LivingEntity caster, LivingEntity target, ModifierResult result, CustomData customData) {
 			if (result.check() && customData.isValid())
-				MagicSpells.sendMessage(((MessageData) customData).message, caster, result.data());
+				MessageUtil.sendMessage(((MessageData) customData).message, caster, result.data());
 
 			return new ModifierResult(result.data(), true);
 		}
@@ -1012,7 +1013,7 @@ public enum ModifierType {
 		@Override
 		public ModifierResult apply(LivingEntity caster, Location target, ModifierResult result, CustomData customData) {
 			if (result.check() && customData.isValid())
-				MagicSpells.sendMessage(((MessageData) customData).message, caster, result.data());
+				MessageUtil.sendMessage(((MessageData) customData).message, caster, result.data());
 
 			return new ModifierResult(result.data(), true);
 		}

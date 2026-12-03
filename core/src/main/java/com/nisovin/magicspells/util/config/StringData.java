@@ -13,6 +13,7 @@ import org.bukkit.entity.Player;
 
 import me.clip.placeholderapi.PlaceholderAPI;
 
+import com.nisovin.magicspells.util.MessageUtil;
 import com.nisovin.magicspells.MagicSpells;
 import com.nisovin.magicspells.util.TxtUtil;
 import com.nisovin.magicspells.util.SpellData;
@@ -417,7 +418,7 @@ public class StringData implements ConfigData<String> {
 		@Override
 		public String get(@NotNull SpellData data) {
 			if (!data.hasRecipient()) return placeholder;
-			return MagicSpells.getTargetName(data.recipient());
+			return MessageUtil.getTargetName(data.recipient());
 		}
 
 	}
@@ -445,7 +446,7 @@ public class StringData implements ConfigData<String> {
 		@Override
 		public String get(@NotNull SpellData data) {
 			if (!data.hasCaster()) return placeholder;
-			return MagicSpells.getTargetName(data.caster());
+			return MessageUtil.getTargetName(data.caster());
 		}
 
 	}
@@ -473,7 +474,7 @@ public class StringData implements ConfigData<String> {
 		@Override
 		public String get(@NotNull SpellData data) {
 			if (!data.hasTarget()) return placeholder;
-			return MagicSpells.getTargetName(data.target());
+			return MessageUtil.getTargetName(data.target());
 		}
 
 	}

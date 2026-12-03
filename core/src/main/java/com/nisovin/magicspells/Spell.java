@@ -1127,7 +1127,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 					if (experience > 0 && caster instanceof Player player) player.giveExp(experience);
 				}
 				case ON_COOLDOWN -> {
-					MagicSpells.sendMessage(strOnCooldown, caster, data,
+					MessageUtil.sendMessage(strOnCooldown, caster, data,
 						"%c", String.valueOf(Math.round(getCooldown(caster))),
 						"%s", getName());
 					playSpellEffects(EffectPosition.COOLDOWN, caster, data);
@@ -1136,19 +1136,19 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 						player.playSound(caster.getLocation(), soundOnCooldown, 1F, 1F);
 				}
 				case MISSING_REAGENTS -> {
-					MagicSpells.sendMessage(strMissingReagents, caster, data);
+					MessageUtil.sendMessage(strMissingReagents, caster, data);
 					playSpellEffects(EffectPosition.MISSING_REAGENTS, caster, data);
 
 					if (MagicSpells.showStrCostOnMissingReagents() && strCost != null && !strCost.isEmpty())
-						MagicSpells.sendMessage("    (" + strCost + ')', caster, data);
+						MessageUtil.sendMessage("    (" + strCost + ')', caster, data);
 
 					if (soundMissingReagents != null && caster instanceof Player player)
 						player.playSound(caster.getLocation(), soundMissingReagents, 1F, 1F);
 				}
-				case CANT_CAST -> MagicSpells.sendMessage(strCantCast, caster, data);
+				case CANT_CAST -> MessageUtil.sendMessage(strCantCast, caster, data);
 				case NO_MAGIC_ZONE -> MagicSpells.getNoMagicZoneManager().sendNoMagicMessage(this, data);
-				case WRONG_WORLD -> MagicSpells.sendMessage(strWrongWorld, caster, data);
-				case CANCELLED -> MagicSpells.sendMessage(strCastCancelled, caster, data);
+				case WRONG_WORLD -> MessageUtil.sendMessage(strWrongWorld, caster, data);
+				case CANCELLED -> MessageUtil.sendMessage(strCastCancelled, caster, data);
 			}
 		}
 
@@ -2067,7 +2067,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 	 * @return the formatted string
 	 */
 	protected String formatMessage(String message, String... replacements) {
-		return MagicSpells.formatMessage(message, replacements);
+		return MessageUtil.formatMessage(message, replacements);
 	}
 
 	/**
@@ -2078,11 +2078,11 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 	 * @param replacements the replacements to be made, in pairs
 	 */
 	protected void sendMessage(LivingEntity livingEntity, String message, String... replacements) {
-		MagicSpells.sendMessage(message, livingEntity, SpellData.NULL, replacements);
+		MessageUtil.sendMessage(message, livingEntity, SpellData.NULL, replacements);
 	}
 
 	protected void sendMessage(LivingEntity livingEntity, String message) {
-		MagicSpells.sendMessage(message, livingEntity, SpellData.NULL);
+		MessageUtil.sendMessage(message, livingEntity, SpellData.NULL);
 	}
 
 	/**
@@ -2092,11 +2092,11 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 	 * @param message      the message to send
 	 */
 	protected void sendMessage(String message, LivingEntity livingEntity, String[] args) {
-		MagicSpells.sendMessage(message, livingEntity, SpellData.NULL.args(args));
+		MessageUtil.sendMessage(message, livingEntity, SpellData.NULL.args(args));
 	}
 
 	protected void sendMessage(String message, LivingEntity livingEntity) {
-		MagicSpells.sendMessage(message, livingEntity, SpellData.NULL);
+		MessageUtil.sendMessage(message, livingEntity, SpellData.NULL);
 	}
 
 	/**
@@ -2108,7 +2108,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 	 * @param replacements the replacements to be made, in pairs
 	 */
 	protected void sendMessage(String message, LivingEntity livingEntity, String[] args, String... replacements) {
-		MagicSpells.sendMessage(message, livingEntity, SpellData.NULL.args(args), replacements);
+		MessageUtil.sendMessage(message, livingEntity, SpellData.NULL.args(args), replacements);
 	}
 
 	/**
@@ -2119,7 +2119,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 	 * @param replacements the replacements to be made, in pairs
 	 */
 	protected void sendMessage(String message, SpellData data, String... replacements) {
-		MagicSpells.sendMessage(message, data.caster(), data, replacements);
+		MessageUtil.sendMessage(message, data.caster(), data, replacements);
 	}
 
 	/**
@@ -2131,7 +2131,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 	 * @param replacements the replacements to be made, in pairs
 	 */
 	protected void sendMessage(String message, LivingEntity recipient, SpellData data, String... replacements) {
-		MagicSpells.sendMessage(message, recipient, data, replacements);
+		MessageUtil.sendMessage(message, recipient, data, replacements);
 	}
 
 	/**
@@ -2159,7 +2159,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		Collection<Player> players = data.caster().getLocation().getNearbyPlayers(range);
 		for (Player player : players) {
 			if (Objects.equals(player, data.caster()) || Objects.equals(player, data.target())) continue;
-			MagicSpells.sendMessage(message, player, data, replacements);
+			MessageUtil.sendMessage(message, player, data, replacements);
 		}
 	}
 
@@ -2172,7 +2172,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 	}
 
 	protected String getTargetName(LivingEntity target) {
-		return MagicSpells.getTargetName(target);
+		return MessageUtil.getTargetName(target);
 	}
 
 	/**

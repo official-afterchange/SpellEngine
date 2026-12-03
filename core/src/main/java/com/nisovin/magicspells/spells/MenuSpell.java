@@ -337,7 +337,7 @@ public class MenuSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 
 	private Component translateRawComponent(Component component, Player player, SpellData data) {
 		String text = Util.getStringFromComponent(component);
-		text = MagicSpells.doReplacements(text, player, data);
+		text = MessageUtil.doReplacements(text, player, data);
 		return Util.getItemMiniMessage(text);
 	}
 

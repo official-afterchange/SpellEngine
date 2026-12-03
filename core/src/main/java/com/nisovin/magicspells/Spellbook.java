@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.inventory.ItemStack;
 
+import com.nisovin.magicspells.util.MessageUtil;
 import com.nisovin.magicspells.util.Util;
 import com.nisovin.magicspells.util.CastItem;
 import com.nisovin.magicspells.spells.BuffSpell;
@@ -290,7 +291,7 @@ public class Spellbook {
 
 					activeSpells.put(castItem, -1);
 					EventUtil.call(new SpellSelectionChangedEvent(null, player, castItem, this));
-					MagicSpells.sendMessage(MagicSpells.getSpellChangeEmptyMessage(), player, MagicSpells.NULL_ARGS);
+					MessageUtil.sendMessage(MagicSpells.getSpellChangeEmptyMessage(), player, MagicSpells.NULL_ARGS);
 					return null;
 				} else {
 					i = 0;
@@ -333,7 +334,7 @@ public class Spellbook {
 
 						activeSpells.put(castItem, -1);
 						EventUtil.call(new SpellSelectionChangedEvent(null, player, castItem, this));
-						MagicSpells.sendMessage(MagicSpells.getSpellChangeEmptyMessage(), player, MagicSpells.NULL_ARGS);
+						MessageUtil.sendMessage(MagicSpells.getSpellChangeEmptyMessage(), player, MagicSpells.NULL_ARGS);
 						return null;
 					} else {
 						i = spells.size() - 1;

@@ -5,6 +5,7 @@ import org.bukkit.entity.LivingEntity;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.nisovin.magicspells.util.MessageUtil;
 import com.nisovin.magicspells.util.Name;
 import com.nisovin.magicspells.MagicSpells;
 import com.nisovin.magicspells.util.SpellData;
@@ -19,7 +20,7 @@ public class HasScoreboardTagCondition extends Condition {
 	@Override
 	public boolean initialize(@NotNull String var) {
 		if (var.isEmpty()) return false;
-		doReplacement = MagicSpells.requireReplacement(var);
+		doReplacement = MessageUtil.requireReplacement(var);
 		tag = var;
 		return true;
 	}
@@ -40,7 +41,7 @@ public class HasScoreboardTagCondition extends Condition {
 	}
 
 	private boolean checkTags(LivingEntity caster, LivingEntity target) {
-		String localTag = doReplacement ? MagicSpells.doReplacements(tag, caster, new SpellData(caster, target)) : tag;
+		String localTag = doReplacement ? MessageUtil.doReplacements(tag, caster, new SpellData(caster, target)) : tag;
 		return target.getScoreboardTags().contains(localTag);
 	}
 
