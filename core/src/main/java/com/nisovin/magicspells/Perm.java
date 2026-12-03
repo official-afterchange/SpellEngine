@@ -44,7 +44,6 @@ public enum Perm implements Permission {
 	COMMAND_PROFILE_REPORT("magicspells.command.profilereport"),
 	COMMAND_DEBUG("magicspells.command.debug"),
 	COMMAND_TASKINFO("magicspells.command.taskinfo"),
-	COMMAND_MAGICXP("magicspells.command.magicxp"),
 	COMMAND_CAST_POWER("magicspells.command.cast.power"),
 	COMMAND_CAST_SELF("magicspells.command.cast.self"),
 	COMMAND_CAST_SELF_HELPER("magicspells.command.cast.self.helper"),

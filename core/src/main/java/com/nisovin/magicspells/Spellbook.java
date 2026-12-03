@@ -11,7 +11,6 @@ import com.nisovin.magicspells.util.Util;
 import com.nisovin.magicspells.util.CastItem;
 import com.nisovin.magicspells.spells.BuffSpell;
 import com.nisovin.magicspells.util.compat.EventUtil;
-import com.nisovin.magicspells.handlers.MagicXpHandler;
 import com.nisovin.magicspells.events.SpellSelectionChangeEvent;
 import com.nisovin.magicspells.events.SpellSelectionChangedEvent;
 
@@ -145,18 +144,6 @@ public class Spellbook {
 				if (sp == null || !hasSpell(sp)) {
 					MagicSpells.debug("Cannot learn " + spell.getName() + " because the prerequisite of " + spellName + " has not been satisfied.");
 					return false;
-				}
-			}
-		}
-
-		if (spell.getXpRequired() != null) {
-			MagicXpHandler handler = MagicSpells.getMagicXpHandler();
-			if (handler != null) {
-				for (String school : spell.getXpRequired().keySet()) {
-					if (handler.getXp(player, school) < spell.getXpRequired().get(school)) {
-						MagicSpells.debug("Cannot learn spell '" + spell.getName() + "' because the target does not have enough magic xp.");
-						return false;
-					}
 				}
 			}
 		}
