@@ -1,0 +1,53 @@
+name: Bug report
+description: Something in SpellEngine does not work as expected.
+labels: [bug]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happens, and what did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: The commands or actions needed to trigger the bug.
+      placeholder: |
+        1. Cast `fireball` while looking at a mob
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Spell configuration
+      description: The YAML of the spells involved.
+      render: yaml
+  - type: textarea
+    id: errors
+    attributes:
+      label: Errors
+      description: Console errors or stack traces, if any.
+      render: text
+  - type: input
+    id: spellengine-version
+    attributes:
+      label: SpellEngine version
+      placeholder: 1.0-Beta-2
+    validations:
+      required: true
+  - type: input
+    id: server-version
+    attributes:
+      label: Server version
+      description: Output of `/version`.
+      placeholder: Paper 26.3
+    validations:
+      required: true
+  - type: textarea
+    id: plugins
+    attributes:
+      label: Other plugins
+      description: Output of `/plugins`, or the plugins related to the bug (WorldGuard, LibsDisguises...).
