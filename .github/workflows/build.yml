@@ -1,9 +1,6 @@
-name: Build MagicSpells
+name: Build SpellEngine
 # On push events to the "main" branch, this action builds the jar and uploads its artifact.
 #
-# When triggered on a PR, it will only run if the PR was opened, synced, or newly labelled "Build PR Jar".
-# If the PR does not have the "Build PR Jar" label, the action will only build the jar; otherwise, it will also
-# upload its artifact. Due to security, the "pr_comment" workflow will follow up to link it in the PR.
 on:
   push:
     branches:
@@ -58,6 +55,6 @@ jobs:
         id: artifact
         uses: actions/upload-artifact@v7
         with:
-          name: MagicSpells-${{steps.version.outputs.version}}-${{steps.hash.outputs.sha_short}}
+          name: SpellEngine-${{steps.version.outputs.version}}-${{steps.hash.outputs.sha_short}}
           if-no-files-found: error
-          path: core/build/libs/MagicSpells-${{steps.version.outputs.version}}-${{steps.hash.outputs.sha_short}}.jar
+          path: core/build/libs/SpellEngine-${{steps.version.outputs.version}}-${{steps.hash.outputs.sha_short}}.jar

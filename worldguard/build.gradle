@@ -4,5 +4,5 @@ dependencies {
 }
 
 jar {
-    archiveFileName = "MagicSpellsWorldGuard.jar"
+    archiveFileName = "SpellEngineWorldGuard.jar"
 }
