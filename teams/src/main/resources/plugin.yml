@@ -1,6 +1,6 @@
 name: SpellEngineTeams
 version: $version
-main: com.nisovin.magicspells.teams.MagicSpellsTeams
+main: com.nisovin.magicspells.teams.SpellEngineTeams
 authors: [nisovin, TheComputerGeek2]
 depend: [SpellEngine]
 commands:

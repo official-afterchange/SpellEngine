@@ -14,9 +14,9 @@ java {
 
 gradlePlugin {
     plugins {
-        create("msjava", Action {
-            id = "dev.magicspells.msjava"
-            implementationClass = "dev.magicspells.gradle.MSJavaPlugin"
+        create("spellengineJava", Action {
+            id = "dev.spellengine.java"
+            implementationClass = "dev.spellengine.gradle.SpellEngineJavaPlugin"
         })
     }
 }

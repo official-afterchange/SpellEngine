@@ -38,7 +38,7 @@ public class ReloadCommands {
 
 		manager.command(reload
 			.permission(Perm.COMMAND_RELOAD)
-			.commandDescription(Description.of("Reload MagicSpells."))
+			.commandDescription(Description.of("Reload SpellEngine."))
 			.handler(ReloadCommands::reload)
 		);
 
@@ -55,7 +55,7 @@ public class ReloadCommands {
 
 		manager.command(base
 			.literal("reloadeffectlib")
-			.commandDescription(Description.of("Reload the shaded EffectLib instance inside MagicSpells."))
+			.commandDescription(Description.of("Reload the shaded EffectLib instance inside SpellEngine."))
 			.permission(Perm.COMMAND_RELOAD_EFFECTLIB)
 			.handler(ReloadCommands::reloadEffectLib)
 		);
@@ -66,7 +66,7 @@ public class ReloadCommands {
 		plugin.unload();
 		plugin.load();
 
-		context.sender().getSender().sendMessage(Util.getMessageText(Component.text("MagicSpells plugin reloaded.")));
+		context.sender().getSender().sendMessage(Util.getMessageText(Component.text("SpellEngine plugin reloaded.")));
 	}
 
 	private static void reloadSpellbook(CommandContext<CommandSourceStack> context) {

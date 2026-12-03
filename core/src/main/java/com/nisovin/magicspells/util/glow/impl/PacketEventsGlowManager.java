@@ -68,7 +68,7 @@ public class PacketEventsGlowManager extends PacketBasedGlowManager<PacketWrappe
 		return NamedTextColor.NAMES.values()
 			.stream()
 			.map(color -> {
-				String name = "magicspells:" + color;
+				String name = "spellengine:" + color;
 
 				return new WrapperPlayServerTeams(
 					name,
@@ -92,7 +92,7 @@ public class PacketEventsGlowManager extends PacketBasedGlowManager<PacketWrappe
 		return NamedTextColor.NAMES.values()
 			.stream()
 			.map(color -> {
-				String name = "magicspells:" + color;
+				String name = "spellengine:" + color;
 				return new WrapperPlayServerTeams(name, TeamMode.REMOVE, (WrapperPlayServerTeams.ScoreBoardTeamInfo) null);
 			})
 			.toList();
@@ -112,7 +112,7 @@ public class PacketEventsGlowManager extends PacketBasedGlowManager<PacketWrappe
 	@Override
 	protected Collection<WrapperPlayServerTeams> createJoinTeamPacket(@NotNull GlowData data) {
 		return data.lastScoreboardEntry().map(entry -> new WrapperPlayServerTeams(
-			"magicspells:" + data.color(),
+			"spellengine:" + data.color(),
 			TeamMode.ADD_ENTITIES,
 			(WrapperPlayServerTeams.ScoreBoardTeamInfo) null,
 			entry
@@ -133,7 +133,7 @@ public class PacketEventsGlowManager extends PacketBasedGlowManager<PacketWrappe
 			}
 
 			return new WrapperPlayServerTeams(
-				"magicspells:" + data.color(),
+				"spellengine:" + data.color(),
 				TeamMode.REMOVE_ENTITIES,
 				(WrapperPlayServerTeams.ScoreBoardTeamInfo) null,
 				entry

@@ -24,7 +24,7 @@ import com.nisovin.magicspells.MagicSpells;
 import com.nisovin.magicspells.events.MagicSpellsLoadedEvent;
 import com.nisovin.magicspells.events.SpellTargetEvent;
 
-public class MagicSpellsTeams extends JavaPlugin implements Listener {
+public class SpellEngineTeams extends JavaPlugin implements Listener {
 
 	private boolean useCache;
 	private boolean clearCacheOnDeath;
@@ -62,7 +62,7 @@ public class MagicSpellsTeams extends JavaPlugin implements Listener {
 		for (Team team : this.teams) {
 			team.initialize(this);
 		}
-		getCommand("spellengineteams").setExecutor(new MagicSpellsTeamsCommand(this));
+		getCommand("spellengineteams").setExecutor(new SpellEngineTeamsCommand(this));
 		
 		// Register events
 		EventUtil.register(this, this);
@@ -92,7 +92,7 @@ public class MagicSpellsTeams extends JavaPlugin implements Listener {
 	}
 	
 	@EventHandler
-	public void onMagicSpellsLoad(MagicSpellsLoadedEvent event) {
+	public void onSpellEngineLoad(MagicSpellsLoadedEvent event) {
 		onDisable();
 		onEnable();
 	}

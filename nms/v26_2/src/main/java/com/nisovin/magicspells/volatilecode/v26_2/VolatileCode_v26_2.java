@@ -70,7 +70,7 @@ import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 
 public class VolatileCode_v26_2 extends VolatileCodeHandle {
 
-	private final Identifier TOAST_KEY = Identifier.fromNamespaceAndPath("magicspells", "toast_effect");
+	private final Identifier TOAST_KEY = Identifier.fromNamespaceAndPath("spellengine", "toast_effect");
 
 	private final EntityDataAccessor<List<ParticleOptions>> DATA_EFFECT_PARTICLES;
 	private final EntityDataAccessor<Boolean> DATA_EFFECT_AMBIENCE_ID;

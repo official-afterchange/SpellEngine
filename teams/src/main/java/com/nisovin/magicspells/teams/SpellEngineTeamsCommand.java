@@ -9,7 +9,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 
-public class MagicSpellsTeamsCommand implements CommandExecutor {
+public class SpellEngineTeamsCommand implements CommandExecutor {
 
 	private final Map<String, TeamsSubCommand> subCommands;
 	
@@ -19,7 +19,7 @@ public class MagicSpellsTeamsCommand implements CommandExecutor {
 		}
 	}
 	
-	public MagicSpellsTeamsCommand(MagicSpellsTeams plugin) {
+	public SpellEngineTeamsCommand(SpellEngineTeams plugin) {
 		this.subCommands = new HashMap<>();
 		
 		// spellengineteams create <name>

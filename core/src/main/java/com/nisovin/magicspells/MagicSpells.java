@@ -601,7 +601,7 @@ public class MagicSpells extends JavaPlugin {
 
 		deprecationHandler.printDeprecationNotices();
 
-		log("MagicSpells loading complete!");
+		log("SpellEngine loading complete!");
 	}
 
 	private void loadVariables() {
@@ -971,8 +971,8 @@ public class MagicSpells extends JavaPlugin {
 	}
 
 	/**
-	 * Gets the instance of the MagicSpells plugin
-	 * @return the MagicSpells plugin
+	 * Gets the instance of the SpellEngine plugin
+	 * @return the SpellEngine plugin
 	 */
 	public static MagicSpells getInstance() {
 		return plugin;
@@ -1609,7 +1609,7 @@ public class MagicSpells extends JavaPlugin {
 
 			plugin.getLogger().severe("This error has been saved in the errors folder.");
 			writer.println("Server version: " + Bukkit.getVersion());
-			writer.println("MagicSpells version: " + plugin.getPluginMeta().getVersion());
+			writer.println("SpellEngine version: " + plugin.getPluginMeta().getVersion());
 			writer.println("Error log date: " + new Date());
 		} catch (Exception e) {
 			plugin.getLogger().severe("ERROR WHILE HANDLING EXCEPTION:");

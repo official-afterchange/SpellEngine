@@ -8,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
 import com.nisovin.magicspells.MagicSpells;
 
 /**
- * This event is fired whenever MagicSpells finishes loading, either after the server first starts,
+ * This event is fired whenever SpellEngine finishes loading, either after the server first starts,
  * after a server reload (/reload), or after an internal reload (/se reload).
  */
 public class MagicSpellsLoadedEvent extends Event {
@@ -22,7 +22,7 @@ public class MagicSpellsLoadedEvent extends Event {
 	}
 
 	/**
-	 * Gets the instance of the MagicSpells plugin
+	 * Gets the instance of the SpellEngine plugin
 	 * @return plugin instance
 	 */
 	public MagicSpells getPlugin() {

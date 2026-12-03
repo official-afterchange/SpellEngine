@@ -21,7 +21,7 @@ public class TaskInfoCommand {
 	public static void register(PaperCommandManager<CommandSourceStack> manager) {
 		manager.command(manager.commandBuilder("se", "spellengine")
 			.literal("taskinfo")
-			.commandDescription(Description.of("Display info for the tasks currently scheduled by MagicSpells."))
+			.commandDescription(Description.of("Display info for the tasks currently scheduled by SpellEngine."))
 			.permission(Perm.COMMAND_TASKINFO)
 			.handler(TaskInfoCommand::taskInfo)
 		);
