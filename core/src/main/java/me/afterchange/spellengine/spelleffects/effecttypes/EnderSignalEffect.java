@@ -6,19 +6,27 @@ import org.bukkit.configuration.ConfigurationSection;
 
 import me.afterchange.spellengine.util.Name;
 import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
+import me.afterchange.spellengine.util.config.ConfigDataUtil;
 
+/**
+ * Plays the ender signal (eye of ender break) effect.
+ */
 @Name("ender")
 public class EnderSignalEffect extends SpellEffect {
 
+	private ConfigData<Integer> radius;
+
 	@Override
 	public void loadFromConfig(ConfigurationSection config) {
-		// TODO make a config loading schema
+		radius = ConfigDataUtil.getInteger(config, "radius", 64);
 	}
 
 	@Override
 	public Runnable playEffectLocation(Location location, SpellData data) {
-		location.getWorld().playEffect(location, Effect.ENDER_SIGNAL, 0);
+		int radius = this.radius.get(data);
+		location.getWorld().playEffect(location, Effect.ENDER_SIGNAL, 0, radius);
 		return null;
 	}
 
