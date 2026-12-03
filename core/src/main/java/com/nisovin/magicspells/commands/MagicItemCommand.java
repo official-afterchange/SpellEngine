@@ -40,7 +40,7 @@ public class MagicItemCommand {
 		.build();
 
 	static void register(@NotNull PaperCommandManager<CommandSourceStack> manager) {
-		manager.command(manager.commandBuilder("ms", "magicspells")
+		manager.command(manager.commandBuilder("se", "spellengine")
 			.literal("magicitem")
 			.required(
 				TARGET_PLAYERS_KEY,

@@ -85,7 +85,7 @@ public class ManaCommands {
 				return ArgumentParseResult.success(Collections.singleton(player));
 			}));
 
-		Command.Builder<CommandSourceStack> base = manager.commandBuilder("ms", "magicspells")
+		Command.Builder<CommandSourceStack> base = manager.commandBuilder("se", "spellengine")
 			.literal("mana")
 			.meta(MANA_REQUIREMENT_KEY, Requirements.of(new ManaRequirement()));
 

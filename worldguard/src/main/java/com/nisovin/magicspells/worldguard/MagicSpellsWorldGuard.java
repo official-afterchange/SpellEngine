@@ -53,9 +53,9 @@ public class MagicSpellsWorldGuard extends JavaPlugin implements Listener {
 	public void onLoad() {
 		// Flags must be registered before WorldGuard is enabled.
 		FlagRegistry registry = WorldGuard.getInstance().getFlagRegistry();
-		castFlag = registerFlag(registry, new StateFlag("magicspells-cast", true));
-		blockedSpellsFlag = registerFlag(registry, new SetFlag<>("magicspells-blocked-spells", new StringFlag(null)));
-		allowedSpellsFlag = registerFlag(registry, new SetFlag<>("magicspells-allowed-spells", new StringFlag(null)));
+		castFlag = registerFlag(registry, new StateFlag("spellengine-cast", true));
+		blockedSpellsFlag = registerFlag(registry, new SetFlag<>("spellengine-blocked-spells", new StringFlag(null)));
+		allowedSpellsFlag = registerFlag(registry, new SetFlag<>("spellengine-allowed-spells", new StringFlag(null)));
 	}
 
 	@SuppressWarnings("unchecked")

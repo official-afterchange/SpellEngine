@@ -20,11 +20,11 @@ public class HelpCommand {
 		MinecraftHelp<CommandSourceStack> minecraftHelp = MinecraftHelp.<CommandSourceStack>builder()
 			.commandManager(manager)
 			.audienceProvider(CommandSourceStack::getSender)
-			.commandPrefix("/magicspells help")
+			.commandPrefix("/spellengine help")
 			.commandFilter(command -> !command.commandMeta().contains(FILTER_FROM_HELP))
 			.build();
 
-		Command.Builder<CommandSourceStack> base = manager.commandBuilder("ms", "magicspells");
+		Command.Builder<CommandSourceStack> base = manager.commandBuilder("se", "spellengine");
 
 		manager.command(base
 			.meta(FILTER_FROM_HELP, true)

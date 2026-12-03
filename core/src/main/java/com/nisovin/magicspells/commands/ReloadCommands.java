@@ -33,7 +33,7 @@ public class ReloadCommands {
 	private static final CloudKey<MultiplePlayerSelector> TARGET_PLAYERS_KEY = CloudKey.of("players", MultiplePlayerSelector.class);
 
 	static void register(@NotNull PaperCommandManager<CommandSourceStack> manager) {
-		Command.Builder<CommandSourceStack> base = manager.commandBuilder("ms", "magicspells");
+		Command.Builder<CommandSourceStack> base = manager.commandBuilder("se", "spellengine");
 		Command.Builder<CommandSourceStack> reload = base.literal("reload");
 
 		manager.command(reload

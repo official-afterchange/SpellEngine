@@ -37,7 +37,7 @@ public class UtilCommands {
 
 	static void register(@NotNull PaperCommandManager<CommandSourceStack> manager) {
 		Command.Builder<CommandSourceStack> base = manager
-			.commandBuilder("ms", "magicspells")
+			.commandBuilder("se", "spellengine")
 			.literal("util");
 
 		manager.command(base

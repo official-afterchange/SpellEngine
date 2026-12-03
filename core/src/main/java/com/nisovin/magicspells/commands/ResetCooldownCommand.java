@@ -37,7 +37,7 @@ public class ResetCooldownCommand {
 	private static final CloudKey<Spell> SPELL_KEY = CloudKey.of("spell", Spell.class);
 
 	static void register(@NotNull PaperCommandManager<CommandSourceStack> manager) {
-		Command.Builder<CommandSourceStack> base = manager.commandBuilder("ms", "magicspells")
+		Command.Builder<CommandSourceStack> base = manager.commandBuilder("se", "spellengine")
 			.literal("resetcd")
 			.permission(Perm.COMMAND_RESET_COOLDOWN)
 			.commandDescription(Description.of("Reset the cooldowns for the selected entities."))
