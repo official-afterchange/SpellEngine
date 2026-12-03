@@ -28,7 +28,7 @@ public class LightningEffect extends SpellEffect {
 		LightningStrike strike = location.getWorld().strikeLightningEffect(location);
 
 		int flashes = this.flashes.get(data);
-		if (flashes >= 0) strike.setFlashes(flashes);
+		if (flashes >= 0) strike.setFlashCount(flashes);
 
 		return null;
 	}
