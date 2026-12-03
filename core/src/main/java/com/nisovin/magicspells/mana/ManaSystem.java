@@ -100,7 +100,7 @@ public class ManaSystem extends ManaHandler {
 				r.setMaxMana(config.getInt(keyPath + "max-mana", defaultMaxMana));
 				r.setRegenAmount(config.getInt(keyPath + "regen-amount", defaultRegenAmount));
 				r.setStartingMana(config.getInt(keyPath + "starting-mana", defaultStartingMana));
-				r.setRegenInterval(config.getInt(keyPath + "regen-interval", defaultRegenAmount));
+				r.setRegenInterval(config.getInt(keyPath + "regen-interval", defaultRegenInterval));
 
 				regenerators.add(new Regenerator(r, r.getRegenInterval()));
 				ranks.add(r);
