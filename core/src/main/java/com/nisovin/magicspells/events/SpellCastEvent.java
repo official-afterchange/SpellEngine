@@ -6,7 +6,7 @@ import org.bukkit.entity.LivingEntity;
 import com.nisovin.magicspells.Spell;
 import com.nisovin.magicspells.util.SpellData;
 import com.nisovin.magicspells.util.SpellReagents;
-import com.nisovin.magicspells.Spell.SpellCastState;
+import com.nisovin.magicspells.SpellCastState;
 
 /**
  * The event that is called whenever a player attempts to cast a spell.

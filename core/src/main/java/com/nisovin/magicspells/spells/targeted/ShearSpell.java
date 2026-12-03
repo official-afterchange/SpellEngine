@@ -9,6 +9,7 @@ import org.bukkit.inventory.ItemStack;
 import io.papermc.paper.entity.Shearable;
 
 import com.nisovin.magicspells.util.*;
+import com.nisovin.magicspells.PostCastAction;
 import com.nisovin.magicspells.spells.TargetedSpell;
 import com.nisovin.magicspells.util.config.ConfigData;
 import com.nisovin.magicspells.spells.TargetedEntitySpell;

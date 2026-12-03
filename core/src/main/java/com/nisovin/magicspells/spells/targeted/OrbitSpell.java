@@ -19,6 +19,7 @@ import de.slikey.effectlib.Effect;
 import de.slikey.effectlib.effect.ModifiedEffect;
 
 import com.nisovin.magicspells.util.*;
+import com.nisovin.magicspells.PostCastAction;
 import com.nisovin.magicspells.Subspell;
 import com.nisovin.magicspells.MagicSpells;
 import com.nisovin.magicspells.spells.TargetedSpell;

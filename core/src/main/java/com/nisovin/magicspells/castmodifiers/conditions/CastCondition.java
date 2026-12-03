@@ -10,7 +10,7 @@ import com.nisovin.magicspells.Subspell;
 import com.nisovin.magicspells.util.Name;
 import com.nisovin.magicspells.util.SpellData;
 import com.nisovin.magicspells.util.ModifierResult;
-import com.nisovin.magicspells.Spell.SpellCastResult;
+import com.nisovin.magicspells.SpellCastResult;
 import com.nisovin.magicspells.castmodifiers.Condition;
 import com.nisovin.magicspells.castmodifiers.IModifier;
 

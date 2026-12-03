@@ -2,6 +2,7 @@ package com.nisovin.magicspells.spells.instant;
 
 import org.bukkit.command.CommandSender;
 
+import com.nisovin.magicspells.PostCastAction;
 import com.nisovin.magicspells.util.SpellData;
 import com.nisovin.magicspells.util.CastResult;
 import com.nisovin.magicspells.util.MagicConfig;

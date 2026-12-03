@@ -3,6 +3,7 @@ package com.nisovin.magicspells.spells;
 import org.bukkit.Location;
 
 import com.nisovin.magicspells.util.*;
+import com.nisovin.magicspells.PostCastAction;
 import com.nisovin.magicspells.Subspell;
 import com.nisovin.magicspells.util.config.ConfigData;
 

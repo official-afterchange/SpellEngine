@@ -17,9 +17,9 @@ import org.bukkit.event.player.PlayerToggleFlightEvent;
 import com.nisovin.magicspells.Spell;
 import com.nisovin.magicspells.util.*;
 import com.nisovin.magicspells.MagicSpells;
-import com.nisovin.magicspells.Spell.PostCastAction;
-import com.nisovin.magicspells.Spell.SpellCastState;
-import com.nisovin.magicspells.Spell.SpellCastResult;
+import com.nisovin.magicspells.PostCastAction;
+import com.nisovin.magicspells.SpellCastState;
+import com.nisovin.magicspells.SpellCastResult;
 
 public class DanceCastListener implements Listener {
 	

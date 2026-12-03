@@ -7,6 +7,7 @@ import org.bukkit.entity.LivingEntity;
 
 import io.papermc.paper.registry.RegistryKey;
 
+import com.nisovin.magicspells.PostCastAction;
 import com.nisovin.magicspells.util.SpellData;
 import com.nisovin.magicspells.util.CastResult;
 import com.nisovin.magicspells.util.TargetInfo;
