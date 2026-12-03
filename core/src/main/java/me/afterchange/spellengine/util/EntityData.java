@@ -73,8 +73,6 @@ public class EntityData {
 	private final ConfigData<Angle> pitch;
 	private final ConfigData<Vector> relativeOffset;
 
-	// Legacy support for DisguiseSpell section format
-
 	// Ageable
 	private final ConfigData<Boolean> baby;
 

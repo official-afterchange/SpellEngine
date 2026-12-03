@@ -43,6 +43,7 @@ import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import io.papermc.paper.threadedregions.scheduler.FoliaGlobalRegionScheduler;
 
 import me.afterchange.spellengine.util.glow.GlowManager;
+import me.afterchange.spellengine.volatilecode.ChatInterceptor;
 import me.afterchange.spellengine.volatilecode.VolatileCodeHandle;
 import me.afterchange.spellengine.volatilecode.VolatileCodeHelper;
 
@@ -255,6 +256,11 @@ public class VolatileCodeLatest extends VolatileCodeHandle {
 	public Entity getEntityFromId(World world, int id) {
 		var entity = ((CraftWorld) world).getHandle().moonrise$getEntityLookup().get(id);
 		return entity == null ? null : entity.getBukkitEntity();
+	}
+
+	@Override
+	public ChatInterceptor getChatInterceptor() {
+		return new VolatileChatInterceptorLatest();
 	}
 
 	@Override

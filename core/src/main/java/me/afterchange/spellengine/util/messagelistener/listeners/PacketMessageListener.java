@@ -1,0 +1,78 @@
+package me.afterchange.spellengine.util.messagelistener.listeners;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+import org.bukkit.entity.Player;
+
+import me.afterchange.spellengine.util.Util;
+import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.volatilecode.ChatInterceptor;
+import me.afterchange.spellengine.util.messagelistener.MessageListener;
+
+/**
+ * Blocks and records chat output by intercepting chat packets with SpellEngine's internal network handler.
+ */
+public class PacketMessageListener implements MessageListener {
+
+	private final ChatInterceptor interceptor;
+	private final Map<UUID, Recording> recordings = new ConcurrentHashMap<>();
+
+	public PacketMessageListener(ChatInterceptor interceptor) {
+		this.interceptor = interceptor;
+	}
+
+	@Override
+	public void addPlayer(Player player, ListenerData data) {
+		Recording recording = new Recording(data);
+		recordings.put(player.getUniqueId(), recording);
+
+		interceptor.start(player, message -> {
+			if (data.storeChatOutput() != null) recording.record(Util.getPlainString(message));
+			return data.blockChatOutput();
+		});
+	}
+
+	@Override
+	public void removePlayer(Player player) {
+		Recording recording = recordings.remove(player.getUniqueId());
+		if (recording == null) return;
+
+		interceptor.stop(player, () -> {
+			String variable = recording.data.storeChatOutput();
+			if (variable == null) return;
+
+			// Called on the network thread: store the output on the main thread.
+			String output = recording.output();
+			SpellEngine.scheduleDelayedTask(() -> SpellEngine.getVariableManager().set(variable, player, output), 0);
+		});
+	}
+
+	@Override
+	public void turnOff() {
+		interceptor.shutdown();
+		recordings.clear();
+	}
+
+	private static final class Recording {
+
+		private final ListenerData data;
+		private final StringBuilder recorded = new StringBuilder();
+
+		private Recording(ListenerData data) {
+			this.data = data;
+		}
+
+		private synchronized void record(String message) {
+			if (!recorded.isEmpty()) recorded.append("\n");
+			recorded.append(message);
+		}
+
+		private synchronized String output() {
+			return recorded.toString();
+		}
+
+	}
+
+}

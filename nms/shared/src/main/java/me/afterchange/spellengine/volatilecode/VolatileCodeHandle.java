@@ -47,6 +47,14 @@ public abstract class VolatileCodeHandle {
 
 	public abstract GlowManager getGlowManager();
 
+	/**
+	 * @return a chat interceptor, or null if this server version does not support it
+	 */
+	@Nullable
+	public ChatInterceptor getChatInterceptor() {
+		return null;
+	}
+
 	public abstract long countGlobalRegionSchedulerTasks();
 
 	public abstract long countEntitySchedulerTasks();

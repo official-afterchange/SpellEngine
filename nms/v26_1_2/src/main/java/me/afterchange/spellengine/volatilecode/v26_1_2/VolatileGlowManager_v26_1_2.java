@@ -38,7 +38,6 @@ import org.bukkit.craftbukkit.entity.CraftEntity;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
 import org.bukkit.configuration.ConfigurationSection;
 
-import me.afterchange.spellengine.util.glow.LibsDisguiseHelper;
 import me.afterchange.spellengine.volatilecode.VolatileCodeHelper;
 import me.afterchange.spellengine.util.glow.PacketBasedGlowManager;
 
@@ -278,13 +277,10 @@ public class VolatileGlowManager_v26_1_2 extends PacketBasedGlowManager<Packet<?
 			byte flags = (byte) item.value();
 			if ((flags & 0x40) > 0) return;
 
-			UUID uuid;
-			if (!libsDisguisesLoaded || packet.id() != LibsDisguiseHelper.getSelfDisguiseId()) {
-				var entity = ((CraftPlayer) player).getHandle().level().moonrise$getEntityLookup().get(packet.id());
-				if (entity == null) return;
+			var entity = ((CraftPlayer) player).getHandle().level().moonrise$getEntityLookup().get(packet.id());
+			if (entity == null) return;
 
-				uuid = entity.getUUID();
-			} else uuid = player.getUniqueId();
+			UUID uuid = entity.getUUID();
 
 			GlowData data = getGlowData(player.getUniqueId(), uuid);
 			if (data == null) return;

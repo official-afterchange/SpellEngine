@@ -2,7 +2,6 @@ package me.afterchange.spellengine.spells.targeted;
 
 import java.util.UUID;
 
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.LivingEntity;
@@ -19,7 +18,6 @@ import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.util.glow.GlowManager;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
-import me.afterchange.spellengine.util.glow.impl.PacketEventsGlowManager;
 
 public class GlowSpell extends TargetedSpell implements TargetedEntitySpell {
 
@@ -43,9 +41,7 @@ public class GlowSpell extends TargetedSpell implements TargetedEntitySpell {
 		priority = getConfigDataInt("priority", 0);
 
 		if (glowManager == null) {
-			if (Bukkit.getPluginManager().isPluginEnabled("packetevents")) glowManager = new PacketEventsGlowManager();
-			else glowManager = SpellEngine.getVolatileCodeHandler().getGlowManager();
-
+			glowManager = SpellEngine.getVolatileCodeHandler().getGlowManager();
 			glowManager.load();
 		}
 	}

@@ -1,3 +1,0 @@
-dependencies {
-    compileOnly("me.libraryaddict.disguises:libsdisguises:11.0.16-SNAPSHOT")
-}
