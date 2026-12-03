@@ -15,3 +15,8 @@ subprojects {
     }
 
 }
+
+// The root and ':nms' projects hold no code: do not build empty jars that look like plugins.
+[rootProject, project(":nms")].each { p ->
+    p.tasks.named("jar") { enabled = false }
+}
