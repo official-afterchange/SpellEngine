@@ -70,7 +70,7 @@ public class CastCommands {
 
 	static void register(@NotNull PaperCommandManager<CommandSourceStack> manager) {
 		Command.Builder<CommandSourceStack> base = manager
-			.commandBuilder("ms", "magicspells")
+			.commandBuilder("se", "spellengine")
 			.literal("cast")
 			.flag(POWER_FLAG);
 
@@ -120,7 +120,7 @@ public class CastCommands {
 
 		manager.command(castAsCommand);
 
-		// Legacy alias for /ms cast as.
+		// Legacy alias for /se cast as.
 		manager.command(manager.commandBuilder("c", "cast")
 			.literal("forcecast")
 			.meta(HelpCommand.FILTER_FROM_HELP, true)

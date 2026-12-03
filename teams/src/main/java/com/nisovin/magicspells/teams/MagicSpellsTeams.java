@@ -62,7 +62,7 @@ public class MagicSpellsTeams extends JavaPlugin implements Listener {
 		for (Team team : this.teams) {
 			team.initialize(this);
 		}
-		getCommand("magicspellsteams").setExecutor(new MagicSpellsTeamsCommand(this));
+		getCommand("spellengineteams").setExecutor(new MagicSpellsTeamsCommand(this));
 		
 		// Register events
 		EventUtil.register(this, this);
@@ -73,7 +73,7 @@ public class MagicSpellsTeams extends JavaPlugin implements Listener {
 		this.teams = null;
 		this.teamNames = null;
 		this.playerTeams = null;
-		getCommand("magicspellsteams").setExecutor(null);
+		getCommand("spellengineteams").setExecutor(null);
 		HandlerList.unregisterAll((Plugin)this);
 	}
 	

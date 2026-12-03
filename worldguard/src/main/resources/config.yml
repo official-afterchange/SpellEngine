@@ -1,21 +1,21 @@
-# MagicSpellsWorldGuard
+# SpellEngineWorldGuard
 #
 # Flags WorldGuard ajoutés (à poser avec /rg flag <région> <flag> <valeur>) :
 #
-#   magicspells-cast            allow | deny
+#   spellengine-cast            allow | deny
 #       deny = aucun sort ne peut être lancé dans la région.
 #
-#   magicspells-blocked-spells  liste de sorts (noms internes, séparés par des virgules)
-#       Ces sorts sont interdits dans la région, même si magicspells-cast vaut allow.
+#   spellengine-blocked-spells  liste de sorts (noms internes, séparés par des virgules)
+#       Ces sorts sont interdits dans la région, même si spellengine-cast vaut allow.
 #
-#   magicspells-allowed-spells  liste de sorts (noms internes, séparés par des virgules)
-#       Exceptions : ces sorts restent autorisés même si magicspells-cast vaut deny.
-#       (magicspells-blocked-spells reste prioritaire.)
+#   spellengine-allowed-spells  liste de sorts (noms internes, séparés par des virgules)
+#       Exceptions : ces sorts restent autorisés même si spellengine-cast vaut deny.
+#       (spellengine-blocked-spells reste prioritaire.)
 #
 # Exemples :
-#   /rg flag spawn magicspells-cast deny
-#   /rg flag spawn magicspells-allowed-spells heal,teleport
-#   /rg flag arene magicspells-blocked-spells meteor,explode
+#   /rg flag spawn spellengine-cast deny
+#   /rg flag spawn spellengine-allowed-spells heal,teleport
+#   /rg flag arene spellengine-blocked-spells meteor,explode
 #
 # Permission de contournement : magicspells.worldguard.bypass
 

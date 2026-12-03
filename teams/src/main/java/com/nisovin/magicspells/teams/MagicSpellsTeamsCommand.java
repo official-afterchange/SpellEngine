@@ -22,14 +22,14 @@ public class MagicSpellsTeamsCommand implements CommandExecutor {
 	public MagicSpellsTeamsCommand(MagicSpellsTeams plugin) {
 		this.subCommands = new HashMap<>();
 		
-		// magicspellsteams create <name>
+		// spellengineteams create <name>
 		// Creates a team using the default perm structure
 		registerSubCommand(this.subCommands, new CreateTeamSubCommand(plugin), "create", "new", "make");
 		
-		// magicspellsteams list
+		// spellengineteams list
 		registerSubCommand(this.subCommands, new ListTeamsSubCommand(plugin), "list");
 		
-		// magicspellsteams info <name>
+		// spellengineteams info <name>
 		registerSubCommand(this.subCommands, new TeamInfoSubCommand(plugin), "info", "about");
 	}
 	

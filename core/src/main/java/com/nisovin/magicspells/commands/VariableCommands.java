@@ -41,7 +41,7 @@ public class VariableCommands {
 	private static final CloudKey<String> VARIABLE_KEY = CloudKey.of("variable", String.class);
 
 	static void register(@NotNull PaperCommandManager<CommandSourceStack> manager) {
-		Command.Builder<CommandSourceStack> base = manager.commandBuilder("ms", "magicspells").literal("variable");
+		Command.Builder<CommandSourceStack> base = manager.commandBuilder("se", "spellengine").literal("variable");
 
 		var variableComponent = CommandComponent.<CommandSourceStack, String>builder()
 			.key(VARIABLE_KEY)
