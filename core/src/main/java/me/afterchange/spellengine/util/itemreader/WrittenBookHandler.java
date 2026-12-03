@@ -54,7 +54,7 @@ public class WrittenBookHandler {
 
 		if (data.hasAttribute(TITLE)) bookMeta.title((Component) data.getAttribute(TITLE));
 		if (data.hasAttribute(AUTHOR)) bookMeta.author((Component) data.getAttribute(AUTHOR));
-		if (data.hasAttribute(PAGES)) bookMeta.pages((List<Component>) data.getAttribute(PAGES));
+		if (data.hasAttribute(PAGES)) bookMeta.pages(data.getPages());
 	}
 
 	public static void processMagicItemData(ItemMeta meta, MagicItemData data) {

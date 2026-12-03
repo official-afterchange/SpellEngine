@@ -63,22 +63,24 @@ public class InventoryUtil {
 		else ret = Bukkit.createInventory(null, InventoryType.valueOf(strInventoryType), Util.getMiniMessage(title));
 
 		// Handle the item contents
-		Map<Object, Object> serializedItems = (Map<Object, Object>) serialized.get(SERIALIZATION_KEY_CONTENTS);
+		Map<?, ?> serializedItems = (Map<?, ?>) serialized.get(SERIALIZATION_KEY_CONTENTS);
 		ret.setContents(deserializeContentsMap(serializedItems, inventorySize));
 		
 		return ret;
 	}
 	
-	private static ItemStack[] deserializeContentsMap(Map<Object, Object> contents, int size) {
+	private static ItemStack[] deserializeContentsMap(Map<?, ?> contents, int size) {
 		ItemStack[] ret = new ItemStack[size];
 		
 		// Can we exit early?
 		if (contents == null) return ret;
 		
 		for (int i = 0; i < size; i++) {
-			Map<String, Object> serializedStack = (Map<String, Object>) contents.get(i);
-			if (serializedStack == null) continue;
-			ret[i] = ItemStack.deserialize(serializedStack);
+			if (!(contents.get(i) instanceof Map<?, ?> serializedStack)) continue;
+
+			Map<String, Object> stack = new HashMap<>();
+			serializedStack.forEach((key, value) -> stack.put(String.valueOf(key), value));
+			ret[i] = ItemStack.deserialize(stack);
 		}
 		
 		return ret;

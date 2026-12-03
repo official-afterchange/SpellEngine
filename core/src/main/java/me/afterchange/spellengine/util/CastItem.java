@@ -123,10 +123,10 @@ public class CastItem {
 					author = LegacyComponentSerializer.legacySection().serialize((Component) data.getAttribute(AUTHOR));
 
 				if (!SpellEngine.ignoreCastItemEnchants() && data.hasAttribute(ENCHANTS))
-					enchants = (Map<Enchantment, Integer>) data.getAttribute(ENCHANTS);
+					enchants = data.getEnchants();
 
 				if (!SpellEngine.ignoreCastItemLore() && data.hasAttribute(LORE)) {
-					List<Component> itemLore = (List<Component>) data.getAttribute(LORE);
+					List<Component> itemLore = data.getLore();
 					lore = itemLore.stream().map(LegacyComponentSerializer.legacySection()::serialize).collect(Collectors.toList());
 				}
 			}

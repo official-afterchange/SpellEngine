@@ -1469,7 +1469,7 @@ public class SpellEngine extends JavaPlugin {
 		return plugin.effectManager;
 	}
 
-	public static PaperCommandManager getCommandManager() {
+	public static PaperCommandManager<CommandSourceStack> getCommandManager() {
 		return plugin.commandManager;
 	}
 

@@ -91,7 +91,7 @@ public class SpellCastArgumentsParser implements ArgumentParser.FutureArgumentPa
 							.suggestionProcessor()
 							.process(
 								CommandPreprocessingContext.of(context, input.cursor(preParseCursor)),
-								StreamSupport.stream(result.spliterator(), false)
+								StreamSupport.stream(result.spliterator(), false).<Suggestion>map(suggestion -> suggestion)
 							)
 							.toList();
 

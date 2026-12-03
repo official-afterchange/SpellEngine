@@ -72,7 +72,7 @@ public class PotionHandler {
 
 		if (data.hasAttribute(POTION_EFFECTS)) {
 			potionMeta.clearCustomEffects();
-			((List<PotionEffect>) data.getAttribute(POTION_EFFECTS)).forEach(potionEffect -> potionMeta.addCustomEffect(potionEffect, true));
+			(data.getPotionEffects()).forEach(potionEffect -> potionMeta.addCustomEffect(potionEffect, true));
 		}
 		if (data.hasAttribute(COLOR)) potionMeta.setColor((Color) data.getAttribute(COLOR));
 		if (data.hasAttribute(POTION_TYPE)) potionMeta.setBasePotionType((PotionType) data.getAttribute(POTION_TYPE));
