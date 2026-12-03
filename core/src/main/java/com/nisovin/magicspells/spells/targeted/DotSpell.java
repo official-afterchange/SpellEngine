@@ -18,15 +18,8 @@ import com.nisovin.magicspells.util.config.ConfigData;
 import com.nisovin.magicspells.spells.TargetedEntitySpell;
 import com.nisovin.magicspells.spelleffects.EffectPosition;
 import com.nisovin.magicspells.events.SpellApplyDamageEvent;
-import com.nisovin.magicspells.events.MagicSpellsEntityDamageByEntityEvent;
 
 public class DotSpell extends TargetedSpell implements TargetedEntitySpell {
-
-	private static final DeprecationNotice DAMAGE_TYPE_DEPRECATION_NOTICE = new DeprecationNotice(
-		"The 'damage-type' option of '.targeted.DotSpell' does not function properly",
-		"Use '.targeted.DamageSpell', in combination with '.targeted.LoopSpell'.",
-		"https://github.com/TheComputerGeek2/MagicSpells/wiki/Deprecations#targeteddotspell-damage-type"
-	);
 
 	private final Map<UUID, Dot> activeDots;
 
@@ -43,7 +36,6 @@ public class DotSpell extends TargetedSpell implements TargetedEntitySpell {
 	private final ConfigData<Boolean> tryAvoidingAntiCheatPlugins;
 
 	private final ConfigData<String> spellDamageType;
-	private final ConfigData<DamageCause> damageType;
 
 	public DotSpell(MagicConfig config, String spellName) {
 		super(config, spellName);
@@ -61,13 +53,8 @@ public class DotSpell extends TargetedSpell implements TargetedEntitySpell {
 		tryAvoidingAntiCheatPlugins = getConfigDataBoolean("try-avoiding-anticheat-plugins", false);
 
 		spellDamageType = getConfigDataString("spell-damage-type", "");
-		damageType = getConfigDataEnum("damage-type", DamageCause.class, DamageCause.ENTITY_ATTACK);
 
 		activeDots = new HashMap<>();
-
-		MagicSpells.getDeprecationManager().addDeprecation(this, DAMAGE_TYPE_DEPRECATION_NOTICE,
-			!damageType.isConstant() || damageType.get() != DamageCause.ENTITY_ATTACK
-		);
 	}
 
 	@Override
@@ -128,7 +115,6 @@ public class DotSpell extends TargetedSpell implements TargetedEntitySpell {
 		private boolean ignoreArmor;
 
 		private String spellDamageType;
-		private DamageCause damageType;
 
 		private Dot(SpellData data) {
 			this.data = data;
@@ -150,7 +136,6 @@ public class DotSpell extends TargetedSpell implements TargetedEntitySpell {
 			ignoreArmor = DotSpell.this.ignoreArmor.get(data);
 
 			spellDamageType = DotSpell.this.spellDamageType.get(data);
-			damageType = DotSpell.this.damageType.get(data);
 
 			taskId = MagicSpells.scheduleRepeatingTask(this, delay.get(data), interval);
 		}
@@ -171,14 +156,6 @@ public class DotSpell extends TargetedSpell implements TargetedEntitySpell {
 			double localDamage = damage.get(data);
 			if (powerAffectsDamage) localDamage *= data.power();
 
-			if (checkPlugins && data.hasCaster() && damageType != DamageCause.ENTITY_ATTACK) {
-				MagicSpellsEntityDamageByEntityEvent event = new MagicSpellsEntityDamageByEntityEvent(data.caster(), data.target(), damageType, localDamage, DotSpell.this);
-				if (!event.callEvent()) return;
-
-				if (!avoidDamageModification) localDamage = event.getDamage();
-				data.target().setLastDamageCause(event);
-			}
-
 			if (ignoreArmor && checkPlugins && data.hasCaster()) {
 				EntityDamageEvent damageEvent = createFakeDamageEvent(data.caster(), data.target(), DamageCause.ENTITY_ATTACK, localDamage);
 				if (!damageEvent.callEvent()) return;
@@ -186,7 +163,7 @@ public class DotSpell extends TargetedSpell implements TargetedEntitySpell {
 				if (!avoidDamageModification) localDamage = damageEvent.getDamage();
 			}
 
-			SpellApplyDamageEvent event = new SpellApplyDamageEvent(DotSpell.this, data.caster(), data.target(), localDamage, damageType, spellDamageType);
+			SpellApplyDamageEvent event = new SpellApplyDamageEvent(DotSpell.this, data.caster(), data.target(), localDamage, spellDamageType);
 			event.callEvent();
 			localDamage = event.getFinalDamage();
 
