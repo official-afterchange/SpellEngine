@@ -274,6 +274,9 @@ public class Subspell {
 
 	@NotNull
 	public SpellCastResult subcast(@NotNull SpellData data, boolean passTargeting, boolean useTargetForLocation, @NotNull CastTargeting @NotNull [] ordering) {
+		// Spells turned off during unload (e.g. a totem's spell-on-break) must not cast into half turned off spells.
+		if (SpellEngine.isUnloading()) return fail(data);
+
 		if (invert.get(data)) data = data.invert();
 
 		boolean hasCaster = data.caster() != null;

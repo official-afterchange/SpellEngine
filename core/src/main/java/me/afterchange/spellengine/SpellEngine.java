@@ -228,6 +228,7 @@ public class SpellEngine extends JavaPlugin {
 	private String soundFailMissingReagents;
 
 	private boolean loaded = false;
+	private boolean unloading = false;
 
 	@Override
 	public void onEnable() {
@@ -237,6 +238,7 @@ public class SpellEngine extends JavaPlugin {
 
 	public void load() {
 		plugin = this;
+		unloading = false;
 
 		deprecationHandler = new DeprecationHandler();
 
@@ -964,6 +966,13 @@ public class SpellEngine extends JavaPlugin {
 
 	public static boolean isLoaded() {
 		return plugin != null && plugin.loaded;
+	}
+
+	/**
+	 * @return whether SpellEngine is being unloaded (or is disabled), during which no subspell is cast
+	 */
+	public static boolean isUnloading() {
+		return plugin == null || plugin.unloading;
 	}
 
 	/**
@@ -1729,6 +1738,11 @@ public class SpellEngine extends JavaPlugin {
 
 	public void unload() {
 		loaded = false;
+		unloading = true;
+
+		// Stop reacting to events first: turning spells off below can fire events (spell-on-break, buff ends...)
+		// that other, already turned off, spells would otherwise handle.
+		HandlerList.unregisterAll(this);
 
 		// save player data and disable storage
 		if (storageHandler != null) {
@@ -1894,9 +1908,6 @@ public class SpellEngine extends JavaPlugin {
 		pm.removePermission("spellengine.cast.*");
 		pm.removePermission("spellengine.learn.*");
 		pm.removePermission("spellengine.teach.*");
-
-		// Unregister all listeners
-		HandlerList.unregisterAll(this);
 
 		// Cancel all tasks
 		Bukkit.getScheduler().cancelTasks(this);
