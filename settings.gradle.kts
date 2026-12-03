@@ -2,7 +2,7 @@ rootProject.name = "MagicSpellsParent"
 
 include("core")
 include("teams")
-include("towny")
+include("worldguard")
 
 include(":nms:shared")
 include(":nms:latest")
