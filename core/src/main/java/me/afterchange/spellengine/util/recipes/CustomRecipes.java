@@ -36,8 +36,7 @@ public class CustomRecipes {
 			try {
 				recipe = type.create(config);
 			} catch (Exception e) {
-				SpellEngine.error("Encountered error while loading recipe '%s'.".formatted(recipeKey));
-				e.printStackTrace();
+				SpellEngine.error("Encountered error while loading recipe '%s'.".formatted(recipeKey), e);
 			}
 			if (recipe == null) continue;
 

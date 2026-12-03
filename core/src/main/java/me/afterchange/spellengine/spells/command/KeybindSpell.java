@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.Objects;
 import java.io.IOException;
 import java.util.Collections;
+import java.util.logging.Level;
 
 import com.google.common.collect.Iterables;
 
@@ -79,8 +80,7 @@ public class KeybindSpell extends CommandSpell implements BlockingSuggestionProv
 			}
 			playerKeybinds.put(player.getName(), keybinds);
 		} catch (Exception e) {
-			SpellEngine.plugin.getLogger().severe("Failed to load player keybinds for " + player.getName());
-			e.printStackTrace();
+			SpellEngine.plugin.getLogger().log(Level.SEVERE, "Failed to load player keybinds for " + player.getName(), e);
 		}
 
 	}
@@ -96,8 +96,7 @@ public class KeybindSpell extends CommandSpell implements BlockingSuggestionProv
 		try {
 			conf.save(file);
 		} catch (IOException e) {
-			SpellEngine.plugin.getLogger().severe("Failed to save keybinds for " + keybinds.player.getName());
-			e.printStackTrace();
+			SpellEngine.plugin.getLogger().log(Level.SEVERE, "Failed to save keybinds for " + keybinds.player.getName(), e);
 		}
 	}
 

@@ -523,7 +523,7 @@ public class MagicItems {
 
 			return new MagicItem(item, itemData);
 		} catch (Exception e) {
-			e.printStackTrace();
+			SpellEngine.error("Invalid magic item '" + section.getName() + "'.", e);
 			return null;
 		}
 	}
