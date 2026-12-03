@@ -1368,8 +1368,6 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		return hasReagents(livingEntity, reagents);
 	}
 
-	// FIXME this doesn't seem strictly tied to Spell logic, could probably be moved
-
 	/**
 	 * Checks if a player has the reagents required to cast this spell
 	 *
@@ -1378,8 +1376,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 	 * @return true if the player has the reagents, false otherwise
 	 */
 	protected boolean hasReagents(LivingEntity livingEntity, SpellReagents reagents) {
-		if (reagents == null) return true;
-		return SpellUtil.hasReagents(livingEntity, reagents.getItemsAsArray(), reagents.getHealth(), reagents.getMana(), reagents.getHunger(), reagents.getExperience(), reagents.getLevels(), reagents.getDurability(), reagents.getMoney(), reagents.getVariables());
+		return SpellUtil.hasReagents(livingEntity, reagents);
 	}
 
 	/**
@@ -1392,7 +1389,6 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		removeReagents(livingEntity, reagents);
 	}
 
-	// TODO can this safely be made varargs?
 	/**
 	 * Removes the specified reagents from the player's inventory.
 	 * This does not check if the player has the reagents, use hasReagents() for that.
@@ -1405,7 +1401,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 	}
 
 	protected void removeReagents(LivingEntity livingEntity, SpellReagents reagents) {
-		SpellUtil.removeReagents(livingEntity, reagents.getItemsAsArray(), reagents.getHealth(), reagents.getMana(), reagents.getHunger(), reagents.getExperience(), reagents.getLevels(), reagents.getDurability(), reagents.getMoney(), reagents.getVariables());
+		SpellUtil.removeReagents(livingEntity, reagents);
 	}
 
 	public Map<EffectPosition, List<SpellEffect>> getEffects() {
