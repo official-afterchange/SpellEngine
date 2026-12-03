@@ -258,8 +258,7 @@ public class MinionSpell extends BuffSpell {
 			SpellEngine.error("MinionSpell '" + internalName + "' can only summon mobs!");
 			return false;
 		}
-		//noinspection unchecked
-		Class<? extends Mob> mobClass = (Class<? extends Mob>) entityClass;
+		Class<? extends Mob> mobClass = entityClass.asSubclass(Mob.class);
 
 		// Spawn location
 		Location loc = target.getLocation().clone();

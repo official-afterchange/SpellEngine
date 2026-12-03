@@ -1170,8 +1170,10 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		return true;
 	}
 
+	// Spells that provide suggestions implement SuggestionProvider<CommandSourceStack>, the only sender type they are used with.
+	@SuppressWarnings("unchecked")
 	public SuggestionProvider<CommandSourceStack> suggestionProvider() {
-		return this instanceof SuggestionProvider ? (SuggestionProvider<CommandSourceStack>) this : SuggestionProvider.noSuggestions();
+		return this instanceof SuggestionProvider<?> provider ? (SuggestionProvider<CommandSourceStack>) provider : SuggestionProvider.noSuggestions();
 	}
 
 	/**

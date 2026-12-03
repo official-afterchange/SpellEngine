@@ -62,8 +62,11 @@ public class MagicEnumSetPrompt extends FixedSetPrompt {
 		String enumClassName = section.getString("enum-class");
 		Class<? extends Enum<?>> enumClass;
 		try {
-			enumClass = (Class<? extends Enum<?>>) Class.forName(enumClassName);
-			if (!enumClass.isEnum()) throw new ClassCastException(enumClass.getName() + " is not an enum!");
+			Class<?> clazz = Class.forName(enumClassName);
+			if (!clazz.isEnum()) throw new ClassCastException(clazz.getName() + " is not an enum!");
+			@SuppressWarnings("unchecked") // Checked by isEnum() above.
+			Class<? extends Enum<?>> checked = (Class<? extends Enum<?>>) clazz;
+			enumClass = checked;
 		} catch (ClassNotFoundException e) {
 			SpellEngine.error("Error trying to produce MagicEnumSetPrompt", e);
 			return null;

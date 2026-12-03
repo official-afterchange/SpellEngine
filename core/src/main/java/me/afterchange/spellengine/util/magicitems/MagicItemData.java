@@ -49,6 +49,44 @@ public class MagicItemData {
 		return itemAttributes.get(attr);
 	}
 
+	public Map<Enchantment, Integer> getEnchants() {
+		return getTypedAttribute(MagicItemAttribute.ENCHANTS);
+	}
+
+	public List<Component> getLore() {
+		return getTypedAttribute(MagicItemAttribute.LORE);
+	}
+
+	public List<Component> getPages() {
+		return getTypedAttribute(MagicItemAttribute.PAGES);
+	}
+
+	public List<Pattern> getPatterns() {
+		return getTypedAttribute(MagicItemAttribute.PATTERNS);
+	}
+
+	public List<PotionEffect> getPotionEffects() {
+		return getTypedAttribute(MagicItemAttribute.POTION_EFFECTS);
+	}
+
+	public List<FireworkEffect> getFireworkEffects() {
+		return getTypedAttribute(MagicItemAttribute.FIREWORK_EFFECTS);
+	}
+
+	public Multimap<Attribute, AttributeModifier> getAttributeModifiers() {
+		return getTypedAttribute(MagicItemAttribute.ATTRIBUTES);
+	}
+
+	/**
+	 * Collection attributes are stored as raw {@link Map}, {@link List} or {@link Multimap} values, so their element
+	 * types cannot be checked at runtime. The parsers that fill them only ever store the element types returned by the
+	 * typed getters above, which is what makes this cast safe.
+	 */
+	@SuppressWarnings("unchecked")
+	private <T> T getTypedAttribute(MagicItemAttribute attr) {
+		return (T) itemAttributes.get(attr);
+	}
+
 	public void setAttribute(MagicItemAttribute attr, Object obj) {
 		if (obj == null) return;
 		if (!attr.getDataType().isAssignableFrom(obj.getClass())) return;
@@ -124,8 +162,8 @@ public class MagicItemData {
 
 			switch (attr) {
 				case ATTRIBUTES -> {
-					Multimap<Attribute, AttributeModifier> self = (Multimap<Attribute, AttributeModifier>) itemAttributes.get(attr);
-					Multimap<Attribute, AttributeModifier> other = (Multimap<Attribute, AttributeModifier>) data.itemAttributes.get(attr);
+					Multimap<Attribute, AttributeModifier> self = getAttributeModifiers();
+					Multimap<Attribute, AttributeModifier> other = data.getAttributeModifiers();
 
 					if (!Iterables.elementsEqual(self.entries(), other.entries())) return false;
 				}
@@ -163,8 +201,8 @@ public class MagicItemData {
 						continue;
 					}
 
-					Map<Enchantment, Integer> enchantsSelf = (Map<Enchantment, Integer>) itemAttributes.get(attr);
-					Map<Enchantment, Integer> enchantsOther = (Map<Enchantment, Integer>) data.itemAttributes.get(attr);
+					Map<Enchantment, Integer> enchantsSelf = getEnchants();
+					Map<Enchantment, Integer> enchantsOther = data.getEnchants();
 
 					if (strictEnchants && enchantsSelf.size() != enchantsOther.size()) return false;
 
@@ -179,8 +217,8 @@ public class MagicItemData {
 					}
 				}
 				case LORE, PAGES -> {
-					List<Component> componentsSelf = (List<Component>) itemAttributes.get(attr);
-					List<Component> componentsOther = (List<Component>) data.itemAttributes.get(attr);
+					List<Component> componentsSelf = getTypedAttribute(attr);
+					List<Component> componentsOther = data.getTypedAttribute(attr);
 					if (componentsSelf.size() != componentsOther.size()) return false;
 
 					for (int i = 0; i < componentsSelf.size(); i++) {
@@ -372,7 +410,7 @@ public class MagicItemData {
 			magicItem.addProperty("signature", (String) getAttribute(MagicItemAttribute.SIGNATURE));
 
 		if (hasAttribute(MagicItemAttribute.ENCHANTS)) {
-			Map<Enchantment, Integer> enchants = (Map<Enchantment, Integer>) getAttribute(MagicItemAttribute.ENCHANTS);
+			Map<Enchantment, Integer> enchants = getEnchants();
 
 			JsonObject enchantsObject = new JsonObject();
 			for (Map.Entry<Enchantment, Integer> entry : enchants.entrySet())
@@ -385,7 +423,7 @@ public class MagicItemData {
 			magicItem.addProperty("fake-glint", (boolean) getAttribute(MagicItemAttribute.FAKE_GLINT));
 
 		if (hasAttribute(MagicItemAttribute.ATTRIBUTES)) {
-			Multimap<Attribute, AttributeModifier> attributes = (Multimap<Attribute, AttributeModifier>) getAttribute(MagicItemAttribute.ATTRIBUTES);
+			Multimap<Attribute, AttributeModifier> attributes = getAttributeModifiers();
 
 			JsonArray attributesArray = new JsonArray();
 			for (Map.Entry<Attribute, AttributeModifier> entry : attributes.entries()) {
@@ -405,7 +443,7 @@ public class MagicItemData {
 		}
 
 		if (hasAttribute(MagicItemAttribute.LORE)) {
-			List<Component> lore = (List<Component>) getAttribute(MagicItemAttribute.LORE);
+			List<Component> lore = getLore();
 
 			JsonArray loreArray = new JsonArray(lore.size());
 			for (Component line : lore) loreArray.add(Util.getStringFromComponent(line));
@@ -414,7 +452,7 @@ public class MagicItemData {
 		}
 
 		if (hasAttribute(MagicItemAttribute.PAGES)) {
-			List<Component> pages = (List<Component>) getAttribute(MagicItemAttribute.PAGES);
+			List<Component> pages = getPages();
 
 			JsonArray pagesArray = new JsonArray(pages.size());
 			for (Component line : pages) pagesArray.add(Util.getStringFromComponent(line));
@@ -423,7 +461,7 @@ public class MagicItemData {
 		}
 
 		if (hasAttribute(MagicItemAttribute.PATTERNS)) {
-			List<Pattern> patterns = (List<Pattern>) getAttribute(MagicItemAttribute.PATTERNS);
+			List<Pattern> patterns = getPatterns();
 			Registry<@NotNull PatternType> registry = RegistryAccess.registryAccess().getRegistry(RegistryKey.BANNER_PATTERN);
 
 			JsonArray patternsArray = new JsonArray(patterns.size());
@@ -439,7 +477,7 @@ public class MagicItemData {
 		}
 
 		if (hasAttribute(MagicItemAttribute.POTION_EFFECTS)) {
-			List<PotionEffect> effects = (List<PotionEffect>) getAttribute(MagicItemAttribute.POTION_EFFECTS);
+			List<PotionEffect> effects = getPotionEffects();
 
 			StringBuilder effectBuilder = new StringBuilder();
 			JsonArray potionEffectsArray = new JsonArray(effects.size());
@@ -466,7 +504,7 @@ public class MagicItemData {
 		}
 
 		if (hasAttribute(MagicItemAttribute.FIREWORK_EFFECTS)) {
-			List<FireworkEffect> effects = (List<FireworkEffect>) getAttribute(MagicItemAttribute.FIREWORK_EFFECTS);
+			List<FireworkEffect> effects = getFireworkEffects();
 
 			StringBuilder effectBuilder = new StringBuilder();
 			JsonArray fireworkEffectsArray = new JsonArray(effects.size());

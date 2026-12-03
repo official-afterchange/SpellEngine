@@ -63,7 +63,7 @@ public class EntityData {
 
 	public static final NamespacedKey MS_PASSENGER = new NamespacedKey(SpellEngine.getInstance(), "entity_passenger");
 
-	private final Multimap<EntityType, Transformer<?>> options = MultimapBuilder.enumKeys(EntityType.class).arrayListValues().build();
+	private final Multimap<EntityType, Transformer<Entity>> options = MultimapBuilder.enumKeys(EntityType.class).arrayListValues().build();
 	private final List<DelayedEntityData> delayedEntityData = new ArrayList<>();
 	private final List<EntityData> passengers = new ArrayList<>();
 
@@ -135,7 +135,7 @@ public class EntityData {
 		pitch = ConfigDataUtil.getAngle(config, "pitch", Angle.DEFAULT);
 		relativeOffset = ConfigDataUtil.getVector(config, "relative-offset", new Vector(0, 0, 0));
 
-		Multimap<@NotNull Class<?>, @NotNull Transformer<?>> transformers = MultimapBuilder.linkedHashKeys().arrayListValues().build();
+		TransformerMap transformers = new TransformerMap();
 
 		// Entity
 		addOptBoolean(transformers, config, "silent", Entity.class, Entity::setSilent);
@@ -964,10 +964,7 @@ public class EntityData {
 	}
 
 	public void apply(@NotNull Entity entity, @NotNull SpellData data) {
-		Collection<Transformer<?>> transformers = options.get(entity.getType());
-		//noinspection rawtypes
-		for (Transformer transformer : transformers)
-			//noinspection unchecked
+		for (Transformer<Entity> transformer : options.get(entity.getType()))
 			transformer.apply(entity, data);
 
 		for (DelayedEntityData delayedData : delayedEntityData) {
@@ -1016,7 +1013,7 @@ public class EntityData {
 		}
 	}
 
-	private <T> ConfigData<Boolean> addBoolean(Multimap<Class<?>, Transformer<?>> transformers, ConfigurationSection config, String name, boolean def, Class<T> type, BiConsumer<T, Boolean> setter, boolean forceOptional) {
+	private <T> ConfigData<Boolean> addBoolean(TransformerMap transformers, ConfigurationSection config, String name, boolean def, Class<T> type, BiConsumer<T, Boolean> setter, boolean forceOptional) {
 		ConfigData<Boolean> supplier;
 		if (forceOptional) {
 			supplier = ConfigDataUtil.getBoolean(config, name);
@@ -1029,74 +1026,74 @@ public class EntityData {
 		return supplier;
 	}
 
-	private <T> ConfigData<Boolean> addOptBoolean(Multimap<Class<?>, Transformer<?>> transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, Boolean> setter) {
+	private <T> ConfigData<Boolean> addOptBoolean(TransformerMap transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, Boolean> setter) {
 		ConfigData<Boolean> supplier = ConfigDataUtil.getBoolean(config, name);
 		transformers.put(type, new TransformerImpl<>(supplier, setter, true));
 		return supplier;
 	}
 
-	private <T> void addOptByte(Multimap<Class<?>, Transformer<?>> transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, Byte> setter) {
+	private <T> void addOptByte(TransformerMap transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, Byte> setter) {
 		ConfigData<Byte> supplier = ConfigDataUtil.getByte(config, name);
 		transformers.put(type, new TransformerImpl<>(supplier, setter, true));
 	}
 
-	private <T> ConfigData<Integer> addOptInteger(Multimap<Class<?>, Transformer<?>> transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, Integer> setter) {
+	private <T> ConfigData<Integer> addOptInteger(TransformerMap transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, Integer> setter) {
 		ConfigData<Integer> supplier = ConfigDataUtil.getInteger(config, name);
 		transformers.put(type, new TransformerImpl<>(supplier, setter, true));
 		return supplier;
 	}
 
-	private <T> void addOptLong(Multimap<Class<?>, Transformer<?>> transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, Long> setter) {
+	private <T> void addOptLong(TransformerMap transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, Long> setter) {
 		ConfigData<Long> supplier = ConfigDataUtil.getLong(config, name);
 		transformers.put(type, new TransformerImpl<>(supplier, setter, true));
 	}
 
-	private <T> ConfigData<Float> addOptFloat(Multimap<Class<?>, Transformer<?>> transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, Float> setter) {
+	private <T> ConfigData<Float> addOptFloat(TransformerMap transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, Float> setter) {
 		ConfigData<Float> supplier = ConfigDataUtil.getFloat(config, name);
 		transformers.put(type, new TransformerImpl<>(supplier, setter, true));
 		return supplier;
 	}
 
-	private <T> void addOptDouble(Multimap<Class<?>, Transformer<?>> transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, Double> setter) {
+	private <T> void addOptDouble(TransformerMap transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, Double> setter) {
 		ConfigData<Double> supplier = ConfigDataUtil.getDouble(config, name);
 		transformers.put(type, new TransformerImpl<>(supplier, setter, true));
 	}
 
-	private <T> void addOptString(Multimap<Class<?>, Transformer<?>> transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, String> setter) {
+	private <T> void addOptString(TransformerMap transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, String> setter) {
 		ConfigData<String> supplier = ConfigDataUtil.getString(config, name, null);
 		transformers.put(type, new TransformerImpl<>(supplier, setter, true));
 	}
 
-	private <T, E extends Enum<E>> ConfigData<E> addOptEnum(Multimap<Class<?>, Transformer<?>> transformers, ConfigurationSection config, String name, Class<T> type, Class<E> enumType, BiConsumer<T, E> setter) {
+	private <T, E extends Enum<E>> ConfigData<E> addOptEnum(TransformerMap transformers, ConfigurationSection config, String name, Class<T> type, Class<E> enumType, BiConsumer<T, E> setter) {
 		ConfigData<E> supplier = ConfigDataUtil.getEnum(config, name, enumType, null);
 		transformers.put(type, new TransformerImpl<>(supplier, setter, true));
 
 		return supplier;
 	}
 
-	private <T> ConfigData<Material> addOptMaterial(Multimap<Class<?>, Transformer<?>> transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, Material> setter) {
+	private <T> ConfigData<Material> addOptMaterial(TransformerMap transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, Material> setter) {
 		ConfigData<Material> supplier = ConfigDataUtil.getMaterial(config, name, null);
 		transformers.put(type, new TransformerImpl<>(supplier, setter, true));
 
 		return supplier;
 	}
 
-	private <T> void addOptARGBColor(Multimap<Class<?>, Transformer<?>> transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, Color> setter) {
+	private <T> void addOptARGBColor(TransformerMap transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, Color> setter) {
 		ConfigData<Color> supplier = ConfigDataUtil.getARGBColor(config, name, null);
 		transformers.put(type, new TransformerImpl<>(supplier, setter, true));
 	}
 
-	private <T> void addOptVector(Multimap<Class<?>, Transformer<?>> transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, Vector> setter) {
+	private <T> void addOptVector(TransformerMap transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, Vector> setter) {
 		ConfigData<Vector> supplier = ConfigDataUtil.getVector(config, name, null);
 		transformers.put(type, new TransformerImpl<>(supplier, setter, true));
 	}
 
-	private <T> void addOptComponent(Multimap<Class<?>, Transformer<?>> transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, Component> setter) {
+	private <T> void addOptComponent(TransformerMap transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, Component> setter) {
 		ConfigData<Component> supplier = ConfigDataUtil.getComponent(config, name, null);
 		transformers.put(type, new TransformerImpl<>(supplier, setter, true));
 	}
 
-	private <T> void addComponent(Multimap<Class<?>, Transformer<?>> transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, Component> setter, Component def, boolean forceOptional) {
+	private <T> void addComponent(TransformerMap transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, Component> setter, Component def, boolean forceOptional) {
 		ConfigData<Component> supplier;
 
 		if (forceOptional) {
@@ -1108,25 +1105,25 @@ public class EntityData {
 		}
 	}
 
-	private <T> ConfigData<BlockData> addOptBlockData(Multimap<Class<?>, Transformer<?>> transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, BlockData> setter) {
+	private <T> ConfigData<BlockData> addOptBlockData(TransformerMap transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, BlockData> setter) {
 		ConfigData<BlockData> supplier = ConfigDataUtil.getBlockData(config, name, null);
 		transformers.put(type, new TransformerImpl<>(supplier, setter, true));
 
 		return supplier;
 	}
 
-	private <T> ConfigData<ItemStack> addOptItemStack(Multimap<Class<?>, Transformer<?>> transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, ItemStack> setter) {
+	private <T> ConfigData<ItemStack> addOptItemStack(TransformerMap transformers, ConfigurationSection config, String name, Class<T> type, BiConsumer<T, ItemStack> setter) {
 		ConfigData<ItemStack> supplier = ConfigDataUtil.getItemStack(config, name, null);
 		transformers.put(type, new TransformerImpl<>(supplier, setter, true));
 
 		return supplier;
 	}
 
-	private void addOptEquipment(Multimap<Class<?>, Transformer<?>> transformers, ConfigurationSection config, String name, EquipmentSlot slot) {
+	private void addOptEquipment(TransformerMap transformers, ConfigurationSection config, String name, EquipmentSlot slot) {
 		addOptEquipment(transformers, config, name, LivingEntity.class, slot);
 	}
 
-	private <T extends LivingEntity> void addOptEquipment(Multimap<Class<?>, Transformer<?>> transformers, ConfigurationSection config, String name, Class<T> type, EquipmentSlot slot) {
+	private <T extends LivingEntity> void addOptEquipment(TransformerMap transformers, ConfigurationSection config, String name, Class<T> type, EquipmentSlot slot) {
 		addOptItemStack(transformers, config, name, type, (entity, item) -> {
 			EntityEquipment equipment = entity.getEquipment();
 			if (equipment == null) return;
@@ -1135,14 +1132,14 @@ public class EntityData {
 		});
 	}
 
-	private void addOptEquipmentDropChance(Multimap<Class<?>, Transformer<?>> transformers, ConfigurationSection config, String name, EquipmentSlot slot) {
+	private void addOptEquipmentDropChance(TransformerMap transformers, ConfigurationSection config, String name, EquipmentSlot slot) {
 		addOptFloat(transformers, config, name, Mob.class, (entity, chance) -> {
 			EntityEquipment equipment = entity.getEquipment();
 			equipment.setDropChance(slot, chance);
 		});
 	}
 
-	private void addOptSkinParts(Multimap<Class<?>, Transformer<?>> transformers, ConfigurationSection config, String name, BiConsumer<SkinParts.Mutable, Boolean> setter) {
+	private void addOptSkinParts(TransformerMap transformers, ConfigurationSection config, String name, BiConsumer<SkinParts.Mutable, Boolean> setter) {
 		addOptBoolean(transformers, config, name, Mannequin.class, (mannequin, bool) -> {
 			SkinParts.Mutable parts = mannequin.getSkinParts();
 			setter.accept(parts, bool);
@@ -1150,11 +1147,11 @@ public class EntityData {
 		});
 	}
 
-	private <T, R extends Keyed> ConfigData<@NotNull R> addOptRegistryEntry(Multimap<Class<?>, Transformer<?>> transformers, ConfigurationSection config, String name, Class<T> type, RegistryKey<@NotNull R> key, BiConsumer<T, R> setter) {
+	private <T, R extends Keyed> ConfigData<@NotNull R> addOptRegistryEntry(TransformerMap transformers, ConfigurationSection config, String name, Class<T> type, RegistryKey<@NotNull R> key, BiConsumer<T, R> setter) {
 		return addOptRegistryEntry(transformers, config, name, type, RegistryAccess.registryAccess().getRegistry(key), setter);
 	}
 
-	private <T, R extends Keyed> ConfigData<R> addOptRegistryEntry(Multimap<Class<?>, Transformer<?>> transformers, ConfigurationSection config, String name, Class<T> type, Registry<@NotNull R> registry, BiConsumer<T, R> setter) {
+	private <T, R extends Keyed> ConfigData<R> addOptRegistryEntry(TransformerMap transformers, ConfigurationSection config, String name, Class<T> type, Registry<@NotNull R> registry, BiConsumer<T, R> setter) {
 		ConfigData<R> supplier = ConfigDataUtil.getRegistryEntry(config, name, registry, null);
 		transformers.put(type, new TransformerImpl<>(supplier, setter, true));
 
@@ -1177,7 +1174,7 @@ public class EntityData {
 	 * @param configDataFun Make its default value {@code null}.
 	 */
 	private <D, T> ConfigData<D> fallback(
-		Multimap<Class<?>, Transformer<?>> transformers,
+		TransformerMap transformers,
 		Function<String, ConfigData<D>> configDataFun,
 		D def,
 		boolean forceOptional,
@@ -1530,6 +1527,28 @@ public class EntityData {
 	}
 
 	private record DelayedEntityData(EntityData data, ConfigData<Long> delay, ConfigData<Long> interval, ConfigData<Long> iterations) {
+
+	}
+
+	/**
+	 * Transformers grouped by the entity type they apply to. Each transformer is wrapped with a checked cast to its
+	 * type when added, so they can all be applied to a plain {@link Entity} later.
+	 */
+	private static final class TransformerMap {
+
+		private final Multimap<Class<?>, Transformer<Entity>> transformers = MultimapBuilder.linkedHashKeys().arrayListValues().build();
+
+		<T> void put(Class<T> type, Transformer<? super T> transformer) {
+			transformers.put(type, (entity, data) -> transformer.apply(type.cast(entity), data));
+		}
+
+		Set<Class<?>> keySet() {
+			return transformers.keySet();
+		}
+
+		Collection<Transformer<Entity>> get(Class<?> type) {
+			return transformers.get(type);
+		}
 
 	}
 

@@ -64,7 +64,7 @@ public class ExpressionDictionary {
 		CONSTANTS.put(name, value);
 	}
 
-	@SuppressWarnings("unchecked")
+	@SuppressWarnings({"unchecked", "rawtypes"}) // Generic arrays cannot be created directly.
 	private static <K, V> Entry<K, V>[] getEntries(Map<K, V> map) {
 		return map.entrySet().toArray(new Entry[0]);
 	}
