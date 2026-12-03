@@ -14,7 +14,7 @@ public class CreateTeamSubCommand implements TeamsSubCommand {
 	
 	@Override
 	public boolean process(CommandSender sender, String[] args) {
-		// magicspellsteams create <name>
+		// spellengineteams create <name>
 		if (args.length >= 2) {
 			String name = args[1];
 			if (plugin.getTeamByName(name) != null) {

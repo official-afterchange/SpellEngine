@@ -15,7 +15,7 @@ import com.nisovin.magicspells.MagicSpells;
 public class ProfileReportCommand {
 
 	public static void register(PaperCommandManager<CommandSourceStack> manager) {
-		manager.command(manager.commandBuilder("ms", "magicspells")
+		manager.command(manager.commandBuilder("se", "spellengine")
 			.literal("profilereport")
 			.commandDescription(Description.of("Save profile report to a file."))
 			.permission(Perm.COMMAND_PROFILE_REPORT)

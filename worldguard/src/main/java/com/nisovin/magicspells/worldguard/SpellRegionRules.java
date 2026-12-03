@@ -12,9 +12,9 @@ public final class SpellRegionRules {
 
 	/**
 	 * @param spellName     internal name of the spell
-	 * @param castDenied    whether {@code magicspells-cast} is set to deny
-	 * @param blockedSpells value of {@code magicspells-blocked-spells} (may be null)
-	 * @param allowedSpells value of {@code magicspells-allowed-spells} (may be null)
+	 * @param castDenied    whether {@code spellengine-cast} is set to deny
+	 * @param blockedSpells value of {@code spellengine-blocked-spells} (may be null)
+	 * @param allowedSpells value of {@code spellengine-allowed-spells} (may be null)
 	 * @return whether the spell is allowed
 	 */
 	public static boolean isAllowed(String spellName, boolean castDenied, Set<String> blockedSpells, Set<String> allowedSpells) {

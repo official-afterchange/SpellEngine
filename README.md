@@ -11,7 +11,7 @@ Compatible **Paper 26.1.2, 26.2 et 26.3** — Java 25 requis.
 |---|---|---|
 | `core` | `SpellEngine-<version>.jar` | Le plugin principal (obligatoire). Inclut le code spécifique à chaque version (`nms/`). |
 | `teams` | `SpellEngineTeams.jar` | Équipes : friendly-fire et ciblage entre équipes. |
-| `worldguard` | `SpellEngineWorldGuard.jar` | Flags WorldGuard : `magicspells-cast`, `magicspells-blocked-spells`, `magicspells-allowed-spells`. |
+| `worldguard` | `SpellEngineWorldGuard.jar` | Flags WorldGuard : `spellengine-cast`, `spellengine-blocked-spells`, `spellengine-allowed-spells`. |
 
 ## Compilation
 

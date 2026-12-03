@@ -23,7 +23,7 @@ public class DebugCommand {
 	private static final CloudKey<Integer> LEVEL_KEY = CloudKey.of("level", Integer.class);
 
 	public static void register(PaperCommandManager<CommandSourceStack> manager) {
-		manager.command(manager.commandBuilder("ms", "magicspells")
+		manager.command(manager.commandBuilder("se", "spellengine")
 			.literal("debug")
 			.commandDescription(Description.of("Toggle debug mode, or set current debug level."))
 			.optional(LEVEL_KEY, IntegerParser.integerParser(), Description.of("Enable debug, and set debug level to this value."))
