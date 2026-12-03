@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.List;
 import java.util.Scanner;
 import java.util.ArrayList;
+import java.util.logging.Level;
 
 import java.nio.charset.StandardCharsets;
 
@@ -92,7 +93,7 @@ public class TXTFileStorage extends StorageHandler {
 						castItem = new CastItem(value);
 						items.add(castItem);
 					} catch (Exception e) {
-						e.printStackTrace();
+						SpellEngine.error("Invalid cast item '" + value + "' in the spellbook of '" + spellbook.getPlayer().getName() + "'.", e);
 					}
 				}
 				spellbook.addSpell(spell, items.toArray(new CastItem[0]));
@@ -153,8 +154,7 @@ public class TXTFileStorage extends StorageHandler {
 			writer.close();
 			SpellEngine.debug("Saved spellbook for player '" + pl.getName() + "'.");
 		} catch (Exception e) {
-			plugin.getLogger().severe("Error saving spellbook for player '" + pl.getName() + "'.");
-			e.printStackTrace();
+			plugin.getLogger().log(Level.SEVERE, "Error saving spellbook for player '" + pl.getName() + "'.", e);
 		}
 	}
 

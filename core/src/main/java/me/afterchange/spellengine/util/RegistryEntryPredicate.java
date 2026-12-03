@@ -35,8 +35,7 @@ public final class RegistryEntryPredicate {
 			RegistryEntryPredicateVisitorImpl<@NotNull T> visitor = new RegistryEntryPredicateVisitorImpl<>(string, registryKey);
 			return visitor.visit(parser.parse());
 		} catch (Exception e) {
-			SpellEngine.error("Encountered an error while parsing " + getRegistryName(registryKey) + " predicate '" + string + "'");
-			e.printStackTrace();
+			SpellEngine.error("Encountered an error while parsing " + getRegistryName(registryKey) + " predicate '" + string + "'", e);
 
 			return null;
 		}

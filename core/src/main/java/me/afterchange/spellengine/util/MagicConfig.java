@@ -168,8 +168,7 @@ public class MagicConfig {
 					mainConfig.set("spells." + name + '.' + key, conf.get(key));
 				}
 			} catch (Exception e) {
-				SpellEngine.error("Error reading spell config file: " + file.getName());
-				e.printStackTrace();
+				SpellEngine.error("Error reading spell config file: " + file.getName(), e);
 			}
 		}
 	}
