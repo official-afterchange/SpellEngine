@@ -1,0 +1,69 @@
+package me.afterchange.spellengine.castmodifiers.conditions;
+
+import java.util.Objects;
+
+import org.bukkit.Location;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.LivingEntity;
+
+import org.jetbrains.annotations.NotNull;
+
+import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.castmodifiers.Condition;
+
+@Name("variablestringequals")
+public class VariableStringEqualsCondition extends Condition {
+
+	private String variable;
+	private String value;
+	private boolean isVariable;
+
+	@Override
+	public boolean initialize(@NotNull String var) {
+		String[] split = var.split("[:=]",2);
+
+		//Were two parts of this modifier created?
+		if (split.length != 2) return false;
+
+		variable = split[0]; //The variable that is being checked
+		value = split[1]; //The value that the variable is being checked for
+
+		//Variable cannot be null or empty.
+		if (variable.isEmpty()) {
+			SpellEngine.error("No variable stated for comparison within this modifier!");
+			return false;
+		}
+
+		isVariable = SpellEngine.getVariableManager().getVariables().containsKey(value);
+		//Translates "null" string to empty.
+		if (!isVariable && value.equals("null")) value = "";
+
+		//If everything checks out, will continue.
+		return true;
+	}
+
+	@Override
+	public boolean check(LivingEntity caster) {
+		return isEqualFor(caster);
+	}
+
+	@Override
+	public boolean check(LivingEntity caster, LivingEntity target) {
+		return isEqualFor(target);
+	}
+
+	@Override
+	public boolean check(LivingEntity caster, Location location) {
+		return isEqualFor(caster);
+	}
+
+	private boolean isEqualFor(LivingEntity target) {
+		if (!(target instanceof Player player)) return false;
+		return Objects.equals(
+				SpellEngine.getVariableManager().getStringValue(variable, player),
+				isVariable ? SpellEngine.getVariableManager().getStringValue(value, player) : value
+		);
+	}
+
+}

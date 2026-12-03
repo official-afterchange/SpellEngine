@@ -1,0 +1,67 @@
+package me.afterchange.spellengine.castmodifiers.conditions;
+
+import org.jetbrains.annotations.NotNull;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.bukkit.Location;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.attribute.AttributeInstance;
+
+import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.AttributeUtil;
+import me.afterchange.spellengine.handlers.DebugHandler;
+import me.afterchange.spellengine.castmodifiers.conditions.util.OperatorCondition;
+
+@Name("attributebase")
+public class AttributeBaseCondition extends OperatorCondition {
+
+	private static final Pattern ATTRIBUTE_NAME_PATTERN = Pattern.compile("[-.\\w]+");
+
+	private Attribute attribute;
+	private double value;
+
+	@Override
+	public boolean initialize(@NotNull String var) {
+		Matcher matcher = ATTRIBUTE_NAME_PATTERN.matcher(var);
+		if (!matcher.find()) return false;
+
+		String attributeName = matcher.group();
+
+		attribute = AttributeUtil.getAttribute(attributeName);
+		if (attribute == null) return false;
+
+		String number = var.substring(attributeName.length());
+		if (number.length() < 2 || !super.initialize(number)) return false;
+
+		try {
+			value = Double.parseDouble(number.substring(1));
+		} catch (NumberFormatException e) {
+			DebugHandler.debugNumberFormat(e);
+			return false;
+		}
+
+		return true;
+	}
+
+	@Override
+	public boolean check(LivingEntity caster) {
+		AttributeInstance instance = caster.getAttribute(attribute);
+		if (instance == null) return false;
+
+		return compare(instance.getBaseValue(), value);
+	}
+
+	@Override
+	public boolean check(LivingEntity caster, LivingEntity target) {
+		return check(target);
+	}
+
+	@Override
+	public boolean check(LivingEntity caster, Location location) {
+		return false;
+	}
+
+}

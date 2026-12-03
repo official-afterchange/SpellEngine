@@ -17,7 +17,7 @@
 # # Examples:
 #
 # # Defaults for all spells.
-# "dev.spellengine.Spell":
+# "me.afterchange.spellengine.Spell":
 #     cooldown: 5
 #     range: 6
 #

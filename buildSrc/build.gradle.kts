@@ -15,8 +15,8 @@ java {
 gradlePlugin {
     plugins {
         create("spellengineJava", Action {
-            id = "dev.spellengine.java"
-            implementationClass = "dev.spellengine.gradle.SpellEngineJavaPlugin"
+            id = "me.afterchange.spellengine.java"
+            implementationClass = "me.afterchange.spellengine.gradle.SpellEngineJavaPlugin"
         })
     }
 }
