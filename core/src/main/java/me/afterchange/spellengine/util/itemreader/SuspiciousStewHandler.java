@@ -40,7 +40,7 @@ public class SuspiciousStewHandler {
 		if (!(meta instanceof SuspiciousStewMeta stewMeta)) return;
 		if (!data.hasAttribute(POTION_EFFECTS)) return;
 		stewMeta.clearCustomEffects();
-		((List<PotionEffect>) data.getAttribute(POTION_EFFECTS)).forEach(potionEffect -> stewMeta.addCustomEffect(toEntry(potionEffect), true));
+		(data.getPotionEffects()).forEach(potionEffect -> stewMeta.addCustomEffect(toEntry(potionEffect), true));
 	}
 
 	private static SuspiciousEffectEntry toEntry(PotionEffect effect) {
