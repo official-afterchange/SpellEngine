@@ -25,9 +25,9 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
-import org.bukkit.event.player.PlayerAnimationEvent;
 import org.bukkit.configuration.file.YamlConfiguration;
 
+import io.papermc.paper.event.player.PlayerArmSwingEvent;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 
 import me.afterchange.spellengine.PostCastAction;
@@ -169,7 +169,7 @@ public class KeybindSpell extends CommandSpell implements BlockingSuggestionProv
 	}
 
 	@EventHandler
-	public void onAnimate(PlayerAnimationEvent event) {
+	public void onAnimate(PlayerArmSwingEvent event) {
 		Keybinds keybinds = playerKeybinds.get(event.getPlayer().getName());
 		if (keybinds == null) return;
 		boolean casted = keybinds.castKeybind(event.getPlayer().getInventory().getHeldItemSlot());
