@@ -10,7 +10,6 @@ dependencies {
     implementation("org.incendo:cloud-paper:2.0.1")
     implementation("org.incendo:cloud-minecraft-extras:2.0.1")
     implementation("org.incendo:cloud-processors-requirements:1.0.0-rc.1")
-    implementation("org.bstats:bstats-bukkit:3.2.1")
     implementation("com.github.ezylang:EvalEx:3.6.2")
 
     implementation("org.antlr:antlr4-runtime:4.13.2")
@@ -47,7 +46,7 @@ configurations {
 }
 
 base {
-    archivesName = "MagicSpells"
+    archivesName = "SpellEngine"
 }
 
 shadowJar {
@@ -58,7 +57,6 @@ shadowJar {
     relocate("io.leangen.geantyref", "com.nisovin.magicspells.shaded.geantyref")
     relocate("xyz.jpenilla.reflectionremapper", "com.nisovin.magicspells.shaded.reflectionremapper")
     relocate("net.fabricmc.mappingio", "com.nisovin.magicspells.shaded.mappingio")
-    relocate("org.bstats", "com.nisovin.magicspells.shaded.bstats")
     relocate("de.slikey.exp4j", "com.nisovin.magicspells.shaded.exp4j")
     relocate("com.ezylang.evalex", "com.nisovin.magicspells.shaded.evalex")
 

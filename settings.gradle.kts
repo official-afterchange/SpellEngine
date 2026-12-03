@@ -1,4 +1,4 @@
-rootProject.name = "MagicSpellsParent"
+rootProject.name = "SpellEngineParent"
 
 include("core")
 include("teams")
