@@ -5,7 +5,7 @@ import java.util.List;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
-import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
+import org.bukkit.damage.DamageType;
 
 import com.nisovin.magicspells.util.*;
 import com.nisovin.magicspells.spells.TargetedSpell;
@@ -106,11 +106,11 @@ public class PotionEffectSpell extends TargetedSpell implements TargetedEntitySp
 	}
 
 	private void callDamageEvent(LivingEntity caster, LivingEntity target, PotionEffect effect) {
-		DamageCause cause = null;
-		if (effect.getType() == PotionEffectType.POISON) cause = DamageCause.POISON;
-		else if (effect.getType() == PotionEffectType.WITHER) cause = DamageCause.WITHER;
+		DamageType type = null;
+		if (effect.getType() == PotionEffectType.POISON) type = DamageType.MAGIC;
+		else if (effect.getType() == PotionEffectType.WITHER) type = DamageType.WITHER;
 
-		if (cause != null) new SpellApplyDamageEvent(this, caster, target, effect.getAmplifier(), cause, "").callEvent();
+		if (type != null) new SpellApplyDamageEvent(this, caster, target, effect.getAmplifier(), type, "").callEvent();
 	}
 
 }

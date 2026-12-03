@@ -31,22 +31,6 @@ public class PassiveManager {
 		listeners.put(name.value(), listener);
 	}
 
-	/**
-	 * @deprecated Use {@link PassiveManager#addListener(Class)}
-	 */
-	@Deprecated(forRemoval = true)
-	public void addListener(String name, Class<? extends PassiveListener> listener) {
-		listeners.put(name.toLowerCase(), listener);
-	}
-
-	/**
-	 * @deprecated Use {@link PassiveManager#addListener(Class)}
-	 */
-	@Deprecated(forRemoval = true)
-	public void addListener(Class<? extends PassiveListener> listener, String name) {
-		listeners.put(name.toLowerCase(), listener);
-	}
-
 	public Map<String, EventPriority> getEventPriorities() {
 		return eventPriorities;
 	}

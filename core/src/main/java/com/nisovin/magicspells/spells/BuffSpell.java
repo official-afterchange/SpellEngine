@@ -187,23 +187,11 @@ public abstract class BuffSpell extends TargetedSpell implements TargetedEntityS
 		return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
 	}
 
-	@Deprecated
-	public boolean castBuff(LivingEntity entity, float power, String[] args) {
-		return false;
-	}
-
-	@Deprecated
-	public boolean recastBuff(LivingEntity entity, float power, String[] args) {
-		stopEffects(entity);
-		return true;
-	}
-
-	public boolean castBuff(SpellData data) {
-		return castBuff(data.target(), data.power(), data.args());
-	}
+	public abstract boolean castBuff(SpellData data);
 
 	public boolean recastBuff(SpellData data) {
-		return recastBuff(data.target(), data.power(), data.args());
+		stopEffects(data.target());
+		return true;
 	}
 
 	public void setAsEverlasting() {

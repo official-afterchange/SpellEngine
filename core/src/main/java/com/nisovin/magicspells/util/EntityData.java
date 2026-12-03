@@ -1441,14 +1441,6 @@ public class EntityData {
 		return relativeOffset;
 	}
 
-	/**
-	 * @deprecated Use {@link EntityData#spawn(Location, SpellData, Class, Consumer)}
-	 */
-	@Deprecated(forRemoval = true)
-	public void setEntityType(ConfigData<EntityType> entityType) {
-		this.entityType = entityType;
-	}
-
 	@ApiStatus.Internal
 	public ConfigData<ItemStack> getDroppedItemStack() {
 		return dropItem;
