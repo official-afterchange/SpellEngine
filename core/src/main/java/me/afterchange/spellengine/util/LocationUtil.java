@@ -76,20 +76,15 @@ public class LocationUtil {
 	// DISTANCE
 	// -------------------------------------------- //
 	
-	// Returns -1.0 if something didn't work
-	// TODO see if this should do the vector convert first for cross world
+	// Returns -1.0 if a location is missing, and positive infinity if the locations are in different worlds
 	public static double distanceSquared(Object one, Object two) {
 		Location location1 = getLocation(one);
 		if (location1 == null) return -1D;
 		Location location2 = getLocation(two);
 		if (location2 == null) return -1D;
-		
-		try {
-			return location1.distanceSquared(location2);
-		} catch (Exception exception) {
-			// In case we had some issue with distances between two worlds
-			return -1D;
-		}
+
+		if (!isSameWorld(location1, location2)) return Double.POSITIVE_INFINITY;
+		return location1.distanceSquared(location2);
 	}
 	
 	public static boolean distanceLessThan(Object one, Object two, double distance) {
