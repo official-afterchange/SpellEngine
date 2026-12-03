@@ -1,5 +1,5 @@
 name: SpellEngineWorldGuard
-main: dev.spellengine.worldguard.SpellEngineWorldGuard
+main: me.afterchange.spellengine.worldguard.SpellEngineWorldGuard
 version: $version
 api-version: "26.1.2"
 authors: [nisovin, TheComputerGeek2]

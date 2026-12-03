@@ -1,6 +1,6 @@
 name: SpellEngineTeams
 version: $version
-main: dev.spellengine.teams.SpellEngineTeams
+main: me.afterchange.spellengine.teams.SpellEngineTeams
 authors: [nisovin, TheComputerGeek2]
 depend: [SpellEngine]
 commands:
