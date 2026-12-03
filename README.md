@@ -1,31 +1,31 @@
 # SpellEngine
 
-Plugin [PaperMC](https://papermc.io/) qui permet de créer des sorts, mécaniques et effets
-entièrement en configuration YAML, sans écrire de Java.
+A [PaperMC](https://papermc.io/) plugin for creating spells, mechanics and effects
+entirely through YAML configuration, without writing any Java.
 
-Compatible **Paper 26.1.2, 26.2 et 26.3** — Java 25 requis.
+Supports **Paper 26.1.2, 26.2 and 26.3**. Requires Java 25.
 
 ## Modules
 
-| Module | Jar | Rôle |
+| Module | Jar | Purpose |
 |---|---|---|
-| `core` | `SpellEngine-<version>.jar` | Le plugin principal (obligatoire). Inclut le code spécifique à chaque version (`nms/`). |
-| `teams` | `SpellEngineTeams.jar` | Équipes : friendly-fire et ciblage entre équipes. |
-| `worldguard` | `SpellEngineWorldGuard.jar` | Flags WorldGuard : `spellengine-cast`, `spellengine-blocked-spells`, `spellengine-allowed-spells`. |
+| `core` | `SpellEngine-<version>.jar` | The main plugin (required). Includes the version-specific code (`nms/`). |
+| `teams` | `SpellEngineTeams.jar` | Teams: friendly fire and targeting between teams. |
+| `worldguard` | `SpellEngineWorldGuard.jar` | WorldGuard flags: `spellengine-cast`, `spellengine-blocked-spells`, `spellengine-allowed-spells`. |
 
-## Compilation
+## Building
 
 ```sh
 ./gradlew build
 ```
 
-`JAVA_HOME` doit pointer vers un JDK 25.
-Le jar principal est produit dans `core/build/libs/`.
+`JAVA_HOME` must point to a JDK 25.
+The main jar is written to `core/build/libs/`.
 
-## Origine et licence
+## Origin and license
 
-SpellEngine est un fork indépendant de **MagicSpells**, créé par Nisovin et maintenu par
-TheComputerGeek2, Chronoken, tonythemacaroni, JasperLorelai et leurs contributeurs.
+SpellEngine is an independent fork of **MagicSpells**, created by Nisovin and maintained by
+TheComputerGeek2, Chronoken, tonythemacaroni, JasperLorelai and their contributors.
 
-Distribué sous licence **GNU GPL v3** (voir `LICENSE`). Les licences des bibliothèques
-tierces sont détaillées dans `NOTICE.md` et `3rd_party_licenses/`.
+Distributed under the **GNU GPL v3** license (see `LICENSE`). Third-party library licenses
+are listed in `NOTICE.md` and `3rd_party_licenses/`.
