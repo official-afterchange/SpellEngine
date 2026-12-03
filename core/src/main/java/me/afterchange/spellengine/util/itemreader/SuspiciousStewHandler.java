@@ -8,6 +8,8 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SuspiciousStewMeta;
 import org.bukkit.configuration.ConfigurationSection;
 
+import io.papermc.paper.potion.SuspiciousEffectEntry;
+
 import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;
 import static me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.POTION_EFFECTS;
@@ -28,7 +30,7 @@ public class SuspiciousStewHandler {
 			PotionEffect potionEffect = Util.buildSuspiciousStewPotionEffect(str);
 			if (potionEffect == null) continue;
 
-			stewMeta.addCustomEffect(potionEffect, true);
+			stewMeta.addCustomEffect(toEntry(potionEffect), true);
 			potionEffects.add(potionEffect);
 		}
 		if (!potionEffects.isEmpty()) data.setAttribute(POTION_EFFECTS, potionEffects);
@@ -38,7 +40,11 @@ public class SuspiciousStewHandler {
 		if (!(meta instanceof SuspiciousStewMeta stewMeta)) return;
 		if (!data.hasAttribute(POTION_EFFECTS)) return;
 		stewMeta.clearCustomEffects();
-		((List<PotionEffect>) data.getAttribute(POTION_EFFECTS)).forEach(potionEffect -> stewMeta.addCustomEffect(potionEffect, true));
+		((List<PotionEffect>) data.getAttribute(POTION_EFFECTS)).forEach(potionEffect -> stewMeta.addCustomEffect(toEntry(potionEffect), true));
+	}
+
+	private static SuspiciousEffectEntry toEntry(PotionEffect effect) {
+		return SuspiciousEffectEntry.create(effect.getType(), effect.getDuration());
 	}
 
 	public static void processMagicItemData(ItemMeta meta, MagicItemData data) {

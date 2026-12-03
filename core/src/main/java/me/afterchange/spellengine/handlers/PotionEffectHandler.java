@@ -11,12 +11,8 @@ public class PotionEffectHandler {
 	private static final Map<String, PotionEffectType> potionEffects = new HashMap<>();
 
 	static {
-		// Add bukkit and minecraft potion effect names
-		for (PotionEffectType potionEffect : Registry.EFFECT) {
-			//noinspection deprecation
-			potionEffects.put(potionEffect.getName().toLowerCase(), potionEffect);
+		for (PotionEffectType potionEffect : Registry.EFFECT)
 			potionEffects.put(potionEffect.key().value(), potionEffect);
-		}
 	}
 
 	public static PotionEffectType getPotionEffectType(String identification) {

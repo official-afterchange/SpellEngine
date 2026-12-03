@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import net.kyori.adventure.text.Component;
 
 import org.bukkit.Location;
-import org.bukkit.ChatColor;
+import org.bukkit.NamespacedKey;
 import org.bukkit.util.Vector;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
@@ -17,6 +17,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
@@ -456,7 +457,8 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 
 	private static class ExpirationHandler implements Listener {
 
-		private final String expPrefix = ChatColor.BLACK + ChatColor.MAGIC.toString() + "MSExp:";
+		// Expiration time (epoch millis) of conjured items. The visible "Expires in" text is the last lore line.
+		private static final NamespacedKey EXPIRES_AT = new NamespacedKey(SpellEngine.getInstance(), "conjure_expires_at");
 
 		private ExpirationHandler() {
 			SpellEngine.registerEvents(this);
@@ -470,8 +472,8 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 
 			long expiresAt = System.currentTimeMillis() + (long) (expireHours * TimeUtil.MILLISECONDS_PER_HOUR);
 			lore.add(Util.getItemMiniMessage(getExpiresText(expiresAt)));
-			lore.add(Util.getItemMiniMessage(expPrefix + expiresAt));
 			meta.lore(lore);
+			meta.getPersistentDataContainer().set(EXPIRES_AT, PersistentDataType.LONG, expiresAt);
 			item.setItemMeta(meta);
 		}
 
@@ -545,33 +547,30 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 			if (!item.hasItemMeta()) return ExpirationResult.NO_UPDATE;
 
 			ItemMeta meta = item.getItemMeta();
-			if (!meta.hasLore()) return ExpirationResult.NO_UPDATE;
-
-			List<Component> lore = meta.lore();
-			if (lore == null || lore.size() < 2) return ExpirationResult.NO_UPDATE;
-
-			String lastLine = Util.getStringFromComponent(lore.get(lore.size() - 1));
-			if (!lastLine.startsWith(expPrefix)) return ExpirationResult.NO_UPDATE;
-
-			long expiresAt = Long.parseLong(lastLine.replace(expPrefix, ""));
+			Long expiresAt = meta.getPersistentDataContainer().get(EXPIRES_AT, PersistentDataType.LONG);
+			if (expiresAt == null) return ExpirationResult.NO_UPDATE;
 			if (expiresAt < System.currentTimeMillis()) return ExpirationResult.EXPIRED;
 
-			lore.set(lore.size() - 2, Util.getItemMiniMessage(getExpiresText(expiresAt)));
+			List<Component> lore = meta.lore();
+			if (lore == null || lore.isEmpty()) return ExpirationResult.NO_UPDATE;
+
+			lore.set(lore.size() - 1, Util.getItemMiniMessage(getExpiresText(expiresAt)));
 			meta.lore(lore);
 			item.setItemMeta(meta);
 			return ExpirationResult.UPDATE;
 		}
 
 		private String getExpiresText(long expiresAt) {
-			if (expiresAt < System.currentTimeMillis()) return ChatColor.GRAY + "Expired";
+			if (expiresAt < System.currentTimeMillis()) return "<gray>Expired";
 			double hours = (expiresAt - System.currentTimeMillis()) / ((double) TimeUtil.MILLISECONDS_PER_HOUR);
-			if (hours / 24 >= 15)
-				return ChatColor.GRAY + "Expires in " + ChatColor.WHITE + ((long) hours / TimeUtil.HOURS_PER_WEEK) + ChatColor.GRAY + " weeks";
-			if (hours / 24 >= 3)
-				return ChatColor.GRAY + "Expires in " + ChatColor.WHITE + ((long) hours / TimeUtil.HOURS_PER_DAY) + ChatColor.GRAY + " days";
-			if (hours >= 2)
-				return ChatColor.GRAY + "Expires in " + ChatColor.WHITE + (long) hours + ChatColor.GRAY + " hours";
-			return ChatColor.GRAY + "Expires in " + ChatColor.WHITE + '1' + ChatColor.GRAY + " hour";
+			if (hours / 24 >= 15) return expiresIn((long) hours / TimeUtil.HOURS_PER_WEEK, "weeks");
+			if (hours / 24 >= 3) return expiresIn((long) hours / TimeUtil.HOURS_PER_DAY, "days");
+			if (hours >= 2) return expiresIn((long) hours, "hours");
+			return expiresIn(1, "hour");
+		}
+
+		private String expiresIn(long amount, String unit) {
+			return "<gray>Expires in <white>" + amount + "<gray> " + unit;
 		}
 
 	}

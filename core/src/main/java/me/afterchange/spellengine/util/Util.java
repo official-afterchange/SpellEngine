@@ -55,6 +55,19 @@ public class Util {
 	private static final Pattern WEIRD_HEX_PATTERN = Pattern.compile("[&§]x(([&§][0-9a-f]){6})", Pattern.CASE_INSENSITIVE);
 	private static final Pattern COLOR_PATTERN = Pattern.compile("[&§]([0-9a-fk-or])", Pattern.CASE_INSENSITIVE);
 	private static final Pattern HEX_PATTERN = Pattern.compile("[&§](#[0-9a-f]{6})", Pattern.CASE_INSENSITIVE);
+	private static final Pattern ALTERNATE_CODE_PATTERN = Pattern.compile("&([0-9a-fk-orx])", Pattern.CASE_INSENSITIVE);
+
+	private static final char SECTION_CHAR = LegacyComponentSerializer.SECTION_CHAR;
+
+	// Legacy formatting codes mapped to MiniMessage tags
+	private static final Map<Character, String> LEGACY_TAGS = Map.ofEntries(
+		Map.entry('0', "black"), Map.entry('1', "dark_blue"), Map.entry('2', "dark_green"), Map.entry('3', "dark_aqua"),
+		Map.entry('4', "dark_red"), Map.entry('5', "dark_purple"), Map.entry('6', "gold"), Map.entry('7', "gray"),
+		Map.entry('8', "dark_gray"), Map.entry('9', "blue"), Map.entry('a', "green"), Map.entry('b', "aqua"),
+		Map.entry('c', "red"), Map.entry('d', "light_purple"), Map.entry('e', "yellow"), Map.entry('f', "white"),
+		Map.entry('k', "obfuscated"), Map.entry('l', "bold"), Map.entry('m', "strikethrough"), Map.entry('n', "underlined"),
+		Map.entry('o', "italic"), Map.entry('r', "reset")
+	);
 
 	private static final MiniMessage STRICT_SERIALIZER = MiniMessage.builder().strict(true).build();
 
@@ -636,7 +649,7 @@ public class Util {
 		Component component = LegacyComponentSerializer.builder()
 				.hexColors()
 				.useUnusualXRepeatedCharacterHexFormat()
-				.character(ChatColor.COLOR_CHAR)
+				.character(SECTION_CHAR)
 				.build()
 				.deserialize(colorize(input));
 		return component.decoration(TextDecoration.ITALIC, component.hasDecoration(TextDecoration.ITALIC));
@@ -661,10 +674,10 @@ public class Util {
 		matcher = COLOR_PATTERN.matcher(builder.toString());
 		builder.setLength(0);
 		while (matcher.find()) {
-			ChatColor color = ChatColor.getByChar(matcher.group(1).toLowerCase());
-			if (color == null) continue;
+			String tag = LEGACY_TAGS.get(Character.toLowerCase(matcher.group(1).charAt(0)));
+			if (tag == null) continue;
 
-			matcher.appendReplacement(builder, color == ChatColor.UNDERLINE ? "<underlined>" : "<" + color.asBungee().getName() + ">");
+			matcher.appendReplacement(builder, "<" + tag + ">");
 		}
 		matcher.appendTail(builder);
 
@@ -801,17 +814,24 @@ public class Util {
 		};
 	}
 
+	/**
+	 * Replaces '&' formatting codes (e.g. "&a", "&l") with section sign codes.
+	 */
+	public static String translateAlternateColorCodes(String string) {
+		return ALTERNATE_CODE_PATTERN.matcher(string).replaceAll(match -> SECTION_CHAR + match.group(1).toLowerCase());
+	}
+
 	public static String colorize(String string) {
 		if (string.isEmpty()) return "";
 
-		Matcher matcher = ColorUtil.HEX_PATTERN.matcher(ChatColor.translateAlternateColorCodes('&', string));
+		Matcher matcher = ColorUtil.HEX_PATTERN.matcher(translateAlternateColorCodes(string));
 		StringBuilder builder = new StringBuilder();
 		while (matcher.find()) {
 			String code = matcher.group(1);
 
 			StringBuilder magic = new StringBuilder();
-			magic.append(ChatColor.COLOR_CHAR).append('x');
-			for (int i = 1; i < code.length(); i++) magic.append(ChatColor.COLOR_CHAR).append(code.charAt(i));
+			magic.append(SECTION_CHAR).append('x');
+			for (int i = 1; i < code.length(); i++) magic.append(SECTION_CHAR).append(code.charAt(i));
 
 			matcher.appendReplacement(builder, magic.toString());
 		}
