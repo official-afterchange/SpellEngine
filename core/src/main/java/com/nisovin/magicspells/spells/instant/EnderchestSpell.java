@@ -13,6 +13,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.command.CommandSender;
 
+import com.nisovin.magicspells.PostCastAction;
 import com.nisovin.magicspells.Perm;
 import com.nisovin.magicspells.util.*;
 import com.nisovin.magicspells.MagicSpells;

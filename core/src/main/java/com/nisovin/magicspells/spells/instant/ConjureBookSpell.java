@@ -15,6 +15,7 @@ import org.bukkit.inventory.EntityEquipment;
 import net.kyori.adventure.text.Component;
 
 import com.nisovin.magicspells.util.*;
+import com.nisovin.magicspells.PostCastAction;
 import com.nisovin.magicspells.MagicSpells;
 import com.nisovin.magicspells.spells.InstantSpell;
 import com.nisovin.magicspells.util.config.ConfigData;

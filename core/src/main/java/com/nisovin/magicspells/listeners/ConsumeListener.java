@@ -12,8 +12,8 @@ import com.nisovin.magicspells.Spell;
 import com.nisovin.magicspells.MagicSpells;
 import com.nisovin.magicspells.util.CastItem;
 import com.nisovin.magicspells.util.SpellData;
-import com.nisovin.magicspells.Spell.SpellCastState;
-import com.nisovin.magicspells.Spell.SpellCastResult;
+import com.nisovin.magicspells.SpellCastState;
+import com.nisovin.magicspells.SpellCastResult;
 
 public class ConsumeListener implements Listener {
 

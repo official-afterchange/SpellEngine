@@ -23,6 +23,8 @@ import net.kyori.adventure.text.Component;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.ArrayListMultimap;
 
+import com.nisovin.magicspells.SpellCastState;
+import com.nisovin.magicspells.PostCastAction;
 import com.nisovin.magicspells.Spell;
 import com.nisovin.magicspells.util.*;
 import com.nisovin.magicspells.Subspell;

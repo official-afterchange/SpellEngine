@@ -8,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
 import com.nisovin.magicspells.Spell;
 import com.nisovin.magicspells.util.Name;
 import com.nisovin.magicspells.util.SpellFilter;
-import com.nisovin.magicspells.Spell.SpellCastState;
+import com.nisovin.magicspells.SpellCastState;
 import com.nisovin.magicspells.events.SpellCastEvent;
 import com.nisovin.magicspells.util.OverridePriority;
 import com.nisovin.magicspells.spells.passive.util.PassiveListener;

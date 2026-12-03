@@ -30,7 +30,7 @@ import com.sk89q.worldguard.protection.flags.registry.FlagConflictException;
 import com.nisovin.magicspells.Spell;
 import com.nisovin.magicspells.MagicSpells;
 import com.nisovin.magicspells.util.SpellData;
-import com.nisovin.magicspells.Spell.SpellCastState;
+import com.nisovin.magicspells.SpellCastState;
 import com.nisovin.magicspells.events.SpellCastEvent;
 import com.nisovin.magicspells.events.SpellTargetEvent;
 import com.nisovin.magicspells.events.SpellTargetLocationEvent;
