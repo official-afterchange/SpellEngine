@@ -24,8 +24,9 @@ public class OrbitEffectlibTracker extends AsyncEffectTracker implements Runnabl
 	private BukkitTask repeatingHorizTask;
 	private BukkitTask repeatingVertTask;
 
-	private float orbRadius;
-	private float orbHeight;
+	// Increased by async repeating tasks and read by this tracker's own async task.
+	private volatile float orbRadius;
+	private volatile float orbHeight;
 
 	private float xAxis;
 	private float yAxis;
