@@ -11,32 +11,21 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
-import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 
 import io.papermc.paper.registry.RegistryKey;
 
-import com.nisovin.magicspells.MagicSpells;
 import com.nisovin.magicspells.util.SpellData;
 import com.nisovin.magicspells.util.MagicConfig;
 import com.nisovin.magicspells.spells.BuffSpell;
 import com.nisovin.magicspells.util.config.ConfigData;
-import com.nisovin.magicspells.util.DeprecationNotice;
 import com.nisovin.magicspells.events.SpellApplyDamageEvent;
-import com.nisovin.magicspells.events.MagicSpellsEntityDamageByEntityEvent;
 
 public class ResistSpell extends BuffSpell {
-
-	private static final DeprecationNotice DEPRECATION_NOTICE = new DeprecationNotice(
-		"The 'normal-damage-types' option does not function properly.",
-		"Use the 'damage-types' option.",
-		"https://github.com/TheComputerGeek2/MagicSpells/wiki/Deprecations#buffresistspell-normal-damage-types"
-	);
 
 	private final Map<UUID, ResistData> entities;
 
 	private Predicate<DamageType> damageTypes;
 	private final Set<String> spellDamageTypes;
-	private final Set<DamageCause> normalDamageTypes;
 
 	private final ConfigData<Double> flatModifier;
 
@@ -64,28 +53,8 @@ public class ResistSpell extends BuffSpell {
 			damageWildcard = getConfigBoolean("damage-types", false);
 		else damageTypes = getConfigRegistryEntryPredicate("damage-types", RegistryKey.DAMAGE_TYPE);
 
-		List<String> causes = getConfigStringList("normal-damage-types", null);
-		if (causes != null) {
-			normalDamageTypes = new HashSet<>();
-
-			for (String cause : causes) {
-				if (cause.equalsIgnoreCase("*")) {
-					damageWildcard = true;
-					break;
-				}
-				try {
-					DamageCause damageCause = DamageCause.valueOf(cause.replace(" ", "_").replace("-", "_").toUpperCase());
-					normalDamageTypes.add(damageCause);
-				} catch (IllegalArgumentException e) {
-					MagicSpells.error("ResistSpell '" + internalName + "' has an invalid damage cause defined '" + cause + "'!");
-				}
-			}
-
-			MagicSpells.getDeprecationManager().addDeprecation(this, DEPRECATION_NOTICE);
-		} else normalDamageTypes = null;
-
 		spellDamageTypes = new HashSet<>();
-		causes = getConfigStringList("spell-damage-types", null);
+		List<String> causes = getConfigStringList("spell-damage-types", null);
 		if (causes != null) spellDamageTypes.addAll(causes);
 
 		entities = new HashMap<>();
@@ -159,11 +128,8 @@ public class ResistSpell extends BuffSpell {
 	@EventHandler(ignoreCancelled = true)
 	public void onEntityDamage(EntityDamageEvent event) {
 		if (!damageWildcard) {
-			if (damageTypes == null && normalDamageTypes == null) return;
-
-			if (damageTypes != null) {
-				if (!damageTypes.test(event.getDamageSource().getDamageType())) return;
-			} else if (!normalDamageTypes.contains(event.getCause())) return;
+			if (damageTypes == null) return;
+			if (!damageTypes.test(event.getDamageSource().getDamageType())) return;
 		}
 
 		Entity entity = event.getEntity();
@@ -180,11 +146,6 @@ public class ResistSpell extends BuffSpell {
 		double finalDamage = (event.getDamage() * calculation.multiplier) - calculation.flatModifier;
 		if (finalDamage < 0D) finalDamage = 0D;
 		event.setDamage(finalDamage);
-	}
-
-	@EventHandler(ignoreCancelled = true)
-	public void onLegacyDamage(MagicSpellsEntityDamageByEntityEvent event) {
-		onEntityDamage(event);
 	}
 
 	private ResistCalculation calculateResist(ResistData data, LivingEntity caster, LivingEntity target, float multiplier, double flatModifier) {
@@ -219,10 +180,6 @@ public class ResistSpell extends BuffSpell {
 
 	public Set<String> getSpellDamageTypes() {
 		return spellDamageTypes;
-	}
-
-	public Set<DamageCause> getNormalDamageTypes() {
-		return normalDamageTypes;
 	}
 
 	public record ResistCalculation(float multiplier, double flatModifier) {}
