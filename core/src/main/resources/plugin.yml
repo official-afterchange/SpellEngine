@@ -4,7 +4,5 @@ version: $version
 authors: [nisovin, TheComputerGeek2, Chronoken, tonythemacaroni, JasperLorelai]
 api-version: "26.1.2"
 softdepend:
-    - GriefPrevention
-    - Vault
     - WorldGuard
     - PlaceholderAPI

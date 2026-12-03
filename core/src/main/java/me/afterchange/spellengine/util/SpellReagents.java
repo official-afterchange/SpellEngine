@@ -18,7 +18,6 @@ public class SpellReagents {
 	private int experience;
 	private int levels;
 	private int durability;
-	private float money;
 	private double health;
 	private Map<String, Double> variables;
 	
@@ -30,7 +29,6 @@ public class SpellReagents {
 		experience = 0;
 		levels = 0;
 		durability = 0;
-		money = 0;
 		variables = null;
 	}
 	
@@ -45,7 +43,6 @@ public class SpellReagents {
 		experience = other.experience;
 		levels = other.levels;
 		durability = other.durability;
-		money = other.money;
 		if (other.variables != null) {
 			variables = new HashMap<>();
 			variables.putAll(other.variables);
@@ -126,14 +123,6 @@ public class SpellReagents {
 		durability = newDurability;
 	}
 	
-	public float getMoney() {
-		return money;
-	}
-	
-	public void setMoney(float newMoney) {
-		money = newMoney;
-	}
-	
 	public Map<String, Double> getVariables() {
 		return variables;
 	}
@@ -166,7 +155,6 @@ public class SpellReagents {
 		other.experience = experience;
 		other.levels = levels;
 		other.durability = durability;
-		other.money = money;
 		if (variables != null) {
 			other.variables = new HashMap<>();
 			other.variables.putAll(variables);
@@ -190,7 +178,6 @@ public class SpellReagents {
 		other.experience = Math.round(experience * x);
 		other.levels = Math.round(levels * x);
 		other.durability = Math.round(durability * x);
-		other.money = money * x;
 		if (variables != null) {
 			other.variables = new HashMap<>();
 			for (Map.Entry<String, Double> entry : variables.entrySet()) {
@@ -210,7 +197,6 @@ public class SpellReagents {
 			+ ",experience=" + experience
 			+ ",levels=" + levels
 			+ ",durability=" + durability
-			+ ",money=" + money
 			+ ",variables=" + variables
 			+ ']';
 	}
