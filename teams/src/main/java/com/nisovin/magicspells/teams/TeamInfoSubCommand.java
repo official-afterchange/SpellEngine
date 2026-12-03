@@ -6,9 +6,9 @@ import org.bukkit.command.CommandSender;
 
 public class TeamInfoSubCommand implements TeamsSubCommand {
 
-	private final MagicSpellsTeams plugin;
+	private final SpellEngineTeams plugin;
 	
-	public TeamInfoSubCommand(MagicSpellsTeams plugin) {
+	public TeamInfoSubCommand(SpellEngineTeams plugin) {
 		this.plugin = plugin;
 	}
 	

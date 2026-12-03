@@ -1,4 +1,4 @@
-package dev.magicspells.gradle;
+package dev.spellengine.gradle;
 
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
@@ -9,7 +9,7 @@ import org.gradle.jvm.toolchain.JavaLanguageVersion;
 import org.gradle.api.artifacts.dsl.RepositoryHandler;
 import org.gradle.api.publish.maven.plugins.MavenPublishPlugin;
 
-public class MSJavaPlugin implements Plugin<Project> {
+public class SpellEngineJavaPlugin implements Plugin<Project> {
 
     private static final String[] MAVEN_URLS = new String[]{
         "https://mvn.lib.co.nz/public/",
@@ -17,7 +17,6 @@ public class MSJavaPlugin implements Plugin<Project> {
         "https://jitpack.io",
         "https://repo.codemc.org/repository/maven-public",
         "https://maven.enginehub.org/repo/",
-        "https://repo.glaremasters.me/repository/towny/",
         "https://repo.extendedclip.com/releases/",
     };
 

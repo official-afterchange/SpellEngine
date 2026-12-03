@@ -29,7 +29,7 @@ public class Team {
 		this.cantTargetNames = config.getStringList("cant-target");
 	}
 	
-	public void initialize(MagicSpellsTeams plugin) {
+	public void initialize(SpellEngineTeams plugin) {
 		if (this.canTargetNames != null && !this.canTargetNames.isEmpty()) {
 			this.canTargetTeams = new ArrayList<>();
 			for (String name : this.canTargetNames) {

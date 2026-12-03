@@ -57,7 +57,6 @@ shadowJar {
     relocate("io.leangen.geantyref", "com.nisovin.magicspells.shaded.geantyref")
     relocate("xyz.jpenilla.reflectionremapper", "com.nisovin.magicspells.shaded.reflectionremapper")
     relocate("net.fabricmc.mappingio", "com.nisovin.magicspells.shaded.mappingio")
-    relocate("de.slikey.exp4j", "com.nisovin.magicspells.shaded.exp4j")
     relocate("com.ezylang.evalex", "com.nisovin.magicspells.shaded.evalex")
 
     // Included by apache/commons-math, copied by this project.

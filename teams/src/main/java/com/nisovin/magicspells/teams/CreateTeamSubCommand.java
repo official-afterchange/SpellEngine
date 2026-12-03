@@ -5,9 +5,9 @@ import org.bukkit.configuration.ConfigurationSection;
 
 public class CreateTeamSubCommand implements TeamsSubCommand {
 
-	private MagicSpellsTeams plugin;
+	private SpellEngineTeams plugin;
 	
-	public CreateTeamSubCommand(MagicSpellsTeams plugin) {
+	public CreateTeamSubCommand(SpellEngineTeams plugin) {
 		this.plugin = plugin;
 	}
 	// teams.<teamname> is the section to make

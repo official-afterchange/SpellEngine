@@ -32,7 +32,7 @@ public class ProjectileManagers {
 		if (test == null) {
 			// It's null, so let's log it
 			MagicSpells.debug(1, "Could not register ProjectileManager class: " + clazz.getCanonicalName());
-			MagicSpells.debug(1, "Failure at this point is unexpected, please ensure you're using the latest version of MagicSpells available.");
+			MagicSpells.debug(1, "Failure at this point is unexpected, please ensure you're using the latest version of SpellEngine available.");
 			// And we're done here
 			return;
 		}

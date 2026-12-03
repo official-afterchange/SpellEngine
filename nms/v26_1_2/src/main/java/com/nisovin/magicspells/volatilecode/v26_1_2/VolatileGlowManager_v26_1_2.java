@@ -95,7 +95,7 @@ public class VolatileGlowManager_v26_1_2 extends PacketBasedGlowManager<Packet<?
 		for (ChatFormatting formatting : ChatFormatting.values()) {
 			if (!formatting.isColor()) continue;
 
-			PlayerTeam team = new PlayerTeam(scoreboard, "magicspells:" + formatting.getName());
+			PlayerTeam team = new PlayerTeam(scoreboard, "spellengine:" + formatting.getName());
 			team.setSeeFriendlyInvisibles(seeFriendlyInvisibles);
 			team.setNameTagVisibility(visibility);
 			team.setCollisionRule(collision);
@@ -115,7 +115,7 @@ public class VolatileGlowManager_v26_1_2 extends PacketBasedGlowManager<Packet<?
 		for (ChatFormatting formatting : ChatFormatting.values()) {
 			if (!formatting.isColor()) continue;
 
-			PlayerTeam team = new PlayerTeam(scoreboard, "magicspells:" + formatting.getName());
+			PlayerTeam team = new PlayerTeam(scoreboard, "spellengine:" + formatting.getName());
 			packets.add(ClientboundSetPlayerTeamPacket.createRemovePacket(team));
 		}
 
@@ -142,7 +142,7 @@ public class VolatileGlowManager_v26_1_2 extends PacketBasedGlowManager<Packet<?
 		return data.lastScoreboardEntry().map(entry -> {
 			try {
 				return (ClientboundSetPlayerTeamPacket) teamPacketHandle.invoke(
-					"magicspells:" + data.color(),
+					"spellengine:" + data.color(),
 					3,
 					Optional.empty(),
 					list(entry)
@@ -168,7 +168,7 @@ public class VolatileGlowManager_v26_1_2 extends PacketBasedGlowManager<Packet<?
 				}
 
 				return (ClientboundSetPlayerTeamPacket) teamPacketHandle.invoke(
-					"magicspells:" + data.color(),
+					"spellengine:" + data.color(),
 					4,
 					Optional.empty(),
 					list(entry)
@@ -205,14 +205,14 @@ public class VolatileGlowManager_v26_1_2 extends PacketBasedGlowManager<Packet<?
 
 	private void addGlowChannelHandler(Player player) {
 		ChannelPipeline pipeline = ((CraftPlayer) player).getHandle().connection.connection.channel.pipeline();
-		pipeline.addBefore("unbundler", "magicspells:glow_channel_handler", new GlowChannelHandler(player));
+		pipeline.addBefore("unbundler", "spellengine:glow_channel_handler", new GlowChannelHandler(player));
 	}
 
 	private void removeGlowChannelHandler(Player player) {
 		ChannelPipeline pipeline = ((CraftPlayer) player).getHandle().connection.connection.channel.pipeline();
 
-		if (pipeline.get("magicspells:glow_channel_handler") != null)
-			pipeline.remove("magicspells:glow_channel_handler");
+		if (pipeline.get("spellengine:glow_channel_handler") != null)
+			pipeline.remove("spellengine:glow_channel_handler");
 	}
 
 	private <T> List<T> list(T element) {

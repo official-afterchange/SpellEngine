@@ -9,7 +9,7 @@ import com.nisovin.magicspells.MagicSpells;
 import com.nisovin.magicspells.util.managers.SpellEffectManager;
 
 /**
- * This event is fired whenever MagicSpells begins loading spell effects.
+ * This event is fired whenever SpellEngine begins loading spell effects.
  */
 public class SpellEffectsLoadingEvent extends Event {
 
@@ -25,7 +25,7 @@ public class SpellEffectsLoadingEvent extends Event {
 	}
 
 	/**
-	 * Gets the instance of the MagicSpells plugin
+	 * Gets the instance of the SpellEngine plugin
 	 * @return plugin instance
 	 */
 	public MagicSpells getPlugin() {

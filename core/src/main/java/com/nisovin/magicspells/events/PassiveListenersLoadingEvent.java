@@ -9,7 +9,7 @@ import com.nisovin.magicspells.MagicSpells;
 import com.nisovin.magicspells.util.managers.PassiveManager;
 
 /**
- * This event is fired whenever MagicSpells begins loading passive listeners.
+ * This event is fired whenever SpellEngine begins loading passive listeners.
  */
 public class PassiveListenersLoadingEvent extends Event {
 
@@ -25,7 +25,7 @@ public class PassiveListenersLoadingEvent extends Event {
 	}
 
 	/**
-	 * Gets the instance of the MagicSpells plugin
+	 * Gets the instance of the SpellEngine plugin
 	 * @return plugin instance
 	 */
 	public MagicSpells getPlugin() {

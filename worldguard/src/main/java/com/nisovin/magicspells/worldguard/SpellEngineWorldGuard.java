@@ -35,7 +35,7 @@ import com.nisovin.magicspells.events.SpellCastEvent;
 import com.nisovin.magicspells.events.SpellTargetEvent;
 import com.nisovin.magicspells.events.SpellTargetLocationEvent;
 
-public class MagicSpellsWorldGuard extends JavaPlugin implements Listener {
+public class SpellEngineWorldGuard extends JavaPlugin implements Listener {
 
 	public static final String BYPASS_PERMISSION = "spellengine.worldguard.bypass";
 
@@ -107,7 +107,7 @@ public class MagicSpellsWorldGuard extends JavaPlugin implements Listener {
 		if (caster == null) return;
 		if (isAllowed(caster, caster.getLocation(), event.getSpell())) return;
 
-		// Behaves like a MagicSpells no-magic zone: fizzles, no cooldown, no reagents taken.
+		// Behaves like a SpellEngine no-magic zone: fizzles, no cooldown, no reagents taken.
 		event.setSpellCastState(SpellCastState.NO_MAGIC_ZONE);
 		sendDenyMessage(caster, event.getSpell(), event.getSpellData());
 	}

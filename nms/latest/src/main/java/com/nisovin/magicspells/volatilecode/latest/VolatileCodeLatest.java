@@ -71,7 +71,7 @@ import net.minecraft.network.protocol.game.ClientboundUpdateAdvancementsPacket.P
 
 public class VolatileCodeLatest extends VolatileCodeHandle {
 
-	private final Identifier TOAST_KEY = Identifier.fromNamespaceAndPath("magicspells", "toast_effect");
+	private final Identifier TOAST_KEY = Identifier.fromNamespaceAndPath("spellengine", "toast_effect");
 
 	private final EntityDataAccessor<List<ParticleOptions>> DATA_EFFECT_PARTICLES;
 	private final EntityDataAccessor<Boolean> DATA_EFFECT_AMBIENCE_ID;

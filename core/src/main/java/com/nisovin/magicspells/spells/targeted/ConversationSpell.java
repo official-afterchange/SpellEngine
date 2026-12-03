@@ -42,7 +42,7 @@ public class ConversationSpell extends TargetedSpell implements TargetedEntitySp
 
 	private void conversate(Player target, SpellData data) {
 		Conversation conversation = conversationFactory
-			.withInitialSessionData(Map.of("magicspells.spell_data", data))
+			.withInitialSessionData(Map.of("spellengine.spell_data", data))
 			.buildConversation(target);
 
 		conversation.begin();

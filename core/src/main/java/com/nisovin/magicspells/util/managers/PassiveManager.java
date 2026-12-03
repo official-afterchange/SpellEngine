@@ -111,7 +111,7 @@ public class PassiveManager {
 		addListener(LeftClickBlockCoordListener.class);
 		addListener(LeftClickBlockTypeListener.class);
 		addListener(LeftClickItemListener.class);
-		addListener(MagicSpellsLoadedListener.class);
+		addListener(SpellEngineLoadedListener.class);
 		addListener(ManaChangeListener.class);
 		addListener(MissArrowListener.class);
 		addListener(MountListener.class);

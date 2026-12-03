@@ -128,7 +128,7 @@ public class MagicCommands {
 		manager.registerCommandPreProcessor(context -> {
 			if (!MagicSpells.isLoaded()) {
 				CommandSender sender = context.commandContext().sender().getSender();
-				sender.sendMessage(Component.text("MagicSpells is not currently loaded.", NamedTextColor.RED));
+				sender.sendMessage(Component.text("SpellEngine is not currently loaded.", NamedTextColor.RED));
 
 				ConsumerService.interrupt();
 			}
