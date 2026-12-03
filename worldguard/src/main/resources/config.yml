@@ -1,31 +1,31 @@
 # SpellEngineWorldGuard
 #
-# Flags WorldGuard ajoutés (à poser avec /rg flag <région> <flag> <valeur>) :
+# WorldGuard flags added by this addon (set them with /rg flag <region> <flag> <value>):
 #
 #   spellengine-cast            allow | deny
-#       deny = aucun sort ne peut être lancé dans la région.
+#       deny = no spell can be cast in the region.
 #
-#   spellengine-blocked-spells  liste de sorts (noms internes, séparés par des virgules)
-#       Ces sorts sont interdits dans la région, même si spellengine-cast vaut allow.
+#   spellengine-blocked-spells  list of spells (internal names, comma-separated)
+#       These spells are forbidden in the region, even if spellengine-cast is allow.
 #
-#   spellengine-allowed-spells  liste de sorts (noms internes, séparés par des virgules)
-#       Exceptions : ces sorts restent autorisés même si spellengine-cast vaut deny.
-#       (spellengine-blocked-spells reste prioritaire.)
+#   spellengine-allowed-spells  list of spells (internal names, comma-separated)
+#       Exceptions: these spells stay allowed even if spellengine-cast is deny.
+#       (spellengine-blocked-spells still takes priority.)
 #
-# Exemples :
+# Examples:
 #   /rg flag spawn spellengine-cast deny
 #   /rg flag spawn spellengine-allowed-spells heal,teleport
-#   /rg flag arene spellengine-blocked-spells meteor,explode
+#   /rg flag arena spellengine-blocked-spells meteor,explode
 #
-# Permission de contournement : spellengine.worldguard.bypass
+# Bypass permission: spellengine.worldguard.bypass
 
-# Message envoyé au joueur quand un sort est bloqué (vide = aucun message).
-# Formatage MagicSpells (couleurs & / MiniMessage). %spell = nom du sort.
-deny-message: "&cLa magie est interdite ici."
+# Message sent to the player when a spell is blocked (empty = no message).
+# Supports SpellEngine formatting (& colors / MiniMessage). %spell = spell name.
+deny-message: "&cMagic is not allowed here."
 
-# Délai minimum (en millisecondes) entre deux messages pour un même joueur.
+# Minimum delay (in milliseconds) between two messages for the same player.
 message-cooldown: 1000
 
-# Bloque aussi les sorts lancés depuis l'extérieur dont la cible
-# (entité ou position) se trouve dans une région où le sort est interdit.
+# Also block spells cast from outside the region when their target
+# (entity or location) is inside a region where the spell is forbidden.
 block-targets-in-region: true
