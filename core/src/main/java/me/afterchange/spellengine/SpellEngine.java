@@ -1775,8 +1775,7 @@ public class SpellEngine extends JavaPlugin {
 		if (cooldownsPersistThroughReload) {
 			File file = new File(getDataFolder(), "cooldowns.txt");
 			if (file.exists()) file.delete();
-			try {
-				Writer writer = new FileWriter(file);
+			try (Writer writer = new FileWriter(file)) {
 				Map<UUID, Long> cooldowns;
 				long cooldown;
 				for (Spell spell : spells.values()) {
@@ -1792,7 +1791,6 @@ public class SpellEngine extends JavaPlugin {
 								.append(String.valueOf('\n'));
 					}
 				}
-				writer.close();
 			} catch (IOException e) {
 				e.printStackTrace();
 				file.delete();
@@ -1818,12 +1816,19 @@ public class SpellEngine extends JavaPlugin {
 		spellsByTag = null;
 		incantations.clear();
 		incantations = null;
-		entityNames.clear();
-		entityNames = null;
-		losTransparentBlocks.clear();
-		losTransparentBlocks = null;
-		ignoreCastItemDurability.clear();
-		ignoreCastItemDurability = null;
+		// These may never have been set if load() stopped early on a config error.
+		if (entityNames != null) {
+			entityNames.clear();
+			entityNames = null;
+		}
+		if (losTransparentBlocks != null) {
+			losTransparentBlocks.clear();
+			losTransparentBlocks = null;
+		}
+		if (ignoreCastItemDurability != null) {
+			ignoreCastItemDurability.clear();
+			ignoreCastItemDurability = null;
+		}
 
 		if (profilingRuns != null) {
 			profilingRuns.clear();
@@ -1895,6 +1900,7 @@ public class SpellEngine extends JavaPlugin {
 
 		// Cancel all tasks
 		Bukkit.getScheduler().cancelTasks(this);
+		Bukkit.getAsyncScheduler().cancelTasks(this);
 
 		ModifierSet.unload();
 		CustomRecipes.clearRecipes();
