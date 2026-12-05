@@ -1,5 +1,7 @@
 package me.afterchange.spellengine.spells;
 
+import org.bukkit.event.HandlerList;
+import me.afterchange.spellengine.util.SharedResource;
 import java.util.*;
 
 import org.bukkit.Material;
@@ -42,7 +44,11 @@ public class BowSpell extends Spell {
 
 	private static final Multimap<UUID, ArrowData> ARROW_DATA = ArrayListMultimap.create();
 
-	private static HitListener hitListener;
+	// Shared by every spell of this class: created by the first, disposed of when the last turns off.
+	private static final SharedResource<HitListener> HIT_LISTENER = new SharedResource<>(listener -> {
+		HandlerList.unregisterAll(listener);
+		ARROW_DATA.clear();
+	});
 
 	private final Component bowName;
 	private final List<Component> bowNames;
@@ -166,18 +172,18 @@ public class BowSpell extends Spell {
 		spellOnHitGroundName = null;
 		spellOnEntityLocationName = null;
 
-		if (hitListener == null) {
-			hitListener = new HitListener();
-			registerEvents(hitListener);
-		}
+		HIT_LISTENER.acquire(() -> {
+			HitListener listener = new HitListener();
+			registerEvents(listener);
+			return listener;
+		});
 
 		if (!requireBind) registerEvents(new ShootListener());
 	}
 
 	@Override
 	public void turnOff() {
-		hitListener = null;
-		ARROW_DATA.clear();
+		HIT_LISTENER.release();
 	}
 
 	@Override

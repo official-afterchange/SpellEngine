@@ -1,5 +1,6 @@
 package me.afterchange.spellengine.spells.instant;
 
+import me.afterchange.spellengine.util.SharedResource;
 import java.util.*;
 
 import com.google.common.collect.Multimap;
@@ -23,7 +24,8 @@ import me.afterchange.spellengine.spelleffects.EffectPosition;
 
 public class LeapSpell extends InstantSpell {
 
-	private static LeapMonitor leapMonitor;
+	// Shared by every spell of this class: created by the first, disposed of when the last turns off.
+	private static final SharedResource<LeapMonitor> LEAP_MONITOR = new SharedResource<>(LeapMonitor::stop);
 
 	private final String landSpellName;
 
@@ -61,14 +63,11 @@ public class LeapSpell extends InstantSpell {
 				"LeapSpell '" + internalName + "' has an invalid land-spell defined!",
 				true);
 
-		if (leapMonitor == null) leapMonitor = new LeapMonitor();
+		LEAP_MONITOR.acquire(LeapMonitor::new);
 	}
 
 	protected void turnOff() {
-		if (leapMonitor != null) {
-			leapMonitor.stop();
-			leapMonitor = null;
-		}
+		LEAP_MONITOR.release();
 	}
 
 	@Override
@@ -94,18 +93,18 @@ public class LeapSpell extends InstantSpell {
 			else data.caster().setVelocity(v);
 		}
 
-		leapMonitor.add(new LeapData(this, data, cancelDamage.get(data)));
+		LEAP_MONITOR.get().add(new LeapData(this, data, cancelDamage.get(data)));
 
 		playSpellEffects(EffectPosition.CASTER, data.caster(), data);
 		return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
 	}
 
 	public static Multimap<LivingEntity, LeapData> getJumping() {
-		return leapMonitor.jumping;
+		return LEAP_MONITOR.get().jumping;
 	}
 
 	public boolean isJumping(LivingEntity livingEntity) {
-		Collection<LeapData> data = leapMonitor.jumping.get(livingEntity);
+		Collection<LeapData> data = LEAP_MONITOR.get().jumping.get(livingEntity);
 		if (data.isEmpty()) return false;
 
 		for (LeapData leapData : data)

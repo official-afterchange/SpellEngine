@@ -1,5 +1,7 @@
 package me.afterchange.spellengine.spells.targeted;
 
+import org.bukkit.event.HandlerList;
+import me.afterchange.spellengine.util.SharedResource;
 import java.util.*;
 
 import com.google.common.collect.Multimap;
@@ -30,7 +32,8 @@ import me.afterchange.spellengine.events.SpellTargetLocationEvent;
 
 public class LoopSpell extends TargetedSpell implements TargetedEntitySpell, TargetedLocationSpell {
 
-	private static DeathListener deathListener;
+	// Shared by every spell of this class: created by the first, disposed of when the last turns off.
+	private static final SharedResource<DeathListener> DEATH_LISTENER = new SharedResource<>(listener -> HandlerList.unregisterAll(listener));
 
 	private final Multimap<UUID, Loop> activeLoops = HashMultimap.create();
 
@@ -124,10 +127,11 @@ public class LoopSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 	public void initialize() {
 		super.initialize();
 
-		if (deathListener == null) {
-			deathListener = new DeathListener();
-			registerEvents(deathListener);
-		}
+		DEATH_LISTENER.acquire(() -> {
+			DeathListener listener = new DeathListener();
+			registerEvents(listener);
+			return listener;
+		});
 
 		spellOnEnd = initSubspell(spellOnEndName,
 				"LoopSpell '" + internalName + "' has an invalid spell-on-end '" + spellOnEndName + "' defined!",
@@ -267,10 +271,7 @@ public class LoopSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 
 	@Override
 	protected void turnOff() {
-		if (deathListener != null) {
-			unregisterEvents(deathListener);
-			deathListener = null;
-		}
+		DEATH_LISTENER.release();
 
 		activeLoops.forEach((target, loop) -> loop.cancel(false));
 		activeLoops.clear();

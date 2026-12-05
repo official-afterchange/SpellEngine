@@ -543,12 +543,20 @@ public class Util {
 		return target.toVector().subtract(origin.toVector());
 	}
 
+	// Names of online players to their UUID without dashes, for data saved by player name.
 	private static final Map<String, String> uniqueIds = new HashMap<>();
 
 	public static String getUniqueId(Player player) {
 		String uid = player.getUniqueId().toString().replace("-", "");
 		uniqueIds.put(player.getName(), uid);
 		return uid;
+	}
+
+	/**
+	 * Forgets a player who left, so the map only holds online players.
+	 */
+	public static void forgetUniqueId(String playerName) {
+		uniqueIds.remove(playerName);
 	}
 
 	public static String getUniqueId(String playerName) {

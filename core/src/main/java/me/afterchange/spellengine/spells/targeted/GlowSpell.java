@@ -1,5 +1,6 @@
 package me.afterchange.spellengine.spells.targeted;
 
+import me.afterchange.spellengine.util.SharedResource;
 import java.util.UUID;
 
 import org.bukkit.entity.Player;
@@ -21,7 +22,8 @@ import me.afterchange.spellengine.spells.TargetedEntitySpell;
 
 public class GlowSpell extends TargetedSpell implements TargetedEntitySpell {
 
-	private static GlowManager glowManager;
+	// Shared by every spell of this class: created by the first, unloaded when the last turns off.
+	private static final SharedResource<GlowManager> GLOW_MANAGER = new SharedResource<>(GlowManager::unload);
 
 	private final ConfigData<Boolean> global;
 	private final ConfigData<Boolean> remove;
@@ -40,11 +42,12 @@ public class GlowSpell extends TargetedSpell implements TargetedEntitySpell {
 		duration = getConfigDataInt("duration", 0);
 		priority = getConfigDataInt("priority", 0);
 
-		if (glowManager == null) {
-			glowManager = SpellEngine.getVolatileCodeHandler().getGlowManager();
-			if (glowManager == null) SpellEngine.error("GlowSpell '" + internalName + "' cannot work: glowing is not available on this server version.");
-			else glowManager.load();
-		}
+		GlowManager manager = GLOW_MANAGER.acquire(() -> {
+			GlowManager created = SpellEngine.getVolatileCodeHandler().getGlowManager();
+			if (created != null) created.load();
+			return created;
+		});
+		if (manager == null) SpellEngine.error("GlowSpell '" + internalName + "' cannot work: glowing is not available on this server version.");
 	}
 
 	@Override
@@ -57,7 +60,7 @@ public class GlowSpell extends TargetedSpell implements TargetedEntitySpell {
 
 	@Override
 	public CastResult castAtEntity(SpellData data) {
-		if (glowManager == null) return noTarget(data);
+		if (GLOW_MANAGER.get() == null) return noTarget(data);
 
 		if (global.get(data)) {
 			NamespacedKey key = this.key.get(data);
@@ -65,9 +68,9 @@ public class GlowSpell extends TargetedSpell implements TargetedEntitySpell {
 			if (remove.get(data)) {
 				if (key == null) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
-				glowManager.removeGlow(data.target(), key);
+				GLOW_MANAGER.get().removeGlow(data.target(), key);
 			} else {
-				glowManager.applyGlow(
+				GLOW_MANAGER.get().applyGlow(
 					data.target(),
 					key != null ? key : new NamespacedKey(SpellEngine.getInstance(), UUID.randomUUID().toString()),
 					color.get(data),
@@ -87,9 +90,9 @@ public class GlowSpell extends TargetedSpell implements TargetedEntitySpell {
 		if (remove.get(data)) {
 			if (key == null) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
-			glowManager.removeGlow(caster, data.target(), key);
+			GLOW_MANAGER.get().removeGlow(caster, data.target(), key);
 		} else {
-			glowManager.applyGlow(
+			GLOW_MANAGER.get().applyGlow(
 				caster,
 				data.target(),
 				key != null ? key : new NamespacedKey(SpellEngine.getInstance(), UUID.randomUUID().toString()),
@@ -105,10 +108,7 @@ public class GlowSpell extends TargetedSpell implements TargetedEntitySpell {
 
 	@Override
 	protected void turnOff() {
-		if (glowManager == null) return;
-
-		glowManager.unload();
-		glowManager = null;
+		GLOW_MANAGER.release();
 	}
 
 }

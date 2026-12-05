@@ -1869,6 +1869,8 @@ public class SpellEngine extends JavaPlugin {
 		}
 
 		turnOffSpells();
+		// Whatever a spell did not release (a spell that failed to load...) is closed too.
+		SharedResource.closeAll();
 
 		// Clear spell animations.
 		for (SpellAnimation animation : SpellAnimation.getAnimations()) {
