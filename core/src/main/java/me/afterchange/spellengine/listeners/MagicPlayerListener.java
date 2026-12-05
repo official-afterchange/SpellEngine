@@ -1,5 +1,6 @@
 package me.afterchange.spellengine.listeners;
 
+import me.afterchange.spellengine.util.Util;
 import java.util.UUID;
 
 import org.bukkit.entity.Player;
@@ -68,6 +69,8 @@ public class MagicPlayerListener implements Listener {
 		if (spellbook != null) spellbook.destroy();
 
 		player.undiscoverRecipes(CustomRecipes.getAutoDiscover());
+		// Last: other quit handlers (variable saves) may still look the player up by name.
+		Util.forgetUniqueId(player.getName());
 	}
 	
 	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

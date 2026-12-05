@@ -34,7 +34,8 @@ import me.afterchange.spellengine.spelleffects.util.EffectlibSpellEffect;
 
 public class OrbitSpell extends TargetedSpell implements TargetedEntitySpell, TargetedLocationSpell {
 
-	private static Set<OrbitTracker> trackerSet;
+	// Shared by every spell of this class, so other spells (projectile modifiers...) can find the trackers.
+	private static final Set<OrbitTracker> trackerSet = new HashSet<>();
 
 	private final ValidTargetList entityTargetList;
 
@@ -80,7 +81,6 @@ public class OrbitSpell extends TargetedSpell implements TargetedEntitySpell, Ta
 	public OrbitSpell(MagicConfig config, String spellName) {
 		super(config, spellName);
 
-		trackerSet = new HashSet<>();
 
 		if (config.isList(internalKey + "can-hit"))
 			entityTargetList = new ValidTargetList(this, getConfigStringList("can-hit", null));
@@ -143,8 +143,13 @@ public class OrbitSpell extends TargetedSpell implements TargetedEntitySpell, Ta
 
 	@Override
 	public void turnOff() {
-		for (OrbitTracker tracker : trackerSet) tracker.stop(false);
-		trackerSet.clear();
+		// Only this spell's trackers: the other spells of this class keep theirs.
+		for (OrbitTracker tracker : List.copyOf(trackerSet)) {
+			if (tracker.getSpell() == this) {
+				tracker.stop(false);
+				trackerSet.remove(tracker);
+			}
+		}
 	}
 
 	@Override
@@ -204,6 +209,10 @@ public class OrbitSpell extends TargetedSpell implements TargetedEntitySpell, Ta
 	}
 
 	private class OrbitTracker implements Runnable {
+
+		OrbitSpell getSpell() {
+			return OrbitSpell.this;
+		}
 
 		private SpellData data;
 		private boolean stopped = false;

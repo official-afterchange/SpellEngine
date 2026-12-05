@@ -1,5 +1,6 @@
 package me.afterchange.spellengine.spells.instant;
 
+import java.util.List;
 import java.util.Set;
 import java.util.HashSet;
 
@@ -25,7 +26,8 @@ import me.afterchange.spellengine.util.trackers.ItemProjectileTracker;
 
 public class ItemProjectileSpell extends InstantSpell implements TargetedLocationSpell {
 
-	private static Set<ItemProjectileTracker> trackerSet;
+	// Shared by every spell of this class, so other spells (projectile modifiers...) can find the trackers.
+	private static final Set<ItemProjectileTracker> trackerSet = new HashSet<>();
 
 	private final String spellOnTickName;
 	private final String spellOnDelayName;
@@ -66,7 +68,6 @@ public class ItemProjectileSpell extends InstantSpell implements TargetedLocatio
 	public ItemProjectileSpell(MagicConfig config, String spellName) {
 		super(config, spellName);
 
-		trackerSet = new HashSet<>();
 
 		MagicItem magicItem = MagicItems.getMagicItemFromString(getConfigString("item", "iron_sword"));
 		if (magicItem != null) item = magicItem.getItemStack();
@@ -122,10 +123,13 @@ public class ItemProjectileSpell extends InstantSpell implements TargetedLocatio
 
 	@Override
 	public void turnOff() {
-		for (ItemProjectileTracker tracker : trackerSet) {
-			tracker.stop(false);
+		// Only this spell's trackers: the other spells of this class keep theirs.
+		for (ItemProjectileTracker tracker : List.copyOf(trackerSet)) {
+			if (tracker.getSpell() == this) {
+				tracker.stop(false);
+				trackerSet.remove(tracker);
+			}
 		}
-		trackerSet.clear();
 	}
 
 	@Override

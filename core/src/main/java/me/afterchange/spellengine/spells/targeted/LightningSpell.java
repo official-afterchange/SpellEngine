@@ -1,5 +1,7 @@
 package me.afterchange.spellengine.spells.targeted;
 
+import org.bukkit.event.HandlerList;
+import me.afterchange.spellengine.util.SharedResource;
 import java.util.Map;
 import java.util.UUID;
 import java.util.HashMap;
@@ -29,7 +31,8 @@ import me.afterchange.spellengine.events.SpellApplyDamageEvent;
 public class LightningSpell extends TargetedSpell implements TargetedLocationSpell {
 
 	//	private Map<UUID, ChargeOption> striking;
-	private static LightningListener lightningListener;
+	// Shared by every spell of this class: created by the first, disposed of when the last turns off.
+	private static final SharedResource<LightningListener> LIGHTNING_LISTENER = new SharedResource<>(listener -> HandlerList.unregisterAll(listener));
 
 	private final ConfigData<Double> additionalDamage;
 
@@ -54,15 +57,16 @@ public class LightningSpell extends TargetedSpell implements TargetedLocationSpe
 		requireEntityTarget = getConfigDataBoolean("require-entity-target", false);
 		powerAffectsAdditionalDamage = getConfigDataBoolean("power-affects-additional-damage", true);
 
-		if (lightningListener == null) {
-			lightningListener = new LightningListener();
-			SpellEngine.registerEvents(lightningListener);
-		}
+		LIGHTNING_LISTENER.acquire(() -> {
+			LightningListener listener = new LightningListener();
+			SpellEngine.registerEvents(listener);
+			return listener;
+		});
 	}
 
 	@Override
 	protected void turnOff() {
-		if (lightningListener != null) lightningListener = null;
+		LIGHTNING_LISTENER.release();
 	}
 
 	@Override
@@ -86,7 +90,7 @@ public class LightningSpell extends TargetedSpell implements TargetedLocationSpe
 
 			LightningStrike strike = data.target().getWorld().strikeLightning(data.target().getLocation());
 			ChargeOption option = new ChargeOption(this, data.caster(), additionalDamage, chargeCreepers.get(data), zapPigs.get(data), transformEntities.get(data));
-			lightningListener.striking.put(strike.getUniqueId(), option);
+			LIGHTNING_LISTENER.get().striking.put(strike.getUniqueId(), option);
 
 			return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
 		}
@@ -108,7 +112,7 @@ public class LightningSpell extends TargetedSpell implements TargetedLocationSpe
 
 			LightningStrike strike = target.getWorld().strikeLightning(target);
 			ChargeOption option = new ChargeOption(this, data.caster(), additionalDamage, chargeCreepers.get(data), zapPigs.get(data), transformEntities.get(data));
-			lightningListener.striking.put(strike.getUniqueId(), option);
+			LIGHTNING_LISTENER.get().striking.put(strike.getUniqueId(), option);
 		}
 
 		playSpellEffects(data);

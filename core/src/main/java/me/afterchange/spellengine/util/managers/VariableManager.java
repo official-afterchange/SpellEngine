@@ -27,12 +27,13 @@ public class VariableManager {
 	private final Map<String, Variable> metaVariables = new HashMap<>();
 	private final Map<String, Class<? extends Variable>> variableTypes = new HashMap<>();
 
-	private static final Map<String, Variable> variables = new HashMap<>();
+	// Per load: a reload creates a new VariableManager.
+	private final Map<String, Variable> variables = new HashMap<>();
 
-	private static final Set<String> dirtyPlayerVars = new HashSet<>();
-	private static boolean dirtyGlobalVars = false;
+	private final Set<String> dirtyPlayerVars = new HashSet<>();
+	private boolean dirtyGlobalVars = false;
 
-	private static File folder;
+	private final File folder;
 
 	private final VariableFiles files;
 

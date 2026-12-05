@@ -1,5 +1,7 @@
 package me.afterchange.spellengine.spells.instant;
 
+import org.bukkit.event.HandlerList;
+import me.afterchange.spellengine.util.SharedResource;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -36,7 +38,11 @@ import me.afterchange.spellengine.events.SpellApplyDamageEvent;
 public class ThrowBlockSpell extends InstantSpell implements TargetedLocationSpell {
 
 	private static final Map<Entity, FallingBlockInfo> fallingBlocks = new HashMap<>();
-	private static ThrowBlockListener throwBlockListener;
+	// Shared by every spell of this class: created by the first, disposed of when the last turns off.
+	private static final SharedResource<ThrowBlockListener> THROW_BLOCK_LISTENER = new SharedResource<>(listener -> {
+		HandlerList.unregisterAll(listener);
+		cleanUp();
+	});
 	private static int cleanTask = -1;
 
 	private final ConfigData<BlockData> material;
@@ -118,16 +124,24 @@ public class ThrowBlockSpell extends InstantSpell implements TargetedLocationSpe
 				"ThrowBlockSpell '" + internalName + "' has an invalid spell-on-land defined!",
 				true);
 
-		if (throwBlockListener == null) {
-			throwBlockListener = new ThrowBlockListener();
-			registerEvents(throwBlockListener);
-		}
+		THROW_BLOCK_LISTENER.acquire(() -> {
+			ThrowBlockListener listener = new ThrowBlockListener();
+			registerEvents(listener);
+			return listener;
+		});
 	}
 
 	@Override
 	public void turnOff() {
+		THROW_BLOCK_LISTENER.release();
+	}
+
+	/**
+	 * Removes the blocks still falling, and the landed blocks of spells set to remove them.
+	 */
+	private static void cleanUp() {
 		SpellEngine.cancelTask(cleanTask);
-		throwBlockListener = null;
+		cleanTask = -1;
 
 		for (Map.Entry<Entity, FallingBlockInfo> entry : fallingBlocks.entrySet()) {
 			Entity entity = entry.getKey();
@@ -135,10 +149,10 @@ public class ThrowBlockSpell extends InstantSpell implements TargetedLocationSpe
 
 			if (entity.isValid()) {
 				entity.remove();
-				return;
+				continue;
 			}
 
-			if (!info.removeBlocks || !(entity instanceof FallingBlock block)) return;
+			if (!info.removeBlocks || !(entity instanceof FallingBlock block)) continue;
 
 			Block b = block.getLocation().getBlock();
 			if (info.material.equals(b.getType()) || (info.material == Material.ANVIL && Tag.ANVIL.isTagged(b.getType()))) {
