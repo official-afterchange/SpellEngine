@@ -7,6 +7,8 @@ import java.util.concurrent.CompletableFuture;
 
 import org.bukkit.Bukkit;
 
+import org.jetbrains.annotations.ApiStatus;
+
 import me.afterchange.spellengine.Spellbook;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.storage.AsyncStorageHandler.StorageKey;
@@ -18,6 +20,7 @@ import me.afterchange.spellengine.storage.AsyncStorageHandler.ImportResult;
  * Spellbooks are merged: one the storage in use already has keeps its spells and gets the ones it lacks.
  * The other storage is only read, so its data stays as it was.
  */
+@ApiStatus.Internal
 public final class StorageMigration {
 
 	private StorageMigration() {
