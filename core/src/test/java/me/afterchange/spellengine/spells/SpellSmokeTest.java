@@ -245,6 +245,8 @@ class SpellSmokeTest {
 		target.setHealth(200);
 
 		logs.clear();
+		// Identical errors are logged once a minute: each spell must report its own.
+		SpellEngine.clearRepeatedErrors();
 		List<Throwable> thrown = new ArrayList<>();
 		run(spellClass, thrown, () -> spell.hardCast(new SpellData(caster, 1f, new String[0])));
 		if (spell instanceof TargetedEntitySpell entitySpell)
