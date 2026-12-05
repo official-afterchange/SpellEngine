@@ -33,7 +33,6 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 	private final ConfigData<Integer> commandDelay;
 
 	private final boolean requirePlayerTarget;
-	private final ConfigData<Boolean> temporaryOp;
 	private final ConfigData<Boolean> blockChatOutput;
 	private final ConfigData<Boolean> doVariableReplacement;
 	private final ConfigData<Boolean> executeAsTargetInstead;
@@ -55,7 +54,9 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 
 		commandDelay = getConfigDataInt("command-delay", 0);
 
-		temporaryOp = getConfigDataBoolean("temporary-op", false);
+		if (config.contains(internalKey + "temporary-op"))
+			SpellEngine.error("ExternalCommandSpell '" + internalName + "' uses 'temporary-op', which was removed: it made the player"
+				+ " an operator, and a crash at that moment left them one. Use 'temporary-permissions' with the permissions the commands need.");
 		blockChatOutput = getConfigDataBoolean("block-chat-output", false);
 		requirePlayerTarget = getConfigBoolean("require-player-target", false);
 		doVariableReplacement = getConfigDataBoolean("do-variable-replacement", false);
@@ -107,7 +108,6 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 	}
 
 	private void process(CommandSender sender, LivingEntity target, SpellData data) {
-		boolean temporaryOp = this.temporaryOp.get(data);
 		boolean executeAsTargetInstead = this.executeAsTargetInstead.get(data);
 		boolean executeOnConsoleInstead = this.executeOnConsoleInstead.get(data);
 
@@ -118,18 +118,13 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 		else actualSender = sender;
 		if (actualSender == null) return;
 
-		// Grant permissions and op
-		boolean opped = false;
+		// Grant permissions
 		if (actualSender instanceof Player) {
 			if (temporaryPermissions != null) {
 				for (String perm : temporaryPermissions) {
 					if (actualSender.hasPermission(perm)) continue;
 					actualSender.addAttachment(SpellEngine.plugin, perm.trim(), true, 5);
 				}
-			}
-			if (temporaryOp && !actualSender.isOp()) {
-				opped = true;
-				actualSender.setOp(true);
 			}
 		}
 
@@ -180,12 +175,8 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 				if (sender instanceof Player player) MESSAGE_LISTENER.get().removePlayer(player);
 			}
 		} catch (Exception e) {
-			// Catch all exceptions to make sure we don't leave someone opped
 			SpellEngine.error("ExternalCommandSpell '" + internalName + "' failed to run its commands.", e);
 		}
-
-		// Deop
-		if (opped) actualSender.setOp(false);
 
 		// Effects
 		if (sender instanceof BlockCommandSender commandBlock) {
@@ -194,7 +185,7 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 
 		// Add delayed command
 		if (commandToExecuteLater != null && !commandToExecuteLater.isEmpty() && !commandToExecuteLater.get(0).isEmpty()) {
-			SpellEngine.scheduleDelayedTask(new DelayedCommand(sender, target, data, executeAsTargetInstead, executeOnConsoleInstead, temporaryOp), commandDelay.get(data));
+			SpellEngine.scheduleDelayedTask(new DelayedCommand(sender, target, data, executeAsTargetInstead, executeOnConsoleInstead), commandDelay.get(data));
 		}
 	}
 
@@ -227,14 +218,12 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 
 		private final boolean executeOnConsoleInstead;
 		private final boolean executeAsTargetInstead;
-		private final boolean temporaryOp;
 
-		private DelayedCommand(CommandSender sender, LivingEntity target, SpellData data, boolean executeAsTargetInstead, boolean executeOnConsoleInstead, boolean temporaryOp) {
+		private DelayedCommand(CommandSender sender, LivingEntity target, SpellData data, boolean executeAsTargetInstead, boolean executeOnConsoleInstead) {
 			this.sender = sender;
 			this.target = target;
 			this.data = data;
 
-			this.temporaryOp = temporaryOp;
 			this.executeAsTargetInstead = executeAsTargetInstead;
 			this.executeOnConsoleInstead = executeOnConsoleInstead;
 		}
@@ -249,17 +238,12 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 			if (actualSender == null) return;
 
 			// Grant permissions
-			boolean opped = false;
 			if (actualSender instanceof Player) {
 				if (temporaryPermissions != null) {
 					for (String perm : temporaryPermissions) {
 						if (actualSender.hasPermission(perm)) continue;
 						actualSender.addAttachment(SpellEngine.plugin, perm, true, 5);
 					}
-				}
-				if (temporaryOp && !actualSender.isOp()) {
-					opped = true;
-					actualSender.setOp(true);
 				}
 			}
 
@@ -300,12 +284,8 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 				}
 				if (sender instanceof Player player) MESSAGE_LISTENER.get().removePlayer(player);
 			} catch (Exception e) {
-				// Catch exceptions to make sure we don't leave someone opped
 				SpellEngine.error("ExternalCommandSpell '" + internalName + "' failed to run its commands.", e);
 			}
-
-			// Deop
-			if (opped) actualSender.setOp(false);
 
 			// Graphical effect
 			if (sender == null) return;
