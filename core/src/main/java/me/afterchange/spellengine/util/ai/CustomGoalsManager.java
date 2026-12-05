@@ -23,7 +23,9 @@ public class CustomGoalsManager {
 				if (!(field.get(null) instanceof GoalKey<?> key)) continue;
 				VANILLA_GOAL_KEYS.put(field.getName(), key);
 			}
-			catch (IllegalAccessException ignored) {}
+			catch (IllegalAccessException ignored) {
+				// VanillaGoal only has public constants.
+			}
 		}
 	}
 

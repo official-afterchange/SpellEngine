@@ -10,6 +10,7 @@ import org.bukkit.block.structure.StructureRotation;
 
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
+import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedLocationSpell;
@@ -64,14 +65,21 @@ public class StructureSpell extends TargetedSpell implements TargetedLocationSpe
 
 	@Override
 	public CastResult castAtLocation(SpellData data) {
+		String keyString = structureKey.get(data);
 		NamespacedKey key = null;
 		try {
-			key = NamespacedKey.fromString(structureKey.get(data));
-		} catch (IllegalArgumentException ignore) {}
-		if (key == null) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
+			key = NamespacedKey.fromString(keyString);
+		} catch (IllegalArgumentException ignored) {
+			// Reported below.
+		}
+		if (key == null) {
+			SpellEngine.error("StructureSpell '" + internalName + "' has an invalid 'structure' key: '" + keyString + "'.");
+			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
+		}
 
 		Structure structure = Bukkit.getStructureManager().loadStructure(key);
 		if (structure == null) {
+			SpellEngine.error("StructureSpell '" + internalName + "' could not find structure '" + key + "'.");
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 

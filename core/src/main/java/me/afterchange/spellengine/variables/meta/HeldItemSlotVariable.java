@@ -20,7 +20,9 @@ public class HeldItemSlotVariable extends MetaVariable {
 
 		try {
 			p.getInventory().setHeldItemSlot((int) amount);
-		} catch (IllegalArgumentException _) {}
+		} catch (IllegalArgumentException _) {
+			// Not a hotbar slot (0-8): keep the current one.
+		}
 	}
 
 }

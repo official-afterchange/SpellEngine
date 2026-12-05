@@ -38,7 +38,9 @@ public abstract class RecipeFactory<R extends CustomRecipe> {
 				if (!(field.get(null) instanceof MaterialSetTag tag)) continue;
 				MATERIAL_TAGS.put(field.getName(), tag);
 			}
-			catch (IllegalAccessException ignored) {}
+			catch (IllegalAccessException ignored) {
+				// MaterialTags only has public constants.
+			}
 		}
 	}
 

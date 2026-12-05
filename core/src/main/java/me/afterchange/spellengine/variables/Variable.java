@@ -60,7 +60,9 @@ public abstract class Variable {
 	public void parseAndSet(String player, String textValue) {
 		try {
 			set(player, Double.parseDouble(textValue));
-		} catch (NumberFormatException _) {}
+		} catch (NumberFormatException _) {
+			// Not a number (for example text typed by a player): the value is left unchanged.
+		}
 	}
 
 	public double getValue(Player player) {

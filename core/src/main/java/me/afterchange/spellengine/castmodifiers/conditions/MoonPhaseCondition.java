@@ -26,7 +26,9 @@ public class MoonPhaseCondition extends Condition {
 
 		try {
 			phaseLegacy = MoonPhaseLegacy.valueOf(phaseName);
-		} catch (IllegalArgumentException ignored) {}
+		} catch (IllegalArgumentException ignored) {
+			// Not a legacy name: try the registry below.
+		}
 		if (phaseLegacy != null) return true;
 
 		try {
