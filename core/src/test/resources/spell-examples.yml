@@ -59,7 +59,8 @@ spells:
     - say %a says "hello"!
   .ExternalCommandSpell#3:
     spell-class: .ExternalCommandSpell
-    temporary-op: true
+    temporary-permissions:
+    - bukkit.command.version
     command-to-execute:
     - version
     command-delay: 20
@@ -67,15 +68,17 @@ spells:
     - version SpellEngine
   .ExternalCommandSpell#4:
     spell-class: .ExternalCommandSpell
-    temporary-op: true
+    temporary-permissions:
+    - spellengine.command.variable.modify
     do-variable-replacement: true
     command-to-execute:
-    - ms variable modify meta_max_health %a =%1
+    - se variable modify meta_max_health %a =%1
   .ExternalCommandSpell#5:
     spell-class: .ExternalCommandSpell
     incantations:
     - /home bed
-    temporary-op: true
+    temporary-permissions:
+    - minecraft.command.teleport
     do-variable-replacement: true
     command-to-execute:
     - minecraft:teleport %a %var:meta_bed_location_x:0% %var:meta_bed_location_y:0% %var:meta_bed_location_z:0%
