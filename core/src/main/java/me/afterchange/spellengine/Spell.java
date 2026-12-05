@@ -233,7 +233,9 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 					if (usePreciseCooldowns) cooldown = data -> min + (max - min) * random.nextFloat();
 					else cooldown = data -> min + random.nextInt((int) max - (int) min + 1);
 				}
-			} catch (NumberFormatException ignored) {}
+			} catch (NumberFormatException ignored) {
+				// Not a 'min-max' range (for example a negative number or an expression): parsed below.
+			}
 		}
 
 		if (cooldown == null) cooldown = getConfigDataFloat("cooldown", 0);
