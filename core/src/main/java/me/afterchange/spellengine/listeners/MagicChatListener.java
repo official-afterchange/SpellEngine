@@ -1,5 +1,7 @@
 package me.afterchange.spellengine.listeners;
 
+import java.util.Map;
+
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
@@ -7,7 +9,9 @@ import me.afterchange.spellengine.util.SpellData;
 
 import io.papermc.paper.event.player.AsyncChatEvent;
 
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.IllegalPluginAccessException;
 import org.bukkit.event.Listener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
@@ -16,39 +20,72 @@ public class MagicChatListener implements Listener {
 
 	@EventHandler(ignoreCancelled = true)
 	public void onPlayerChat(final AsyncChatEvent event) {
-		handleIncantation(event.getPlayer(), Util.getStringFromComponent(event.message()));
+		Player player = event.getPlayer();
+		String message = Util.getStringFromComponent(event.message());
+
+		// Chat runs off the main thread: look the incantation up on the main thread, where spells and spellbooks live.
+		if (Bukkit.isPrimaryThread()) {
+			castIncantation(player, message);
+			return;
+		}
+
+		SpellEngine plugin = SpellEngine.getInstance();
+		if (plugin == null || !plugin.isEnabled()) return;
+		try {
+			Bukkit.getScheduler().runTask(plugin, () -> castIncantation(player, message));
+		} catch (IllegalPluginAccessException ignored) {
+			// The plugin was disabled in the meantime.
+		}
 	}
 
 	@EventHandler(ignoreCancelled = true)
 	public void onPlayerCommand(PlayerCommandPreprocessEvent event) {
-		boolean casted = handleIncantation(event.getPlayer(), event.getMessage());
-		if (casted) event.setCancelled(true);
+		Runnable cast = findIncantation(event.getPlayer(), event.getMessage());
+		if (cast == null) return;
+
+		event.setCancelled(true);
+		SpellEngine.scheduleDelayedTask(cast, 0);
 	}
 
-	private boolean handleIncantation(Player player, String message) {
-		argument_check:
+	private static void castIncantation(Player player, String message) {
+		if (!player.isOnline()) return;
+
+		Runnable cast = findIncantation(player, message);
+		if (cast != null) cast.run();
+	}
+
+	/**
+	 * Finds the spell a message incants. Call it on the main thread.
+	 *
+	 * @return what casts the spell, or {@code null} if the message incants no spell the player knows
+	 */
+	private static Runnable findIncantation(Player player, String message) {
+		// Unloaded during a reload.
+		Map<String, Spell> incantations = SpellEngine.getIncantations();
+		if (incantations == null || !SpellEngine.isLoaded()) return null;
+
 		if (message.contains(" ")) {
 			String[] split = message.split(" ");
 
-			Spell spell = SpellEngine.getIncantations().get(split[0].toLowerCase() + " *");
-			if (spell == null) break argument_check;
+			Spell spell = incantations.get(split[0].toLowerCase() + " *");
+			if (spell != null) {
+				if (!knows(player, spell)) return null;
 
-			if (!spell.isHelperSpell() && !SpellEngine.getSpellbook(player).hasSpell(spell))
-				return false;
+				String[] args = new String[split.length - 1];
+				System.arraycopy(split, 1, args, 0, args.length);
 
-			String[] args = new String[split.length - 1];
-			System.arraycopy(split, 1, args, 0, args.length);
-
-			SpellEngine.scheduleDelayedTask(() -> spell.hardCast(new SpellData(player, 1f, args)), 0);
-			return true;
+				return () -> spell.hardCast(new SpellData(player, 1f, args));
+			}
 		}
 
-		Spell spell = SpellEngine.getIncantations().get(message.toLowerCase());
-		if (spell == null || !spell.isHelperSpell() && !SpellEngine.getSpellbook(player).hasSpell(spell))
-			return false;
+		Spell spell = incantations.get(message.toLowerCase());
+		if (spell == null || !knows(player, spell)) return null;
 
-		SpellEngine.scheduleDelayedTask(() -> spell.hardCast(new SpellData(player)), 0);
-		return true;
+		return () -> spell.hardCast(new SpellData(player));
+	}
+
+	private static boolean knows(Player player, Spell spell) {
+		return spell.isHelperSpell() || SpellEngine.getSpellbook(player).hasSpell(spell);
 	}
 
 }
