@@ -152,6 +152,7 @@ public class MagicCommands {
 		ProfileReportCommand.register(manager);
 		ReloadCommands.register(manager);
 		ResetCooldownCommand.register(manager);
+		StorageCommands.register(manager);
 		TaskInfoCommand.register(manager);
 		UtilCommands.register(manager);
 		VariableCommands.register(manager);
