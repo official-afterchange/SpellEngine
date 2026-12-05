@@ -13,6 +13,12 @@ Supports **Paper 26.3**. Requires Java 25.
 | `teams` | `SpellEngineTeams-<version>.jar` | Teams: friendly fire and targeting between teams. |
 | `worldguard` | `SpellEngineWorldGuard-<version>.jar` | WorldGuard flags: `spellengine-cast`, `spellengine-blocked-spells`, `spellengine-allowed-spells`. |
 
+## For developers
+
+Addons can depend on SpellEngine through [JitPack](https://jitpack.io/#official-afterchange/SpellEngine)
+(`com.github.official-afterchange:SpellEngine:<version>`, compile-only). See the
+[Dev API](https://github.com/official-afterchange/SpellEngine/wiki/Dev-API) wiki page for the API and examples.
+
 ## Building
 
 ```sh
