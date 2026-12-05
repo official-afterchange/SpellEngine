@@ -64,6 +64,8 @@ class SpellSmokeTest {
 	/**
 	 * MockBukkit cannot parse item strings: this reads the material, enough for spell configurations.
 	 */
+	// ServerMock declares getBanList with a raw return type: extending it reports that as unchecked.
+	@SuppressWarnings("unchecked")
 	static final class Server extends ServerMock {
 
 		private final ItemFactory items = new ItemFactoryMock() {
