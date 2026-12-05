@@ -1,5 +1,6 @@
 package me.afterchange.spellengine.spells.targeted;
 
+import me.afterchange.spellengine.util.SharedResource;
 import java.util.Map;
 import java.util.UUID;
 import java.util.HashMap;
@@ -31,7 +32,8 @@ import com.destroystokyo.paper.event.entity.EntityPathfindEvent;
 
 public class PathfindToSpell extends TargetedSpell implements TargetedEntitySpell, TargetedLocationSpell {
 
-	private static Monitor monitor;
+	// Shared by every spell of this class: created by the first, disposed of when the last turns off.
+	private static final SharedResource<Monitor> MONITOR = new SharedResource<>(Monitor::stop);
 
 	private final ConfigData<Vector> position;
 
@@ -59,7 +61,7 @@ public class PathfindToSpell extends TargetedSpell implements TargetedEntitySpel
 	protected void initialize() {
 		super.initialize();
 
-		if (monitor == null) monitor = new Monitor();
+		MONITOR.acquire(Monitor::new);
 
 		arriveSpell = initSubspell(
 			getConfigString("spell-on-arrive", null),
@@ -72,9 +74,7 @@ public class PathfindToSpell extends TargetedSpell implements TargetedEntitySpel
 	protected void turnOff() {
 		super.turnOff();
 
-		if (monitor == null) return;
-		monitor.stop();
-		monitor = null;
+		MONITOR.release();
 	}
 
 	@Override
@@ -123,7 +123,7 @@ public class PathfindToSpell extends TargetedSpell implements TargetedEntitySpel
 
 		mob.getPathfinder().moveTo(path, speed.get(data));
 
-		monitor.track(new MonitorData(
+		MONITOR.get().track(new MonitorData(
 			data,
 			mob.getUniqueId(),
 			destination,

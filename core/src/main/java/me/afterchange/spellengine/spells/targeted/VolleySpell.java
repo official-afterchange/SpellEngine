@@ -1,5 +1,7 @@
 package me.afterchange.spellengine.spells.targeted;
 
+import org.bukkit.event.HandlerList;
+import me.afterchange.spellengine.util.SharedResource;
 import java.util.*;
 
 import org.bukkit.Color;
@@ -36,7 +38,11 @@ public class VolleySpell extends TargetedSpell implements TargetedLocationSpell,
 
 	private static final Map<UUID, VolleyData> ARROW_DATA = new HashMap<>();
 
-	private static ArrowListener arrowListener;
+	// Shared by every spell of this class: created by the first, disposed of when the last turns off.
+	private static final SharedResource<ArrowListener> ARROW_LISTENER = new SharedResource<>(listener -> {
+		HandlerList.unregisterAll(listener);
+		ARROW_DATA.clear();
+	});
 
 	private final ConfigData<Integer> fire;
 	private final ConfigData<Integer> arrows;
@@ -95,10 +101,11 @@ public class VolleySpell extends TargetedSpell implements TargetedLocationSpell,
 		potionType = getConfigDataRegistryEntry("potion-type", Registry.POTION, null);
 		potionEffects = Util.getPotionEffects(getConfigList("potion-effects", null), internalName);
 
-		if (arrowListener == null) {
-			arrowListener = new ArrowListener();
-			registerEvents(arrowListener);
-		}
+		ARROW_LISTENER.acquire(() -> {
+			ArrowListener listener = new ArrowListener();
+			registerEvents(listener);
+			return listener;
+		});
 	}
 
 	@Override
@@ -133,8 +140,7 @@ public class VolleySpell extends TargetedSpell implements TargetedLocationSpell,
 
 	@Override
 	public void turnOff() {
-		arrowListener = null;
-		ARROW_DATA.clear();
+		ARROW_LISTENER.release();
 	}
 
 	private static class ArrowListener implements Listener {

@@ -31,7 +31,8 @@ import me.afterchange.spellengine.spelleffects.util.EffectlibSpellEffect;
 
 public class ProjectileSpell extends InstantSpell implements TargetedLocationSpell {
 
-	private static Set<ProjectileTracker> trackerSet;
+	// Shared by every spell of this class, so other spells (projectile modifiers...) can find the trackers.
+	private static final Set<ProjectileTracker> trackerSet = new HashSet<>();
 
 	private final ConfigData<String> projectileType;
 
@@ -85,7 +86,6 @@ public class ProjectileSpell extends InstantSpell implements TargetedLocationSpe
 	public ProjectileSpell(MagicConfig config, String spellName) {
 		super(config, spellName);
 
-		trackerSet = new HashSet<>();
 
 		projectileType = getConfigDataString("projectile-type", "arrow");
 
@@ -166,10 +166,13 @@ public class ProjectileSpell extends InstantSpell implements TargetedLocationSpe
 
 	@Override
 	public void turnOff() {
-		for (ProjectileTracker tracker : trackerSet) {
-			tracker.stop(false);
+		// Only this spell's trackers: the other spells of this class keep theirs.
+		for (ProjectileTracker tracker : List.copyOf(trackerSet)) {
+			if (tracker.getSpell() == this) {
+				tracker.stop(false);
+				trackerSet.remove(tracker);
+			}
 		}
-		trackerSet.clear();
 	}
 
 	@Override

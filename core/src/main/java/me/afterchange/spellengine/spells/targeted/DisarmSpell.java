@@ -1,5 +1,7 @@
 package me.afterchange.spellengine.spells.targeted;
 
+import org.bukkit.event.HandlerList;
+import me.afterchange.spellengine.util.SharedResource;
 import java.util.Map;
 import java.util.Set;
 import java.util.List;
@@ -29,7 +31,8 @@ import me.afterchange.spellengine.util.magicitems.MagicItemData;
 public class DisarmSpell extends TargetedSpell implements TargetedEntitySpell {
 
 	private static final Map<Item, UUID> disarmedItems = new HashMap<>();
-	private static PickupListener pickupListener;
+	// Shared by every spell of this class: created by the first, disposed of when the last turns off.
+	private static final SharedResource<PickupListener> PICKUP_LISTENER = new SharedResource<>(listener -> HandlerList.unregisterAll(listener));
 
 	private Set<MagicItemData> disarmable;
 
@@ -65,15 +68,16 @@ public class DisarmSpell extends TargetedSpell implements TargetedEntitySpell {
 	protected void initialize() {
 		super.initialize();
 
-		if (pickupListener == null) {
-			pickupListener = new PickupListener();
-			registerEvents(pickupListener);
-		}
+		PICKUP_LISTENER.acquire(() -> {
+			PickupListener listener = new PickupListener();
+			registerEvents(listener);
+			return listener;
+		});
 	}
 
 	@Override
 	protected void turnOff() {
-		pickupListener = null;
+		PICKUP_LISTENER.release();
 	}
 
 	@Override

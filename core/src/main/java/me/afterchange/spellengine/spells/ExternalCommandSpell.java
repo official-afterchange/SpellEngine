@@ -1,5 +1,6 @@
 package me.afterchange.spellengine.spells;
 
+import me.afterchange.spellengine.util.SharedResource;
 import java.util.List;
 
 import org.bukkit.Bukkit;
@@ -21,7 +22,8 @@ import me.afterchange.spellengine.util.messagelistener.MessageListener.ListenerD
 
 public class ExternalCommandSpell extends TargetedSpell implements TargetedEntitySpell {
 
-	private static MessageListener messageListener;
+	// Shared by every spell of this class: created by the first, disposed of when the last turns off.
+	private static final SharedResource<MessageListener> MESSAGE_LISTENER = new SharedResource<>(MessageListener::turnOff);
 
 	private final List<String> commandToBlock;
 	private final List<String> commandToExecute;
@@ -69,15 +71,12 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 
 		if (requirePlayerTarget) validTargetList = new ValidTargetList(true, false);
 
-		if (messageListener != null) return;
-		messageListener = MessageListenerFactory.create();
+		MESSAGE_LISTENER.acquire(MessageListenerFactory::create);
 	}
 
 	@Override
 	public void turnOff() {
-		if (messageListener == null) return;
-		messageListener.turnOff();
-		messageListener = null;
+		MESSAGE_LISTENER.release();
 	}
 
 	@Override
@@ -143,7 +142,7 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 							strBlockedOutput.get(data),
 							storeChatOutput.get(data)
 					);
-					messageListener.addPlayer(player, listenerData);
+					MESSAGE_LISTENER.get().addPlayer(player, listenerData);
 				}
 
 				int delay = 0;
@@ -178,7 +177,7 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 						Bukkit.dispatchCommand(actualSender, comm);
 					}
 				}
-				if (sender instanceof Player player) messageListener.removePlayer(player);
+				if (sender instanceof Player player) MESSAGE_LISTENER.get().removePlayer(player);
 			}
 		} catch (Exception e) {
 			// Catch all exceptions to make sure we don't leave someone opped
@@ -272,7 +271,7 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 							strBlockedOutput.get(data),
 							storeChatOutput.get(data)
 					);
-					messageListener.addPlayer(player, listenerData);
+					MESSAGE_LISTENER.get().addPlayer(player, listenerData);
 				}
 
 				LivingEntity varOwner, varTarget;
@@ -299,7 +298,7 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 
 					Bukkit.dispatchCommand(actualSender, comm);
 				}
-				if (sender instanceof Player player) messageListener.removePlayer(player);
+				if (sender instanceof Player player) MESSAGE_LISTENER.get().removePlayer(player);
 			} catch (Exception e) {
 				// Catch exceptions to make sure we don't leave someone opped
 				SpellEngine.error("ExternalCommandSpell '" + internalName + "' failed to run its commands.", e);

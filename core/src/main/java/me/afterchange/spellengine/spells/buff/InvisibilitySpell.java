@@ -1,5 +1,6 @@
 package me.afterchange.spellengine.spells.buff;
 
+import me.afterchange.spellengine.util.SharedResource;
 import java.util.*;
 
 import org.jetbrains.annotations.NotNull;
@@ -26,7 +27,8 @@ import io.papermc.paper.event.player.PlayerTrackEntityEvent;
 
 public class InvisibilitySpell extends BuffSpell {
 
-	private static InvisibilityManager manager;
+	// Shared by every spell of this class: created by the first, unregistered when the last turns off.
+	private static final SharedResource<InvisibilityManager> MANAGER = new SharedResource<>(HandlerList::unregisterAll);
 
 	private final ConfigData<Double> mobRadius;
 
@@ -39,12 +41,12 @@ public class InvisibilitySpell extends BuffSpell {
 
 		preventPickups = getConfigDataBoolean("prevent-pickups", true);
 
-		if (manager == null) manager = new InvisibilityManager();
+		MANAGER.acquire(InvisibilityManager::new);
 	}
 
 	@Override
 	public boolean castBuff(SpellData data) {
-		manager.castBuff(this, data.target(), mobRadius.get(data), preventPickups.get(data));
+		MANAGER.get().castBuff(this, data.target(), mobRadius.get(data), preventPickups.get(data));
 		return true;
 	}
 
@@ -56,25 +58,25 @@ public class InvisibilitySpell extends BuffSpell {
 
 	@Override
 	public boolean isActive(LivingEntity entity) {
-		// The shared manager is cleared when the spells are turned off, while other spells may still be casting.
-		return manager != null && manager.isActive(this, entity);
+		// The shared manager is gone once every InvisibilitySpell is turned off.
+		return MANAGER.get() != null && MANAGER.get().isActive(this, entity);
 	}
 
 	@Override
 	public void turnOffBuff(LivingEntity entity) {
-		if (manager != null) manager.turnOffBuff(this, entity);
+		if (MANAGER.get() != null) MANAGER.get().turnOffBuff(this, entity);
 	}
 
 	@Override
 	protected void turnOff() {
 		super.turnOff();
 
-		if (manager != null) manager.stop();
+		MANAGER.release();
 	}
 
 	@Override
 	protected @NotNull Collection<UUID> getActiveEntities() {
-		return manager != null ? manager.getActiveEntities(this) : Collections.emptyList();
+		return MANAGER.get() != null ? MANAGER.get().getActiveEntities(this) : Collections.emptyList();
 	}
 
 	private static class InvisibilityManager implements Listener {
@@ -139,14 +141,6 @@ public class InvisibilitySpell extends BuffSpell {
 					}
 				}
 			}
-		}
-
-		public void stop() {
-			// Only stop if all other InvisibilitySpell instances with active casts have been turned off.
-			if (!entities.isEmpty()) return;
-
-			InvisibilitySpell.manager = null;
-			HandlerList.unregisterAll(this);
 		}
 
 		@EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
