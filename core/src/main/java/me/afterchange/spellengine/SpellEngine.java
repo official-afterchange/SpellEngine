@@ -822,6 +822,8 @@ public class SpellEngine extends JavaPlugin {
 		if (spellKeys == null) return;
 
 		Map<String, Constructor<? extends Spell>> constructors = new HashMap<>();
+		// Spell classes that use a plugin that is not installed, with the class that was missing.
+		Map<String, String> missingClasses = new HashMap<>();
 
 		long startTime;
 		long elapsed;
@@ -862,6 +864,10 @@ public class SpellEngine extends JavaPlugin {
 						constructor = spellClass.getConstructor(MagicConfig.class, String.class);
 					} catch (NoSuchMethodException e) {
 						continue;
+					} catch (LinkageError e) {
+						// The class uses another plugin (WorldEdit...) that is not installed.
+						missingClasses.put(className, e.getMessage());
+						continue;
 					}
 
 					constructor.setAccessible(true);
@@ -871,13 +877,19 @@ public class SpellEngine extends JavaPlugin {
 
 			constructor = constructors.get(className);
 			if (constructor == null) {
+				String missing = missingClasses.get(className);
+				if (missing != null) {
+					error("Unable to load spell " + spellName + ": " + className + " needs a plugin that is not installed (missing class " + missing.replace('/', '.') + ")");
+					continue;
+				}
+
 				error("Unable to load spell " + spellName + " (missing/malformed class " + className + ')');
 				continue;
 			}
 
 			try {
 				spell = constructor.newInstance(config, spellName);
-			} catch (Exception e) {
+			} catch (Exception | LinkageError e) {
 				error("Unable to load spell " + spellName + " (general error)", e);
 				continue;
 			}
