@@ -6,6 +6,7 @@ debug-level: 3
 tab-complete-internal-names: false
 terminate-effectlib-instances: true
 enable-error-logging: true
+warn-unknown-options: true
 enable-profiling: false
 error-log-limit: -1
 text-format: <dark_aqua><text></dark_aqua>
