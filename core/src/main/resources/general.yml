@@ -155,3 +155,17 @@ glow-spell-scoreboard-teams:
     see-friendly-invisibles: false
     name-tag-visibility: always
     collision-rule: always
+# Where player spellbooks are saved: txt (one file per player), sqlite or mysql.
+storage:
+    type: txt
+    # Prefix of the database table name (sqlite and mysql).
+    table-prefix: spellengine_
+    sqlite:
+        file: spellbooks.db
+    mysql:
+        host: localhost
+        port: 3306
+        database: spellengine
+        username: spellengine
+        password: ''
+        properties: ''

@@ -3,56 +3,54 @@ package me.afterchange.spellengine.storage;
 import java.sql.Connection;
 import java.sql.SQLException;
 
-import me.afterchange.spellengine.Spellbook;
-import me.afterchange.spellengine.SpellEngine;
+/**
+ * Opens connections to a database. {@link me.afterchange.spellengine.storage.types.DatabaseStorage}
+ * uses one connection at a time, from a single thread, and opens a new one when it is lost.
+ */
+public abstract class Database {
 
-public abstract class Database extends StorageHandler {
+	private Connection connection;
 
-	protected Connection connection;
+	/**
+	 * @return a new connection to the database
+	 */
+	protected abstract Connection openConnection() throws SQLException;
 
-	protected String dbLocation;
+	/**
+	 * @return the name of the database type, for messages
+	 */
+	public abstract String getName();
 
-	public Database(SpellEngine plugin, String dbLocation) {
-		super(plugin);
-		this.dbLocation = dbLocation;
-	}
-
-	public abstract Connection openConnection();
-
-	public abstract void createTables();
-
-	public void closeConnection() {
-		try {
-			if (connection != null && !connection.isClosed()) connection.close();
-		} catch (SQLException ignored) { }
-
-		connection = null;
-	}
-
-	public Connection getConnection() {
-		if (connection == null) connection = openConnection();
+	/**
+	 * @return the open connection, opening a new one if there is none or it was lost
+	 */
+	public Connection getConnection() throws SQLException {
+		if (connection == null || !connection.isValid(5)) {
+			closeConnection();
+			connection = openConnection();
+		}
 		return connection;
 	}
 
-	@Override
-	public void initialize() {
-		openConnection();
-		createTables();
+	/**
+	 * Registers a JDBC driver provided by the server, which is not always found on its own.
+	 */
+	protected static void loadDriver(String className) throws SQLException {
+		try {
+			Class.forName(className);
+		} catch (ClassNotFoundException e) {
+			throw new SQLException("JDBC driver '" + className + "' not found.", e);
+		}
 	}
 
-	@Override
-	public void load(Spellbook spellbook) {
-
-	}
-
-	@Override
-	public void save(Spellbook spellbook) {
-
-	}
-
-	@Override
-	public void disable() {
-		closeConnection();
+	public void closeConnection() {
+		if (connection == null) return;
+		try {
+			connection.close();
+		} catch (SQLException ignored) {
+			// The connection is dropped either way.
+		}
+		connection = null;
 	}
 
 }

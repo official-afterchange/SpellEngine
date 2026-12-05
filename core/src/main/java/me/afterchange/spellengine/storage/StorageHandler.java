@@ -1,8 +1,17 @@
 package me.afterchange.spellengine.storage;
 
+import java.util.function.BooleanSupplier;
+
 import me.afterchange.spellengine.Spellbook;
 import me.afterchange.spellengine.SpellEngine;
 
+/**
+ * Loads and saves player spellbooks.
+ * <p>
+ * Every method is called on the main thread. A handler that does slow I/O (such as a database)
+ * should override {@link #load(Spellbook, BooleanSupplier, Runnable)} and {@link #save(Spellbook)}
+ * to do that work on another thread, and wait for it in {@link #disable()}.
+ */
 public abstract class StorageHandler {
 
 	protected SpellEngine plugin;
@@ -13,10 +22,33 @@ public abstract class StorageHandler {
 
 	public abstract void initialize();
 
+	/**
+	 * Loads the stored spells into the spellbook, before returning.
+	 */
 	public abstract void load(Spellbook spellbook);
+
+	/**
+	 * Loads the stored spells into the spellbook, then runs {@code onLoaded}, both on the main thread.
+	 * <p>
+	 * The default loads at once through {@link #load(Spellbook)}. A handler that loads later must check
+	 * {@code stillWanted} on the main thread first, and do nothing if it returns {@code false}
+	 * (the player left, or the spellbook was reloaded in the meantime). If loading fails, it must not
+	 * run {@code onLoaded}: the spellbook then stays unloaded and is never saved over the stored data.
+	 *
+	 * @param spellbook   the spellbook to fill
+	 * @param stillWanted whether the result is still wanted
+	 * @param onLoaded    what to run once the spells are in the spellbook
+	 */
+	public void load(Spellbook spellbook, BooleanSupplier stillWanted, Runnable onLoaded) {
+		load(spellbook);
+		onLoaded.run();
+	}
 
 	public abstract void save(Spellbook spellbook);
 
+	/**
+	 * Stops the handler. Any save still pending must be written before this returns.
+	 */
 	public abstract void disable();
 
 }
