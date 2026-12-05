@@ -53,6 +53,8 @@ import me.afterchange.spellengine.events.*;
 import me.afterchange.spellengine.handlers.*;
 import me.afterchange.spellengine.listeners.*;
 import me.afterchange.spellengine.util.managers.*;
+import me.afterchange.spellengine.util.config.usage.ConfigUsage;
+import me.afterchange.spellengine.spells.targeted.GlowSpell;
 import me.afterchange.spellengine.mana.ManaSystem;
 import me.afterchange.spellengine.mana.ManaHandler;
 import me.afterchange.spellengine.spells.PassiveSpell;
@@ -719,8 +721,43 @@ public class SpellEngine extends JavaPlugin {
 		loaded = true;
 
 		deprecationHandler.printDeprecationNotices();
+		reportUnknownOptions();
 
 		log("SpellEngine loading complete!");
+	}
+
+	/**
+	 * Warns about the options written in the configuration files that nothing read: usually typos.
+	 */
+	private void reportUnknownOptions() {
+		// Only read when a spell needs them.
+		if (spells.values().stream().noneMatch(GlowSpell.class::isInstance)) config.markUsed("general.glow-spell-scoreboard-teams");
+
+		boolean warn = config.getBoolean("general.warn-unknown-options", true);
+		config.getUsage().stop();
+		if (!warn) return;
+
+		List<ConfigUsage.UnknownOption> unknown = getUnknownOptions();
+		if (unknown.isEmpty()) return;
+
+		getLogger().warning(unknown.size() + " option" + (unknown.size() == 1 ? " is never read and has" : "s are never read and have") + " no effect:"
+			+ " a typo, an option of another spell or effect type, or an option that only applies with another setting"
+			+ " (warn-unknown-options: false in general.yml hides this).");
+		for (ConfigUsage.UnknownOption option : unknown) getLogger().warning("  " + option);
+	}
+
+	/**
+	 * @return the options written in the configuration files that nothing read during the last load
+	 */
+	public static List<ConfigUsage.UnknownOption> getUnknownOptions() {
+		// Spells that failed to load already reported why.
+		return plugin.config.getUsage().findUnknownOptions(path -> {
+			if (!path.startsWith("spells.")) return false;
+			String name = path.substring("spells.".length());
+			int dot = name.indexOf('.');
+			if (dot >= 0) name = name.substring(0, dot);
+			return getSpellByInternalName(name) == null;
+		});
 	}
 
 	private void loadVariables() {
@@ -1429,6 +1466,10 @@ public class SpellEngine extends JavaPlugin {
 	private StorageHandler createStorageHandler(String path) {
 		String type = config.getString(path + "type", "txt").toLowerCase();
 		String tablePrefix = config.getString(path + "table-prefix", "spellengine_");
+
+		// The settings of the other storage types are not read, but they are not mistakes either.
+		for (String other : List.of("sqlite", "mysql"))
+			if (!other.equals(type)) config.markUsed(path + other);
 
 		try {
 			AsyncStorageHandler storage = createStorage(type, tablePrefix, path);

@@ -268,7 +268,6 @@ drainlife:
     animation-speed: 2
     instant: false
     can-target: players,monsters
-    check-plugins: true
     cost: [mana 10]
     str-cost: 10 mana
     str-cast-self: You drain life from your enemy.
@@ -361,7 +360,7 @@ explode:
     damage-multiplier: 10
     add-fire: false
     simulate-tnt: true
-    ignore-canceled: false
+    ignore-cancelled: false
     cost:
         - mana 40
         - gunpowder 1
@@ -605,7 +604,6 @@ forcetoss:
     horizontal-force: 30
     vertical-force: 15
     can-target: players,monsters
-    check-plugins: true
     cost: [mana 10]
     str-cost: 10 mana
     str-no-target: No target found.
