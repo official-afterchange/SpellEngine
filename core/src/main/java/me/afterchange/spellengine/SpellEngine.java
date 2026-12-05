@@ -7,8 +7,6 @@ import java.io.*;
 import java.util.*;
 import java.util.logging.Level;
 import java.util.stream.Stream;
-import java.util.stream.Collectors;
-import java.util.function.Predicate;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -16,7 +14,6 @@ import java.lang.invoke.MethodType;
 import java.lang.reflect.Constructor;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
-import java.lang.annotation.Annotation;
 
 import java.net.URL;
 import java.net.URLClassLoader;
@@ -36,19 +33,14 @@ import de.slikey.effectlib.EffectManager;
 
 import org.bukkit.*;
 import org.bukkit.event.Event;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.entity.EntityType;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.EventHandler;
-import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventPriority;
 import org.bukkit.plugin.EventExecutor;
-import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.permissions.Permission;
-import org.bukkit.permissions.PermissionDefault;
 import org.bukkit.configuration.ConfigurationSection;
 
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -68,7 +60,6 @@ import me.afterchange.spellengine.util.compat.EventUtil;
 import me.afterchange.spellengine.commands.MagicCommands;
 import me.afterchange.spellengine.storage.StorageHandler;
 import me.afterchange.spellengine.util.prompt.PromptType;
-import me.afterchange.spellengine.util.compat.CompatBasics;
 import me.afterchange.spellengine.zones.NoMagicZoneManager;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
 import me.afterchange.spellengine.util.magicitems.MagicItem;
@@ -261,15 +252,7 @@ public class SpellEngine extends JavaPlugin {
 		getDataFolder().mkdir();
 		new File(getDataFolder(), "spellbooks").mkdir();
 
-		// Load config
-		if (!new File(getDataFolder(), "general.yml").exists()) {
-			saveResource("general.yml", false);
-			if (!new File(getDataFolder(), "mana.yml").exists()) saveResource("mana.yml", false);
-			if (!new File(getDataFolder(), "spells-command.yml").exists()) saveResource("spells-command.yml", false);
-			if (!new File(getDataFolder(), "spells-regular.yml").exists()) saveResource("spells-regular.yml", false);
-			if (!new File(getDataFolder(), "zones.yml").exists()) saveResource("zones.yml", false);
-			if (!new File(getDataFolder(), "defaults.yml").exists()) saveResource("defaults.yml", false);
-		}
+		saveDefaultConfigFiles();
 		config = new MagicConfig();
 		if (!config.isLoaded()) {
 			SpellEngine.log(Level.SEVERE, "Error in config file, stopping config load");
@@ -280,8 +263,89 @@ public class SpellEngine extends JavaPlugin {
 		volatileCodeHandle = ManagerVolatile.constructVolatileCodeHandler();
 
 		String path = "general.";
-		String manaPath = "mana.";
+		loadGeneralOptions(path);
+		enableManaSystem = config.getBoolean("mana.enable-mana-system", false);
 
+		createManagers(path);
+
+		// Call loading event
+		Bukkit.getPluginManager().callEvent(new SpellEngineLoadingEvent(this));
+
+		loadMagicItems(path);
+
+		if (config.isSection(path + "recipes")) {
+			log("Loading recipes...");
+			CustomRecipes.load(config.getSection(path + "recipes"));
+			log("..." + CustomRecipes.getRecipes().size() + " recipes loaded");
+		}
+
+		// Load spells
+		loadSpells();
+		if (spells.isEmpty()) {
+			SpellEngine.error("No spells loaded!");
+			return;
+		}
+
+		initPermissions();
+
+		// Load player data using a storage handler
+		log("Initializing storage handler...");
+		storageHandler = createStorageHandler(path + "storage.");
+		storageHandler.initialize();
+		log("...done");
+
+		// Load online player spellbooks
+		log("Loading online player spellbooks...");
+		Util.forEachPlayerOnline(pl -> spellbooks.put(pl.getUniqueId(), new Spellbook(pl)));
+		log("...done");
+
+		// Load saved cooldowns
+		if (cooldownsPersistThroughReload) {
+			SavedCooldowns.restore(new File(getDataFolder(), SavedCooldowns.FILE_NAME));
+			log("Restored cooldowns");
+		}
+
+		// Setup mana
+		if (enableManaSystem) {
+			log("Enabling mana system...");
+
+			manaHandler = new ManaSystem(config);
+
+			log("...done");
+		}
+
+		registerCastListeners(path);
+
+		// Initialize logger
+		if (config.getBoolean(path + "enable-logging", false)) {
+			magicLogger = new MagicLogger(this);
+		}
+
+		// Setup profiling
+		if (enableProfiling) {
+			profilingTotalTime = new HashMap<>();
+			profilingRuns = new HashMap<>();
+		}
+
+		// Load external data
+		Bukkit.getScheduler().runTaskLater(this, this::loadExternalData, 1);
+	}
+
+	/**
+	 * On the first start, copies the default configuration files into the data folder.
+	 */
+	private void saveDefaultConfigFiles() {
+		if (new File(getDataFolder(), "general.yml").exists()) return;
+
+		for (String file : List.of("general.yml", "mana.yml", "spells-command.yml", "spells-regular.yml", "zones.yml", "defaults.yml")) {
+			if (!new File(getDataFolder(), file).exists()) saveResource(file, false);
+		}
+	}
+
+	/**
+	 * Reads the options of general.yml that are kept in fields.
+	 */
+	private void loadGeneralOptions(String path) {
 		debug = config.getBoolean(path + "debug", false);
 		debugNull = config.getBoolean(path + "debug-null", true);
 		debugNumberFormat = config.getBoolean(path + "debug-number-format", true);
@@ -381,11 +445,12 @@ public class SpellEngine extends JavaPlugin {
 		strCantBind = config.getString(path + "str-cant-bind", "You cannot bind that spell to that item.");
 		strWrongWorld = config.getString(path + "str-wrong-world", "You cannot cast that spell here.");
 		consoleName = config.getString(path + "console-name", "Admin");
+	}
 
-
-		enableManaSystem = config.getBoolean(manaPath + "enable-mana-system", false);
-
-		// Create handling objects
+	/**
+	 * Creates the managers that do not depend on spells.
+	 */
+	private void createManagers(String path) {
 		zoneManager = new NoMagicZoneManager();
 		cleanserManager = new CleanserManager();
 		customGoalsManager = new CustomGoalsManager();
@@ -394,11 +459,12 @@ public class SpellEngine extends JavaPlugin {
 		bossBarManager = new BossBarManager();
 		lifeLengthTracker = new LifeLengthTracker();
 		expressionDictionary = new ExpressionDictionary();
+	}
 
-		// Call loading event
-		Bukkit.getPluginManager().callEvent(new SpellEngineLoadingEvent(this));
-
-		// Load magic items
+	/**
+	 * Loads the magic items of general.yml.
+	 */
+	private void loadMagicItems(String path) {
 		log("Loading magic items...");
 		hideMagicItemTooltips = config.getBoolean(path + "hide-magic-items-tooltips", false);
 		if (hideMagicItemTooltips) log("... hiding tooltips!");
@@ -433,74 +499,12 @@ public class SpellEngine extends JavaPlugin {
 			}
 		}
 		log("..." + MagicItems.getMagicItems().size() + " magic items loaded");
+	}
 
-		if (config.isSection(path + "recipes")) {
-			log("Loading recipes...");
-			CustomRecipes.load(config.getSection(path + "recipes"));
-			log("..." + CustomRecipes.getRecipes().size() + " recipes loaded");
-		}
-
-		// Load spells
-		loadSpells();
-		if (spells.isEmpty()) {
-			SpellEngine.error("No spells loaded!");
-			return;
-		}
-
-		initPermissions();
-
-		// Load player data using a storage handler
-		log("Initializing storage handler...");
-		storageHandler = createStorageHandler(path + "storage.");
-		storageHandler.initialize();
-		log("...done");
-
-		// Load online player spellbooks
-		log("Loading online player spellbooks...");
-		Util.forEachPlayerOnline(pl -> spellbooks.put(pl.getUniqueId(), new Spellbook(pl)));
-		log("...done");
-
-		// Load saved cooldowns
-		if (cooldownsPersistThroughReload) {
-			File file = new File(getDataFolder(), "cooldowns.txt");
-			Scanner scanner = null;
-			if (file.exists()) {
-				try {
-					scanner = new Scanner(file);
-					String line;
-					String[] data;
-					long cooldown;
-					Spell spell;
-					while (scanner.hasNext()) {
-						line = scanner.nextLine();
-						if (line.isEmpty()) continue;
-						data = line.split(":");
-						cooldown = Long.parseLong(data[2]);
-						if (cooldown > System.currentTimeMillis()) {
-							spell = getSpellByInternalName(data[0]);
-							if (spell != null) spell.setCooldownManually(UUID.fromString(data[1]), cooldown);
-						}
-					}
-				} catch (Exception e) {
-					error("Failed to load saved cooldowns from 'cooldowns.txt'.", e);
-				} finally {
-					if (scanner != null) scanner.close();
-					file.delete();
-				}
-			}
-			log("Restored cooldowns");
-		}
-
-		// Setup mana
-		if (enableManaSystem) {
-			log("Enabling mana system...");
-
-			manaHandler = new ManaSystem(config);
-
-			log("...done");
-		}
-
-		// Load listeners
+	/**
+	 * Registers the listeners that cast spells from items, clicks and dance sequences.
+	 */
+	private void registerCastListeners(String path) {
 		log("Loading cast listeners...");
 		registerEvents(new MagicPlayerListener());
 		registerEvents(new MagicSpellListener());
@@ -517,20 +521,125 @@ public class SpellEngine extends JavaPlugin {
 		if (config.getBoolean(path + "enable-dance-casting", true)) new DanceCastListener(this, config);
 
 		log("...done");
+	}
 
-		// Initialize logger
-		if (config.getBoolean(path + "enable-logging", false)) {
-			magicLogger = new MagicLogger(this);
+	/**
+	 * Turns off every spell and its spell effects.
+	 */
+	private void turnOffSpells() {
+		for (Spell spell : spells.values()) {
+			EffectPosition position;
+			List<SpellEffect> spellEffects;
+			Iterator<SpellEffect> iterator;
+			SpellEffect effect;
+			if (spell.getEffects() != null) {
+				for (Map.Entry<EffectPosition, List<SpellEffect>> entry : spell.getEffects().entrySet()) {
+					if (entry == null) continue;
+
+					position = entry.getKey();
+					spellEffects = entry.getValue();
+					if (position == null || spellEffects == null) continue;
+
+					iterator = spellEffects.iterator();
+					while (iterator.hasNext()) {
+						effect = iterator.next();
+						effect.turnOff();
+						iterator.remove();
+					}
+				}
+			}
+
+			spell.turnOff();
+		}
+	}
+
+	/**
+	 * Clears the loaded spells, options and managers, so nothing outlives the unload.
+	 */
+	private void clearLoadedState() {
+		spells.clear();
+		spells = null;
+		spellNames.clear();
+		spellNames = null;
+		spellsOrdered.clear();
+		spellsOrdered = null;
+		spellbooks.clear();
+		spellbooks = null;
+		spellsByTag.clear();
+		spellsByTag = null;
+		incantations.clear();
+		incantations = null;
+		// These may never have been set if load() stopped early on a config error.
+		if (entityNames != null) {
+			entityNames.clear();
+			entityNames = null;
+		}
+		if (losTransparentBlocks != null) {
+			losTransparentBlocks.clear();
+			losTransparentBlocks = null;
+		}
+		if (ignoreCastItemDurability != null) {
+			ignoreCastItemDurability.clear();
+			ignoreCastItemDurability = null;
 		}
 
-		// Setup profiling
-		if (enableProfiling) {
-			profilingTotalTime = new HashMap<>();
-			profilingRuns = new HashMap<>();
+		if (profilingRuns != null) {
+			profilingRuns.clear();
+			profilingRuns = null;
 		}
 
-		// Load external data
-		Bukkit.getScheduler().runTaskLater(this, this::loadExternalData, 1);
+		if (profilingTotalTime != null) {
+			profilingTotalTime.clear();
+			profilingTotalTime = null;
+		}
+
+		if (manaHandler != null) {
+			manaHandler.disable();
+			manaHandler = null;
+		}
+
+		if (zoneManager != null) {
+			zoneManager.disable();
+			zoneManager = null;
+		}
+
+		if (magicLogger != null) {
+			magicLogger.disable();
+			magicLogger = null;
+		}
+
+		if (variableManager != null) {
+			variableManager.disable();
+			variableManager = null;
+		}
+
+		if (bossBarManager != null) {
+			bossBarManager.disable();
+			bossBarManager = null;
+		}
+
+		if (volatileCodeHandle != null) {
+			volatileCodeHandle = null;
+		}
+
+		config = null;
+		consoleName = null;
+		strCantCast = null;
+		strCantBind = null;
+		expBarManager = null;
+		strOnCooldown = null;
+		strWrongWorld = null;
+		strSpellChange = null;
+		strUnknownSpell = null;
+		cleanserManager = null;
+		lifeLengthTracker = null;
+		deprecationHandler = null;
+		customGoalsManager = null;
+		strMissingReagents = null;
+		strSpellChangeEmpty = null;
+		soundFailOnCooldown = null;
+		expressionDictionary = null;
+		soundFailMissingReagents = null;
 	}
 
 	private void initCommands() {
@@ -790,127 +899,7 @@ public class SpellEngine extends JavaPlugin {
 
 	private void initPermissions() {
 		log("Initializing permissions...");
-
-		List<Permission> permissions = new ArrayList<>();
-		Map<String, Boolean> grantChildren = new HashMap<>();
-		Map<String, Boolean> learnChildren = new HashMap<>();
-		Map<String, Boolean> castChildren = new HashMap<>();
-		Map<String, Boolean> teachChildren = new HashMap<>();
-		Map<String, Boolean> advancedChildren = new HashMap<>();
-
-		PermissionDefault defaultValue = defaultAllPermsFalse ? PermissionDefault.FALSE : PermissionDefault.TRUE;
-
-		// Spell permissions
-		spellsOrdered.stream()
-			.filter(Predicate.not(Spell::isHelperSpell))
-			.collect(Collectors.toMap(s -> s.getPermissionName().toLowerCase(), Spell::isAlwaysGranted, Boolean::logicalOr))
-			.forEach((permissionName, alwaysGranted) -> {
-				if (permissionName.equals("*")) return;
-
-				if (!alwaysGranted) {
-					String grant = Perm.GRANT + permissionName;
-
-					permissions.add(new Permission(grant, PermissionDefault.FALSE));
-					grantChildren.put(grant, true);
-				}
-
-				if (areTempGrantPermsEnabled())
-					permissions.add(new Permission(Perm.TEMPGRANT + permissionName, PermissionDefault.FALSE));
-
-				String learn = Perm.LEARN + permissionName;
-				permissions.add(new Permission(learn, defaultValue));
-				learnChildren.put(learn, true);
-
-				String cast = Perm.CAST + permissionName;
-				permissions.add(new Permission(cast, defaultValue));
-				castChildren.put(cast, true);
-
-				String teach = Perm.TEACH + permissionName;
-				permissions.add(new Permission(teach, defaultValue));
-				teachChildren.put(teach, true);
-			});
-
-		// Advanced permissions
-		permissions.add(new Permission(Perm.ADVANCED_LIST.getNode(), PermissionDefault.FALSE));
-		advancedChildren.put(Perm.ADVANCED_LIST.getNode(), true);
-
-		permissions.add(new Permission(Perm.ADVANCED_FORGET.getNode(), PermissionDefault.FALSE));
-		advancedChildren.put(Perm.ADVANCED_FORGET.getNode(), true);
-
-		permissions.add(new Permission(Perm.ADVANCED_SCROLL.getNode(), PermissionDefault.FALSE));
-		advancedChildren.put(Perm.ADVANCED_SCROLL.getNode(), true);
-
-		boolean opsIgnoreReagents = config.getBoolean("general.ops-ignore-reagents", false);
-		boolean opsIgnoreCooldowns = config.getBoolean("general.ops-ignore-cooldowns", false);
-		boolean opsIgnoreCastTimes = config.getBoolean("general.ops-ignore-cast-times", false);
-
-		// Op permissions
-		permissions.add(new Permission(
-			Perm.NO_REAGENTS.getNode(),
-			"Allows casting without needing reagents",
-			opsIgnoreReagents ? PermissionDefault.OP : PermissionDefault.FALSE
-		));
-
-		permissions.add(new Permission(
-			Perm.NO_COOLDOWN.getNode(),
-			"Allows casting without being affected by cooldowns",
-			opsIgnoreCooldowns ? PermissionDefault.OP : PermissionDefault.FALSE
-		));
-
-		permissions.add(new Permission(
-			Perm.NO_CAST_TIME.getNode(),
-			"Allows casting without being affected by cast times",
-			opsIgnoreCastTimes ? PermissionDefault.OP : PermissionDefault.FALSE
-		));
-
-		permissions.add(new Permission(
-			Perm.NO_TARGET.getNode(),
-			"Prevents being targeted by any targeted spells",
-			PermissionDefault.FALSE
-		));
-
-		permissions.add(new Permission(
-			Perm.SILENT.getNode(),
-			"Prevents cast messages from being broadcast to players",
-			PermissionDefault.FALSE
-		));
-
-		// Command permissions
-		permissions.add(new Permission(Perm.COMMAND_HELP.getNode(), PermissionDefault.OP));
-		permissions.add(new Permission(Perm.COMMAND_RELOAD.getNode(), PermissionDefault.OP));
-		permissions.add(new Permission(Perm.COMMAND_RELOAD_SPELLBOOK.getNode(), PermissionDefault.OP));
-		permissions.add(new Permission(Perm.COMMAND_RELOAD_EFFECTLIB.getNode(), PermissionDefault.OP));
-		permissions.add(new Permission(Perm.COMMAND_RESET_COOLDOWN.getNode(), PermissionDefault.OP));
-		permissions.add(new Permission(Perm.COMMAND_MANA_SHOW.getNode(), PermissionDefault.OP));
-		permissions.add(new Permission(Perm.COMMAND_MANA_RESET.getNode(), PermissionDefault.OP));
-		permissions.add(new Permission(Perm.COMMAND_MANA_SET_MAX.getNode(), PermissionDefault.OP));
-		permissions.add(new Permission(Perm.COMMAND_MANA_ADD.getNode(), PermissionDefault.OP));
-		permissions.add(new Permission(Perm.COMMAND_MANA_SET.getNode(), PermissionDefault.OP));
-		permissions.add(new Permission(Perm.COMMAND_MANA_UPDATE_RANK.getNode(), PermissionDefault.OP));
-		permissions.add(new Permission(Perm.COMMAND_VARIABLE_SHOW.getNode(), PermissionDefault.OP));
-		permissions.add(new Permission(Perm.COMMAND_VARIABLE_MODIFY.getNode(), PermissionDefault.OP));
-		permissions.add(new Permission(Perm.COMMAND_MAGIC_ITEM.getNode(), PermissionDefault.OP));
-		permissions.add(new Permission(Perm.COMMAND_UTIL_LIST_GOALS.getNode(), PermissionDefault.OP));
-		permissions.add(new Permission(Perm.COMMAND_PROFILE_REPORT.getNode(), PermissionDefault.OP));
-		permissions.add(new Permission(Perm.COMMAND_DEBUG.getNode(), PermissionDefault.OP));
-		permissions.add(new Permission(Perm.COMMAND_TASKINFO.getNode(), PermissionDefault.OP));
-		permissions.add(new Permission(Perm.COMMAND_CAST_POWER.getNode(), PermissionDefault.OP));
-		permissions.add(new Permission(Perm.COMMAND_CAST_SELF.getNode(), PermissionDefault.TRUE));
-		permissions.add(new Permission(Perm.COMMAND_CAST_AS.getNode(), PermissionDefault.OP));
-		permissions.add(new Permission(Perm.COMMAND_CAST_ON.getNode(), PermissionDefault.OP));
-		permissions.add(new Permission(Perm.COMMAND_CAST_AT.getNode(), PermissionDefault.OP));
-
-		permissions.add(new Permission(Perm.GRANT + "*", PermissionDefault.FALSE, grantChildren));
-		permissions.add(new Permission(Perm.LEARN + "*", defaultValue, learnChildren));
-		permissions.add(new Permission(Perm.CAST + "*", defaultValue, castChildren));
-		permissions.add(new Permission(Perm.TEACH + "*", defaultValue, teachChildren));
-		permissions.add(new Permission(Perm.ADVANCED + "*", defaultAllPermsFalse ? PermissionDefault.FALSE : PermissionDefault.OP, advancedChildren));
-
-		PluginManager pluginManager = Bukkit.getPluginManager();
-		permissions.forEach(pluginManager::removePermission);
-		//noinspection UnstableApiUsage
-		pluginManager.addPermissions(permissions);
-
+		SpellPermissions.register(spellsOrdered, config, defaultAllPermsFalse, areTempGrantPermsEnabled());
 		log("...permissions initialized.");
 	}
 
@@ -1804,31 +1793,7 @@ public class SpellEngine extends JavaPlugin {
 			storageHandler = null;
 		}
 
-		// Turn off spells and their spell effects
-		for (Spell spell : spells.values()) {
-			EffectPosition position;
-			List<SpellEffect> spellEffects;
-			Iterator<SpellEffect> iterator;
-			SpellEffect effect;
-			if (spell.getEffects() != null) {
-				for (Map.Entry<EffectPosition, List<SpellEffect>> entry : spell.getEffects().entrySet()) {
-					if (entry == null) continue;
-
-					position = entry.getKey();
-					spellEffects = entry.getValue();
-					if (position == null || spellEffects == null) continue;
-
-					iterator = spellEffects.iterator();
-					while (iterator.hasNext()) {
-						effect = iterator.next();
-						effect.turnOff();
-						iterator.remove();
-					}
-				}
-			}
-
-			spell.turnOff();
-		}
+		turnOffSpells();
 
 		// Clear spell animations.
 		for (SpellAnimation animation : SpellAnimation.getAnimations()) {
@@ -1836,31 +1801,7 @@ public class SpellEngine extends JavaPlugin {
 		}
 		SpellAnimation.getAnimations().clear();
 
-		// Save cooldowns
-		if (cooldownsPersistThroughReload) {
-			File file = new File(getDataFolder(), "cooldowns.txt");
-			if (file.exists()) file.delete();
-			try (Writer writer = new FileWriter(file)) {
-				Map<UUID, Long> cooldowns;
-				long cooldown;
-				for (Spell spell : spells.values()) {
-					cooldowns = spell.getCooldowns();
-					for (UUID id : cooldowns.keySet()) {
-						cooldown = cooldowns.get(id);
-						if (cooldown <= System.currentTimeMillis()) continue;
-						writer.append(spell.getInternalName())
-								.append(String.valueOf(':'))
-								.append(id.toString())
-								.append(String.valueOf(':'))
-								.append(String.valueOf(cooldown))
-								.append(String.valueOf('\n'));
-					}
-				}
-			} catch (IOException e) {
-				error("Failed to save cooldowns to 'cooldowns.txt'.", e);
-				file.delete();
-			}
-		}
+		if (cooldownsPersistThroughReload) SavedCooldowns.save(new File(getDataFolder(), SavedCooldowns.FILE_NAME), spells.values());
 
 		// Turn off buff manager
 		if (buffManager != null) {
@@ -1868,97 +1809,9 @@ public class SpellEngine extends JavaPlugin {
 			buffManager = null;
 		}
 
-		// Clear memory
-		spells.clear();
-		spells = null;
-		spellNames.clear();
-		spellNames = null;
-		spellsOrdered.clear();
-		spellsOrdered = null;
-		spellbooks.clear();
-		spellbooks = null;
-		spellsByTag.clear();
-		spellsByTag = null;
-		incantations.clear();
-		incantations = null;
-		// These may never have been set if load() stopped early on a config error.
-		if (entityNames != null) {
-			entityNames.clear();
-			entityNames = null;
-		}
-		if (losTransparentBlocks != null) {
-			losTransparentBlocks.clear();
-			losTransparentBlocks = null;
-		}
-		if (ignoreCastItemDurability != null) {
-			ignoreCastItemDurability.clear();
-			ignoreCastItemDurability = null;
-		}
+		clearLoadedState();
 
-		if (profilingRuns != null) {
-			profilingRuns.clear();
-			profilingRuns = null;
-		}
-
-		if (profilingTotalTime != null) {
-			profilingTotalTime.clear();
-			profilingTotalTime = null;
-		}
-
-		if (manaHandler != null) {
-			manaHandler.disable();
-			manaHandler = null;
-		}
-
-		if (zoneManager != null) {
-			zoneManager.disable();
-			zoneManager = null;
-		}
-
-		if (magicLogger != null) {
-			magicLogger.disable();
-			magicLogger = null;
-		}
-
-		if (variableManager != null) {
-			variableManager.disable();
-			variableManager = null;
-		}
-
-		if (bossBarManager != null) {
-			bossBarManager.disable();
-			bossBarManager = null;
-		}
-
-		if (volatileCodeHandle != null) {
-			volatileCodeHandle = null;
-		}
-
-		config = null;
-		consoleName = null;
-		strCantCast = null;
-		strCantBind = null;
-		expBarManager = null;
-		strOnCooldown = null;
-		strWrongWorld = null;
-		strSpellChange = null;
-		strUnknownSpell = null;
-		cleanserManager = null;
-		lifeLengthTracker = null;
-		deprecationHandler = null;
-		customGoalsManager = null;
-		strMissingReagents = null;
-		strSpellChangeEmpty = null;
-		soundFailOnCooldown = null;
-		expressionDictionary = null;
-		soundFailMissingReagents = null;
-
-		// Remove star permissions (to allow new spells to be added to them)
-		PluginManager pm = Bukkit.getPluginManager();
-		pm.removePermission("spellengine.grant.*");
-		pm.removePermission("spellengine.cast.*");
-		pm.removePermission("spellengine.learn.*");
-		pm.removePermission("spellengine.teach.*");
+		SpellPermissions.removeStarPermissions();
 
 		// Cancel all tasks
 		Bukkit.getScheduler().cancelTasks(this);
