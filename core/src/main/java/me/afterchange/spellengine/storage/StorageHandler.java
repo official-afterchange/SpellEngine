@@ -1,5 +1,6 @@
 package me.afterchange.spellengine.storage;
 
+import java.util.UUID;
 import java.util.function.BooleanSupplier;
 
 import me.afterchange.spellengine.Spellbook;
@@ -42,6 +43,13 @@ public abstract class StorageHandler {
 	public void load(Spellbook spellbook, BooleanSupplier stillWanted, Runnable onLoaded) {
 		load(spellbook);
 		onLoaded.run();
+	}
+
+	/**
+	 * Called off the main thread while a player logs in, before the player joins: a handler that reads
+	 * slowly can read the spellbook now, so {@link #load} finds it ready. The default does nothing.
+	 */
+	public void preload(UUID uuid, String playerName) {
 	}
 
 	public abstract void save(Spellbook spellbook);
