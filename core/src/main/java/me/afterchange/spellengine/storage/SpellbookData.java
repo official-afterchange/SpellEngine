@@ -1,6 +1,7 @@
 package me.afterchange.spellengine.storage;
 
 import java.util.Set;
+import java.util.HashSet;
 import java.util.List;
 import java.util.ArrayList;
 
@@ -63,6 +64,20 @@ public record SpellbookData(@NotNull List<Entry> entries) {
 			builder.append(item);
 		}
 		return builder.toString();
+	}
+
+	/**
+	 * @return this data, plus the spells of {@code other} that it does not have (for a spell in both, this one's cast items)
+	 */
+	public SpellbookData withMissingFrom(SpellbookData other) {
+		Set<String> spells = new HashSet<>();
+		List<Entry> merged = new ArrayList<>(entries);
+		for (Entry entry : entries) spells.add(entry.spell());
+
+		for (Entry entry : other.entries) {
+			if (spells.add(entry.spell())) merged.add(entry);
+		}
+		return new SpellbookData(merged);
 	}
 
 	/**
