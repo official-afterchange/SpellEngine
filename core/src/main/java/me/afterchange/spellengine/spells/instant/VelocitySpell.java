@@ -1,5 +1,6 @@
 package me.afterchange.spellengine.spells.instant;
 
+import me.afterchange.spellengine.util.SharedResource;
 import java.util.Map;
 import java.util.List;
 import java.util.Iterator;
@@ -29,7 +30,8 @@ import me.afterchange.spellengine.spells.TargetedEntityFromLocationSpell;
 
 public class VelocitySpell extends InstantSpell implements TargetedEntitySpell, TargetedEntityFromLocationSpell {
 
-	private static VelocityMonitor velocityMonitor;
+	// Shared by every spell of this class: created by the first, disposed of when the last turns off.
+	private static final SharedResource<VelocityMonitor> VELOCITY_MONITOR = new SharedResource<>(VelocityMonitor::stop);
 
 	private final ConfigData<Double> speed;
 
@@ -55,7 +57,7 @@ public class VelocitySpell extends InstantSpell implements TargetedEntitySpell, 
 	protected void initialize() {
 		super.initialize();
 
-		if (velocityMonitor == null) velocityMonitor = new VelocityMonitor();
+		VELOCITY_MONITOR.acquire(VelocityMonitor::new);
 	}
 
 	@Override
@@ -87,7 +89,7 @@ public class VelocitySpell extends InstantSpell implements TargetedEntitySpell, 
 
 		data.target().setVelocity(velocity);
 
-		velocityMonitor.add(new VelocityData(this, data, cancelDamage.get(data)));
+		VELOCITY_MONITOR.get().add(new VelocityData(this, data, cancelDamage.get(data)));
 
 		playSpellEffects(data);
 		return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
@@ -95,14 +97,11 @@ public class VelocitySpell extends InstantSpell implements TargetedEntitySpell, 
 
 	@Override
 	protected void turnOff() {
-		if (velocityMonitor != null) {
-			velocityMonitor.stop();
-			velocityMonitor = null;
-		}
+		VELOCITY_MONITOR.release();
 	}
 
 	public boolean isJumping(LivingEntity livingEntity) {
-		Collection<VelocityData> data = velocityMonitor.jumping.get(livingEntity);
+		Collection<VelocityData> data = VELOCITY_MONITOR.get().jumping.get(livingEntity);
 		if (data.isEmpty()) return false;
 
 		for (VelocityData velocityData : data)
@@ -113,7 +112,7 @@ public class VelocitySpell extends InstantSpell implements TargetedEntitySpell, 
 	}
 
 	public static Multimap<LivingEntity, VelocityData> getJumping() {
-		return velocityMonitor.jumping;
+		return VELOCITY_MONITOR.get().jumping;
 	}
 
 	private static class VelocityMonitor implements Runnable, Listener {

@@ -1,5 +1,7 @@
 package me.afterchange.spellengine.spells.passive;
 
+import org.bukkit.event.HandlerList;
+import me.afterchange.spellengine.util.SharedResource;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Set;
@@ -31,16 +33,18 @@ import me.afterchange.spellengine.util.magicitems.MagicItemDataParser;
 @Name("missarrow")
 public class MissArrowListener extends PassiveListener {
 
-	private static ArrowTracker tracker;
+	// Shared by every spell of this class: created by the first, disposed of when the last turns off.
+	private static final SharedResource<ArrowTracker> ARROW_TRACKER = new SharedResource<>(listener -> HandlerList.unregisterAll(listener));
 
 	private final Set<MagicItemData> items = new HashSet<>();
 
 	@Override
 	public void initialize(@NotNull String var) {
-		if (tracker == null) {
-			tracker = new ArrowTracker();
-			SpellEngine.registerEvents(tracker);
-		}
+		ARROW_TRACKER.acquire(() -> {
+			ArrowTracker created = new ArrowTracker();
+			SpellEngine.registerEvents(created);
+			return created;
+		});
 
 		if (var.isEmpty()) return;
 
@@ -59,17 +63,17 @@ public class MissArrowListener extends PassiveListener {
 
 	@Override
 	public void turnOff() {
-		tracker = null;
+		ARROW_TRACKER.release();
 	}
 
 	@OverridePriority
 	@EventHandler
 	public void onHit(ProjectileHitEvent event) {
 		if (event.getHitBlock() == null) return;
-		if (!(event.getEntity() instanceof Arrow arrow) || !tracker.isTracking(arrow, this)) return;
+		if (!(event.getEntity() instanceof Arrow arrow) || !ARROW_TRACKER.get().isTracking(arrow, this)) return;
 		if (!(arrow.getShooter() instanceof LivingEntity caster) || !canTrigger(caster)) return;
 
-		tracker.removeTracking(arrow, this);
+		ARROW_TRACKER.get().removeTracking(arrow, this);
 
 		if (!items.isEmpty()) {
 			ItemStack weapon = arrow.getWeapon();

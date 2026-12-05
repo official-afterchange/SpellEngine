@@ -31,7 +31,8 @@ import org.apache.commons.math4.core.jdkmath.AccurateMath;
 
 public class ParticleProjectileSpell extends InstantSpell implements TargetedLocationSpell, TargetedEntitySpell, TargetedEntityFromLocationSpell {
 
-	private static Set<ParticleProjectileTracker> trackerSet;
+	// Shared by every spell of this class, so other spells (projectile modifiers...) can find the trackers.
+	private static final Set<ParticleProjectileTracker> trackerSet = new HashSet<>();
 
 	private final ConfigData<Float> targetYOffset;
 	private final ConfigData<Float> startXOffset;
@@ -120,7 +121,6 @@ public class ParticleProjectileSpell extends InstantSpell implements TargetedLoc
 	public ParticleProjectileSpell(MagicConfig config, String spellName) {
 		super(config, spellName);
 
-		trackerSet = new HashSet<>();
 
 		// Compatibility with start-forward-offset
 		startXOffset = getConfigDataFloat("start-x-offset", getConfigDataFloat("start-forward-offset", 1F));
@@ -315,10 +315,13 @@ public class ParticleProjectileSpell extends InstantSpell implements TargetedLoc
 
 	@Override
 	public void turnOff() {
-		for (ParticleProjectileTracker tracker : trackerSet) {
-			tracker.stop(false);
+		// Only this spell's trackers: the other spells of this class keep theirs.
+		for (ParticleProjectileTracker tracker : List.copyOf(trackerSet)) {
+			if (tracker.getSpell() == this) {
+				tracker.stop(false);
+				trackerSet.remove(tracker);
+			}
 		}
-		trackerSet.clear();
 	}
 
 	@Override

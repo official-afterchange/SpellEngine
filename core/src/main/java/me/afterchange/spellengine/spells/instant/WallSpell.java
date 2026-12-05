@@ -1,5 +1,7 @@
 package me.afterchange.spellengine.spells.instant;
 
+import org.bukkit.event.HandlerList;
+import me.afterchange.spellengine.util.SharedResource;
 import java.util.*;
 
 import com.google.common.collect.Multimap;
@@ -30,7 +32,12 @@ import me.afterchange.spellengine.events.SpellEngineBlockPlaceEvent;
 public class WallSpell extends TargetedSpell implements TargetedLocationSpell {
 
 	private static final Multimap<UUID, WallData> blockSets = MultimapBuilder.hashKeys().arrayListValues().build();
-	private static BreakListener breakListener;
+	// Shared by every spell of this class: created by the first, disposed of when the last turns off.
+	private static final SharedResource<BreakListener> BREAK_LISTENER = new SharedResource<>(listener -> {
+		HandlerList.unregisterAll(listener);
+		for (WallData wallData : blockSets.values()) wallData.blockSet.remove();
+		blockSets.clear();
+	});
 
 	private final List<Material> materials;
 
@@ -101,17 +108,16 @@ public class WallSpell extends TargetedSpell implements TargetedLocationSpell {
 				"WallSpell '" + internalName + "' has an invalid spell-on-break defined!",
 				true);
 
-		if (breakListener == null) {
-			breakListener = new BreakListener();
-			registerEvents(breakListener);
-		}
+		BREAK_LISTENER.acquire(() -> {
+			BreakListener listener = new BreakListener();
+			registerEvents(listener);
+			return listener;
+		});
 	}
 
 	@Override
 	public void turnOff() {
-		breakListener = null;
-		for (WallData wallData : blockSets.values()) wallData.blockSet.remove();
-		blockSets.clear();
+		BREAK_LISTENER.release();
 	}
 
 	@Override
