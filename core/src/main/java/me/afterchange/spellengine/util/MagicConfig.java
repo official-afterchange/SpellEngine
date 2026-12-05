@@ -1,11 +1,14 @@
 package me.afterchange.spellengine.util;
 
 import java.io.File;
+import java.nio.file.Path;
 import java.util.Set;
 import java.util.List;
 import java.io.FilenameFilter;
 
 import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.util.config.usage.ConfigUsage;
+import me.afterchange.spellengine.util.config.usage.TrackedYamlConfiguration;
 
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -18,26 +21,28 @@ public class MagicConfig {
 	private YamlConfiguration mainConfig;
 	private YamlConfiguration defaultSpellConfig;
 
+	// Tracks which options are read, to report the ones nothing reads.
+	private final ConfigUsage usage = new ConfigUsage();
+
 	public MagicConfig() {
 		try {
 			File folder = SpellEngine.getInstance().getDataFolder();
 
 			// Load main config
-			mainConfig = new YamlConfiguration();
-			if (!mainConfig.contains("general")) mainConfig.createSection("general");
-			if (!mainConfig.contains("mana")) mainConfig.createSection("mana");
-			if (!mainConfig.contains("spells")) mainConfig.createSection("spells");
+			TrackedYamlConfiguration main = new TrackedYamlConfiguration();
+			mainConfig = main;
+			mainConfig.createSection("general");
+			mainConfig.createSection("mana");
+			mainConfig.createSection("spells");
+			usage.setMain(main);
 
 			// Load general
 			File generalConfigFile = new File(folder, "general.yml");
 			if (generalConfigFile.exists()) {
-				YamlConfiguration generalConfig = new YamlConfiguration();
+				TrackedYamlConfiguration generalConfig = new TrackedYamlConfiguration();
 				try {
 					generalConfig.load(generalConfigFile);
-					Set<String> keys = generalConfig.getKeys(true);
-					for (String key : keys) {
-						mainConfig.set("general." + key, generalConfig.get(key));
-					}
+					copyFile(generalConfig, "general.yml", "general");
 				} catch (Exception e) {
 					SpellEngine.error("Error loading config file general.yml");
 					SpellEngine.handleException(e);
@@ -47,13 +52,10 @@ public class MagicConfig {
 			// Load mana
 			File manaConfigFile = new File(folder, "mana.yml");
 			if (manaConfigFile.exists()) {
-				YamlConfiguration manaConfig = new YamlConfiguration();
+				TrackedYamlConfiguration manaConfig = new TrackedYamlConfiguration();
 				try {
 					manaConfig.load(manaConfigFile);
-					Set<String> keys = manaConfig.getKeys(true);
-					for (String key : keys) {
-						mainConfig.set("mana." + key, manaConfig.get(key));
-					}
+					copyFile(manaConfig, "mana.yml", "mana");
 				} catch (Exception e) {
 					SpellEngine.error("Error loading config file mana.yml");
 					SpellEngine.handleException(e);
@@ -63,13 +65,10 @@ public class MagicConfig {
 			// Load no magic zones
 			File zonesConfigFile = new File(folder, "zones.yml");
 			if (zonesConfigFile.exists()) {
-				YamlConfiguration zonesConfig = new YamlConfiguration();
+				TrackedYamlConfiguration zonesConfig = new TrackedYamlConfiguration();
 				try {
 					zonesConfig.load(zonesConfigFile);
-					Set<String> keys = zonesConfig.getKeys(true);
-					for (String key : keys) {
-						mainConfig.set("no-magic-zones." + key, zonesConfig.get(key));
-					}
+					copyFile(zonesConfig, "zones.yml", "no-magic-zones");
 				} catch (Exception e) {
 					SpellEngine.error("Error loading config file zones.yml");
 					SpellEngine.handleException(e);
@@ -119,17 +118,23 @@ public class MagicConfig {
 	}
 
 	private void loadSpellFiles(File spellConfigFile) {
-		YamlConfiguration spellConfig = new YamlConfiguration();
+		TrackedYamlConfiguration spellConfig = new TrackedYamlConfiguration();
 		try {
 			spellConfig.load(spellConfigFile);
-			Set<String> keys = spellConfig.getKeys(false);
+			usage.addFile(spellConfig, relativeName(spellConfigFile));
 
-			for (String key : keys) {
-				if (initSection("magic-items", key, spellConfig)) continue;
-				if (initSection("variables", key, spellConfig)) continue;
-				if (initSection("recipes", key, spellConfig)) continue;
-				if (initSection("modifiers", key, spellConfig)) continue;
-				mainConfig.set("spells." + key, spellConfig.get(key));
+			usage.pause();
+			try {
+				for (String key : spellConfig.getKeys(false)) {
+					if (initSection("magic-items", key, spellConfig)) continue;
+					if (initSection("variables", key, spellConfig)) continue;
+					if (initSection("recipes", key, spellConfig)) continue;
+					if (initSection("modifiers", key, spellConfig)) continue;
+					mainConfig.set("spells." + key, spellConfig.get(key));
+					usage.map("spells." + key, spellConfig, key);
+				}
+			} finally {
+				usage.resume();
 			}
 		} catch (Exception e) {
 			SpellEngine.error("Error loading config file " + spellConfigFile.getName());
@@ -137,14 +142,56 @@ public class MagicConfig {
 		}
 	}
 
-	private boolean initSection(String name, String key, YamlConfiguration spellConfig) {
+	private boolean initSection(String name, String key, TrackedYamlConfiguration spellConfig) {
 		if (!key.equals(name)) return false;
 		ConfigurationSection sec = mainConfig.getConfigurationSection("general." + name);
 		if (sec == null) sec = mainConfig.createSection("general." + name);
 		for (String sectionKey : spellConfig.getConfigurationSection(name).getKeys(false)) {
 			sec.set(sectionKey, spellConfig.get(name + "." + sectionKey));
+			usage.map("general." + name + "." + sectionKey, spellConfig, name + "." + sectionKey);
 		}
 		return true;
+	}
+
+	/**
+	 * Copies every key of a file under {@code prefix} in the main configuration.
+	 */
+	private void copyFile(TrackedYamlConfiguration file, String fileName, String prefix) {
+		usage.addFile(file, fileName);
+		usage.map(prefix, file, "");
+
+		usage.pause();
+		try {
+			for (String key : file.getKeys(true)) {
+				mainConfig.set(prefix + "." + key, file.get(key));
+			}
+		} finally {
+			usage.resume();
+		}
+	}
+
+	/**
+	 * A file's path relative to the plugin folder, for messages.
+	 */
+	private static String relativeName(File file) {
+		Path folder = SpellEngine.getInstance().getDataFolder().toPath().toAbsolutePath();
+		Path path = file.toPath().toAbsolutePath();
+		return (path.startsWith(folder) ? folder.relativize(path) : path.getFileName()).toString().replace(File.separatorChar, '/');
+	}
+
+	/**
+	 * Counts every option under {@code path} as used, for options that are only read in some cases
+	 * (otherwise they would be reported as unknown).
+	 */
+	public void markUsed(String path) {
+		usage.markUsed(path);
+	}
+
+	/**
+	 * Tracks which options are read, to report the ones nothing reads.
+	 */
+	public ConfigUsage getUsage() {
+		return usage;
 	}
 
 	private void loadSpellConfigs(File folder) {
@@ -161,11 +208,20 @@ public class MagicConfig {
 			if (!file.getName().endsWith(".yml")) continue;
 
 			name = file.getName().replace(".yml", "");
-			conf = new YamlConfiguration();
+			TrackedYamlConfiguration tracked = new TrackedYamlConfiguration();
+			conf = tracked;
 			try {
 				conf.load(file);
-				for (String key : conf.getKeys(false)) {
-					mainConfig.set("spells." + name + '.' + key, conf.get(key));
+				usage.addFile(tracked, relativeName(file));
+				usage.map("spells." + name, tracked, "");
+
+				usage.pause();
+				try {
+					for (String key : conf.getKeys(false)) {
+						mainConfig.set("spells." + name + '.' + key, conf.get(key));
+					}
+				} finally {
+					usage.resume();
 				}
 			} catch (Exception e) {
 				SpellEngine.error("Error reading spell config file: " + file.getName(), e);
