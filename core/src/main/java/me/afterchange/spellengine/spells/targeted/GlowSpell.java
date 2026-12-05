@@ -42,7 +42,8 @@ public class GlowSpell extends TargetedSpell implements TargetedEntitySpell {
 
 		if (glowManager == null) {
 			glowManager = SpellEngine.getVolatileCodeHandler().getGlowManager();
-			glowManager.load();
+			if (glowManager == null) SpellEngine.error("GlowSpell '" + internalName + "' cannot work: glowing is not available on this server version.");
+			else glowManager.load();
 		}
 	}
 
@@ -56,6 +57,8 @@ public class GlowSpell extends TargetedSpell implements TargetedEntitySpell {
 
 	@Override
 	public CastResult castAtEntity(SpellData data) {
+		if (glowManager == null) return noTarget(data);
+
 		if (global.get(data)) {
 			NamespacedKey key = this.key.get(data);
 

@@ -181,6 +181,8 @@ public class MagicItems {
 
 		Material type = (Material) data.getAttribute(TYPE);
 		if (type == null) return null;
+		// Blocks such as water or fire have no item form.
+		if (!type.isItem()) return null;
 
 		ItemStack item = new ItemStack(type);
 

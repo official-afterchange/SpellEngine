@@ -1,5 +1,8 @@
 package me.afterchange.spellengine.spells.targeted;
 
+import org.bukkit.configuration.MemoryConfiguration;
+import org.bukkit.configuration.ConfigurationSection;
+import me.afterchange.spellengine.SpellEngine;
 import org.bukkit.entity.LivingEntity;
 
 import me.afterchange.spellengine.util.*;
@@ -14,7 +17,12 @@ public class ApplyEntityDataSpell extends TargetedSpell implements TargetedEntit
 	public ApplyEntityDataSpell(MagicConfig config, String spellName) {
 		super(config, spellName);
 
-		entityData = new EntityData(getConfigSection("entity"), true);
+		ConfigurationSection entity = getConfigSection("entity");
+		if (entity == null) {
+			SpellEngine.error("ApplyEntityDataSpell '" + internalName + "' has no 'entity' section: it changes nothing.");
+			entity = new MemoryConfiguration();
+		}
+		entityData = new EntityData(entity, true);
 	}
 
 	@Override

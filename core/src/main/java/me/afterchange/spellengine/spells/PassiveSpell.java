@@ -132,6 +132,11 @@ public class PassiveSpell extends Spell {
 						continue;
 					}
 
+					if (!listener.supportsStringFormat()) {
+						SpellEngine.error("PassiveSpell '" + internalName + "' writes the '" + type + "' trigger as a string, but it needs the section format ('- trigger: " + type + "' followed by its options).");
+						continue;
+					}
+
 					listener.setPassiveSpell(this);
 					listener.setEventPriority(priority);
 					listener.initialize(args);
