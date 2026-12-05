@@ -49,6 +49,8 @@ class PlayerDataPreloadTest extends SpellEngineTestBase {
 	void databaseSpellbookIsReadyWhenThePlayerJoins() throws Exception {
 		useSqlite();
 		AsyncStorageHandler storage = (AsyncStorageHandler) SpellEngine.getStorageHandler();
+		// Let the storage thread create the table first: tests write from their own thread.
+		storage.awaitPending();
 		storage.write(StorageKey.of(ID, NAME), new SpellbookData(List.of(new SpellbookData.Entry("test-heal", null))));
 
 		logIn();
@@ -63,6 +65,8 @@ class PlayerDataPreloadTest extends SpellEngineTestBase {
 	void databaseSaveDuringTheLoadWaitsForIt() throws Exception {
 		useSqlite();
 		AsyncStorageHandler storage = (AsyncStorageHandler) SpellEngine.getStorageHandler();
+		// Let the storage thread create the table first: tests write from their own thread.
+		storage.awaitPending();
 		storage.write(StorageKey.of(ID, NAME), new SpellbookData(List.of(new SpellbookData.Entry("test-heal", null))));
 
 		Spellbook spellbook = SpellEngine.getSpellbook(join());

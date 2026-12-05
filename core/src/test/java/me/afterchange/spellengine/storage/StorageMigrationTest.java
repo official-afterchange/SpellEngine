@@ -53,6 +53,8 @@ class StorageMigrationTest extends SpellEngineTestBase {
 
 		useStorage("sqlite");
 		AsyncStorageHandler database = storage();
+		// Let the storage thread create the table first: tests write from their own thread.
+		database.awaitPending();
 		database.write(key(BOB), data("test-heal"));
 
 		ImportResult result = migrate("txt");
@@ -67,6 +69,7 @@ class StorageMigrationTest extends SpellEngineTestBase {
 	@Test
 	void databaseSpellbooksAreCopiedIntoTextFiles() throws Exception {
 		useStorage("sqlite");
+		storage().awaitPending();
 		storage().write(key(ALICE), data("test-fireball", "test-shield"));
 		useStorage("txt");
 
