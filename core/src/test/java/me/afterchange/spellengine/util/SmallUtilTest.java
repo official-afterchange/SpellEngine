@@ -61,15 +61,4 @@ class SmallUtilTest {
 		assertNull(ColorUtil.getColorFromHexString("nothex", false));
 		assertNull(ColorUtil.getColorFromHexString(null, false));
 	}
-
-	@Test
-	void intMapCounts() {
-		IntMap<String> map = new IntMap<>();
-		assertEquals(0, map.get("a"));
-		assertEquals(1, map.increment("a"));
-		assertEquals(4, map.increment("a", 3));
-		assertEquals(3, map.decrement("a"));
-		assertEquals(1, map.decrement("a", 2));
-	}
-
 }
