@@ -1,9 +1,15 @@
 package me.afterchange.spellengine.storage;
 
 import java.util.Map;
+import java.util.Set;
+import java.util.List;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.UUID;
 import java.util.logging.Level;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ExecutorService;
@@ -72,6 +78,11 @@ public abstract class AsyncStorageHandler extends StorageHandler {
 	 * Replaces a stored spellbook. Runs on the storage thread.
 	 */
 	protected abstract void write(StorageKey key, SpellbookData data) throws Exception;
+
+	/**
+	 * Lists every stored spellbook. Runs on the storage thread. The keys have no player name.
+	 */
+	protected abstract List<StorageKey> listStored() throws Exception;
 
 	/**
 	 * Whether a read is fast enough for the main thread to wait for it, when a spellbook was not preloaded.
@@ -187,6 +198,57 @@ public abstract class AsyncStorageHandler extends StorageHandler {
 				logError("Could not save the spellbook of player '" + key.playerName() + "'", e);
 			}
 		});
+	}
+
+	/**
+	 * What {@link #importFrom} did.
+	 *
+	 * @param imported spellbooks copied from the other storage
+	 * @param merged   of those, spellbooks this storage already had: the spells it lacked were added
+	 * @param online   the imported data of the spellbooks listed as online, to add to them in memory
+	 */
+	public record ImportResult(int imported, int merged, Map<StorageKey, SpellbookData> online) {}
+
+	/**
+	 * Copies every spellbook of another storage into this one, on this storage's thread. A spellbook this storage
+	 * already has keeps its spells and gets the ones it lacks: nothing is lost, and importing twice changes nothing.
+	 * <p>
+	 * The other storage is only read. Spellbooks of online players are saved again from memory by the caller,
+	 * so it gets their imported data back to add it there.
+	 *
+	 * @param source       the storage to copy from, not initialized
+	 * @param onlineKeys   the keys of the spellbooks loaded in memory (player names are ignored)
+	 */
+	public CompletableFuture<ImportResult> importFrom(AsyncStorageHandler source, Set<StorageKey> onlineKeys) {
+		Set<StorageKey> online = new HashSet<>();
+		for (StorageKey key : onlineKeys) online.add(new StorageKey(key.playerId(), key.world(), ""));
+
+		return CompletableFuture.supplyAsync(() -> {
+			try {
+				source.setUp();
+				int imported = 0;
+				int merged = 0;
+				Map<StorageKey, SpellbookData> onlineData = new HashMap<>();
+
+				for (StorageKey key : source.listStored()) {
+					SpellbookData data = source.read(key);
+					if (data.entries().isEmpty()) continue;
+
+					SpellbookData existing = read(key);
+					if (!existing.entries().isEmpty()) merged++;
+					write(key, existing.withMissingFrom(data));
+					imported++;
+
+					if (online.contains(key)) onlineData.put(key, data);
+				}
+
+				return new ImportResult(imported, merged, onlineData);
+			} catch (Exception e) {
+				throw new CompletionException(e);
+			} finally {
+				source.tearDown();
+			}
+		}, executor);
 	}
 
 	/**

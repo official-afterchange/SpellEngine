@@ -66,6 +66,18 @@ public class DatabaseStorage extends AsyncStorageHandler {
 	}
 
 	@Override
+	protected List<StorageKey> listStored() throws SQLException {
+		List<StorageKey> keys = new ArrayList<>();
+		try (
+			Statement statement = database.getConnection().createStatement();
+			ResultSet result = statement.executeQuery("SELECT DISTINCT player_id, world FROM " + table)
+		) {
+			while (result.next()) keys.add(new StorageKey(result.getString("player_id"), result.getString("world"), ""));
+		}
+		return keys;
+	}
+
+	@Override
 	public SpellbookData read(StorageKey key) throws SQLException {
 		Connection connection = database.getConnection();
 		List<SpellbookData.Entry> entries = new ArrayList<>();

@@ -74,6 +74,7 @@ import me.afterchange.spellengine.storage.types.DatabaseStorage;
 import me.afterchange.spellengine.storage.databases.MySQLDatabase;
 import me.afterchange.spellengine.storage.databases.SQLiteDatabase;
 import me.afterchange.spellengine.storage.Database;
+import me.afterchange.spellengine.storage.AsyncStorageHandler;
 import me.afterchange.spellengine.volatilecode.ManagerVolatile;
 import me.afterchange.spellengine.volatilecode.VolatileCodeHandle;
 import me.afterchange.spellengine.events.SpellLearnEvent.LearnSource;
@@ -116,6 +117,7 @@ public class SpellEngine extends JavaPlugin {
 	// Container vars
 	private ManaHandler manaHandler;
 	private StorageHandler storageHandler;
+	private String storageType;
 	private DeprecationHandler deprecationHandler;
 	private VolatileCodeHandle volatileCodeHandle;
 
@@ -1416,6 +1418,30 @@ public class SpellEngine extends JavaPlugin {
 		String type = config.getString(path + "type", "txt").toLowerCase();
 		String tablePrefix = config.getString(path + "table-prefix", "spellengine_");
 
+		try {
+			AsyncStorageHandler storage = createStorage(type, tablePrefix, path);
+			storageType = type;
+			if (!type.equals("txt")) log("...using " + type + " storage...");
+			return storage;
+		} catch (IllegalArgumentException e) {
+			error(e.getMessage() + " Using txt storage.");
+			storageType = "txt";
+			return new TXTFileStorage(this);
+		}
+	}
+
+	/**
+	 * Creates a storage of the given type with the settings of general.yml, without initializing it.
+	 *
+	 * @param type txt, sqlite or mysql
+	 * @throws IllegalArgumentException if the type or the table prefix is invalid
+	 */
+	public static AsyncStorageHandler createStorage(String type) {
+		String path = "general.storage.";
+		return plugin.createStorage(type.toLowerCase(), plugin.config.getString(path + "table-prefix", "spellengine_"), path);
+	}
+
+	private AsyncStorageHandler createStorage(String type, String tablePrefix, String path) {
 		Database database = switch (type) {
 			case "txt" -> null;
 			case "sqlite" -> new SQLiteDatabase(new File(getDataFolder(), config.getString(path + "sqlite.file", "spellbooks.db")));
@@ -1427,21 +1453,17 @@ public class SpellEngine extends JavaPlugin {
 				config.getString(path + "mysql.password", ""),
 				config.getString(path + "mysql.properties", "")
 			);
-			default -> {
-				error("Invalid storage type '" + type + "' in general.yml: use txt, sqlite or mysql. Using txt.");
-				yield null;
-			}
+			default -> throw new IllegalArgumentException("Invalid storage type '" + type + "': use txt, sqlite or mysql.");
 		};
 		if (database == null) return new TXTFileStorage(this);
+		return new DatabaseStorage(this, database, tablePrefix);
+	}
 
-		try {
-			DatabaseStorage storage = new DatabaseStorage(this, database, tablePrefix);
-			log("...using " + database.getName() + " storage...");
-			return storage;
-		} catch (IllegalArgumentException e) {
-			error(e.getMessage() + " Using txt storage.");
-			return new TXTFileStorage(this);
-		}
+	/**
+	 * @return the storage type set in general.yml and in use: txt, sqlite or mysql
+	 */
+	public static String getStorageType() {
+		return plugin.storageType;
 	}
 
 	public static StorageHandler getStorageHandler() {
