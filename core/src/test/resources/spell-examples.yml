@@ -1,0 +1,3985 @@
+spells:
+  .BowSpell#0:
+    spell-class: .BowSpell
+    bindable: true
+    cancel-shot: false
+    require-bind: true
+    remove-arrow: true
+    cancel-shot-on-fail: false
+    spell-on-hit-entity: frost-shot-slow(mode=full)
+    effects:
+      trail:
+        position: projectile
+        effect: effectlibentity
+        effectlib:
+          class: ParticleEffect
+          particle: snowball
+          particle_count: 2
+          iterations: 50
+          period: 2
+  .BowSpell#1:
+    spell-class: .BowSpell
+    bow-names:
+    - Bow Of Volley
+    - Bow Of Volley2
+    cooldown: 1
+    cancel-shot: false
+    use-bow-force: true
+    cancel-shot-on-fail: false
+    str-modifier-failed: Modifiers failed!
+    minimum-force: 0.5
+    spell: EFF_ARROW
+    spell-on-hit-ground: ARROW_GROUND
+    spell-on-hit-entity: ARROW_ENTITY
+    modifiers:
+    - sneaking required
+    target-modifiers:
+    - entitytype pig required
+    location-modifiers:
+    - inblock grass_block required
+  .ExternalCommandSpell#0:
+    spell-class: .ExternalCommandSpell
+    always-granted: true
+    do-variable-replacement: true
+    command-to-execute:
+    - data modify storage spellengine:temp array append value "item"
+  .ExternalCommandSpell#1:
+    spell-class: .ExternalCommandSpell
+    helper-spell: true
+    do-variable-replacement: true
+    execute-on-console-instead: true
+    str-cast-self: Played <gold>%var:sound_name%</gold> with volume <gold>%var:sound_volume:3%</gold> and pitch <gold>%var:sound_pitch:3%</gold>.
+    command-to-execute:
+    - execute at %a run playsound %var:sound_name% master %a ~ ~ ~ %var:sound_volume:3% %var:sound_pitch:3%
+  .ExternalCommandSpell#2:
+    spell-class: .ExternalCommandSpell
+    execute-on-console-instead: true
+    do-variable-replacement: true
+    command-to-execute:
+    - say %a says "hello"!
+  .ExternalCommandSpell#3:
+    spell-class: .ExternalCommandSpell
+    temporary-op: true
+    command-to-execute:
+    - version
+    command-delay: 20
+    command-to-execute-later:
+    - version SpellEngine
+  .ExternalCommandSpell#4:
+    spell-class: .ExternalCommandSpell
+    temporary-op: true
+    do-variable-replacement: true
+    command-to-execute:
+    - ms variable modify meta_max_health %a =%1
+  .ExternalCommandSpell#5:
+    spell-class: .ExternalCommandSpell
+    incantations:
+    - /home bed
+    temporary-op: true
+    do-variable-replacement: true
+    command-to-execute:
+    - minecraft:teleport %a %var:meta_bed_location_x:0% %var:meta_bed_location_y:0% %var:meta_bed_location_z:0%
+    str-cast-self: Teleported to bed location. If nothing happened, your bed location is not set, and you should see an error in the console.
+  .ExternalCommandSpell#6:
+    spell-class: .ExternalCommandSpell
+    helper-spell: true
+    do-variable-replacement: true
+    command-to-execute:
+    - minecraft:tp %a %var:username%
+  .LocationSpell#0:
+    spell-class: .LocationSpell
+    location: world,0,0,0
+    spell: blink
+  .MenuSpell#0:
+    spell-class: .MenuSpell
+    cooldown: 2
+    bypass-normal-cast: false
+    options:
+      option1:
+        slot: 0
+        item: stone
+        quantity: 64
+        stay-open: false
+      option2:
+        slot: 1
+        item: stone
+        quantity: 32
+        stay-open: true
+  .MenuSpell#1:
+    spell-class: .MenuSpell
+    cast-item: compass
+    title: '&4This GUI shows your coordinates!'
+    options:
+      coordinates:
+        slot: 1
+        item:
+          type: compass
+          name: '&7&lCoordinates'
+          lore:
+          - '&9You are now at...'
+          - '&cX: &4%var:meta_location_x:0% &cY: &4%var:meta_location_y:0% &cZ: &4%var:meta_location_z:0%'
+        stay-open: true
+      bedcordinates:
+        slot: 7
+        item:
+          type: red_bed
+          name: '&b&lBed Coordinates'
+          lore:
+          - '&9You are now at...'
+          - '&cX: &4%var:meta_bed_location_x:0% &cY: &4%var:meta_bed_location_y:0% &cZ: &4%var:meta_bed_location_z:0%'
+        stay-open: true
+  .OffhandCooldownSpell#0:
+    spell-class: .OffhandCooldownSpell
+    item: stone
+    spell: prayer
+  .PassiveSpell#0:
+    spell-class: .PassiveSpell
+    triggers:
+    - trigger: damage
+      mode: give
+      weapon-items:
+      - heavy-sword
+    spells:
+    - heavy_pain(mode=full)
+  .PassiveSpell#1:
+    spell-class: .PassiveSpell
+    triggers:
+    - ticks 20
+    spells:
+    - darkcloak_invis
+    modifiers:
+    - lightlevel <7 required
+  .PassiveSpell#2:
+    spell-class: .PassiveSpell
+    triggers:
+    - trigger: <trigger name>
+      priority: normal
+  .PassiveSpell#3:
+    spell-class: .PassiveSpell
+    always-granted: true
+    spells: . . .
+    variable-mods-cast:
+    - dance_sequence +F
+    triggers:
+    - trigger: input
+      on-press:
+      - forward
+  .PassiveSpell#4:
+    spell-class: .PassiveSpell
+    always-granted: true
+    spells:
+    - dance_check_all
+    modifiers:
+    - buffactive dance require
+    variable-mods-cast:
+    - dance_sequence +F
+    triggers:
+    - trigger: input
+      on-press:
+      - forward
+  .PassiveSpell#5:
+    spell-class: .PassiveSpell
+    always-granted: true
+    spells:
+    - dance_check_all
+    modifiers:
+    - buffactive dance require
+    variable-mods-cast:
+    - dance_sequence +B
+    triggers:
+    - trigger: input
+      on-press:
+      - backward
+  .PassiveSpell#6:
+    spell-class: .PassiveSpell
+    always-granted: true
+    spells:
+    - dance_check_all
+    modifiers:
+    - buffactive dance require
+    variable-mods-cast:
+    - dance_sequence +L
+    triggers:
+    - trigger: input
+      on-press:
+      - left
+  .PassiveSpell#7:
+    spell-class: .PassiveSpell
+    always-granted: true
+    spells:
+    - dance_check_all
+    modifiers:
+    - buffactive dance require
+    variable-mods-cast:
+    - dance_sequence +R
+    triggers:
+    - trigger: input
+      on-press:
+      - right
+  .PassiveSpell#8:
+    spell-class: .PassiveSpell
+    always-granted: true
+    spells:
+    - dance_check_all
+    modifiers:
+    - buffactive dance require
+    variable-mods-cast:
+    - dance_sequence +J
+    triggers:
+    - trigger: input
+      on-press:
+      - jump
+  .PassiveSpell#9:
+    spell-class: .PassiveSpell
+    always-granted: true
+    spells:
+    - dance_check_all
+    modifiers:
+    - buffactive dance require
+    variable-mods-cast:
+    - dance_sequence +S
+    triggers:
+    - trigger: input
+      on-press:
+      - sneak
+  .PermissionSpell#0:
+    spell-class: .PermissionSpell
+    duration: 100
+    permission-nodes:
+    - spellengine.grant.*
+  .PlayerMenuSpell#0:
+    spell-class: .PlayerMenuSpell
+    always-granted: true
+    title: L - Smite | R - Teleport
+    target-self: true
+    stay-open: true
+    spell-on-left: lightning
+    spell-on-right: teleport
+    player-modifiers:
+    - sneaking deny
+  .PlayerMenuSpell#1:
+    spell-class: .PlayerMenuSpell
+    always-granted: true
+    target-self: true
+    title: '&9Select to teleport'
+    add-opener: true
+    cast-spells-on-target: false
+    spell-on-left: teleport
+    variable-target: username
+  .RandomSpell#0:
+    spell-class: .RandomSpell
+    pseudo-random: false
+    spells:
+    - say1 1
+    - say2 1
+    - say3 1
+    - say4 1
+    - say5 1
+    - say6 1
+  .RandomSpell#1:
+    spell-class: .RandomSpell
+    pseudo-random: true
+    spells:
+    - say1 1
+    - say2 1
+    - say3 1
+  .RandomSpell#2:
+    spell-class: .RandomSpell
+    pseudo-random: true
+    spells:
+    - say1 1
+    - say2 10
+  .buff.ArmorSpell#0:
+    spell-class: .buff.ArmorSpell
+    toggle: false
+    replace: true
+    permanent: false
+    duration: 30
+    helmet: 'leather_helmet{name: "&4Bloody Helmet", color: FF0000, enchants: {blast_protection: 2}}'
+    chestplate: 'leather_chestplate{name: "&4Bloody Chestplate", color: FF0000, enchants: {blast_protection: 2}}'
+    leggings: 'leather_leggings{name: "&4Bloody Leggings", color: FF0000, enchants: {blast_protection:2}}'
+    boots: 'leather_boots{name: "&4Bloody Boots", color: FF0000, enchants: {blast_protection: 2}}'
+  .buff.CarpetSpell#0:
+    spell-class: .buff.CarpetSpell
+    size: 2
+    platform-block: glass
+    duration: 10
+  .buff.ClaritySpell#0:
+    spell-class: .buff.ClaritySpell
+    multiplier: 0.5
+    duration: 60
+  .buff.DamageEmpowerSpell#0:
+    spell-class: .buff.DamageEmpowerSpell
+    damage-multiplier: 1.5
+    duration: 60
+  .buff.DodgeSpell#0:
+    spell-class: .buff.DodgeSpell
+    toggle: true
+    duration: 20
+    distance: 2
+    spells:
+    - particleProjectileSpellName
+  .buff.DummySpell#0:
+    spell-class: .buff.DummySpell
+    helper-spell: true
+    duration: 5
+    toggle: false
+    num-uses: 1
+    spell-on-end: Magic_Mine_Clear
+  .buff.DummySpell#1:
+    spell-class: .buff.DummySpell
+    duration: 20
+    toggle: false
+  .buff.DummySpell#2:
+    spell-class: .buff.DummySpell
+    duration: 10
+    effects:
+      lava:
+        effect-interval: 5
+        position: buff
+        effect: particles
+        particle-name: lava
+        horiz-spread: 0.3
+        vert-spread: 0.3
+        speed: 0.2
+        count: 8
+  .buff.DummySpell#3:
+    spell-class: .buff.DummySpell
+    always-granted: true
+    duration: 10
+    str-cast-self: You begin to dance.
+    str-fade: Your dancing no longer has an effect.
+    variable-mods-cast:
+    - dance_sequence =
+  .buff.EmpowerSpell#0:
+    spell-class: .buff.EmpowerSpell
+    power-multiplier: 2.0
+    max-power-multiplier: 4.0
+    duration: 10
+    str-cast-self: You feel empowered.
+    str-cast-others: '%a powers up!'
+  .buff.FlamewalkSpell#0:
+    spell-class: .buff.FlamewalkSpell
+    radius: 8
+    fire-ticks: 80
+    tick-interval: 100
+  .buff.FrostwalkSpell#0:
+    spell-class: .buff.FrostwalkSpell
+    size: 2
+    leave-frozen: true
+    duration: 5
+  .buff.GillsSpell#0:
+    spell-class: .buff.GillsSpell
+    description: Allows you to breathe underwater.
+    cast-item: book
+    head-effect: true
+    cooldown: 60
+    duration: 300
+    num-uses: 5
+    cost:
+    - mana 50
+    - sugar_cane 1
+    use-cost:
+    - sugar_cane 1
+    use-cost-interval: 1
+    str-cost: 50 mana and 1 sugar cane, plus 1 sugar cane few seconds
+    str-cast-self: You form gills on your neck!
+    str-fade: Your gills disappear.
+  .buff.HasteSpell#0:
+    spell-class: .buff.HasteSpell
+    effect-strength: 3
+    boost-duration: 300
+    duration: 60
+    cost:
+    - 331 3
+    str-cost: 3 redstone
+    str-cast-self: You gain unnatural speed!
+    str-cast-others: '%a gains unnatural speed!'
+    str-fade: You lose your unnatural speed.
+  .buff.ImpactRecordSpell#0:
+    spell-class: .buff.ImpactRecordSpell
+    duration: 100
+    variable-name: recordedSpell
+    filter:
+      denied-spell-tags:
+      - NotRecordable
+  .buff.InvisibilitySpell#0:
+    spell-class: .buff.InvisibilitySpell
+    permission-name: assassin
+    cooldown: 12
+    cost:
+    - mana 25
+    use-cost:
+    - mana 5
+    use-cost-interval: 1
+    str-cost: 25 mana, plus 5 mana per second
+    toggle: true
+    prevent-pickups: true
+    cancel-on-give-damage: true
+    cancel-on-take-damage: true
+    cancel-on-logout: true
+    cancel-on-spell-cast: true
+    str-cast-self: You vanish!
+    str-cast-others: '%a vanishes!'
+    str-fade: '&7You are visible again.'
+  .buff.InvulnerabilitySpell#0:
+    spell-class: .buff.InvulnerabilitySpell
+    description: Makes you invulnerable to environmental damage.
+    toggle: false
+    damage-types:
+    - explosion
+    - cactus
+    - sweet_berry_bush
+    - drown
+    - fall
+    - in_fire
+    - on_fire
+    - lava
+    - lightning_bolt
+    - in_wall
+    duration: 60
+    cooldown: 300
+    cost:
+    - mana 30
+    use-cost:
+    - mana 15
+    use-cost-interval: 5
+    str-cost: 30 mana, plus 15 mana when taking damage
+  .buff.InvulnerabilitySpell#1:
+    spell-class: .buff.InvulnerabilitySpell
+    description: Makes you invulnerable to everything.
+    toggle: false
+    duration: 5
+    cooldown: 20
+    cost:
+    - mana 80
+    str-cost: 80 mana
+  .buff.LifewalkSpell#0:
+    spell-class: .buff.LifewalkSpell
+    description: Flowers grow in your footsteps!
+    cast-item: book
+    tick-interval: 15
+    blocks:
+    - dandelion 25
+    - poppy 50
+    cost:
+    - mana 25
+    - poppy 1
+    - dandelion 1
+    use-cost:
+    - dandelion 1
+    use-cost-interval: 25
+    str-cost: 25 mana, 1 poppy, 1 dandelion, plus 1 flower every so often
+    str-cast-self: Flowers grow in your footsteps!
+    str-cast-others: Flowers grow in %a's footsteps!
+    str-fade: Flowers no longer grow in your footsteps.
+  .buff.LightwalkSpell#0:
+    spell-class: .buff.LightwalkSpell
+    cast-item: golden_boots
+    description: Light your path.
+    block-type: glowstone
+    y-offset: -1
+    allowed-types:
+    - grass_block
+    cost:
+    - mana 25
+    - torch 3
+    use-cost:
+    - torch 1
+    use-cost-interval: 25
+    str-cost: 25 mana and 3 torches, plus 1 torch occasionally
+    str-cast-self: Light appears at your feet.
+    str-fade: The light at your feet goes out.
+  .buff.LightwalkSpell#1:
+    spell-class: .buff.LightwalkSpell
+    block-type: light[level=15]
+    y-offset: 0
+    allowed-types:
+    - air
+  .buff.LilywalkSpell#0:
+    spell-class: .buff.LilywalkSpell
+    description: Lets you walk on water on lily pads.
+    cast-item: book
+    cooldown: 30
+    cost:
+    - mana 40
+    - lily_pad 1
+    use-cost:
+    - lily_pad 1
+    use-cost-interval: 25
+    str-cost: 40 mana and 1 lilypad, plus 1 lilypad every 50 blocks
+    str-cast-self: You can now walk on water!
+    str-cast-others: '%a can now walk on water!'
+    str-fade: You can no longer walk on water.
+  .buff.ManaRegenSpell#0:
+    spell-class: .buff.ManaRegenSpell
+    description: Increase mana regeneration for a time.
+    cooldown: 300
+    duration: 60
+    regen-mod-amt: 3
+    str-cast-self: Your thoughts race and flow with ease!
+    str-fade: Your mind returns to normal.
+  .buff.MinionSpell#0:
+    spell-class: .buff.MinionSpell
+    permission-name: necromancer
+    duration: 60
+    mob-chances:
+    - Wither_Skeleton 100
+    minion-name: '&a%c''s &cHell Knight'
+    prevent-sun-burn: true
+    follow-range: 25
+    follow-speed: 1
+    spell-on-spawn: MinionSpawnEffect
+    max-health: 40
+    health: 40
+    max-distance: 25
+    main-hand: stone_axe
+    off-hand: shield
+    helmet: 'diamond_helmet{color: "#000000", durability: 100, name: "&0Sacrificial Helmet"}'
+    chestplate: 'diamond_chestplate{color: "#000000", durability: 100,  name: "&0Sacrificial Plate"}'
+    leggings: 'diamond_leggings{color: "#000000", durability: 100, name: "&0Sacrificial Leggings"}'
+    boots: 'diamond_boots{color: "#000000", durability: 100, name: "&0Sacrificial Boots"}'
+    toggle: false
+    minion-targets:
+    - players
+    - nonplayers
+    attributes:
+    - knockback_resistance 5 addnumber
+    - armor 4 addnumber
+    potion-effects:
+    - slowness 1200 1
+  .buff.ReachSpell#0:
+    spell-class: .buff.ReachSpell
+    description: Place and destroy blocks from far away.
+    cast-item: stick
+    cooldown: 120
+    duration: 60
+    range: 15
+    consume-blocks: true
+    drop-blocks: true
+    disallowed-break-blocks:
+    - air
+    - bedrock
+    disallowed-place-blocks:
+    - air
+    - bedrock
+    cost:
+    - mana 50
+    str-cost: 50 mana
+    str-cast-self: You gain the ability to manipulate the world around you.
+    str-fade: You can no longer manipulate the world around you.
+  .buff.ReflectSpell#0:
+    spell-class: .buff.ReflectSpell
+    num-uses: 5
+    shield-breakers:
+    - shield_breaker
+    delayed-reflection-spells:
+    - missile
+  .buff.ResistSpell#0:
+    spell-class: .buff.ResistSpell
+    duration: 6
+    toggle: false
+    str-cast-self: '**Pavise**'
+    str-fade: '&7**Pavise Over**'
+    damage-types:
+    - player_attack
+    - mob_attack
+    multiplier: 0.5
+  .buff.SeeHealthSpell#0:
+    spell-class: .buff.SeeHealthSpell
+    cooldown: 300
+    duration: 60
+    symbol: '='
+    bar-size: 20
+    update-interval: 5
+    str-fade: You cant see health bars anymore.
+  .buff.SpellHasteSpell#0:
+    spell-class: .buff.SpellHasteSpell
+    cooldown: 60
+    duration: 15
+    cast-time-mod-amt: -50
+    cooldown-mod-amt: -50
+    cost:
+    - 331 3
+    str-cost: 3 redstone dust
+    str-cast-self: Your mind quickens, allowing you to cast faster!
+    str-fade: Your mind slows again.
+  .buff.StealthSpell#0:
+    spell-class: .buff.StealthSpell
+    description: Become invisible to monsters.
+    cast-item: bone
+    cooldown: 60
+    duration: 20
+    cost:
+    - mana 15
+    str-cost: 15 mana
+    str-cast-self: You become invisible to monsters.
+    str-fade: You are no longer invisible to monsters.
+  .buff.StonevisionSpell#0:
+    spell-class: .buff.StonevisionSpell
+    description: See through stone.
+    cast-item: book
+    range: 4
+    transparent-types:
+    - stone
+    unobfuscate: false
+    material: barrier
+    cooldown: 60
+    duration: 30
+    cost:
+    - mana 50
+    - stone 2
+    - glass 2
+    str-cost: 50 mana, 2 stone, and 2 glass
+    str-cast-self: You can see through stone!
+    str-fade: You can no longer see through stone.
+  .buff.WalkwaySpell#0:
+    spell-class: .buff.WalkwaySpell
+    description: Summon a moving magical walkway to take you places.
+    cast-item: book
+    cooldown: 60
+    platform-type: oak_planks
+    size: 6
+    cancel-on-logout: true
+    cancel-on-teleport: true
+    cost:
+    - mana 50
+    - oak_planks 1
+    use-cost:
+    - mana 15
+    - oak_planks 1
+    use-cost-interval: 15
+    str-cost: 50 mana, plus 15 mana and 1 oak wood every 15 blocks
+    str-cast-self: You summon a magical walkway.
+    str-fade: Your magical walkway disappears.
+  .buff.WaterwalkSpell#0:
+    spell-class: .buff.WaterwalkSpell
+    speed: 0.05
+    duration: 60
+    cancel-on-logout: true
+    cost:
+    - mana 25
+    - boat 1
+    use-cost:
+    - water_lily 1
+    use-cost-interval: 50
+    str-cost: 25 mana and 1 boat, plus 1 water lily every 50 blocks moved
+    str-cast-self: You can now walk on water!
+    str-fade: You can no longer walk on water.
+  .buff.WindglideSpell#0:
+    spell-class: .buff.WindglideSpell
+    duration: 20
+    block-collision-dmg: true
+    cancel-on-collision: true
+    velocity: 10
+    height: 0
+  .buff.WindwalkSpell#0:
+    spell-class: .buff.WindwalkSpell
+    cast-item: stick
+    fly-speed: 0.1
+    launch-speed: 1
+    cancel-on-land: false
+    cancel-on-logout: true
+    cancel-on-teleport: true
+    duration: 10
+  .command.AdminTeachSpell#0:
+    spell-class: .command.AdminTeachSpell
+  .command.BindSpell#0:
+    spell-class: .command.BindSpell
+  .command.ForgetSpell#0:
+    spell-class: .command.ForgetSpell
+  .command.HelpSpell#0:
+    spell-class: .command.HelpSpell
+  .command.ImbueSpell#0:
+    spell-class: .command.ImbueSpell
+  .command.ItemSerializeSpell#0:
+    spell-class: .command.ItemSerializeSpell
+    indentation: 2
+    serializer-key: external::vanilla
+    str-cast-self: Item serialised.
+  .command.KeybindSpell#0:
+    spell-class: .command.KeybindSpell
+  .command.ListSpell#0:
+    spell-class: .command.ListSpell
+  .command.ScrollSpell#0:
+    spell-class: .command.ScrollSpell
+  .command.SpellbookSpell#0:
+    spell-class: .command.SpellbookSpell
+  .command.SublistSpell#0:
+    spell-class: .command.SublistSpell
+  .command.TeachSpell#0:
+    spell-class: .command.TeachSpell
+  .command.TomeSpell#0:
+    spell-class: .command.TomeSpell
+  .command.UnbindSpell#0:
+    spell-class: .command.UnbindSpell
+  .instant.AnvilInputSpell#0:
+    spell-class: .instant.AnvilInputSpell
+    always-granted: true
+    title: 'Enter your name:'
+    variable-name: user_name
+    spell-on-close: user_input_process
+    variable-mods-cast:
+    - user_name =null
+  .instant.BeamSpell#0:
+    spell-class: .instant.BeamSpell
+    name: '&cFire &6Beam&e'
+    spell: Fire_Beam_Burn
+    y-offset: 0
+    max-distance: 15
+    interval: 0.5
+    effects:
+      1:
+        position: special
+        effect: particles
+        particle-name: redstone
+        color: F0EA2D
+        horiz-spread: 0.25
+        vert-spread: 0.25
+        count: 20
+      2:
+        position: special
+        effect: particles
+        particle-name: redstone
+        color: F0B52D
+        horiz-spread: 0.5
+        vert-spread: 0.5
+        count: 20
+      3:
+        position: special
+        effect: particles
+        particle-name: redstone
+        color: F0452D
+        horiz-spread: 1
+        vert-spread: 1
+        count: 20
+      4:
+        position: caster
+        effect: sound
+        sound: item.firecharge.use
+        volume: 5
+        pitch: 1.5
+  .instant.BeamSpell#1:
+    spell-class: .instant.BeamSpell
+    helper-spell: true
+    y-offset: -0.25
+    max-distance: 1
+    interval: 0.5
+    spell-on-end: Magic_Mine_Targeted_Multi
+  .instant.BlockBeamSpell#0:
+    spell-class: .instant.BlockBeamSpell
+    helper-spell: true
+    spell: Branch_Damage
+    spell-on-hit-ground: Tree_Ground_Effect
+    block-type: oak_wood
+    change-pitch: false
+    stop-on-hit-ground: false
+    stop-on-hit-entity: false
+    health: 100
+    use-hp-fix: false
+    target-relative-offset: 0,0,0
+    beam-vert-offset: 0
+    beam-horiz-offset: 0
+    hit-radius: 1
+    vertical-hit-radius: 2
+    max-distance: 3
+    remove-delay: 20
+    rotation-x: 0
+    rotation-y: 0
+    rotation-z: 0
+    interval: 0.5
+    small: false
+    rotation: 15
+    gravity: -0.1
+    relative-offset: 0,0.5,0
+  .instant.BlockBeamSpell#1:
+    spell-class: .instant.BlockBeamSpell
+    helper-spell: true
+    spell: Branch_Damage
+    spell-on-hit-ground: Tree_Ground_Effect
+    block-type: oak_wood
+    change-pitch: false
+    stop-on-hit-ground: false
+    stop-on-hit-entity: false
+    health: 100
+    use-hp-fix: false
+    target-relative-offset: 0,0,0
+    beam-vert-offset: 0
+    beam-horiz-offset: 45
+    hit-radius: 1
+    vertical-hit-radius: 2
+    max-distance: 3
+    remove-delay: 20
+    rotation-x: 0
+    rotation-y: 0
+    rotation-z: 0
+    interval: 0.5
+    small: false
+    rotation: -15
+    gravity: -0.1
+    relative-offset: 2.5,2,-0.5
+  .instant.BlockBeamSpell#2:
+    spell-class: .instant.BlockBeamSpell
+    helper-spell: true
+    spell: Branch_Damage
+    spell-on-hit-ground: Tree_Ground_Effect
+    block-type: oak_wood
+    change-pitch: false
+    stop-on-hit-ground: false
+    stop-on-hit-entity: false
+    health: 100
+    use-hp-fix: false
+    target-relative-offset: 0,0,0
+    beam-vert-offset: 0
+    beam-horiz-offset: 45
+    hit-radius: 1
+    vertical-hit-radius: 2
+    max-distance: 3
+    remove-delay: 20
+    rotation-x: 0
+    rotation-y: 0
+    rotation-z: 0
+    interval: 0.5
+    small: false
+    rotation: -15
+    gravity: -0.1
+    relative-offset: 4.5, 3.5, -2
+    spell-on-end: Leaves_Beam_MULTI
+  .instant.BlockBeamSpell#3:
+    spell-class: .instant.BlockBeamSpell
+    helper-spell: true
+    spell: Branch_Damage
+    spell-on-hit-ground: Tree_Ground_Effect
+    block-type: oak_wood
+    change-pitch: false
+    stop-on-hit-ground: false
+    stop-on-hit-entity: false
+    health: 100
+    use-hp-fix: false
+    target-relative-offset: 0,0,0
+    beam-vert-offset: 0
+    beam-horiz-offset: 90
+    hit-radius: 1
+    vertical-hit-radius: 2
+    max-distance: 3
+    remove-delay: 20
+    rotation-x: 0
+    rotation-y: 0
+    rotation-z: 0
+    interval: 0.5
+    small: true
+    rotation: -15
+    gravity: -0.1
+    relative-offset: 2, 3.5, -5
+    spell-on-end: Leaves_Beam_MULTI
+  .instant.BlockBeamSpell#4:
+    spell-class: .instant.BlockBeamSpell
+    helper-spell: true
+    spell: Branch_Damage
+    spell-on-hit-ground: Tree_Ground_Effect
+    block-type: oak_wood
+    change-pitch: false
+    stop-on-hit-ground: false
+    stop-on-hit-entity: false
+    health: 100
+    use-hp-fix: false
+    target-relative-offset: 0,0,0
+    beam-vert-offset: 0
+    beam-horiz-offset: -90
+    hit-radius: 1
+    vertical-hit-radius: 2
+    max-distance: 3
+    remove-delay: 20
+    rotation-x: 0
+    rotation-y: 0
+    rotation-z: 0
+    interval: 0.5
+    small: true
+    rotation: 15
+    gravity: -0.1
+    relative-offset: -2.5, 4.5, 7
+    spell-on-end: Leaves_Beam_MULTI
+  .instant.BlockBeamSpell#5:
+    spell-class: .instant.BlockBeamSpell
+    helper-spell: true
+    spell: Leaf_Damage
+    block-type: oak_leaves
+    change-pitch: false
+    stop-on-hit-ground: false
+    stop-on-hit-entity: false
+    health: 100
+    use-hp-fix: true
+    target-relative-offset: 0,0,0
+    beam-vert-offset: 0
+    hit-radius: 1
+    vertical-hit-radius: 2
+    gravity: 0
+    beam-horiz-offset: -90
+    interval: 0.5
+    remove-delay: 20
+    rotation-x: 0
+    rotation-y: 0
+    rotation-z: 0
+    small: false
+    max-distance: 6
+    rotation: 30
+    relative-offset: 0,0.5,0
+  .instant.BlockBeamSpell#6:
+    spell-class: .instant.BlockBeamSpell
+    helper-spell: true
+    spell: Leaf_Damage
+    block-type: oak_leaves
+    change-pitch: false
+    stop-on-hit-ground: false
+    stop-on-hit-entity: false
+    health: 100
+    use-hp-fix: true
+    target-relative-offset: 0,0,0
+    beam-vert-offset: 0
+    hit-radius: 1
+    vertical-hit-radius: 2
+    gravity: 0
+    beam-horiz-offset: -90
+    interval: 0.5
+    remove-delay: 20
+    rotation-x: 0
+    rotation-y: 0
+    rotation-z: 0
+    small: true
+    max-distance: 6
+    rotation: 30
+    relative-offset: 0,1,0
+  .instant.BlockBeamSpell#7:
+    spell-class: .instant.BlockBeamSpell
+    helper-spell: true
+    spell: Leaf_Damage
+    block-type: oak_leaves
+    change-pitch: false
+    stop-on-hit-ground: false
+    stop-on-hit-entity: false
+    health: 100
+    use-hp-fix: true
+    target-relative-offset: 0,0,0
+    beam-vert-offset: 0
+    hit-radius: 1
+    vertical-hit-radius: 2
+    gravity: 0
+    beam-horiz-offset: -90
+    interval: 0.5
+    remove-delay: 20
+    rotation-x: 0
+    rotation-y: 0
+    rotation-z: 0
+    small: true
+    max-distance: 6
+    rotation: 30
+    relative-offset: 0,0,0
+  .instant.BlockBeamSpell#8:
+    spell-class: .instant.BlockBeamSpell
+    helper-spell: true
+    spell: Leaf_Damage
+    block-type: oak_leaves
+    change-pitch: false
+    stop-on-hit-ground: false
+    stop-on-hit-entity: false
+    health: 100
+    use-hp-fix: true
+    target-relative-offset: 0,0,0
+    beam-vert-offset: 0
+    hit-radius: 1
+    vertical-hit-radius: 2
+    gravity: 0
+    beam-horiz-offset: -90
+    interval: 0.5
+    remove-delay: 20
+    rotation-x: 0
+    rotation-y: 0
+    rotation-z: 0
+    small: true
+    max-distance: 4
+    rotation: 45
+    relative-offset: 0,1.4,0.3
+  .instant.BlockBeamSpell#9:
+    spell-class: .instant.BlockBeamSpell
+    helper-spell: true
+    spell: Leaf_Damage
+    block-type: oak_leaves
+    change-pitch: false
+    stop-on-hit-ground: false
+    stop-on-hit-entity: false
+    health: 100
+    use-hp-fix: true
+    target-relative-offset: 0,0,0
+    beam-vert-offset: 0
+    hit-radius: 1
+    vertical-hit-radius: 2
+    gravity: 0
+    beam-horiz-offset: -90
+    interval: 0.5
+    remove-delay: 20
+    rotation-x: 0
+    rotation-y: 0
+    rotation-z: 0
+    small: true
+    max-distance: 4
+    rotation: 45
+    relative-offset: 0,-0.4,0.3
+  .instant.BlockBeamSpell#10:
+    spell-class: .instant.BlockBeamSpell
+    helper-spell: true
+    spell: Leaf_Damage
+    block-type: oak_leaves
+    change-pitch: false
+    stop-on-hit-ground: false
+    stop-on-hit-entity: false
+    health: 100
+    use-hp-fix: true
+    target-relative-offset: 0,0,0
+    beam-vert-offset: 0
+    hit-radius: 1
+    vertical-hit-radius: 2
+    gravity: 0
+    beam-horiz-offset: -90
+    interval: 0.5
+    remove-delay: 20
+    rotation-x: 0
+    rotation-y: 0
+    rotation-z: 0
+    small: true
+    max-distance: 2
+    rotation: 90
+    relative-offset: 0,1.8,0.5
+  .instant.BlockBeamSpell#11:
+    spell-class: .instant.BlockBeamSpell
+    helper-spell: true
+    spell: Leaf_Damage
+    block-type: oak_leaves
+    change-pitch: false
+    stop-on-hit-ground: false
+    stop-on-hit-entity: false
+    health: 100
+    use-hp-fix: true
+    target-relative-offset: 0,0,0
+    beam-vert-offset: 0
+    hit-radius: 1
+    vertical-hit-radius: 2
+    gravity: 0
+    beam-horiz-offset: -90
+    interval: 0.5
+    remove-delay: 20
+    rotation-x: 0
+    rotation-y: 0
+    rotation-z: 0
+    small: true
+    max-distance: 2
+    rotation: 90
+    relative-offset: 0,-0.8,0.5
+  .instant.CastAtMarkSpell#0:
+    spell-class: .instant.CastAtMarkSpell
+    mark-spell: Mark
+    spell: CastAtMark_Effect
+    str-no-mark: You do not have a mark set up anywhere
+  .instant.CastAtMarkSpell#1:
+    spell-class: .instant.CastAtMarkSpell
+    name: '&d&oMagic &5Mine'
+    mark-spell: Magic_Mine_Mark
+    spell: Magic_Mine_Explosion
+    str-no-mark: You do not have a Magic Mine set up at any location
+  .instant.CommandStorageSpell#0:
+    spell-class: .instant.CommandStorageSpell
+    always-granted: true
+    variable: temp_array
+    container-id: spellengine:temp
+    tag: array
+  .instant.ConfusionSpell#0:
+    spell-class: .instant.ConfusionSpell
+    description: Cause nearby monsters to attack each other.
+    cast-item: stick
+    cooldown: 20
+    radius: 10
+    cost:
+    - mana 30
+    str-cost: 30 mana
+    str-cast-self: You cause nearby monsters to become confused and attack each other.
+  .instant.ConjureBookSpell#0:
+    spell-class: .instant.ConjureBookSpell
+    add-to-inventory: false
+    pickup-delay: 100
+    title: Book of Magic
+    author: nisovin
+    pages:
+    - '&9Looks like...'
+    - '&9You were fooled &4%a&9.'
+    effects:
+      cloud:
+        position: special
+        effect: particlecloud
+        particle-name: end_rod
+        radius: 2
+        radius-per-tick: 0.01
+        duration: 100
+        y-offset: 0.2
+  .instant.ConjureSpell#0:
+    spell-class: .instant.ConjureSpell
+    description: Conjure some potion reagents.
+    cast-item: book
+    cooldown: 600
+    power-affects-quantity: false
+    power-affects-chance: true
+    calculate-drops-individually: true
+    auto-equip: false
+    items:
+    - redstone 1-2 25%
+    - glistering_melon_slice 1 25%
+    - magma_cream 1-2 25%
+    - spider_eye 1-2 25%
+    add-to-inventory: false
+    str-cast-self: You have conjured some potion reagents!
+  .instant.CraftSpell#0:
+    spell-class: .instant.CraftSpell
+    cooldown: 20
+    cast-item: stick
+  .instant.DialogSpell#0:
+    spell-class: .instant.DialogSpell
+    always-granted: true
+    base:
+      title: Name Picker
+      body:
+      - type: message
+        message: Pick a name.
+      inputs:
+      - type: text
+        key: name
+        label: Name
+        multiline-options:
+          max-lines: 1
+    dialog-type:
+      type: notice
+      button:
+        label: Select Name
+        action:
+          type: custom_click
+          click:
+            type: spell
+            spell: dialog_name_send(mode=full)
+            variables:
+            - key: name
+              variable: name
+  .instant.DialogSpell#1:
+    spell-class: .instant.DialogSpell
+    always-granted: true
+    base:
+      title: Soundboard
+      after-action: wait_for_response
+      body:
+      - type: message
+        message: Pick a sound.
+    dialog-type:
+      type: multi_action
+      columns: 1
+      actions:
+      - label: <sprite:items:item/creeper_spawn_egg> <gold>Creeper Primed</gold> Sound
+        tooltip: entity.creeper.primed
+        action:
+          type: custom_click
+          click:
+            type: spell
+            spell: soundboard_pick(args=["entity.creeper.primed"])
+      - label: <sprite:items:item/trident> <gold>Trident Return</gold> Sound
+        tooltip: item.trident.return
+        action:
+          type: custom_click
+          click:
+            type: spell
+            spell: soundboard_pick(args=["item.trident.return"])
+      - label: <sprite:items:item/brush> <gold>Brush Brushing</gold> Sound
+        tooltip: item.brush.brushing.generic
+        action:
+          type: custom_click
+          click:
+            type: spell
+            spell: soundboard_pick(args=["item.brush.brushing.generic"])
+  .instant.DialogSpell#2:
+    spell-class: .instant.DialogSpell
+    helper-spell: true
+    base:
+      title: Soundboard
+      after-action: none
+      body:
+      - type: message
+        message: 'Picked sound: <gold>%var:sound_name%'
+      - type: message
+        message: Optionally adjust pitch and volume before playing the sound.
+      inputs:
+      - type: number_range
+        key: sound_volume
+        label: Volume
+        start: 0
+        initial: 1
+        end: 10
+        step: 0.5
+      - type: number_range
+        key: sound_pitch
+        label: Pitch
+        start: 0
+        initial: 1
+        end: 2
+        step: 0.05
+    dialog-type:
+      type: confirmation
+      button-yes:
+        label: Play Sound
+        action:
+          type: custom_click
+          click:
+            type: spell
+            spell: soundboard_play(mode=full)
+            variables:
+            - key: sound_volume
+              variable: sound_volume
+            - key: sound_pitch
+              variable: sound_pitch
+      button-no:
+        label: Close
+        action:
+          type: custom_click
+          click:
+            type: spell
+            spell: soundboard_close
+  .instant.DowseSpell#0:
+    spell-class: .instant.DowseSpell
+    name: dowse
+    description: Dowse for iron ore.
+    cast-item: book
+    cooldown: 60
+    block-type: iron_ore
+    entity-type: ''
+    radius: 4
+    rotate-player: true
+    set-compass: true
+    cost:
+    - mana 35
+    - stone 2
+    str-cost: 35 mana and 2 stone blocks
+    str-cast-self: There is iron ore nearby.
+    str-not-found: No iron ore found nearby.
+  .instant.DowseSpell#1:
+    spell-class: .instant.DowseSpell
+    name: mobdowse
+    description: Checks if there are nearby creepers!.
+    cast-item: book
+    cooldown: 60
+    block-type: ''
+    entity-type: creeper
+    radius: 10
+    rotate-player: true
+    set-compass: true
+    cost:
+    - mana 35
+    str-cost: 35 mana
+    str-cast-self: There is creeper nearby.
+    str-not-found: No creeper found nearby.
+  .instant.DummySpell#0:
+    spell-class: .instant.DummySpell
+    effects:
+      eff1:
+        position: caster
+        effect: actionbartext
+        message: '&6&lThis is a test message!'
+        broadcast: false
+  .instant.DummySpell#1:
+    spell-class: .instant.DummySpell
+    helper-spell: true
+    modifiers:
+    - variable user_name=null deny
+    str-cast-self: 'Your new name is: %var:user_name%'
+  .instant.DummySpell#2:
+    spell-class: .instant.DummySpell
+    effects:
+      eff1:
+        position: caster
+        effect: bossbar
+        title: '&bTest Boss Bar Message!'
+        color: RED
+        style: SOLID
+        progress: 0.75
+        duration: 100
+  .instant.DummySpell#3:
+    spell-class: .instant.DummySpell
+    str-cast-self: '%var:boss_bar%'
+    effects:
+      eff1:
+        position: caster
+        effect: bossbar
+        title: '&eBoss Bar Variable:'
+        color: GREEN
+        style: SEGMENTED_20
+        variable: boss_bar
+        max-value: 100
+        duration: 100
+  .instant.DummySpell#4:
+    spell-class: .instant.DummySpell
+    effects:
+      eff1:
+        position: caster
+        effect: effectlib
+        effectlib:
+          class: SphereEffect
+          particle: REDSTONE
+          particleSize: 0.8
+          color: ffff00
+          iterations: 20
+          period: 3
+          radius: 1.25
+          particles: 40
+          visibleRange: 60
+  .instant.DummySpell#5:
+    spell-class: .instant.DummySpell
+    effects:
+      eff1:
+        position: caster
+        effect: broadcast
+        message: '&bTest Broadcast!'
+        range: 25
+  .instant.DummySpell#6:
+    spell-class: .instant.DummySpell
+    helper-spell: true
+    str-cast-self: '%var:response%'
+  .instant.DummySpell#7:
+    spell-class: .instant.DummySpell
+    helper-spell: true
+    str-cast-self: 'Name: <gray>"<gold>%var:name%</gold>"</gray>'
+  .instant.DummySpell#8:
+    spell-class: .instant.DummySpell
+    helper-spell: true
+    modifiers:
+    - always string sound_name %arg:1%
+    - always cast soundboard_configure
+  .instant.DummySpell#9:
+    spell-class: .instant.DummySpell
+    variable-mods-cast:
+    - variable +1
+  .instant.DummySpell#10:
+    spell-class: .instant.DummySpell
+  .instant.DummySpell#11:
+    spell-class: .instant.DummySpell
+    effects:
+      Effect1:
+        position: caster
+        effect: effectlib
+        effectlib:
+          class: AnimatedBallEffect
+          particle: FLAME
+          particles: 150
+          particlesPerIterations: 10
+          size: 1
+          xFactor: 1
+          yFactor: 2
+          zFactor: 1
+          xOffset: 0
+          yOffset: 0.8
+          zOffset: 0
+          xRotation: 0
+          yRotation: 0
+          zRotation: 0
+  .instant.DummySpell#12:
+    spell-class: .instant.DummySpell
+    effects:
+      Effect1:
+        position: caster
+        effect: effectlib
+        effectlib:
+          class: ArcEffect
+          particle: FLAME
+          particles: 100
+          height: 2
+  .instant.DummySpell#13:
+    spell-class: .instant.DummySpell
+    effects:
+      Effect1:
+        position: caster
+        effect: effectlib
+        effectlib:
+          class: AtomEffect
+          particleNucleus: DRIP_WATER
+          particleOrbital: DRIP_LAVA
+          radius: 3
+          radiusNucleus: 0.2
+          particlesNucleus: 10
+          particlesOrbital: 10
+          orbitals: 3
+          rotation: 0
+          orient: false
+          angularVelocity: 0.0393
+  .instant.DummySpell#14:
+    spell-class: .instant.DummySpell
+    effects:
+      Effect1:
+        position: caster
+        effect: effectlib
+        effectlib:
+          class: BigBangEffect
+          fireworkType: BURST
+          color: ff0000
+          color2: ffa500
+          color3: '000000'
+          fadeColor: '000000'
+          intensity: 2
+          radius: 2
+          explosions: 10
+          soundInterval: 5
+          sound: ENTITY_GENERIC_EXPLODE
+          soundVolume: 100
+          soundPitch: 1
+          type: REPEATING
+          period: 2
+          iterations: 400
+  .instant.DummySpell#15:
+    spell-class: .instant.DummySpell
+    effects:
+      Effect1:
+        position: caster
+        effect: effectlib
+        effectlib:
+          class: BleedEffect
+          material: REDSTONE_BLOCK
+          hurt: true
+          height: 1.75
+          type: REPEATING
+          period: 4
+          iterations: 25
+  .instant.DummySpell#16:
+    spell-class: .instant.DummySpell
+    effects:
+      Effect1:
+        position: caster
+        effect: effectlib
+        effectlib:
+          class: CircleEffect
+          particle: FLAME
+          particles: 20
+          orient: false
+          xRotation: 0
+          yRotation: 0
+          zRotation: 0
+          radius: 0.4
+          resetCircle: false
+          xSubtract: 0
+          ySubtract: 0
+          zSubtract: 0
+          enableRotation: true
+          wholeCircle: false
+          type: REPEATING
+          period: 2
+          iterations: 50
+  .instant.DummySpell#17:
+    spell-class: .instant.DummySpell
+    effects:
+      Effect1:
+        position: caster
+        effect: effectlib
+        effectlib:
+          class: CloudEffect
+          cloudParticle: CLOUD
+          cloudParticles: 50
+          cloudSpeed: 0
+          cloudSize: 0.7
+          mainParticle: WATER_DRIP
+          mainParticles: 15
+          particleRadius: 0.6
+          yOffset: 0.8
+          increaseHeight: true
+          type: REPEATING
+          period: 5
+          iterations: 50
+  .instant.DummySpell#18:
+    spell-class: .instant.DummySpell
+    effects:
+      Effect1:
+        position: caster
+        effect: effectlib
+        effectlib:
+          class: ColoredImage
+          particle: REDSTONE
+          fileName: plugins/SpellEngine/images/FILENAME
+          isGif: false
+          enableRotation: true
+          stepY: 5
+          stepX: 5
+          size: 0.06
+          iterations: 1
+          color: 707070
+          period: 9
+  .instant.DummySpell#19:
+    spell-class: .instant.DummySpell
+    effects:
+      Effect1:
+        position: caster
+        effect: effectlib
+        effectlib:
+          class: ConeEffect
+          particle: FLAME
+          particles: 10
+          lengthGrow: 0.05
+          radiusGrow: 0.006
+          particlesCone: 180
+          rotation: 0
+          randomize: false
+          type: REPEATING
+          period: 1
+          iterations: 200
+  .instant.DummySpell#20:
+    spell-class: .instant.DummySpell
+    effects:
+      Effect1:
+        position: caster
+        effect: effectlib
+        effectlib:
+          class: CubeEffect
+          particle: FLAME
+          particles: 8
+          edgeLength: 3
+          angularVelocityX: 0.015708
+          angularVelocityY: 0.01848
+          angularVelocityZ: 0.020268
+          type: REPEATING
+          period: 5
+          iterations: 200
+  .instant.DummySpell#21:
+    spell-class: .instant.DummySpell
+    effects:
+      Effect1:
+        position: caster
+        effect: effectlib
+        effectlib:
+          class: CylinderEffect
+          particle: FLAME
+          particles: 100
+          radius: 1
+          height: 3
+          angularVelocityX: 0.015708
+          angularVelocityY: 0.015708
+          angularVelocityZ: 0.015708
+          enableRotation: true
+          solid: true
+          orient: false
+          type: REPEATING
+          period: 2
+          iterations: 200
+  .instant.DummySpell#22:
+    spell-class: .instant.DummySpell
+    effects:
+      Effect1:
+        position: caster
+        effect: effectlib
+        effectlib:
+          class: DonutEffect
+          particle: FLAME
+          particles: 8
+          circles: 36
+          particlesCircles: 10
+          radiusDonut: 2
+          radiusTube: 0.5
+          xRotation: 0
+          yRotation: 0
+          zRotation: 0
+          type: REPEATING
+          period: 10
+          iterations: 20
+  .instant.DummySpell#23:
+    spell-class: .instant.DummySpell
+    effects:
+      Effect1:
+        position: caster
+        effect: effectlib
+        effectlib:
+          class: FlameEffect
+          particle: FLAME
+          particles: 10
+          type: REPEATING
+          period: 1
+          iterations: 600
+  .instant.DummySpell#24:
+    spell-class: .instant.DummySpell
+    effects:
+      Effect1:
+        position: caster
+        effect: effectlib
+        effectlib:
+          class: IconEffect
+          particle: FLAME
+          yOffset: 2
+          type: REPEATING
+          period: 4
+          iterations: 25
+  .instant.DummySpell#25:
+    spell-class: .instant.DummySpell
+    effects:
+      Effect1:
+        position: caster
+        effect: effectlib
+        effectlib:
+          class: Image
+          particle: REDSTONE
+          fileName: plugins/SpellEngine/images/FILENAME
+          isGif: false
+          enableRotation: true
+          stepY: 5
+          stepX: 5
+          size: 0.06
+          iterations: 1
+          color: 707070
+          period: 9
+  .instant.DummySpell#26:
+    spell-class: .instant.DummySpell
+    effects:
+      Effect1:
+        position: caster
+        effect: effectlib
+        effectlib:
+          class: LoveEffect
+          particle: HEART
+          type: REPEATING
+          period: 2
+          iterations: 600
+  .instant.DummySpell#27:
+    spell-class: .instant.DummySpell
+    effects:
+      Effect1:
+        position: caster
+        effect: effectlib
+        effectlib:
+          class: ParticleEffect
+          particle: FLAME
+          type: REPEATING
+          period: 1
+          iterations: 1
+  .instant.DummySpell#28:
+    spell-class: .instant.DummySpell
+    effects:
+      Effect1:
+        position: caster
+        effect: effectlib
+        effectlib:
+          class: SmokeEffect
+          particle: FLAME
+          particles: 20
+          type: REPEATING
+          period: 1
+          iterations: 300
+  .instant.DummySpell#29:
+    spell-class: .instant.DummySpell
+    effects:
+      Effect1:
+        position: caster
+        effect: effectlib
+        effectlib:
+          class: SphereEffect
+          particle: FLAME
+          radius: 0.6
+          yOffset: 0
+          particles: 50
+          radiusIncrease: 0
+          particleIncrease: 0
+          type: REPEATING
+          period: 1
+          iterations: 500
+  .instant.DummySpell#30:
+    spell-class: .instant.DummySpell
+    effects:
+      Effect1:
+        position: caster
+        effect: effectlib
+        effectlib:
+          class: SquareEffect
+          particle: FLAME
+          particles: 50
+          radius: 0.6
+          type: REPEATING
+          period: 1
+          iterations: 500
+  .instant.DummySpell#31:
+    spell-class: .instant.DummySpell
+    effects:
+      Effect1:
+        position: caster
+        effect: effectlib
+        effectlib:
+          class: TraceEffect
+          particle: FLAME
+          refresh: 5
+          maxWayPoints: 30
+          type: REPEATING
+          period: 1
+          iterations: 600
+  .instant.DummySpell#32:
+    spell-class: .instant.DummySpell
+    effects:
+      Effect1:
+        position: caster
+        effect: effectlib
+        effectlib:
+          class: SphereEffect
+          subEffect:
+            subEffectClass: Sphere
+  .instant.DummySpell#33:
+    spell-class: .instant.DummySpell
+  .instant.DummySpell#34:
+    spell-class: .instant.DummySpell
+    str-cast-self: The coin came up heads!
+  .instant.DummySpell#35:
+    spell-class: .instant.DummySpell
+    str-cast-self: The coin came up tails!
+  .instant.DummySpell#36:
+    spell-class: .instant.DummySpell
+    str-cast-self: The coin came up heads!
+  .instant.DummySpell#37:
+    spell-class: .instant.DummySpell
+    str-cast-self: The coin came up tails!
+  .instant.DummySpell#38:
+    spell-class: .instant.DummySpell
+    str-cast-self: The rose bloomed!
+  .instant.DummySpell#39:
+    spell-class: .instant.DummySpell
+    str-cast-self: The violet bloomed!
+  .instant.DummySpell#40:
+    spell-class: .instant.DummySpell
+    str-cast-self: The morning glory bloomed!
+  .instant.DummySpell#41:
+    spell-class: .instant.DummySpell
+    effects:
+      eff1:
+        position: caster
+        effect: nova
+        range: 1
+        type: stone
+        start-radius: 1
+        expanding-radius-change: 1
+        radius: 10
+        circle-shape: true
+        expand-interval: 4
+  .instant.DummySpell#42:
+    spell-class: .instant.DummySpell
+    effects:
+      1:
+        position: caster
+        effect: particlecloud
+        duration: 200
+        radius-per-tick: 0.1
+  .instant.DummySpell#43:
+    spell-class: .instant.DummySpell
+    incantations:
+    - /tps
+    always-granted: true
+    str-cast-self: '<dark_aqua>TPS<white>: <aqua>%papi:server_tps%'
+  .instant.DummySpell#44:
+    spell-class: .instant.DummySpell
+    effects:
+      Sound:
+        position: target
+        effect: sound
+        sound: entity.zombie_villager.converted
+        volume: 4
+        pitch: 0.8
+  .instant.DummySpell#45:
+    spell-class: .instant.DummySpell
+    tags:
+    - trinket
+    cooldown: 60
+    shared-cooldowns:
+    - filter: '#trinket & !test'
+      cooldown: 600
+  .instant.DummySpell#46:
+    spell-class: .instant.DummySpell
+    helper-spell: true
+    str-cast-self: <red>this won't be sent</red>
+  .instant.DummySpell#47:
+    spell-class: .instant.DummySpell
+    helper-spell: true
+    str-cast-self: <lime>this will be sent</lime>
+  .instant.DummySpell#48:
+    spell-class: .instant.DummySpell
+    effects:
+      swing:
+        position: caster
+        effect: swinghand
+  .instant.DummySpell#49:
+    spell-class: .instant.DummySpell
+    effects:
+      titleeffect:
+        position: caster
+        effect: title
+        title: null
+        subtitle: '&4> &c&lYou have been killed. &4<'
+        fade-in: 5
+        stay: 40
+        fade-out: 5
+  .instant.DummySpell#50:
+    spell-class: .instant.DummySpell
+    helper-spell: true
+    modifiers:
+    - cast dance_check(args=[FRBL]) cast dance_spell_1(mode=full)
+    - cast dance_check(args=[BFFJ]) cast dance_spell_2(mode=full)
+  .instant.DummySpell#51:
+    spell-class: .instant.DummySpell
+    helper-spell: true
+    modifiers:
+    - always string dance_sequence_temp %arg:1%
+    - always cast dance_check_regex
+    - variablestringequals dance_sequence_valid=dance_sequence_temp require
+  .instant.DummySpell#52:
+    spell-class: .instant.DummySpell
+    helper-spell: true
+    str-cast-self: 'Cast spell #1'
+  .instant.DummySpell#53:
+    spell-class: .instant.DummySpell
+    helper-spell: true
+    str-cast-self: 'Cast spell #2'
+  .instant.DummySpell#54:
+    spell-class: .instant.DummySpell
+    helper-spell: true
+    modifiers:
+    - cast dance_check(args=[FRBL]) cast dance_spell_1(mode=full)
+    - cast dance_check(args=[BFFJ]) cast dance_spell_2(mode=full)
+  .instant.DummySpell#55:
+    spell-class: .instant.DummySpell
+    helper-spell: true
+    modifiers:
+    - always string dance_sequence_temp %arg:1%
+    - always cast dance_check_regex
+    - variablestringequals dance_sequence_valid=dance_sequence_temp require
+  .instant.EnchantSpell#0:
+    spell-class: .instant.EnchantSpell
+    enchantments:
+    - unbreaking 1
+    - knockback 1
+    - fire_aspect 1
+  .instant.EnderchestSpell#0:
+    spell-class: .instant.EnderchestSpell
+    cast-item: blaze_rod
+    description: Opens your ender chest inventory.
+    cooldown: 60
+  .instant.FlightPathSpell#0:
+    spell-class: .instant.FlightPathSpell
+    cast-item: stick
+    cooldown: 20
+    x: 0
+    z: 0
+    cruising-altitude: 150
+    speed: 1.5
+  .instant.FoodSpell#0:
+    spell-class: .instant.FoodSpell
+    cast-item: stick
+    cooldown: 10
+    food: 4
+    saturation: 2.5
+  .instant.ForcepushSpell#0:
+    spell-class: .instant.ForcepushSpell
+    name: forcepush
+    cast-item: stick
+    cooldown: 20
+    radius: 8
+    pushback-force: 20
+    additional-vertical-force: 20
+    max-vertical-force: 20
+    description: Pushes away nearby enemies.
+    cost:
+    - mana 75
+    - redstone 5
+    str-cost: 75 mana, 5 redstone dust.
+    str-cast-self: You push everyone away!
+  .instant.GateSpell#0:
+    spell-class: .instant.GateSpell
+    always-granted: true
+    incantations:
+    - /spawn
+    cooldown: 50
+    cost:
+    - mana 10
+    str-cost: 10 mana.
+    world: current
+    coordinates: spawn
+    str-gate-failed: Unable to teleport.
+  .instant.ItemProjectileSpell#0:
+    spell-class: .instant.ItemProjectileSpell
+    speed: 1
+    vert-speed: 0
+    hit-radius: 1
+    y-offset: 0
+    spell-on-hit-entity: itemprojectilepainspell
+    spell-on-hit-ground: itemprojectilefailspell
+    item: iron_sword
+  .instant.LeapSpell#0:
+    spell-class: .instant.LeapSpell
+    name: leap
+    cooldown: 6
+    cast-item: stick
+    cost:
+    - mana 10
+    - feather 1
+    str-cost: 10 mana, 1 feather
+    forward-velocity: 40
+    upward-velocity: 15
+    cancel-damage: true
+  .instant.LeapSpell#1:
+    spell-class: .instant.LeapSpell
+    forward-velocity: 2
+    upward-velocity: 2
+  .instant.LeapSpell#2:
+    spell-class: .instant.LeapSpell
+    forward-velocity: 4
+    upward-velocity: 4
+  .instant.LeapSpell#3:
+    spell-class: .instant.LeapSpell
+    forward-velocity: 6
+    upward-velocity: 6
+  .instant.MagnetSpell#0:
+    spell-class: .instant.MagnetSpell
+    name: magnet
+    cooldown: 2
+    cast-item: stick
+    cost:
+    - mana 20
+    - coal 1
+    str-cost: 20 mana, 1 coal
+    radius: 5
+    velocity: 1
+    teleport-items: false
+    force-pickup: false
+    remove-item-gravity: false
+  .instant.ManaSpell#0:
+    spell-class: .instant.ManaSpell
+    name: mana
+    cooldown: 30
+    cast-item: stick
+    cost:
+    - health 2
+    str-cost: 2 health
+    mana: 25
+  .instant.MarkSpell#0:
+    spell-class: .instant.MarkSpell
+    helper-spell: true
+    permanent-marks: false
+  .instant.MarkSpell#1:
+    spell-class: .instant.MarkSpell
+    cast-item: paper
+    cooldown: 20
+    description: Marks your location.
+    permanent-marks: false
+    enable-default-marks: false
+    use-as-respawn-location: false
+    default-mark: world,0,0,0
+    cost:
+    - torch 1
+    - redstone 5
+    str-cost: 1 torch, 5 redstone dust.
+    str-cast-self: You have marked your location.
+  .instant.ParticleProjectileSpell#0:
+    spell-class: .instant.ParticleProjectileSpell
+    helper-spell: true
+    change-pitch: false
+    projectile-velocity: 10
+    tick-interval: 1
+    max-distance: 5
+    projectile-turn: 30
+    stop-on-hit-entity: false
+    stop-on-hit-ground: false
+    relative-offset: 0,0,-1
+    effects:
+      1:
+        position: special
+        effect: particles
+        particle-name: REDSTONE
+        color: 9B00FF
+        count: 5
+  .instant.ParticleProjectileSpell#1:
+    spell-class: .instant.ParticleProjectileSpell
+    change-pitch: true
+    controllable: false
+    projectile-velocity: 10
+    tick-interval: 1
+    max-distance: 40
+    special-effect-interval: 1
+    stop-on-hit-entity: false
+    stop-on-hit-ground: true
+    relative-offset: 0,1,0
+    effects:
+      eff1:
+        position: special
+        effect: particles
+        particle-name: REDSTONE
+        color: FFFF00
+        horiz-spread: 0.1
+        vert-spread: 0.1
+        size: 1
+        count: 25
+  .instant.PhaseSpell#0:
+    spell-class: .instant.PhaseSpell
+    name: phase
+    spell-icon: diamond
+    description: Phase through solid matter.
+    cast-item: stick
+    cooldown: 10
+    range: 5
+    max-distance: 15
+    phasable-blocks: []
+    cost:
+    - mana 15
+    str-cost: 15 mana
+    str-cant-phase: Unable to find place to phase to.
+  .instant.PortalSpell#0:
+    spell-class: .instant.PortalSpell
+    mark-spell: mark
+    duration: 400
+    teleport-cooldown: 1
+    min-distance: 10
+    max-distance: 0
+    allow-return: true
+    teleport-cost:
+    - mana 10
+    charge-cost-to-teleporter: false
+    effect-interval: 10
+    str-no-mark: You have not marked a location to make a portal to.
+    str-too-close: You are too close to your marked location.
+    str-too-far: You are too far away from your marked location.
+    effects:
+      eff1:
+        position: special
+        effect: effectlib
+        height-offset: 1
+        effectlib:
+          class: SphereEffect
+          particle: VILLAGER_HAPPY
+          color: ffffff
+          radius: 1
+          particles: 20
+          iterations: 1
+          period: 1
+          visibleRange: 150
+  .instant.ProjectileSpell#0:
+    spell-class: .instant.ProjectileSpell
+    description: Cause an explosion where an arrow lands
+    cast-item: blaze_rod
+    cooldown: 30
+    projectile-type: arrow
+    velocity: 1
+    max-duration: 3
+    spell: explode
+    spell-on-hit-ground: explode
+    cost:
+    - mana 25
+    - gunpowder 1
+    - arrow 1
+    str-cost: 25 mana, 1 gunpowder, and 1 arrow
+    str-cast-self: You fire an explosive arrow.
+  .instant.PurgeSpell#0:
+    spell-class: .instant.PurgeSpell
+    cast-item: bone
+    cooldown: 60
+    radius: 8
+    can-target: monsters,animals
+    cost:
+    - mana 50
+    str-cost: 50 mana
+    str-cast-self: You purge all life around you.
+    str-cast-others: '%a purges all nearby life.'
+  .instant.RecallSpell#0:
+    spell-class: .instant.RecallSpell
+    description: Teleports you to your marked location.
+    cast-item: stick
+    cooldown: 300
+    mark-spell: mark
+    max-range: -1
+    allow-cross-world: true
+    use-bed-location: false
+    cost:
+    - mana 75
+    str-cost: 75 mana and 1 iron bar
+    str-cast-self: You teleport to your marked location.
+    str-no-mark: You have not marked a location to recall to.
+    str-other-world: You cannot recall to another world.
+    str-too-far: Your marked location is too far away.
+    str-cast-others: '%a disappears!'
+  .instant.RepairSpell#0:
+    spell-class: .instant.RepairSpell
+    cast-item: book
+    cooldown: 120
+    repair-amount: 300
+    to-repair:
+    - held
+    - hotbar
+    - inventory
+    - helmet
+    - chestplate
+    - leggings
+    - boots
+    ignore-items:
+    - flint_and_steel
+    - fishing_rod
+    cost:
+    - mana 50
+    - iron_ingot 2
+    str-cost: 50 mana and 2 iron bars
+    str-cast-self: You've repaired your gear!
+    str-nothing-to-repair: You have nothing to repair.
+  .instant.RitualSpell#0:
+    spell-class: .instant.RitualSpell
+    description: Summon another player to your position. This ritual requires 3 participants.
+    cast-item: stick
+    cooldown: 300
+    ritual-duration: 200
+    req-participants: 3
+    charge-reagents-immediately: true
+    set-cooldown-immediately: true
+    set-cooldown-for-all: true
+    spell: summon_helper
+    tick-interval: 5
+    effect-interval: 20
+    cost:
+    - mana 75
+    - redstone 3
+    - iron_ingot 3
+    str-cost: 75 mana, 3 redstone, and 3 iron bars
+    str-cast-self: You begin a summoning ritual.
+    str-cast-others: '%a has begun a summoning ritual. Right-click to participate.'
+    str-ritual-joined: You have joined the summoning ritual.
+    str-ritual-success: The summoning ritual is a success!
+    str-ritual-interrupted: The summoning ritual has been interrupted.
+    str-ritual-failed: The summoning ritual has failed.
+  .instant.RoarSpell#0:
+    spell-class: .instant.RoarSpell
+    description: Forces nearby enemies to attack you.
+    cast-item: book
+    cooldown: 15
+    radius: 8
+    can-target: monsters
+    cost:
+    - mana 10
+    str-cost: 10 mana
+    str-cast-self: You roar, causing nearby enemies to attack you.
+    str-cast-others: '%a roars loudly!'
+  .instant.SteedSpell#0:
+    spell-class: .instant.SteedSpell
+    gravity: true
+    type: mule
+    color: black
+    style: none
+    has-chest: true
+    jump-strength: 0.3
+  .instant.ThrowBlockSpell#0:
+    spell-class: .instant.ThrowBlockSpell
+    cooldown: 10
+    cast-item: blaze_rod
+    description: Throws an anvil.
+    block-type: anvil
+    velocity: 1.0
+    rotation-offset: 0
+    vertical-adjustment: 0.5
+    drop-item: false
+    remove-blocks: false
+    call-target-event: true
+    cost:
+    - mana 25
+    - anvil 1
+    str-cost: 25 mana and 1 anvil
+  .instant.TimeSpell#0:
+    spell-class: .instant.TimeSpell
+    name: Dawn
+    cast-item: blaze_rod
+    str-announce: The sun is finally rising!
+    time-to-set: 22550
+    cooldown: 200
+  .instant.UnconjureSpell#0:
+    spell-class: .instant.UnconjureSpell
+    items:
+    - paper 64
+  .instant.VariableCastSpell#0:
+    spell-class: .instant.VariableCastSpell
+    variable-name: spell_variable
+    str-doesnt-contain-spell: You currently dont have any stored spell.
+  .instant.VelocitySpell#0:
+    spell-class: .instant.VelocitySpell
+    speed: 40
+    cancel-damage: false
+  .instant.WallSpell#0:
+    spell-class: .instant.WallSpell
+    description: Creates a temporary wall to block your enemies.
+    cast-item: stick
+    cooldown: 15
+    range: 3
+    wall-width: 5
+    wall-height: 3
+    wall-types:
+    - stone
+    - cobblestone
+    wall-duration: 100
+    cost:
+    - mana 12
+    - stone 2
+    str-cost: 12 mana and 2 stone
+    str-no-target: Unable to create a wall.
+  .instant.WeatherSpell#0:
+    spell-class: .instant.WeatherSpell
+    always-granted: true
+    rain: true
+    duration-weather: 100
+  .targeted.AgeSpell#0:
+    spell-class: .targeted.AgeSpell
+    age: 0
+    set-maturity: true
+    apply-age-lock: false
+  .targeted.ApplyEntityDataSpell#0:
+    spell-class: .targeted.ApplyEntityDataSpell
+  .targeted.AreaEffectSpell#0:
+    spell-class: .targeted.AreaEffectSpell
+    cast-item: watch
+    horizontal-radius: 5
+    vertical-radius: 3
+    cone: 45
+    spells:
+    - pain
+    effects:
+      Sound:
+        position: caster
+        effect: sound
+        sound: entity.player.attack.sweep
+      Particles:
+        position: special
+        effect: particles
+        forward-offset: 1
+        height-offset: 1
+        particle-name: SWEEP_ATTACK
+        horiz-spread: 1
+        vert-spread: 1
+        count: 10
+        speed: 0
+  .targeted.AreaEffectSpell#1:
+    spell-class: .targeted.AreaEffectSpell
+    cast-item: paper
+    horizontal-radius: 10
+    vertical-radius: 10
+    point-blank: false
+    range: 200
+    spells:
+    - lightning
+  .targeted.AreaEffectSpell#2:
+    spell-class: .targeted.AreaEffectSpell
+    helper-spell: true
+    permission-name: fire_nova
+    horizontal-radius: 1
+    vertical-radius: 1
+    can-target: players,nonplayers
+    point-blank: false
+    fail-if-no-targets: false
+    spell-source-in-center: true
+    spells:
+    - COMBUST_FIRE_NOVA
+  .targeted.AreaEffectSpell#3:
+    spell-class: .targeted.AreaEffectSpell
+    horizontal-radius: 2
+    vertical-radius: 1
+    can-target: players,nonplayers
+    spells:
+    - trapEntomb
+  .targeted.AreaEffectSpell#4:
+    spell-class: .targeted.AreaEffectSpell
+    helper-spell: true
+    permission-name: totem
+    horizontal-radius: 10
+    vertical-radius: 10
+    can-target: players,nonplayers
+    spells:
+    - DOT_TOTEM
+  .targeted.AreaScanSpell#0:
+    spell-class: .targeted.AreaScanSpell
+    radius: 7
+    str-on-cooldown: ''
+    point-blank: false
+    spell: item-trashcan-buff
+    blocks:
+    - tuff_brick_wall
+  .targeted.BlinkSpell#0:
+    spell-class: .targeted.BlinkSpell
+    range: 20
+  .targeted.BombSpell#0:
+    spell-class: .targeted.BombSpell
+    cast-item: bone
+    permission-name: smoke_bomb
+    block: cyan_terracotta
+    fuse: 60
+    interval: 5
+    spell: MULTI_SMOKE_BOMB
+    effects:
+      eff1:
+        position: special
+        effect: particles
+        height-offset: 0.5
+        particle-name: SMOKE_NORMAL
+        horiz-spread: 0.5
+        vert-spread: 0.5
+        speed: 0.04
+        count: 25
+      eff2:
+        position: delayed
+        effect: particles
+        height-offset: 1
+        particle-name: redstone
+        horiz-spread: 1
+        vert-spread: 1
+        color: FF0000
+        speed: 0.04
+        count: 50
+  .targeted.BuildSpell#0:
+    spell-class: .targeted.BuildSpell
+    cooldown: 2
+    cast-item: stick
+    description: Build blocks from far away.
+    range: 25
+    slot: 0
+    consume-block: true
+    check-plugins: true
+    allowed-types:
+    - grass_block
+    - stone
+    - dirt
+    cost:
+    - mana 5
+    str-cost: 5 mana
+    str-invalid-block: You can't build that block.
+    str-cant-build: You can't build there.
+  .targeted.CaptureSpell#0:
+    spell-class: .targeted.CaptureSpell
+    range: 100
+    item-name: '&6Mob Egg'
+    can-target: animals
+    add-to-inventory: true
+  .targeted.CarpetSpell#0:
+    spell-class: .targeted.CarpetSpell
+    range: 100
+    block: white_carpet
+    radius: 2
+    duration: 200
+    touch-check-interval: 20
+    remove-on-touch: true
+    circle: true
+  .targeted.ChainSpell#0:
+    spell-class: .targeted.ChainSpell
+    spell: pain
+    bounces: 5
+    bounce-range: 30
+    interval: 10
+    target-players: false
+    target-non-players: true
+    effects:
+      eff1:
+        position: line
+        effect: particles
+        particle-name: REDSTONE
+        horiz-spread: 0.1
+        vert-spread: 0.1
+        color: FF0000
+        count: 25
+  .targeted.CleanseSpell#0:
+    spell-class: .targeted.CleanseSpell
+    cast-item: stick
+    cooldown: 10
+    target-self: true
+    remove:
+    - fire
+    - slowness
+  .targeted.CleanseSpell#1:
+    spell-class: .targeted.CleanseSpell
+    helper-spell: true
+    target-self: true
+    remove:
+    - loop:conversation_loop
+  .targeted.CloseDialogSpell#0:
+    spell-class: .targeted.CloseDialogSpell
+    helper-spell: true
+  .targeted.CloseDialogSpell#1:
+    spell-class: .targeted.CloseDialogSpell
+    helper-spell: true
+    target-self: true
+  .targeted.CloseInventorySpell#0:
+    spell-class: .targeted.CloseInventorySpell
+  .targeted.CollisionSpell#0:
+    spell-class: .targeted.CollisionSpell
+    range: 20
+    target-state: toggle
+    can-target: nonplayers
+  .targeted.CombustSpell#0:
+    spell-class: .targeted.CombustSpell
+    fire-ticks: 100
+    fire-tick-damage: 1
+    prevent-immunity: true
+    target-players: true
+    check-plugins: true
+    effects:
+      1:
+        position: target
+        effect: particles
+        particle-name: SMOKE_LARGE
+        height-offset: 1
+        horiz-spread: 0.25
+        vert-spread: 0.25
+        count: 20
+        speed: 0.1
+      2:
+        position: target
+        effect: particles
+        particle-name: FLAME
+        height-offset: 1
+        horiz-spread: 0.1
+        vert-spread: 0.1
+        count: 20
+        speed: 0.1
+  .targeted.CombustSpell#1:
+    spell-class: .targeted.CombustSpell
+    name: combust
+    cooldown: 10
+    range: 20
+    fire-ticks: 100
+    fire-tick-damage: 1
+    prevent-immunity: true
+    target-players: true
+    check-plugins: true
+    str-no-target: No target found.
+  .targeted.CombustSpell#2:
+    spell-class: .targeted.CombustSpell
+    range: 20
+    fire-ticks: 100
+    fire-tick-damage: 1
+    prevent-immunity: true
+    target-players: true
+  .targeted.CombustSpell#3:
+    spell-class: .targeted.CombustSpell
+    helper-spell: true
+    permission-name: fire_nova
+    fire-ticks: 100
+    fire-tick-damage: 1
+    prevent-immunity: true
+    check-plugins: true
+    can-target: players,nonplayers
+  .targeted.ConversationSpell#0:
+    spell-class: .targeted.ConversationSpell
+    target-self: true
+    conversation:
+      prefix: '&3&l[&bQuest&3&l] &7'
+      local-echo: true
+      first-prompt:
+        prompt-type: fixed-set
+        prompt-text: 'Are you a magic user? Can you help me?
+
+          &3Do you want to accept this quest? §bType your response!
+
+          &7- &aYes
+
+          &7- &cNo
+
+          '
+        options:
+        - 'Yes'
+        - 'No'
+        variable-name: response
+      timeout-seconds: 6
+      escape-sequence: Exit
+  .targeted.ConversationSpell#1:
+    spell-class: .targeted.ConversationSpell
+    helper-spell: true
+    target-self: true
+    conversation:
+      local-echo: false
+      timeout-seconds: 10
+      escape-sequence: Exit
+      first-prompt:
+        prompt-type: regex
+        prompt-text: '&3Enter password:'
+        regexp: .*
+        variable-name: response
+  .targeted.CreatureTargetSpell#0:
+    spell-class: .targeted.CreatureTargetSpell
+    spell: combust
+  .targeted.CrippleSpell#0:
+    spell-class: .targeted.CrippleSpell
+    description: Slow down a targeted enemy.
+    cast-item: bone
+    cooldown: 15
+    range: 20
+    effect-strength: 5
+    effect-duration: 100
+    can-target: players,nonplayers
+    cost:
+    - mana 10
+    str-cost: 10 mana
+  .targeted.CustomNameVisibilitySpell#0:
+    spell-class: .targeted.CustomNameVisibilitySpell
+    range: 20
+    target-state: toggle
+    can-target: nonplayers
+  .targeted.DamageSpell#0:
+    spell-class: .targeted.DamageSpell
+    damage: 4
+    damage-type: player_attack
+    credit-caster: true
+    spell-damage-type: ''
+  .targeted.DataSpell#0:
+    spell-class: .targeted.DataSpell
+    target-self: true
+    variable-name: playeruuid
+    data-element: uuid
+    str-cast-self: Your UUID is %var:playeruuid%.
+  .targeted.DestroySpell#0:
+    spell-class: .targeted.DestroySpell
+    horiz-radius: 3
+    vert-radius: 3
+    velocity: 1
+    velocity-type: randomup
+  .targeted.DisarmSpell#0:
+    spell-class: .targeted.DisarmSpell
+    cooldown: 15
+    disarm-duration: 100
+    dont-drop: true
+    prevent-theft: true
+    range: 10
+    cost:
+    - mana 40
+    str-cost: 40 mana
+    str-no-target: No target.
+    str-invalid-item: Your target could not be disarmed.
+    str-cast-self: You disarmed %t.
+    str-cast-target: '%a disarms you.'
+    disarmable-items:
+    - blaze_rod
+    - stick
+    - book
+    - bone
+    - wood_sword
+    - wood_pickaxe
+    - golden_apple
+    - pumpkin_seeds
+  .targeted.DiscoverRecipeSpell#0:
+    spell-class: .targeted.DiscoverRecipeSpell
+  .targeted.DotSpell#0:
+    spell-class: .targeted.DotSpell
+    damage: 1
+    delay: 10
+    interval: 10
+    duration: 60
+    spell-damage-type: CONTACT
+  .targeted.DotSpell#1:
+    spell-class: .targeted.DotSpell
+    helper-spell: true
+    permission-name: totem
+    delay: 5
+    interval: 20
+    duration: 200
+    damage: 1
+    can-target: players,nonplayers
+  .targeted.DrainlifeSpell#0:
+    spell-class: .targeted.DrainlifeSpell
+    name: drainlife
+    spell-icon: ghast_tear
+    description: Drain life from your enemy and give it to you.
+    cast-item: blaze_rod
+    cooldown: 5
+    range: 15
+    take-type: health
+    take-amt: 2
+    give-type: health
+    give-amt: 2
+    animation-speed: 2
+    ignore-armor: false
+    instant: false
+    can-target: players,monsters
+    cost:
+    - mana 10
+    str-cost: 10 mana
+    str-cast-self: You drain life from your enemy.
+    str-no-target: No target found.
+    effects:
+      eff1:
+        position: special
+        effect: particles
+        height-offset: 1
+        particle-name: redstone
+        color: FF0000
+        horiz-spread: 0.25
+        vert-spread: 0.25
+        count: 10
+  .targeted.DummySpell#0:
+    spell-class: .targeted.DummySpell
+    helper-spell: true
+    effects:
+      1:
+        position: target
+        effect: particles
+        particle-name: EXPLOSION_NORMAL
+        horiz-spread: 1
+        vert-spread: 1
+        count: 10
+        speed: 0.25
+  .targeted.DummySpell#1:
+    spell-class: .targeted.DummySpell
+    helper-spell: true
+    permission-name: smoke_bomb
+    effects:
+      eff1:
+        position: target
+        effect: particles
+        height-offset: 2
+        particle-name: REDSTONE
+        horiz-spread: 2
+        vert-spread: 2
+        color: 0
+        speed: 0.04
+        count: 75
+  .targeted.DummySpell#2:
+    spell-class: .targeted.DummySpell
+    effects:
+      eff1:
+        position: target
+        effect: effectlibentity
+        effectlib:
+          class: SphereEffect
+          particle: REDSTONE
+          particleSize: 0.8
+          color: 00ff00
+          iterations: 20
+          period: 3
+          radius: 1.25
+          particles: 40
+          visibleRange: 60
+  .targeted.DummySpell#3:
+    spell-class: .targeted.DummySpell
+    effects:
+      eff1:
+        position: target
+        effect: effectlib
+        effectlib:
+          class: SphereEffect
+          particle: REDSTONE
+          particleSize: 0.8
+          color: 00ffff
+          iterations: 20
+          period: 3
+          radius: 1.25
+          particles: 40
+          visibleRange: 60
+  .targeted.DummySpell#4:
+    spell-class: .targeted.DummySpell
+    helper-spell: true
+    effects:
+      1:
+        position: target
+        effect: sound
+        sound: entity.generic.explode
+        pitch: 1
+      2:
+        position: target
+        effect: particles
+        particle-name: EXPLOSION_NORMAL
+        horiz-spread: 0.25
+        vert-spread: 0.25
+        speed: 0.35
+        count: 10
+        relative-offset: 0,1,0
+  .targeted.DummySpell#5:
+    spell-class: .targeted.DummySpell
+    helper-spell: true
+    effects:
+      1:
+        position: target
+        effect: particles
+        particle-name: SPELL_WITCH
+        horiz-spread: 1
+        vert-spread: 1
+        count: 10
+        relative-offset: 0,1,0
+      2:
+        position: target
+        effect: fireworks
+        type: 4
+        flicker: true
+        trail: false
+        colors: 830BD3
+        fade-colors: 30044D
+        relative-offset: 0,1,0
+  .targeted.DummySpell#6:
+    spell-class: .targeted.DummySpell
+  .targeted.DummySpell#7:
+    spell-class: .targeted.DummySpell
+    effects:
+    - position: target
+      effect: entity
+      entity:
+        entity: item_display
+        item: golden_sword
+        glowing: false
+        silent: true
+        gravity: true
+        visible-by-default: true
+        scoreboard-tags: ''
+        iterations: 1
+        duration: 20
+        velocity: 0,0,0
+        relative-offset: 0,2,0
+        billboard: none
+        transformation:
+          left-rotation: 0,0,0,1
+          right-rotation: 0,0,0,1
+          translation: 0,0,0
+          scale: 1,1,1
+        delayed-entity-data:
+        - delay: 5
+          interval: 1
+          iterations: 1
+          entity-data:
+            item: iron_sword
+        - delay: 10
+          interval: 1
+          iterations: 1
+          entity-data:
+            item: diamond_sword
+  .targeted.DummySpell#8:
+    spell-class: .targeted.DummySpell
+    target-self: true
+    str-cast-self: The current value of the variable is %var:increasingvar%
+    helper-spell: true
+  .targeted.DummySpell#9:
+    spell-class: .targeted.DummySpell
+    helper-spell: true
+    permission-name: necromancer
+    effects:
+      1:
+        position: target
+        effect: effectlib
+        effectlib:
+          class: AnimatedBallEffect
+          particle: EXPLOSION_LARGE
+          particles: 10
+          particlesPerIteration: 10
+          size: 1
+          yOffset: 1
+          xFactor: 1
+          yFactor: 1.25
+          zFactor: 1
+          period: 0
+          iterations: 1
+          visibleRange: 100
+      2:
+        position: target
+        effect: lightning
+  .targeted.DummySpell#10:
+    spell-class: .targeted.DummySpell
+    helper-spell: true
+    permission-name: astral_spheres
+    effects:
+      eff1:
+        position: target
+        effect: particles
+        particle-name: explosion_large
+        horiz-spread: 0.5
+        vert-spread: 0.5
+        count: 5
+        speed: 0
+  .targeted.DummySpell#11:
+    spell-class: .targeted.DummySpell
+    effects:
+      1:
+        position: target
+        effect: lightning
+      2:
+        position: caster
+        effect: particles
+        particle-name: end_rod
+        horiz-spread: 0.5
+        vert-spread: 0.5
+        speed: 0.1
+        count: 10
+  .targeted.DummySpell#12:
+    spell-class: .targeted.DummySpell
+    effects:
+    - position: target
+      effect: lightning
+    - position: caster
+      effect: particles
+      particle-name: end_rod
+      horiz-spread: 0.5
+      vert-spread: 0.5
+      speed: 0.1
+      count: 10
+  .targeted.EntityEditSpell#0:
+    spell-class: .targeted.EntityEditSpell
+    always-granted: true
+    cast-item: stick
+    toggle: false
+    attributes:
+    - generic_movement_speed 1 add_number
+  .targeted.EntityEditSpell#1:
+    spell-class: .targeted.EntityEditSpell
+    helper-spell: true
+    target-self: true
+    remove: true
+    attributes:
+    - movement_speed 0.3 add_number * minecraft:sprinting
+  .targeted.EntityRemoveSpell#0:
+    spell-class: .targeted.EntityRemoveSpell
+  .targeted.EntitySilenceSpell#0:
+    spell-class: .targeted.EntitySilenceSpell
+    range: 20
+    target-state: toggle
+    can-target: nonplayers
+  .targeted.EntombSpell#0:
+    spell-class: .targeted.EntombSpell
+    name: Entomb
+    cast-item: stick
+    cooldown: 20
+    allow-breaking: false
+    block-type: stone
+    duration: 120
+    str-cast-target: '%a has entombed you.'
+  .targeted.EntombSpell#1:
+    spell-class: .targeted.EntombSpell
+    can-target: players,nonplayers
+    block-type: cobweb
+    duration: 30
+  .targeted.ExplodeSpell#0:
+    spell-class: .targeted.ExplodeSpell
+    name: explode
+    spell-icon: tnt
+    description: Create an explosion.
+    cast-item: blaze_rod
+    cooldown: 30
+    range: 25
+    explosion-size: 4
+    backfire-chance: 3
+    prevent-block-damage: false
+    prevent-player-damage: false
+    damage-multiplier: 10
+    add-fire: false
+    simulate-tnt: true
+    ignore-cancelled: false
+    cost:
+    - mana 40
+    - gunpowder 1
+    str-cost: 40 mana and 1 gunpowder
+    str-no-target: You cannot create an explosion there.
+    str-cast-self: Boom!
+    str-cast-others: Boom!
+  .targeted.FarmSpell#0:
+    spell-class: .targeted.FarmSpell
+    name: farm
+    spell-icon: wheat_seeds
+    cast-item: book
+    description: Make crops grow nearby.
+    cooldown: 10
+    radius: 3
+    growth: 1
+    targeted: false
+    cost:
+    - mana 75
+    - wheat_seeds 2
+    str-cost: 75 mana and 2 wheat seeds
+    str-cast-self: The crops around you grow quickly.
+    str-no-target: There are no crops nearby.
+  .targeted.FireballSpell#0:
+    spell-class: .targeted.FireballSpell
+    name: fireball
+    spell-icon: fireball
+    description: Throw a fiery ball of destruction.
+    cast-item: blaze_rod
+    cooldown: 5
+    range: 30
+    require-entity-target: false
+    can-target: players,monsters
+    check-plugins: true
+    damage-multiplier: 3
+    small-fireball: true
+    no-fire: false
+    no-explosion: false
+    no-explosion-effect: true
+    no-explosion-damage: 5
+    no-explosion-damage-range: 3
+    cost:
+    - mana 10
+    str-cost: 10 mana
+    str-no-target: You cannot throw a fireball there.
+    str-cast-self: You throw a fiery ball of destruction!
+    str-cast-others: '%a throws a fiery ball of destruction!'
+  .targeted.FlySpell#0:
+    spell-class: .targeted.FlySpell
+    target-state: toggle
+    target-self: true
+  .targeted.ForcebombSpell#0:
+    spell-class: .targeted.ForcebombSpell
+    name: forcebomb
+    description: Push back your enemies.
+    cast-item: blaze_rod
+    cooldown: 8
+    range: 15
+    radius: 3
+    pushback-force: 30
+    additional-vertical-force: 15
+    max-vertical-force: 20
+    can-target: players,nonplayers
+    cost:
+    - mana 30
+    str-cost: 30 mana
+    str-cast-self: An explosion of energy pushes your enemies around.
+    str-no-target: No target found.
+    effects:
+      eff1:
+        position: special
+        effect: fireworks
+        height-offset: 1
+        type: 0
+        flight: 0
+        trail: false
+        flicker: false
+        colors: FF0000,0000FF
+        fade-colors: 0000FF
+  .targeted.ForcebombSpell#1:
+    spell-class: .targeted.ForcebombSpell
+    helper-spell: true
+    permission-name: astral_spheres
+    radius: 3
+    pushback-force: -5
+    additional-vertical-force: 2
+    max-vertical-force: 2
+    can-target: players,nonplayers
+  .targeted.ForcetossSpell#0:
+    spell-class: .targeted.ForcetossSpell
+    description: Magically throw an enemy into the air.
+    cast-item: blaze_rod
+    cooldown: 5
+    range: 15
+    damage: 0
+    horizontal-force: 30
+    vertical-force: 15
+    can-target: players,monsters
+    cost:
+    - mana 10
+    str-cost: 10 mana
+    str-no-target: No target found.
+    str-cast-self: You push back your enemy!
+    str-cast-others: '%a pushes back his enemy.'
+  .targeted.GeyserSpell#0:
+    spell-class: .targeted.GeyserSpell
+    name: geyser
+    spell-icon: water
+    description: Create a geyser of water at your enemy's feet.
+    cast-item: blaze_rod
+    range: 20
+    damage: 0
+    velocity: 10
+    animation-speed: 2
+    geyser-height: 4
+    geyser-type: water
+    ignore-armor: false
+    can-target: players,monsters
+    check-plugins: true
+    cost:
+    - mana 10
+    str-cost: 10 mana
+    str-cast-self: You create a geyser at your enemy's feet.
+    str-no-target: No target found.
+  .targeted.GlideSpell#0:
+    spell-class: .targeted.GlideSpell
+    range: 20
+    target-state: toggle
+    can-target: nonplayers
+  .targeted.GlowSpell#0:
+    spell-class: .targeted.GlowSpell
+    key: example:glow
+    color: red
+    global: true
+    duration: 200
+    priority: 20
+  .targeted.GlowSpell#1:
+    spell-class: .targeted.GlowSpell
+    key: example:glow
+    global: true
+    remove: true
+  .targeted.GripSpell#0:
+    spell-class: .targeted.GripSpell
+    range: 100
+    can-target: players,nonplayers
+    relative-offset: 5,1,0
+    str-cant-grip: Cant teleport your target there!
+  .targeted.HealSpell#0:
+    spell-class: .targeted.HealSpell
+    name: heal
+    range: 12
+    cooldown: 9
+    cast-item: stick
+    can-target: players,wolf,cat
+    heal-amount: 5
+    cancel-if-full: true
+    str-cast-self: You have healed %t.
+    str-cast-target: '%a has healed you.'
+    str-no-target: No target to heal.
+    str-max-health: '%t is already at max health.'
+  .targeted.HoldRightSpell#0:
+    spell-class: .targeted.HoldRightSpell
+    right-click-cast-item: golden_sword
+    spell: lightning
+    target-entity: true
+    target-location: false
+    reset-time: 1000
+    max-duration: 5
+    max-distance: 10
+  .targeted.HomingMissileSpell#0:
+    spell-class: .targeted.HomingMissileSpell
+    range: 100
+    cast-item: bone
+    permission-name: homing_missile
+    projectile-velocity: 15
+    projectile-inertia: 1.5
+    max-duration: 5
+    tick-interval: 1
+    special-effect-interval: 1
+    relative-offset: 1,1,0
+    target-relative-offset: 0,1,0
+    can-target: players,nonplayers
+    spell: DMG_HOMING_MISSILE
+    effects:
+      eff1:
+        position: special
+        effect: effectlib
+        effectlib:
+          class: SphereEffect
+          particle: REDSTONE
+          color: FF00FF
+          radius: 0.35
+          particles: 20
+          iterations: 1
+          period: 1
+          visibleRange: 100
+  .targeted.HomingProjectileSpell#0:
+    spell-class: .targeted.HomingProjectileSpell
+    name: Homing Projectile
+    range: 100
+    cooldown: 10
+    cast-item: bone
+    permission-name: homing_missile
+    projectile-type: enderpearl
+    projectile-name: '&e&lEnderPearl'
+    velocity: 0.75
+    max-duration: 10
+    hit-radius: 2
+    vertical-hit-radius: 2
+    tick-interval: 1
+    special-effect-interval: 1
+    relative-offset: 1,1,0
+    target-relative-offset: 0,1,0
+    can-target: players,nonplayers
+    spell: DMG_HOMING_PROJECTILE
+    effects:
+      eff1:
+        position: target
+        effect: particles
+        height-offset: 1
+        particle-name: explosion_large
+        horiz-spread: 0.25
+        vert-spread: 0.25
+        speed: 0
+        count: 5
+      eff2:
+        position: special
+        effect: particles
+        particle-name: redstone
+        color: 0
+        horiz-spread: 0.1
+        vert-spread: 0.1
+        count: 10
+  .targeted.LevitateSpell#0:
+    spell-class: .targeted.LevitateSpell
+    tick-rate: 5
+    duration: 200
+    distance-change: 20
+    range: 25
+    min-distance: 5
+    cancel-on-item-switch: true
+    cancel-on-spell-cast: false
+    cancel-on-take-damage: true
+  .targeted.LightningSpell#0:
+    spell-class: .targeted.LightningSpell
+    no-damage: true
+  .targeted.LightningSpell#1:
+    spell-class: .targeted.LightningSpell
+    name: lightning
+    description: Call down lightning.
+    cast-item: blaze_rod
+    cooldown: 15
+    range: 20
+    additional-damage: 0
+    no-damage: false
+    require-entity-target: false
+    check-plugins: true
+    cost:
+    - mana 15
+    str-cost: 15 mana
+    str-cast-self: You call down lightning.
+    str-cast-others: '%a calls down lightning.'
+    str-no-target: No target found.
+  .targeted.LoopSpell#0:
+    spell-class: .targeted.LoopSpell
+    helper-spell: true
+    duration: 10 * 20
+    interval: 10
+    targeted: false
+    cancel-on-death: true
+    spells:
+    - check_response
+  .targeted.LoopSpell#1:
+    spell-class: .targeted.LoopSpell
+    delay: 10
+    duration: 200
+    require-entity-target: true
+    cancel-on-death: true
+    str-fade-self: The foe has been slain, thus the lightning strikes cease.
+    spells:
+    - lightning
+  .targeted.LoopSpell#2:
+    spell-class: .targeted.LoopSpell
+    require-entity-target: false
+    variable-mods-loop:
+    - increasingvar +1
+    str-fade-self: The variable has reached its maximum value of %var:increasingvar%
+    spells:
+    - IncreasingVarDummy(mode=full)
+    loop-modifiers:
+    - variable increasingvar=10 denied
+  .targeted.MagicBondSpell#0:
+    spell-class: .targeted.MagicBondSpell
+    duration: 200
+    effects:
+      eff1:
+        position: line
+        distance-between: 0.25
+        height-offset: 0.5
+        effect: particles
+        particle-name: end_rod
+        horiz-spread: 0.1
+        vert-spread: 0.1
+        speed: 0.04
+        count: 2
+  .targeted.MaterializeSpell#0:
+    spell-class: .targeted.MaterializeSpell
+    description: Summons a water spring into existence.
+    cast-item: stick
+    cooldown: 120
+    range: 8
+    block-type: water
+    reset-delay: 200
+    apply-physics: true
+    check-plugins: true
+    cost:
+    - mana 10
+    str-cost: 10 mana
+    str-no-target: No target found.
+    str-failed: ''
+  .targeted.MaterializeSpell#1:
+    spell-class: .targeted.MaterializeSpell
+    block-type: magma_block
+    falling: true
+    apply-physics: true
+    play-break-effect: true
+  .targeted.MobGoalEditSpell#0:
+    spell-class: .targeted.MobGoalEditSpell
+    always-granted: true
+    cast-item: stick
+    add:
+    - goal: path_to
+      priority: 1
+      data:
+        position:
+          x: '%var:meta_location_x%'
+          y: '%var:meta_location_y%'
+          z: '%var:meta_location_z%'
+  .targeted.ModifyCooldownSpell#0:
+    spell-class: .targeted.ModifyCooldownSpell
+    seconds: 5
+    multiplier: 0.3
+    spells:
+    - Silence
+    - Disarm
+    - Cleanse
+  .targeted.MountSpell#0:
+    spell-class: .targeted.MountSpell
+    duration: 200
+  .targeted.NovaSpell#0:
+    spell-class: .targeted.NovaSpell
+    cast-item: bone
+    cooldown: 10
+    cost:
+    - mana 15
+    str-cost: 15 mana
+    str-cast-self: You summon an expanding ring of fire.
+    str-cast-others: '%a summons an expanding ring of fire.'
+    permission-name: fire_nova
+    type: fire
+    radius: 5
+    expand-interval: 5
+    visible-range: 50
+    point-blank: true
+    circle-shape: true
+    spell: AOE_FIRE_NOVA
+  .targeted.OffsetLocationSpell#0:
+    spell-class: .targeted.OffsetLocationSpell
+    relative-offset: 0,10,0
+    spell: MaterializeMagma
+  .targeted.OrbitSpell#0:
+    spell-class: .targeted.OrbitSpell
+    helper-spell: true
+    permission-name: astral_spheres
+    target-self: true
+    horiz-expand-delay: 2
+    horiz-expand-radius: 0.025
+    vert-expand-delay: 2
+    vert-expand-radius: 0.01
+    start-horiz-offset: 0
+    hit-radius: 1.25
+    vertical-hit-radius: 1.25
+    seconds-per-revolution: 3
+    orbit-radius: 2
+    tick-interval: 1
+    max-duration: 10
+    y-offset: 0.25
+    stop-on-hit-entity: true
+    stop-on-hit-ground: true
+    can-hit: &id001
+    - players
+    - nonplayers
+    spell: FORCEBOMB_ASTRAL_SPHERES
+    spell-on-hit-entity: DMG_ASTRAL_SPHERES
+    spell-on-hit-ground: EFF_ASTRAL_SPHERES_GROUND
+    effects: &id002
+      eff1:
+        position: special
+        effect: effectlib
+        effectlib:
+          class: SphereEffect
+          particle: REDSTONE
+          color: FF00FF
+          iterations: 1
+          radius: 0.25
+          particles: 15
+          period: 0
+          visibleRange: 100
+      eff2:
+        position: special
+        effect: effectlib
+        effectlib:
+          class: SphereEffect
+          particle: REDSTONE
+          color: 9400D3
+          iterations: 1
+          radius: 0.5
+          particles: 15
+          period: 0
+          visibleRange: 100
+  .targeted.OrbitSpell#1:
+    spell-class: .targeted.OrbitSpell
+    helper-spell: true
+    permission-name: astral_spheres
+    target-self: true
+    horiz-expand-delay: 2
+    horiz-expand-radius: 0.025
+    vert-expand-delay: 2
+    vert-expand-radius: 0.01
+    start-horiz-offset: 120
+    hit-radius: 1.25
+    vertical-hit-radius: 1.25
+    seconds-per-revolution: 3
+    orbit-radius: 2
+    tick-interval: 1
+    max-duration: 10
+    y-offset: 0.25
+    stop-on-hit-entity: true
+    stop-on-hit-ground: true
+    can-hit: *id001
+    spell: FORCEBOMB_ASTRAL_SPHERES
+    spell-on-hit-entity: DMG_ASTRAL_SPHERES
+    spell-on-hit-ground: EFF_ASTRAL_SPHERES_GROUND
+    effects: *id002
+  .targeted.OrbitSpell#2:
+    spell-class: .targeted.OrbitSpell
+    helper-spell: true
+    permission-name: astral_spheres
+    target-self: true
+    horiz-expand-delay: 2
+    horiz-expand-radius: 0.025
+    vert-expand-delay: 2
+    vert-expand-radius: 0.01
+    start-horiz-offset: 240
+    hit-radius: 1.25
+    vertical-hit-radius: 1.25
+    seconds-per-revolution: 3
+    orbit-radius: 2
+    tick-interval: 1
+    max-duration: 10
+    y-offset: 0.25
+    stop-on-hit-entity: true
+    stop-on-hit-ground: true
+    can-hit: *id001
+    spell: FORCEBOMB_ASTRAL_SPHERES
+    spell-on-hit-entity: DMG_ASTRAL_SPHERES
+    spell-on-hit-ground: EFF_ASTRAL_SPHERES_GROUND
+    effects: *id002
+  .targeted.OrbitSpell#3:
+    spell-class: .targeted.OrbitSpell
+    target-self: true
+    hit-radius: 1
+    seconds-per-revolution: 5
+    orbit-radius: 2
+    tick-interval: 1
+    max-duration: 10
+    y-offset: 0.25
+    stop-on-hit-entity: false
+    stop-on-hit-ground: false
+    start-horiz-offset: 0
+    effects:
+      eff1:
+        position: projectile
+        effect: armorstand
+        armorstand:
+          mainhand: golden_sword
+          right-arm-angle: 1.4,-0.2,0
+          visible: false
+          gravity: false
+  .targeted.PainSpell#0:
+    spell-class: .targeted.PainSpell
+    damage: 2
+  .targeted.PainSpell#1:
+    spell-class: .targeted.PainSpell
+    helper-spell: true
+    damage: 4
+    check-plugins: true
+    ignore-armor: false
+    can-target: players,nonplayers
+    effects:
+      1:
+        position: target
+        effect: particles
+        particle-name: BLOCK_CRACK
+        material: OAK_WOOD
+        height-offset: 1
+        horiz-spread: 1
+        vert-spread: 1
+        count: 10
+  .targeted.PainSpell#2:
+    spell-class: .targeted.PainSpell
+    helper-spell: true
+    damage: 2
+    check-plugins: true
+    ignore-armor: false
+    can-target: players,nonplayers
+    effects:
+      1:
+        position: target
+        effect: particles
+        particle-name: BLOCK_CRACK
+        material: OAK_LEAVES
+        height-offset: 1
+        horiz-spread: 1
+        vert-spread: 1
+        count: 20
+  .targeted.PainSpell#3:
+    spell-class: .targeted.PainSpell
+    helper-spell: true
+    damage: 4
+    ignore-armor: true
+  .targeted.PainSpell#4:
+    spell-class: .targeted.PainSpell
+    helper-spell: true
+    permission-name: homing_missile
+    damage: 4
+    ignore-armor: true
+    check-plugins: true
+    can-target: players,nonplayers
+  .targeted.PainSpell#5:
+    spell-class: .targeted.PainSpell
+    range: 5
+    damage: 6
+  .targeted.PainSpell#6:
+    spell-class: .targeted.PainSpell
+    damage: 10
+    str-cast-target: '&cYou''ve been heavily damaged!'
+  .targeted.PainSpell#7:
+    spell-class: .targeted.PainSpell
+    helper-spell: true
+    permission-name: astral_spheres
+    damage: 3
+    check-plugins: true
+    ignore-armor: false
+    can-target: players,nonplayers
+    effects:
+      eff1:
+        position: target
+        height-offset: 0.75
+        effect: particles
+        particle-name: explosion_large
+        horiz-spread: 0.3
+        vert-spread: 0.3
+        count: 2
+        speed: 0
+  .targeted.PainSpell#8:
+    spell-class: .targeted.PainSpell
+    name: pain
+    spell-icon: bone
+    description: Cause your enemy pain.
+    cast-item: blaze_rod
+    cooldown: 5
+    damage: 4
+    range: 15
+    ignore-armor: false
+    can-target: players,monsters
+    check-plugins: true
+    cost:
+    - mana 10
+    - health 1
+    str-cost: 10 mana and a half heart
+    str-no-target: No target found.
+  .targeted.PainSpell#9:
+    spell-class: .targeted.PainSpell
+    helper-spell: true
+    damage: 5
+    effects:
+      Lightning:
+        position: target
+        effect: lightning
+  .targeted.ParseSpell#0:
+    spell-class: .targeted.ParseSpell
+    target-self: true
+    variable-to-parse: Greeting
+    expected-value: Hello
+    parse-to-variable: Greeting
+    parse-to: Goodbye
+  .targeted.ParseSpell#1:
+    spell-class: .targeted.ParseSpell
+    helper-spell: true
+    target-self: true
+    operation: regex
+    variable-to-parse: dance_sequence
+    expected-value: FRBL$
+    parse-to-variable: dance_sequence_valid
+  .targeted.ParseSpell#2:
+    spell-class: .targeted.ParseSpell
+    helper-spell: true
+    target-self: true
+    operation: regex
+    variable-to-parse: dance_sequence
+    expected-value: '%var:dance_sequence_temp%$'
+    parse-to-variable: dance_sequence_valid
+  .targeted.ParseSpell#3:
+    spell-class: .targeted.ParseSpell
+    helper-spell: true
+    target-self: true
+    operation: regex
+    variable-to-parse: dance_sequence
+    expected-value: '%var:dance_sequence_temp%$'
+    parse-to-variable: dance_sequence_valid
+  .targeted.ParticleCloudSpell#0:
+    spell-class: .targeted.ParticleCloudSpell
+    particle-name: explosion_normal
+    wait-time-ticks: 10
+    duration-ticks: 100
+    duration-ticks-on-use: 0
+    reapplication-delay-ticks: 10
+    radius: 3
+    radius-on-use: 0
+    radius-per-tick: 0.01
+    potion-effects:
+    - slowness 40 1 true true true
+  .targeted.PasteSpell#0:
+    spell-class: .targeted.PasteSpell
+    schematic: schematicName.schem
+    y-offset: 1
+    undo-delay: 100
+    paste-air: false
+    remove-paste: true
+    paste-at-caster: false
+  .targeted.PathfindToSpell#0:
+    spell-class: .targeted.PathfindToSpell
+    position:
+      x: '%var:meta_location_x%'
+      y: '%var:meta_location_y%'
+      z: '%var:meta_location_z%'
+    speed: 1
+    distance-allowed: 5
+    allow-interrupt: false
+  .targeted.PoseSpell#0:
+    spell-class: .targeted.PoseSpell
+  .targeted.PotionEffectSpell#0:
+    spell-class: .targeted.PotionEffectSpell
+    helper-spell: true
+    type: slowness
+    strength: 5
+    duration: 100
+    targeted: true
+    str-cast-self: Your shot has frozen your enemy!
+  .targeted.PotionEffectSpell#1:
+    spell-class: .targeted.PotionEffectSpell
+    name: Heal
+    target-self: true
+    strength: 1
+    duration: 1
+    type: instant_health
+    cost:
+    - mana-crystal 1
+  .targeted.PotionEffectSpell#2:
+    spell-class: .targeted.PotionEffectSpell
+    name: Lift
+    modifiers:
+    - holdingprecise essense-stick required
+    target-self: true
+    duration: 200
+    strength: 1
+    type: jump_boost
+  .targeted.PotionEffectSpell#3:
+    spell-class: .targeted.PotionEffectSpell
+    name: Boost
+    cast-item: booster-wand
+    target-self: true
+    duration: 200
+    strength: 1
+    type: speed
+  .targeted.PotionEffectSpell#4:
+    spell-class: .targeted.PotionEffectSpell
+    right-click-cast-item: magic-wand
+    target-self: true
+    duration: 200
+    strength: 1
+    type: regeneration
+  .targeted.PotionEffectSpell#5:
+    spell-class: .targeted.PotionEffectSpell
+    type: speed
+    duration: 80
+    strength: 1
+    can-target: caster
+    ambient: false
+    hidden: true
+  .targeted.ProjectileModifySpell#0:
+    spell-class: .targeted.ProjectileModifySpell
+    helper-spell: true
+    horizontal-radius: 20
+    vertical-radius: 20
+    max-duration: 1
+    spells:
+    - Magic_Mine_PPJ
+  .targeted.ProjectileModifySpell#1:
+    spell-class: .targeted.ProjectileModifySpell
+    horizontal-radius: 20
+    vertical-radius: 20
+    point-blank: true
+    projectile-velocity: 0.25
+    spells:
+    - PROJ_TEST1
+  .targeted.PulserSpell#0:
+    spell-class: .targeted.PulserSpell
+    cooldown: 12
+    range: 3
+    total-pulses: 2
+    interval: 5
+    max-distance: 500
+    block-type: gray_carpet
+    only-count-on-success: true
+    str-modifier-failed: The trap can only be placed below your feet!
+    str-at-cap: You can only control 2 traps at once!
+    cap-per-player: 2
+    modifiers:
+    - pitch >70 required
+    spells:
+    - trapAoe
+  .targeted.RegrowSpell#0:
+    spell-class: .targeted.RegrowSpell
+    force-wool-color: true
+    wool-color: white
+  .targeted.RemoveMarksSpell#0:
+    spell-class: .targeted.RemoveMarksSpell
+    helper-spell: true
+    radius: 20
+    point-blank: true
+    mark-spell: Magic_Mine_Mark
+  .targeted.RemoveMarksSpell#1:
+    spell-class: .targeted.RemoveMarksSpell
+    radius: 20
+    power-affects-radius: false
+    point-blank: true
+    mark-spell: Mark
+    str-cast-self: You have removed your mark.
+  .targeted.ReplaceSpell#0:
+    spell-class: .targeted.ReplaceSpell
+    point-blank: true
+    duration: 60
+    replace-blocks:
+    - grass_block
+    replace-with:
+    - stone
+  .targeted.ReplaceSpell#1:
+    spell-class: .targeted.ReplaceSpell
+    point-blank: true
+    duration: 60
+    radius-up: 0
+    radius-down: 0
+    radius-horiz: 0
+    replace-blocks:
+    - all
+    replace-with:
+    - stone
+  .targeted.ResourcePackSpell#0:
+    spell-class: .targeted.ResourcePackSpell
+  .targeted.RewindSpell#0:
+    spell-class: .targeted.RewindSpell
+    target-self: true
+    tick-interval: 4
+    start-duration: 200
+    rewind-interval: 2
+    special-effect-interval: 4
+    delayed-effect-interval: 4
+    effects:
+      eff1:
+        position: special
+        effect: particles
+        particle-name: REDSTONE
+        color: FFFF00
+        horiz-spread: 0.1
+        vert-spread: 0.1
+        size: 1
+        count: 5
+      eff2:
+        position: delayed
+        effect: particles
+        particle-name: REDSTONE
+        color: FF00FF
+        horiz-spread: 0.1
+        vert-spread: 0.1
+        size: 1
+        count: 5
+  .targeted.RiptideSpell#0:
+    spell-class: .targeted.RiptideSpell
+    duration: 40
+  .targeted.RotateSpell#0:
+    spell-class: .targeted.RotateSpell
+    name: Rotate
+    cast-item: stick
+    cooldown: 15
+    random: true
+  .targeted.RotateSpell#1:
+    spell-class: .targeted.RotateSpell
+    face: caster
+  .targeted.SaveLocationSpell#0:
+    spell-class: .targeted.SaveLocationSpell
+    helper-spell: true
+    variable-x: temp_x
+    variable-y: temp_y
+    variable-z: temp_z
+  .targeted.ScoreboardDataSpell#0:
+    spell-class: .targeted.ScoreboardDataSpell
+  .targeted.ShadowstepSpell#0:
+    spell-class: .targeted.ShadowstepSpell
+    helper-spell: true
+    distance: 0
+    str-no-landing-spot: Cannot teleport to that player.
+  .targeted.ShadowstepSpell#1:
+    spell-class: .targeted.ShadowstepSpell
+    name: Shadowstep
+    cast-item: stick
+    cooldown: 15
+    relative-offset: -1,0,0
+    can-target: players,nonplayers
+  .targeted.ShearSpell#0:
+    spell-class: .targeted.ShearSpell
+    cooldown: 15
+    wool-color: white
+  .targeted.SilenceSpell#0:
+    spell-class: .targeted.SilenceSpell
+    range: 12
+    prevent-cast: true
+    prevent-chat: false
+    prevent-commands: false
+    duration: 30
+    cooldown: 16
+    spells:
+    - list
+    - help
+    cost:
+    - mana 35
+    str-cost: 35 mana
+    str-no-target: No target.
+    str-cast-self: You silence %t.
+    str-cast-target: '%a silences you.'
+    str-silenced: You are silenced.
+  .targeted.SilenceSpell#1:
+    spell-class: .targeted.SilenceSpell
+    range: 12
+    prevent-cast: true
+    prevent-chat: false
+    prevent-commands: false
+    duration: 30
+    cooldown: 16
+    denied-spells:
+    - list
+    - help
+    cost:
+    - mana 35
+    str-cost: 35 mana
+    str-no-target: No target.
+    str-cast-self: You silence %t.
+    str-cast-target: '%a silences you.'
+    str-silenced: You are silenced.
+  .targeted.SkinSpell#0:
+    spell-class: .targeted.SkinSpell
+    texture: ''
+    signature: ''
+    target-self: true
+  .targeted.SkinSpell#1:
+    spell-class: .targeted.SkinSpell
+    texture: ewogICJ0aW1lc3RhbXAiIDogMTY4MjQzNTA2NTUyNCwKICAicHJvZmlsZUlkIiA6ICI3MDQ0ZDlkY2I5OGI0YzgzYWFjNjIzNjFlYTY5YmNmOSIsCiAgInByb2ZpbGVOYW1lIiA6ICJfV2F0cnlzaGthXyIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS85Zjc0NDM3NzUwOTExYmY5NzdiYTA3NzMxYjljYzVkZTljNWM3OGFmZGVhM2Q2Y2FmY2U4OTQ5OTQ1NTE5N2UiCiAgICB9CiAgfQp9
+    signature: lfLyP/M4qqrYGQsLuYW9yHU1ulgV80RzcD+NNp0CggFr5jBxvyiIBl0jXqnSheEymqG38ARLjAxWFLymLJ8032jLnme2jo4u3TMtfU3QZRDoCq4qxg8bLAEgbaBnr8GEmsGEgXPybvoZPeQPz8DwoWpm5OdyRpOsQCzo2tz4jiophiNq6mc5UMMgT1SMFLOEv2Od16ZtiRpPulICISJR+ANy3tbdSQsLqQKlKP9MrPvjC4GXqZzO9qTWsYfGDfrjUVEUT5kW973d+zCiG1nW80QqpaTqmnBoOZ3UF91FYZ90yu0bxT+le4bill6INvU3F5KwC3J6tv+jCVKpv8obpU1anuueYZYJQuM1HMuJuUFagyqVXiUyyWmDiLkiQMSgjm3+Ueo9ZhaSePOv9NY2HK+kYdwHkUft/nsI4voIP8f2YJ0GF4qsERs2K21tbyD4UwvmgQv6Idc5HNf9pJOpxLGEqwSRoju484HkpX9j4Ap8Yn48UCeZgPO4gVEnUmyvq6uLbz3NMchqGzZNV5f6+wQ2rn/3T2094RF3ZmtndF8+PaS4kJ1ck2CgKOSEl6CC1lPAOMjvZ/efjLc7xu2CGYaAuMvaoP854MKGrM9kH+gEzYG5VaKVQCw8x8g8/zcQWxSKEKiK2bGDZ0RvvcDwtPrfXvkCrOyi0nTBV0kxWgw=
+    target-self: true
+  .targeted.SlimeSizeSpell#0:
+    spell-class: .targeted.SlimeSizeSpell
+    cast-item: stick
+    cooldown: 15
+    size: =2
+  .targeted.SlotSelectSpell#0:
+    spell-class: .targeted.SlotSelectSpell
+  .targeted.SneakSpell#0:
+    spell-class: .targeted.SneakSpell
+  .targeted.SpawnEntitySpell#0:
+    spell-class: .targeted.SpawnEntitySpell
+    cooldown: 60
+    location: caster
+    entity:
+      entity: wolf
+      tamed: true
+      color: blue
+  .targeted.SpawnTntSpell#0:
+    spell-class: .targeted.SpawnTntSpell
+    range: 20
+    fuse: 40
+    velocity: 0
+    prevent-block-damage: true
+  .targeted.SprintSpell#0:
+    spell-class: .targeted.SprintSpell
+  .targeted.StructureSpell#0:
+    spell-class: .targeted.StructureSpell
+  .targeted.StunSpell#0:
+    spell-class: .targeted.StunSpell
+    cast-item: stick
+    duration: 120
+    str-cast-target: '%a has stunned you.'
+    str-cast-self: You have stunned %t.
+  .targeted.SummonSpell#0:
+    spell-class: .targeted.SummonSpell
+    can-cast-with-item: false
+    can-cast-by-command: false
+    require-exact-name: false
+    require-acceptance: true
+    max-accept-delay: 90
+    accept-command: accept
+    str-usage: "Usage: /cast summon <playername>, or /cast summon \nwhile looking at a sign with a player's name on the first line.\n"
+    str-no-target: Target player not found.
+    str-summon-pending: You are being summoned! Type /accept to teleport.
+    str-summon-accepted: You have been summoned.
+    str-summon-expired: The summon has expired.
+  .targeted.SummonSpell#1:
+    spell-class: .targeted.SummonSpell
+    require-exact-name: false
+    require-acceptance: true
+    max-accept-delay: 90
+    accept-command: accept
+    str-usage: "Usage: /cast summon <playername>, or /cast summon \nwhile looking at a sign with a player name on the first line.\n"
+    str-no-target: Target player not found.
+    str-summon-pending: You are being summoned! Type /accept to teleport.
+    str-summon-accepted: You have been summoned.
+    str-summon-expired: The summon has expired.
+  .targeted.SwitchHealthSpell#0:
+    spell-class: .targeted.SwitchHealthSpell
+    range: 10
+    can-target: players,nonplayers
+  .targeted.SwitchSpell#0:
+    spell-class: .targeted.SwitchSpell
+    switch-back: 0
+  .targeted.TagEntitySpell#0:
+    spell-class: .targeted.TagEntitySpell
+  .targeted.TelekinesisSpell#0:
+    spell-class: .targeted.TelekinesisSpell
+    description: Manipulate switches and buttons remotely.
+    cast-item: stick
+    cooldown: 15
+    range: 20
+    cost:
+    - mana 5
+    str-cost: 5 mana
+    str-no-target: You must target a switch or button.
+  .targeted.TeleportSpell#0:
+    spell-class: .targeted.TeleportSpell
+    range: 30
+    cost:
+    - mana 50
+    str-cant-teleport: You can't teleport there!
+  .targeted.TotemSpell#0:
+    spell-class: .targeted.TotemSpell
+    range: 3
+    cooldown: 12
+    permission-name: totem
+    total-pulses: 2
+    interval: 5
+    max-distance: 500
+    helmet: GLASS
+    totem-name: '&6Totem of Pain'
+    only-count-on-success: true
+    str-at-cap: You can only control 2 totems at once!
+    cap-per-player: 2
+    spells:
+    - AOE_TOTEM
+  .targeted.TransmuteSpell#0:
+    spell-class: .targeted.TransmuteSpell
+    transmutable-types:
+    - GRASS_BLOCK
+    transmute-type: GOLD_BLOCK
+  .targeted.TreeSpell#0:
+    spell-class: .targeted.TreeSpell
+    tree-type: redwood
+  .targeted.VinesSpell#0:
+    spell-class: .targeted.VinesSpell
+    up: 3
+    down: 3
+    width: 0
+    animate-interval: 5
+  .targeted.VolleySpell#0:
+    spell-class: .targeted.VolleySpell
+    description: Send a volley of arrows to your targeted location.
+    cast-item: blaze_rod
+    cooldown: 45
+    range: 30
+    arrows: 10
+    speed: 20
+    spread: 150
+    shoot-interval: 0
+    cost:
+    - mana 20
+    - arrow 2
+    str-cost: 20 mana and 2 arrows
+    str-cast-self: You fire a volley of magic arrows.
+    str-cast-others: '%a fires a volley of arrows.'
+    str-no-target: No target found.
+  .targeted.ZapSpell#0:
+    spell-class: .targeted.ZapSpell
+    cast-item: stick
+    cooldown: 1
+    allowed-block-types: []
+    disallowed-block-types:
+    - air
+    - bedrock
+    drop-block: false
+    drop-normal: true
+    check-plugins: true
+    range: 15
+    cost:
+    - mana 5
+    str-cost: 5 mana
+    str-cast-self: You zapped a block.
+    str-cant-zap: You can't zap that.
+    str-no-target: No target found.
+  .targeted.ext.PlaceholderAPIDataSpell#0:
+    spell-class: .targeted.ext.PlaceholderAPIDataSpell
+    always-granted: true
+    incantations:
+    - /tps
+    target-self: true
+    variable-name: String
+    placeholderapi-template: '%server_tps%'
+    str-cast-self: '<dark_aqua>TPS<white>: <aqua>%var:String%'
+passives:
+  anvil: anvil
+  blockbreak: blockbreak
+  blockplace: blockplace
+  buff: buff
+  craft: craft
+  damage: damage
+  death: death
+  dismount: dismount
+  dropitem: dropitem
+  enchant: enchant
+  enterbed: enterbed
+  entitytarget: entitytarget
+  equip: equip
+  fish: fish
+  foodlevelchange: foodlevelchange
+  gamemodechange: gamemodechange
+  grindstone: grindstone
+  hitarrow: hitarrow
+  hotbardeselect: hotbardeselect
+  hotbarselect: hotbarselect
+  input:
+    trigger: input
+    on-press:
+    - jump
+    - left
+    on-release:
+    - sneak
+    - right
+    old-input: left | right
+    new-input: '!left & !right'
+  insideblock: insideblock
+  inventoryaction: inventoryaction
+  inventoryclick: inventoryclick
+  inventoryclose: inventoryclose
+  inventoryopen: inventoryopen
+  join: join
+  jump: jump
+  kill: kill
+  leavebed: leavebed
+  leftclickblockcoord: leftclickblockcoord
+  leftclickblocktype: leftclickblocktype
+  leftclickitem: leftclickitem
+  manachange: manachange
+  missarrow: missarrow
+  mount: mount
+  offhandswap: offhandswap
+  pickupitem: pickupitem
+  playeranimate: playeranimate
+  playermove: playermove
+  playermovetoblock: playermovetoblock
+  portalenter: portalenter
+  portalleave: portalleave
+  potioneffect: potioneffect
+  prepareenchant: prepareenchant
+  quit: quit
+  regainhealth: regainhealth
+  resourcepack: resourcepack
+  respawn: respawn
+  rightclickblockcoord: rightclickblockcoord
+  rightclickblocktype: rightclickblocktype
+  rightclickentity: rightclickentity
+  rightclickitem: rightclickitem
+  sheepshear: sheepshear
+  shoot: shoot
+  signbook: signbook
+  smith: smith
+  spellcast: spellcast
+  spellcasted: spellcasted
+  spellengineloaded: spellengineloaded
+  spellselect: spellselect
+  spelltarget: spelltarget
+  spelltargeted: spelltargeted
+  startfly: startfly
+  startglide: startglide
+  startpose: startpose
+  startsneak: startsneak
+  startsprint: startsprint
+  startswim: startswim
+  stopfly: stopfly
+  stopglide: stopglide
+  stoppose: stoppose
+  stopsneak: stopsneak
+  stopsprint: stopsprint
+  stopswim: stopswim
+  teleport: teleport
+  ticks: ticks
+  unequip: unequip
+  worldchange: worldchange
