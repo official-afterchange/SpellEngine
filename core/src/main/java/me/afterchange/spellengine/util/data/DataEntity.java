@@ -19,11 +19,9 @@ public class DataEntity {
 	private static final Map<String, Function<Entity, String>> dataElements = new HashMap<>();
 
 	static {
-		try {
-			dataElements.put("name", CommandSender::getName);
-			dataElements.put("customname", entity -> Util.getStringFromComponent(entity.customName()));
-			dataElements.put("portalcooldown", entity -> entity.getPortalCooldown() + "");
-		} catch (Throwable ignored) {}
+		dataElements.put("name", CommandSender::getName);
+		dataElements.put("customname", entity -> Util.getStringFromComponent(entity.customName()));
+		dataElements.put("portalcooldown", entity -> entity.getPortalCooldown() + "");
 
 		dataElements.put("uuid", entity -> entity.getUniqueId().toString());
 		dataElements.put("entitytype", entity -> entity.getType().name());

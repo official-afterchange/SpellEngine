@@ -861,7 +861,9 @@ public class ConfigDataUtil {
 
 		try {
 			return Bukkit.getItemFactory().createItemStack(string);
-		} catch (IllegalArgumentException _) {}
+		} catch (IllegalArgumentException _) {
+			// Not a vanilla item string: try a magic item.
+		}
 
 		MagicItem magicItem = MagicItems.getMagicItemFromString(string);
 		return magicItem == null ? def : magicItem.getItemStack();

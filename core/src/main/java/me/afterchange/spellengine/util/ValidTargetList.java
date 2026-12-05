@@ -125,7 +125,9 @@ public class ValidTargetList {
 						gameModes.add(GameMode.valueOf(s.toUpperCase()));
 						targetPlayers = true;
 						continue;
-					} catch (IllegalArgumentException ignored) {}
+					} catch (IllegalArgumentException ignored) {
+						// Not a game mode: try an entity type.
+					}
 
 					EntityType type = MobUtil.getEntityType(s);
 					if (type != null) {

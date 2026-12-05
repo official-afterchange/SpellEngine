@@ -47,7 +47,9 @@ public class ParticleUtil {
 			default -> {
 				try {
 					yield Particle.valueOf(particleName.toUpperCase());
-				} catch (IllegalArgumentException ignored) {}
+				} catch (IllegalArgumentException ignored) {
+					// Not an enum name: try a namespaced key.
+				}
 
 				NamespacedKey key = NamespacedKey.fromString(lower);
 				yield key != null ? Registry.PARTICLE_TYPE.get(key) : null;

@@ -54,7 +54,9 @@ public class MobGoalEditSpell extends TargetedSpell implements TargetedEntitySpe
 				NamespacedKey key = null;
 				try {
 					key = NamespacedKey.fromString(string, SpellEngine.getInstance());
-				} catch (IllegalArgumentException ignored) {}
+				} catch (IllegalArgumentException ignored) {
+					// Reported below.
+				}
 				if (key == null) {
 					SpellEngine.error("MobGoalEditSpell '" + internalName + "' lists an invalid key in 'remove': " + string);
 					continue;
