@@ -208,6 +208,55 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 
 		internalKey = "spells." + internalName + '.';
 
+		applyClassDefaults();
+
+		callbacks = new HashMap<>();
+
+		profilingKey = "Spell:" + getClass().getName().replace("me.afterchange.spellengine.spells.", "") + '-' + internalName;
+
+		readGeneralOptions();
+		readCastTimeOptions();
+		readTargetingOptions();
+
+		// Cooldowns
+		String cooldownString = config.getString(internalKey + "cooldown", null);
+		String[] cooldownRange = cooldownString == null ? null : cooldownString.split("-", 2);
+		if (cooldownRange != null && cooldownRange.length > 1) {
+			try {
+				float minCooldown = Float.parseFloat(cooldownRange[0]);
+				float maxCooldown = Float.parseFloat(cooldownRange[1]);
+
+				float min = Math.min(minCooldown, maxCooldown);
+				float max = Math.max(minCooldown, maxCooldown);
+
+				if (min >= 0 && max >= 0) {
+					if (usePreciseCooldowns) cooldown = data -> min + (max - min) * random.nextFloat();
+					else cooldown = data -> min + random.nextInt((int) max - (int) min + 1);
+				}
+			} catch (NumberFormatException ignored) {
+				// Not a 'min-max' range (for example a negative number or an expression): parsed below.
+			}
+		}
+
+		if (cooldown == null) cooldown = getConfigDataFloat("cooldown", 0);
+
+		serverCooldown = (float) config.getDouble(internalKey + "server-cooldown", 0);
+		ignoreGlobalCooldown = config.getBoolean(internalKey + "ignore-global-cooldown", false);
+		charges = config.getInt(internalKey + "charges", 0);
+		rechargeSound = config.getString(internalKey + "recharge-sound", "");
+		nextCast = new HashMap<>();
+		chargeStates = new HashMap<>();
+		nextCastServer = 0;
+
+		readListOptions();
+		readMessages();
+		initTags();
+	}
+
+	/**
+	 * Copies the defaults of this spell's class and superclasses (defaults.yml) under options this spell does not set.
+	 */
+	private void applyClassDefaults() {
 		List<Class<?>> classes = new ArrayList<>();
 
 		Class<?> currentClass = getClass();
@@ -228,11 +277,12 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 				if (!mainConfig.isSet(path)) mainConfig.set(path, defaults.get(key));
 			}
 		}
+	}
 
-		callbacks = new HashMap<>();
-
-		profilingKey = "Spell:" + getClass().getName().replace("me.afterchange.spellengine.spells.", "") + '-' + internalName;
-
+	/**
+	 * Name, permissions, cast items, binding, icon and experience.
+	 */
+	private void readGeneralOptions() {
 		name = config.getString(internalKey + "name", internalName);
 		debug = config.getBoolean(internalKey + "debug", false);
 		helperSpell = config.getBoolean(internalKey + "helper-spell", false);
@@ -259,51 +309,69 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		danceCastItem = config.getString(internalKey + "dance-cast-item", null);
 		requireCastItemOnCommand = config.getBoolean(internalKey + "require-cast-item-on-command", false);
 		bindable = config.getBoolean(internalKey + "bindable", true);
-		List<String> bindables = config.getStringList(internalKey + "bindable-items", null);
-		if (bindables != null) {
-			bindableItems = new HashSet<>();
-			for (String str : bindables) {
-				MagicItem magicItem = MagicItems.getMagicItemFromString(str);
-				if (magicItem == null) {
-					SpellEngine.error("Spell '" + internalName + "' has an invalid bindable cast item specified: " + str);
-					continue;
-				}
-
-				ItemStack item = magicItem.getItemStack();
-				if (item == null) {
-					SpellEngine.error("Spell '" + internalName + "' has an invalid bindable cast item specified: " + str);
-					continue;
-				}
-				bindableItems.add(new CastItem(item));
-			}
-		}
-		String iconStr = config.getString(internalKey + "spell-icon", null);
-		if (iconStr != null) {
-			MagicItem magicItem = MagicItems.getMagicItemFromString(iconStr);
-			if (magicItem != null) {
-				spellIcon = magicItem.getItemStack();
-				if (spellIcon != null && !spellIcon.getType().isAir()) {
-					if (!magicItem.getMagicItemData().hasAttribute(MagicItemData.MagicItemAttribute.NAME)) {
-						ItemMeta iconMeta = spellIcon.getItemMeta();
-						iconMeta.itemName(Util.getMiniMessage(name).applyFallbackStyle(SpellEngine.getLegacyTextColor()));
-						spellIcon.setItemMeta(iconMeta);
-					}
-				}
-			}
-		} else spellIcon = null;
+		bindableItems = readBindableItems();
+		spellIcon = readSpellIcon();
 
 		experience = getConfigDataInt("experience", 0);
 		broadcastRange = getConfigDataInt("broadcast-range", SpellEngine.getBroadcastRange());
+	}
 
-		// Cast time
+	/**
+	 * @return the items this spell can be bound to, or {@code null} for any item
+	 */
+	private Set<CastItem> readBindableItems() {
+		List<String> bindables = config.getStringList(internalKey + "bindable-items", null);
+		if (bindables == null) return null;
+
+		Set<CastItem> items = new HashSet<>();
+		for (String str : bindables) {
+			MagicItem magicItem = MagicItems.getMagicItemFromString(str);
+			ItemStack item = magicItem == null ? null : magicItem.getItemStack();
+			if (item == null) {
+				SpellEngine.error("Spell '" + internalName + "' has an invalid bindable cast item specified: " + str);
+				continue;
+			}
+			items.add(new CastItem(item));
+		}
+		return items;
+	}
+
+	/**
+	 * @return the spell icon, named after the spell unless the item has its own name, or {@code null}
+	 */
+	private ItemStack readSpellIcon() {
+		String iconStr = config.getString(internalKey + "spell-icon", null);
+		if (iconStr == null) return null;
+
+		MagicItem magicItem = MagicItems.getMagicItemFromString(iconStr);
+		if (magicItem == null) return null;
+
+		ItemStack icon = magicItem.getItemStack();
+		if (icon != null && !icon.getType().isAir() && !magicItem.getMagicItemData().hasAttribute(MagicItemData.MagicItemAttribute.NAME)) {
+			ItemMeta iconMeta = icon.getItemMeta();
+			iconMeta.itemName(Util.getMiniMessage(name).applyFallbackStyle(SpellEngine.getLegacyTextColor()));
+			icon.setItemMeta(iconMeta);
+		}
+		return icon;
+	}
+
+
+	/**
+	 * Cast time and what interrupts it.
+	 */
+	private void readCastTimeOptions() {
 		castTime = getConfigDataInt("cast-time", 0);
 		interruptOnMove = getConfigDataBoolean("interrupt-on-move", true);
 		interruptOnCast = getConfigDataBoolean("interrupt-on-cast", true);
 		interruptOnDamage = getConfigDataBoolean("interrupt-on-damage", false);
 		interruptOnTeleport = getConfigDataBoolean("interrupt-on-teleport", true);
 		spellNameOnInterrupt = config.getString(internalKey + "spell-on-interrupt", null);
+	}
 
-		// Targeting
+	/**
+	 * Range, line of sight and valid targets.
+	 */
+	private void readTargetingOptions() {
 		minRange = getConfigDataInt("min-range", 0);
 		range = getConfigDataInt("range", 20);
 		spellPowerAffectsRange = getConfigDataBoolean("spell-power-affects-range", false);
@@ -344,36 +412,12 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		strNoTarget = getConfigString("str-no-target", "");
 		strCastTarget = getConfigString("str-cast-target", "");
 		spellNameOnFail = getConfigString("spell-on-fail", "");
+	}
 
-		// Cooldowns
-		String cooldownString = config.getString(internalKey + "cooldown", null);
-		String[] cooldownRange = cooldownString == null ? null : cooldownString.split("-", 2);
-		if (cooldownRange != null && cooldownRange.length > 1) {
-			try {
-				float minCooldown = Float.parseFloat(cooldownRange[0]);
-				float maxCooldown = Float.parseFloat(cooldownRange[1]);
-
-				float min = Math.min(minCooldown, maxCooldown);
-				float max = Math.max(minCooldown, maxCooldown);
-
-				if (min >= 0 && max >= 0) {
-					if (usePreciseCooldowns) cooldown = data -> min + (max - min) * random.nextFloat();
-					else cooldown = data -> min + random.nextInt((int) max - (int) min + 1);
-				}
-			} catch (NumberFormatException ignored) {}
-		}
-
-		if (cooldown == null) cooldown = getConfigDataFloat("cooldown", 0);
-
-		serverCooldown = (float) config.getDouble(internalKey + "server-cooldown", 0);
-		ignoreGlobalCooldown = config.getBoolean(internalKey + "ignore-global-cooldown", false);
-		charges = config.getInt(internalKey + "charges", 0);
-		rechargeSound = config.getString(internalKey + "recharge-sound", "");
-		nextCast = new HashMap<>();
-		chargeStates = new HashMap<>();
-		nextCastServer = 0;
-
-		// Modifiers
+	/**
+	 * Modifiers, variable modifications, prerequisites and world restrictions.
+	 */
+	private void readListOptions() {
 		modifierStrings = config.getStringList(internalKey + "modifiers", null);
 		targetModifierStrings = config.getStringList(internalKey + "target-modifiers", null);
 		locationModifierStrings = config.getStringList(internalKey + "location-modifiers", null);
@@ -388,7 +432,12 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		replaces = config.getStringList(internalKey + "replaces", null);
 		precludes = config.getStringList(internalKey + "precludes", null);
 		worldRestrictions = config.getStringList(internalKey + "restrict-to-worlds", null);
+	}
 
+	/**
+	 * Sounds and messages.
+	 */
+	private void readMessages() {
 		soundOnCooldown = config.getString(internalKey + "sound-on-cooldown", SpellEngine.getCooldownSound());
 		soundMissingReagents = config.getString(internalKey + "sound-missing-reagents", SpellEngine.getMissingReagentsSound());
 		if (soundOnCooldown != null && soundOnCooldown.isEmpty()) soundOnCooldown = null;
@@ -410,7 +459,12 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		strModifierFailed = config.getString(internalKey + "str-modifier-failed", null);
 		strMissingReagents = config.getString(internalKey + "str-missing-reagents", SpellEngine.getMissingReagentsMessage());
 		strCantCastByCommand = config.getString(internalKey + "str-cant-cast-by-command", "You cannot cast this spell by commands.");
+	}
 
+	/**
+	 * Tags set in the configuration, plus the spell's class and package, and whether it is beneficial or a helper spell.
+	 */
+	private void initTags() {
 		tags = new HashSet<>(config.getStringList(internalKey + "tags", new ArrayList<>()));
 		tags.add("spell-class:" + getClass().getCanonicalName());
 		tags.add("spell-package:" + getClass().getPackage().getName());
