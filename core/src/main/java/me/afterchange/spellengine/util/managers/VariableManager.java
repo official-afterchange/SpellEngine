@@ -2,9 +2,6 @@ package me.afterchange.spellengine.util.managers;
 
 import java.util.*;
 import java.io.File;
-import java.io.FileWriter;
-import java.io.BufferedWriter;
-import java.nio.charset.StandardCharsets;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Registry;
@@ -37,8 +34,11 @@ public class VariableManager {
 
 	private static File folder;
 
+	private final VariableFiles files;
+
 	public VariableManager() {
 		folder = new File(SpellEngine.getInstance().getDataFolder(), "vars");
+		files = new VariableFiles(folder, SpellEngine.getInstance().getLogger());
 
 		initialize();
 	}
@@ -438,38 +438,27 @@ public class VariableManager {
 	}
 
 	public void loadGlobalVariables() {
-		if (!folder.exists()) folder.mkdir();
-		File file = new File(folder, "GLOBAL.txt");
-		if (!file.exists()) {
-			dirtyGlobalVars = false;
-			return;
-		}
-
 		try {
-			Scanner scanner = new Scanner(file, StandardCharsets.UTF_8);
-			while (scanner.hasNext()) {
-				String line = scanner.nextLine().trim();
-				if (!line.isEmpty()) {
-					String[] s = line.split("=", 2);
-					Variable variable = variables.get(s[0]);
-					if (variable instanceof GlobalVariable && variable.isPermanent()) variable.parseAndSet("", s[1]);
-					else if (variable instanceof GlobalStringVariable && variable.isPermanent()) variable.parseAndSet("", s[1]);
-				}
+			for (String line : files.readGlobal()) {
+				line = line.trim();
+				if (line.isEmpty()) continue;
+
+				String[] s = line.split("=", 2);
+				Variable variable = variables.get(s[0]);
+				if ((variable instanceof GlobalVariable || variable instanceof GlobalStringVariable) && variable.isPermanent())
+					variable.parseAndSet("", s[1]);
 			}
-			scanner.close();
 		} catch (Exception e) {
-			SpellEngine.error("ERROR LOADING GLOBAL VARIABLES");
-			SpellEngine.handleException(e);
+			SpellEngine.error("Could not load the global variables.", e);
 		}
 
 		dirtyGlobalVars = false;
 	}
 
+	/**
+	 * Saves the global variables. The file is written in the background.
+	 */
 	public void saveGlobalVariables() {
-		if (!folder.exists()) folder.mkdir();
-		File file = new File(folder, "GLOBAL.txt");
-		if (file.exists()) file.delete();
-
 		List<String> lines = new ArrayList<>();
 		for (String variableName : variables.keySet()) {
 			Variable variable = variables.get(variableName);
@@ -479,73 +468,38 @@ public class VariableManager {
 			}
 		}
 
-		if (lines.isEmpty()) {
-			dirtyGlobalVars = false;
-			return;
-		}
-
-		BufferedWriter writer = null;
-		try {
-			writer = new BufferedWriter(new FileWriter(file, StandardCharsets.UTF_8, false));
-			for (String line : lines) {
-				writer.write(line);
-				writer.newLine();
-			}
-			writer.flush();
-		} catch (Exception e) {
-			SpellEngine.error("ERROR SAVING GLOBAL VARIABLES");
-			SpellEngine.handleException(e);
-		} finally {
-			if (writer != null) {
-				try {
-					writer.close();
-				} catch (Exception e) {
-					// No op
-				}
-			}
-		}
-
+		files.writeGlobal(lines);
 		dirtyGlobalVars = false;
 	}
 
-	public void loadPlayerVariables(String player, String uniqueId) {
-		if (!folder.exists()) folder.mkdir();
-		File file = new File(folder, "PLAYER_" + uniqueId + ".txt");
-		if (!file.exists()) {
-			File file2 = new File(folder, "PLAYER_" + player + ".txt");
-			if (file2.exists()) file2.renameTo(file);
-		}
-		if (!file.exists()) {
-			dirtyPlayerVars.remove(player);
-			return;
-		}
+	/**
+	 * Called off the main thread while a player logs in: reads their variables, so joining does not wait for the file.
+	 */
+	public void preloadPlayerVariables(String player, String uniqueId) {
+		files.preload(player, uniqueId);
+	}
 
+	public void loadPlayerVariables(String player, String uniqueId) {
 		try {
-			Scanner scanner = new Scanner(file, StandardCharsets.UTF_8);
-			while (scanner.hasNext()) {
-				String line = scanner.nextLine().trim();
-				if (!line.isEmpty()) {
-					String[] s = line.split("=", 2);
-					Variable variable = variables.get(s[0]);
-					if (variable instanceof PlayerVariable && variable.isPermanent()) variable.parseAndSet(player, s[1]);
-				}
+			for (String line : files.readPlayer(player, uniqueId)) {
+				line = line.trim();
+				if (line.isEmpty()) continue;
+
+				String[] s = line.split("=", 2);
+				Variable variable = variables.get(s[0]);
+				if (variable instanceof PlayerVariable && variable.isPermanent()) variable.parseAndSet(player, s[1]);
 			}
-			scanner.close();
 		} catch (Exception e) {
-			SpellEngine.error("ERROR LOADING PLAYER VARIABLES FOR " + player);
-			SpellEngine.handleException(e);
+			SpellEngine.error("Could not load the variables of player '" + player + "'.", e);
 		}
 
 		dirtyPlayerVars.remove(player);
 	}
 
+	/**
+	 * Saves a player's variables. The file is written in the background.
+	 */
 	public void savePlayerVariables(String player, String uniqueId) {
-		if (!folder.exists()) folder.mkdir();
-		File file = new File(folder, "PLAYER_" + player + ".txt");
-		if (file.exists()) file.delete();
-		file = new File(folder, "PLAYER_" + uniqueId + ".txt");
-		if (file.exists()) file.delete();
-
 		List<String> lines = new ArrayList<>();
 		for (String variableName : variables.keySet()) {
 			Variable variable = variables.get(variableName);
@@ -555,33 +509,15 @@ public class VariableManager {
 			}
 		}
 
-		if (lines.isEmpty()) {
-			dirtyPlayerVars.remove(player);
-			return;
-		}
-
-		BufferedWriter writer = null;
-		try {
-			writer = new BufferedWriter(new FileWriter(file, StandardCharsets.UTF_8, false));
-			for (String line : lines) {
-				writer.write(line);
-				writer.newLine();
-			}
-			writer.flush();
-		} catch (Exception e) {
-			SpellEngine.error("ERROR SAVING PLAYER VARIABLES FOR " + player);
-			SpellEngine.handleException(e);
-		} finally {
-			if (writer != null) {
-				try {
-					writer.close();
-				} catch (Exception e) {
-					DebugHandler.debugGeneral(e);
-				}
-			}
-		}
-
+		files.writePlayer(player, uniqueId, lines);
 		dirtyPlayerVars.remove(player);
+	}
+
+	/**
+	 * Waits for every variable file read and write queued so far.
+	 */
+	public void awaitPendingWrites() throws InterruptedException {
+		files.awaitPending();
 	}
 
 	public void saveAllPlayerVariables() {
@@ -609,6 +545,7 @@ public class VariableManager {
 	public void disable() {
 		if (dirtyGlobalVars) saveGlobalVariables();
 		if (!dirtyPlayerVars.isEmpty()) saveAllPlayerVariables();
+		files.close();
 		variables.clear();
 	}
 

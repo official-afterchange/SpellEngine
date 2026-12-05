@@ -59,6 +59,8 @@ public class Spellbook {
 	private boolean loaded;
 	// Increased by each load, so a slow load that finishes after a newer one, or after destroy(), is ignored.
 	private int loadGeneration;
+	// Set when save() is called before the stored spells are in: the spellbook is saved once they are.
+	private boolean saveWhenLoaded;
 
 	public Spellbook(Player player) {
 		this.player = player;
@@ -71,6 +73,7 @@ public class Spellbook {
 
 	public void destroy() {
 		loaded = false;
+		saveWhenLoaded = false;
 		loadGeneration++;
 
 		spells.clear();
@@ -100,6 +103,8 @@ public class Spellbook {
 		SpellEngine.getStorageHandler().load(this, () -> generation == loadGeneration && isCurrent(), () -> {
 			loaded = true;
 			onLoaded.run();
+
+			if (saveWhenLoaded) save();
 		});
 	}
 
@@ -134,13 +139,17 @@ public class Spellbook {
 	}
 
 	/**
-	 * Saves the spellbook. Does nothing while its stored spells are not loaded yet.
+	 * Saves the spellbook. While its stored spells are not loaded yet, the save waits until they are
+	 * (spells added in the meantime are kept, together with the stored ones).
 	 */
 	public void save() {
 		if (!loaded) {
-			SpellEngine.debug(1, "Not saving the spellbook of '" + playerName + "': it is not loaded yet.");
+			SpellEngine.debug(1, "The spellbook of '" + playerName + "' will be saved once it is loaded.");
+			saveWhenLoaded = true;
 			return;
 		}
+
+		saveWhenLoaded = false;
 		SpellEngine.getStorageHandler().save(this);
 	}
 
