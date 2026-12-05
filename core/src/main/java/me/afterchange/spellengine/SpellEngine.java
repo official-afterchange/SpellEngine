@@ -79,6 +79,10 @@ import me.afterchange.spellengine.util.ai.CustomGoalsManager;
 import me.afterchange.spellengine.handlers.DeprecationHandler;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.storage.types.TXTFileStorage;
+import me.afterchange.spellengine.storage.types.DatabaseStorage;
+import me.afterchange.spellengine.storage.databases.MySQLDatabase;
+import me.afterchange.spellengine.storage.databases.SQLiteDatabase;
+import me.afterchange.spellengine.storage.Database;
 import me.afterchange.spellengine.volatilecode.ManagerVolatile;
 import me.afterchange.spellengine.volatilecode.VolatileCodeHandle;
 import me.afterchange.spellengine.events.SpellLearnEvent.LearnSource;
@@ -447,8 +451,7 @@ public class SpellEngine extends JavaPlugin {
 
 		// Load player data using a storage handler
 		log("Initializing storage handler...");
-		storageHandler = new TXTFileStorage(plugin);
-		//storageHandler = new DatabaseStorage(plugin, new SQLiteDatabase(plugin, "spellbooks.db"));
+		storageHandler = createStorageHandler(path + "storage.");
 		storageHandler.initialize();
 		log("...done");
 
@@ -1417,6 +1420,41 @@ public class SpellEngine extends JavaPlugin {
 		return plugin.expressionDictionary;
 	}
 
+	/**
+	 * Creates the storage handler set in general.yml. Falls back to text files if the configuration is invalid.
+	 */
+	private StorageHandler createStorageHandler(String path) {
+		String type = config.getString(path + "type", "txt").toLowerCase();
+		String tablePrefix = config.getString(path + "table-prefix", "spellengine_");
+
+		Database database = switch (type) {
+			case "txt" -> null;
+			case "sqlite" -> new SQLiteDatabase(new File(getDataFolder(), config.getString(path + "sqlite.file", "spellbooks.db")));
+			case "mysql" -> new MySQLDatabase(
+				config.getString(path + "mysql.host", "localhost"),
+				config.getInt(path + "mysql.port", 3306),
+				config.getString(path + "mysql.database", "spellengine"),
+				config.getString(path + "mysql.username", "spellengine"),
+				config.getString(path + "mysql.password", ""),
+				config.getString(path + "mysql.properties", "")
+			);
+			default -> {
+				error("Invalid storage type '" + type + "' in general.yml: use txt, sqlite or mysql. Using txt.");
+				yield null;
+			}
+		};
+		if (database == null) return new TXTFileStorage(this);
+
+		try {
+			DatabaseStorage storage = new DatabaseStorage(this, database, tablePrefix);
+			log("...using " + database.getName() + " storage...");
+			return storage;
+		} catch (IllegalArgumentException e) {
+			error(e.getMessage() + " Using txt storage.");
+			return new TXTFileStorage(this);
+		}
+	}
+
 	public static StorageHandler getStorageHandler() {
 		return plugin.storageHandler;
 	}
@@ -1760,7 +1798,7 @@ public class SpellEngine extends JavaPlugin {
 		// save player data and disable storage
 		if (storageHandler != null) {
 			for (Spellbook spellBook : spellbooks.values()) {
-				storageHandler.save(spellBook);
+				spellBook.save();
 			}
 			storageHandler.disable();
 			storageHandler = null;

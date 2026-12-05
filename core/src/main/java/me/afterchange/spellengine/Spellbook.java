@@ -55,6 +55,11 @@ public class Spellbook {
 	private final Map<Spell, Set<CastItem>> customBindings = new HashMap<>();
 	private final Map<Plugin, Set<Spell>> temporarySpells = new HashMap<>();
 
+	// Whether the stored spells are in this spellbook. Until then it is not saved, so it cannot overwrite them.
+	private boolean loaded;
+	// Increased by each load, so a slow load that finishes after a newer one, or after destroy(), is ignored.
+	private int loadGeneration;
+
 	public Spellbook(Player player) {
 		this.player = player;
 		playerName = player.getName();
@@ -65,6 +70,9 @@ public class Spellbook {
 	}
 
 	public void destroy() {
+		loaded = false;
+		loadGeneration++;
+
 		spells.clear();
 		cantLearn.clear();
 		itemSpells.clear();
@@ -78,8 +86,31 @@ public class Spellbook {
 
 	public void load() {
 		SpellEngine.debug("  Loading data for player '" + player.getName() + "'...");
-		SpellEngine.getStorageHandler().load(this);
+		loadFromStorage(this::finishLoad);
+	}
 
+	/**
+	 * Loads the stored spells, then runs {@code onLoaded} on the main thread: at once, or later if the storage
+	 * reads off the main thread. The result is dropped if the spellbook is reloaded or destroyed in the meantime.
+	 */
+	private void loadFromStorage(Runnable onLoaded) {
+		loaded = false;
+		int generation = ++loadGeneration;
+
+		SpellEngine.getStorageHandler().load(this, () -> generation == loadGeneration && isCurrent(), () -> {
+			loaded = true;
+			onLoaded.run();
+		});
+	}
+
+	// A plugin reload replaces every spellbook without destroying the old ones.
+	private boolean isCurrent() {
+		if (player == null) return false;
+		Map<UUID, Spellbook> spellbooks = SpellEngine.getSpellbooks();
+		return spellbooks != null && spellbooks.get(player.getUniqueId()) == this;
+	}
+
+	private void finishLoad() {
 		// Give all spells to ops, or if ignoring grant perms
 		if ((SpellEngine.ignoreGrantPerms() && SpellEngine.ignoreGrantPermsFakeValue()) || (player.isOp() && SpellEngine.grantOpsAllSpells())) {
 			SpellEngine.debug("  ...is Op, granting all spells...");
@@ -102,15 +133,28 @@ public class Spellbook {
 		SpellEngine.debug("  ...done");
 	}
 
+	/**
+	 * Saves the spellbook. Does nothing while its stored spells are not loaded yet.
+	 */
 	public void save() {
+		if (!loaded) {
+			SpellEngine.debug(1, "Not saving the spellbook of '" + playerName + "': it is not loaded yet.");
+			return;
+		}
 		SpellEngine.getStorageHandler().save(this);
 	}
 
 	public void reload() {
 		SpellEngine.debug(1, "Reloading data for player '" + playerName + "'...");
 		removeAllSpells();
-		SpellEngine.getStorageHandler().load(this);
-		SpellEngine.debug(1, "...done");
+		loadFromStorage(() -> SpellEngine.debug(1, "...done reloading data for player '" + playerName + "'."));
+	}
+
+	/**
+	 * @return whether the stored spells are in this spellbook
+	 */
+	public boolean isLoaded() {
+		return loaded;
 	}
 
 	public void addGrantedSpells() {
