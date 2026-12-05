@@ -30,7 +30,12 @@ public class InputListener extends PassiveListener {
 
 	@Override
 	public void initialize(@NotNull String var) {
-		SpellEngine.error("PassiveSpell '" + passiveSpell.getInternalName() + "' attempted to create a 'input' trigger using the string format, which it does not support.");
+		// Never called: supportsStringFormat() is false.
+	}
+
+	@Override
+	public boolean supportsStringFormat() {
+		return false;
 	}
 
 	@Override

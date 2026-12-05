@@ -76,6 +76,14 @@ public abstract class PassiveListener implements Listener {
 	
 	public abstract void initialize(@NotNull String var);
 
+	/**
+	 * @return whether this trigger can be written as a string ({@code - damage}), or only as a section
+	 *         ({@code - trigger: damage})
+	 */
+	public boolean supportsStringFormat() {
+		return true;
+	}
+
 	public boolean initialize(@NotNull ConfigurationSection config) {
 		return false;
 	}

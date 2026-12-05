@@ -70,6 +70,9 @@ public class RemoveMarksSpell extends TargetedSpell implements TargetedLocationS
 
 	@Override
 	public CastResult castAtLocation(SpellData data) {
+		// An invalid mark-spell was reported on load.
+		if (markSpell == null) return noTarget(data);
+
 		float radSq = radius.get(data);
 		if (powerAffectsRadius.get(data)) radSq *= data.power();
 		radSq *= radSq;
