@@ -126,7 +126,7 @@ class SpellbookStorageTest extends SpellEngineTestBase {
 		spellbook.save();
 		storage.awaitPending();
 
-		assertEquals(List.of("test-fireball", "test-heal"), testSpells(storage.read(Util.getUniqueId(player), "")));
+		assertEquals(List.of("test-fireball", "test-heal"), testSpells(storage.read(AsyncStorageHandler.StorageKey.of(player.getUniqueId(), player.getName()))));
 
 		reload();
 		storage = (DatabaseStorage) SpellEngine.getStorageHandler();
@@ -153,7 +153,7 @@ class SpellbookStorageTest extends SpellEngineTestBase {
 		spellbook.save();
 		storage.awaitPending();
 
-		assertEquals(List.of("test-heal"), testSpells(storage.read(Util.getUniqueId(player), "")));
+		assertEquals(List.of("test-heal"), testSpells(storage.read(AsyncStorageHandler.StorageKey.of(player.getUniqueId(), player.getName()))));
 	}
 
 	@Test

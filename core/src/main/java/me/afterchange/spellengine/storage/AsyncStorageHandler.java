@@ -1,0 +1,252 @@
+package me.afterchange.spellengine.storage;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.logging.Level;
+import java.util.concurrent.Callable;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
+import java.util.function.BooleanSupplier;
+
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.IllegalPluginAccessException;
+
+import me.afterchange.spellengine.Spellbook;
+import me.afterchange.spellengine.util.Util;
+import me.afterchange.spellengine.SpellEngine;
+
+/**
+ * Storage that reads and writes on its own thread, so the main thread does no I/O.
+ * <p>
+ * Reads and writes run one after another on that thread, so a read always sees the writes queued before it.
+ * Spellbooks are read before players join ({@link #preload}), so they are filled at once when the player joins.
+ * Without preloaded data, a spellbook is read on the storage thread: the main thread waits for it if
+ * {@link #loadsQuickly()}, otherwise the spells are added a few ticks later.
+ */
+public abstract class AsyncStorageHandler extends StorageHandler {
+
+	private static final long SHUTDOWN_TIMEOUT_SECONDS = 30;
+	// Data preloaded for a player whose login was then refused is dropped after this long.
+	private static final long PRELOAD_LIFETIME_MILLIS = TimeUnit.MINUTES.toMillis(5);
+
+	private final Map<UUID, Preloaded> preloaded = new ConcurrentHashMap<>();
+	private ExecutorService executor;
+
+	private record Preloaded(SpellbookData data, long time) {}
+
+	/**
+	 * Where a spellbook is stored. Taken on the main thread, or from the login event.
+	 *
+	 * @param playerId   the player's UUID without dashes
+	 * @param world      the world name, or an empty string when spellbooks are not separated per world
+	 * @param playerName the player's name, for messages and files named after players by older versions
+	 */
+	public record StorageKey(String playerId, String world, String playerName) {
+
+		public static StorageKey of(Spellbook spellbook) {
+			Player player = spellbook.getPlayer();
+			String world = SpellEngine.arePlayerSpellsSeparatedPerWorld() ? player.getWorld().getName() : "";
+			return new StorageKey(Util.getUniqueId(player), world, player.getName());
+		}
+
+		public static StorageKey of(UUID uuid, String playerName) {
+			return new StorageKey(uuid.toString().replace("-", ""), "", playerName);
+		}
+
+	}
+
+	public AsyncStorageHandler(SpellEngine plugin) {
+		super(plugin);
+	}
+
+	/**
+	 * Reads a spellbook. Runs on the storage thread.
+	 */
+	protected abstract SpellbookData read(StorageKey key) throws Exception;
+
+	/**
+	 * Replaces a stored spellbook. Runs on the storage thread.
+	 */
+	protected abstract void write(StorageKey key, SpellbookData data) throws Exception;
+
+	/**
+	 * Whether a read is fast enough for the main thread to wait for it, when a spellbook was not preloaded.
+	 */
+	protected abstract boolean loadsQuickly();
+
+	/**
+	 * @return the name of the storage, for messages
+	 */
+	protected abstract String getName();
+
+	/**
+	 * Prepares the storage (creates tables...). Runs on the storage thread.
+	 */
+	protected void setUp() throws Exception {
+	}
+
+	/**
+	 * Releases the storage once every queued write is done.
+	 */
+	protected void tearDown() {
+	}
+
+	@Override
+	public void initialize() {
+		executor = Executors.newSingleThreadExecutor(Thread.ofPlatform().name("SpellEngine Storage").daemon().factory());
+		executor.execute(() -> {
+			try {
+				setUp();
+			} catch (Exception e) {
+				logError("Could not prepare the spellbook storage", e);
+			}
+		});
+	}
+
+	@Override
+	public void preload(UUID uuid, String playerName) {
+		// The world is not known before the player joins.
+		if (SpellEngine.arePlayerSpellsSeparatedPerWorld()) return;
+
+		long now = System.currentTimeMillis();
+		preloaded.values().removeIf(entry -> now - entry.time() > PRELOAD_LIFETIME_MILLIS);
+
+		StorageKey key = StorageKey.of(uuid, playerName);
+		try {
+			preloaded.put(uuid, new Preloaded(onStorageThread(() -> read(key)), now));
+		} catch (Exception e) {
+			// Loaded again when the player joins.
+			logError("Could not preload the spellbook of player '" + playerName + "'", e);
+		}
+	}
+
+	@Override
+	public void load(Spellbook spellbook) {
+		StorageKey key = StorageKey.of(spellbook);
+		try {
+			SpellbookData data = takePreloaded(spellbook, key);
+			if (data == null) data = onStorageThread(() -> read(key));
+			data.applyTo(spellbook);
+		} catch (Exception e) {
+			logError("Could not load the spellbook of player '" + key.playerName() + "'", e);
+		}
+	}
+
+	@Override
+	public void load(Spellbook spellbook, BooleanSupplier stillWanted, Runnable onLoaded) {
+		StorageKey key = StorageKey.of(spellbook);
+
+		SpellbookData data = takePreloaded(spellbook, key);
+		if (data == null && loadsQuickly()) {
+			try {
+				data = onStorageThread(() -> read(key));
+			} catch (Exception e) {
+				logError("Could not load the spellbook of player '" + key.playerName() + "'. It will not be saved until it is loaded again", e);
+				return;
+			}
+		}
+
+		if (data != null) {
+			data.applyTo(spellbook);
+			onLoaded.run();
+			return;
+		}
+
+		executor.execute(() -> {
+			SpellbookData read;
+			try {
+				read = read(key);
+			} catch (Exception e) {
+				logError("Could not load the spellbook of player '" + key.playerName() + "'. It will not be saved until it is loaded again", e);
+				return;
+			}
+
+			runOnMainThread(() -> {
+				if (!stillWanted.getAsBoolean()) return;
+				read.applyTo(spellbook);
+				onLoaded.run();
+			});
+		});
+	}
+
+	@Override
+	public void save(Spellbook spellbook) {
+		StorageKey key = StorageKey.of(spellbook);
+		SpellbookData data = SpellbookData.of(spellbook);
+		// Another session of the same player may still be online while the new one logs in.
+		preloaded.remove(spellbook.getPlayer().getUniqueId());
+		executor.execute(() -> {
+			try {
+				write(key, data);
+				SpellEngine.debug("Saved spellbook for player '" + key.playerName() + "'.");
+			} catch (Exception e) {
+				logError("Could not save the spellbook of player '" + key.playerName() + "'", e);
+			}
+		});
+	}
+
+	/**
+	 * Waits for every read and write queued so far.
+	 */
+	public void awaitPending() throws InterruptedException {
+		try {
+			executor.submit(() -> {}).get();
+		} catch (ExecutionException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	@Override
+	public void disable() {
+		if (executor == null) return;
+
+		executor.shutdown();
+		try {
+			if (!executor.awaitTermination(SHUTDOWN_TIMEOUT_SECONDS, TimeUnit.SECONDS))
+				plugin.getLogger().severe("Spellbook saves did not finish within " + SHUTDOWN_TIMEOUT_SECONDS + " seconds: some may be lost.");
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+		}
+
+		tearDown();
+		preloaded.clear();
+		executor = null;
+	}
+
+	/**
+	 * Preloaded data is only used for the spellbook it was read for: not separated per world, same player.
+	 */
+	private SpellbookData takePreloaded(Spellbook spellbook, StorageKey key) {
+		if (!key.world().isEmpty()) return null;
+
+		Preloaded entry = preloaded.remove(spellbook.getPlayer().getUniqueId());
+		return entry == null ? null : entry.data();
+	}
+
+	private <T> T onStorageThread(Callable<T> task) throws Exception {
+		try {
+			return executor.submit(task).get();
+		} catch (ExecutionException e) {
+			if (e.getCause() instanceof Exception cause) throw cause;
+			throw e;
+		}
+	}
+
+	private void runOnMainThread(Runnable task) {
+		if (!plugin.isEnabled()) return;
+		try {
+			Bukkit.getScheduler().runTask(plugin, task);
+		} catch (IllegalPluginAccessException ignored) {
+			// The plugin was disabled in the meantime: its spellbooks are gone.
+		}
+	}
+
+	protected void logError(String message, Throwable cause) {
+		plugin.getLogger().log(Level.SEVERE, message + " (" + getName() + ").", cause);
+	}
+
+}

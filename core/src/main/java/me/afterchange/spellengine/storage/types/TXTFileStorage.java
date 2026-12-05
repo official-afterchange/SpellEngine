@@ -5,87 +5,65 @@ import java.io.IOException;
 
 import java.util.List;
 import java.util.ArrayList;
-import java.util.logging.Level;
 
 import java.nio.file.Files;
 import java.nio.charset.StandardCharsets;
 
-import org.bukkit.entity.Player;
-
-import me.afterchange.spellengine.Spellbook;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.storage.SpellbookData;
-import me.afterchange.spellengine.storage.StorageHandler;
+import me.afterchange.spellengine.storage.AsyncStorageHandler;
 
 /**
  * Stores each spellbook in {@code spellbooks/<uuid>.txt}, or {@code spellbooks/<world>/<uuid>.txt}
  * when spellbooks are separated per world. Each line is a spell's internal name, optionally followed
  * by {@code :} and its custom cast items.
  * <p>
- * The files are small, so they are read and written on the main thread.
+ * Files are written on the storage thread. A spellbook that was not preloaded is read there too, while the
+ * main thread waits: the files are small, so its spells are there at once.
  */
-public class TXTFileStorage extends StorageHandler {
+public class TXTFileStorage extends AsyncStorageHandler {
 
 	public TXTFileStorage(SpellEngine plugin) {
 		super(plugin);
 	}
 
 	@Override
-	public void initialize() {
-
+	protected boolean loadsQuickly() {
+		return true;
 	}
 
 	@Override
-	public void load(Spellbook spellbook) {
-		Player player = spellbook.getPlayer();
-		try {
-			SpellEngine.debug("  ...retrieving files...");
-			File file = getFile(player, true);
-			if (!file.exists()) return;
-
-			read(file).applyTo(spellbook);
-		} catch (Exception e) {
-			plugin.getLogger().log(Level.SEVERE, "Error loading the spellbook of player '" + player.getName() + "'.", e);
-		}
+	protected String getName() {
+		return "text files";
 	}
 
 	@Override
-	public void save(Spellbook spellbook) {
-		Player player = spellbook.getPlayer();
-		try {
-			File file = getFile(player, false);
-			write(file, SpellbookData.of(spellbook));
-			SpellEngine.debug("Saved spellbook for player '" + player.getName() + "'.");
-		} catch (Exception e) {
-			plugin.getLogger().log(Level.SEVERE, "Error saving the spellbook of player '" + player.getName() + "'.", e);
-		}
+	protected SpellbookData read(StorageKey key) throws IOException {
+		File folder = getFolder(key);
+		File file = new File(folder, key.playerId() + ".txt");
+
+		// Older versions named the file after the player.
+		File oldFile = new File(folder, key.playerName().toLowerCase() + ".txt");
+		if (!file.exists() && oldFile.exists()) oldFile.renameTo(file);
+
+		if (!file.exists()) return SpellbookData.EMPTY;
+		return read(file);
 	}
 
 	@Override
-	public void disable() {
-
-	}
-
-	/**
-	 * Finds the spellbook file of a player. Files named after the player, from older versions,
-	 * are renamed to the player's UUID when loading and deleted when saving.
-	 */
-	private File getFile(Player player, boolean loading) {
-		File folder = new File(plugin.getDataFolder(), "spellbooks");
-		if (SpellEngine.arePlayerSpellsSeparatedPerWorld()) folder = new File(folder, player.getWorld().getName());
+	protected void write(StorageKey key, SpellbookData data) throws IOException {
+		File folder = getFolder(key);
 		if (!folder.exists()) folder.mkdirs();
 
-		File file = new File(folder, Util.getUniqueId(player) + ".txt");
-		if (loading) {
-			File oldFile = new File(folder, player.getName().toLowerCase() + ".txt");
-			if (!file.exists() && oldFile.exists()) oldFile.renameTo(file);
-		} else {
-			File oldFile = new File(folder, player.getName() + ".txt");
-			if (oldFile.exists()) oldFile.delete();
-		}
+		File oldFile = new File(folder, key.playerName() + ".txt");
+		if (oldFile.exists()) oldFile.delete();
 
-		return file;
+		write(new File(folder, key.playerId() + ".txt"), data);
+	}
+
+	private File getFolder(StorageKey key) {
+		File folder = new File(plugin.getDataFolder(), "spellbooks");
+		return key.world().isEmpty() ? folder : new File(folder, key.world());
 	}
 
 	public static SpellbookData read(File file) throws IOException {
