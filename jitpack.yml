@@ -1,0 +1,7 @@
+# Builds the addon API artifact on https://jitpack.io (com.github.official-afterchange:SpellEngine:<tag>).
+# SpellEngine needs Java 25, which JitPack does not provide: download Temurin 25 first.
+before_install:
+  - curl -sSL "https://api.adoptium.net/v3/binary/latest/25/ga/linux/x64/jdk/hotspot/normal/eclipse" -o jdk25.tar.gz
+  - mkdir -p jdk25 && tar -xzf jdk25.tar.gz -C jdk25 --strip-components=1
+install:
+  - JAVA_HOME="$PWD/jdk25" ./gradlew "-Pversion=$VERSION" :core:publishToMavenLocal -x test
