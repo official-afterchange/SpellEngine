@@ -1,5 +1,6 @@
 package me.afterchange.spellengine;
 
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.*;
@@ -361,7 +362,7 @@ public class SpellEngine extends JavaPlugin {
 		terminateEffectlibInstances = config.getBoolean(path + "terminate-effectlib-instances", true);
 
 		enableErrorLogging = config.getBoolean(path + "enable-error-logging", true);
-		errorLogLimit = config.getInt(path + "error-log-limit", -1);
+		errorLogLimit = config.getInt(path + "error-log-limit", 100);
 		enableProfiling = config.getBoolean(path + "enable-profiling", false);
 		broadcastRange = config.getInt(path + "broadcast-range", 20);
 		effectlibInstanceLimit = config.getInt(path + "effectlib-instance-limit", 20000);
@@ -1697,7 +1698,58 @@ public class SpellEngine extends JavaPlugin {
 		Bukkit.getScheduler().cancelTask(taskId);
 	}
 
+	// Errors repeated within this time are counted instead of logged again.
+	private static final long ERROR_REPEAT_WINDOW_MILLIS = 60_000;
+	private static final int ERROR_REPEAT_MAX_TRACKED = 100;
+	private static final Map<String, RepeatedError> repeatedErrors = new HashMap<>();
+
+	private static final class RepeatedError {
+
+		private final long since;
+		private int hidden;
+
+		private RepeatedError(long since) {
+			this.since = since;
+		}
+
+	}
+
+	/**
+	 * Whether to log an exception: an identical one (same type, thrown from the same place) logged less than
+	 * a minute ago is only counted, so an error repeated every tick does not flood the console and the errors folder.
+	 */
+	private static synchronized boolean shouldLogError(Throwable ex) {
+		StringBuilder key = new StringBuilder(ex.getClass().getName());
+		StackTraceElement[] trace = ex.getStackTrace();
+		for (int i = 0; i < Math.min(3, trace.length); i++) key.append('|').append(trace[i]);
+
+		long now = System.currentTimeMillis();
+		RepeatedError previous = repeatedErrors.get(key.toString());
+		if (previous != null && now - previous.since < ERROR_REPEAT_WINDOW_MILLIS) {
+			previous.hidden++;
+			return false;
+		}
+
+		if (previous != null && previous.hidden > 0)
+			plugin.getLogger().warning("The next error also happened " + previous.hidden + " more time(s) in the minute after it was last logged.");
+
+		if (repeatedErrors.size() >= ERROR_REPEAT_MAX_TRACKED)
+			repeatedErrors.values().removeIf(error -> now - error.since >= ERROR_REPEAT_WINDOW_MILLIS);
+		repeatedErrors.put(key.toString(), new RepeatedError(now));
+		return true;
+	}
+
+	/**
+	 * Forgets the errors logged so far: the next one is logged even if it repeats an earlier one.
+	 */
+	@ApiStatus.Internal
+	public static synchronized void clearRepeatedErrors() {
+		repeatedErrors.clear();
+	}
+
 	public static void handleException(@NotNull Exception ex) {
+		if (!shouldLogError(ex)) return;
+
 		if (!plugin.enableErrorLogging) {
 			plugin.getLogger().log(Level.SEVERE, "AN EXCEPTION HAS OCCURED:", ex);
 			return;
@@ -1706,7 +1758,7 @@ public class SpellEngine extends JavaPlugin {
 		File folder = new File(plugin.getDataFolder(), "errors");
 		if (!folder.exists()) folder.mkdir();
 
-		plugin.getLogger().severe("AN EXCEPTION HAS OCCURED:");
+		plugin.getLogger().severe("AN EXCEPTION HAS OCCURED (identical errors in the next minute are only counted):");
 		try (PrintWriter writer = new PrintWriter(new File(folder, System.currentTimeMillis() + ".txt"))) {
 			Throwable t = ex;
 			while (t != null) {
@@ -1869,6 +1921,7 @@ public class SpellEngine extends JavaPlugin {
 		}
 
 		turnOffSpells();
+		clearRepeatedErrors();
 		// Whatever a spell did not release (a spell that failed to load...) is closed too.
 		SharedResource.closeAll();
 

@@ -8,7 +8,7 @@ terminate-effectlib-instances: true
 enable-error-logging: true
 warn-unknown-options: true
 enable-profiling: false
-error-log-limit: -1
+error-log-limit: 100
 text-format: <dark_aqua><text></dark_aqua>
 broadcast-range: 20
 effectlib-instance-limit: 20000
