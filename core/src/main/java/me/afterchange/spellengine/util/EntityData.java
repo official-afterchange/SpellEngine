@@ -53,6 +53,7 @@ import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 
 import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.util.ai.CustomGoal;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.util.config.FunctionData;
@@ -162,7 +163,9 @@ public class EntityData {
 
 			try {
 				entity.setPose(pose, poseFixed.get(data));
-			} catch (IllegalArgumentException ignored) {} // debug
+			} catch (IllegalArgumentException e) {
+				DebugHandler.debugIllegalArgumentException(e);
+			}
 		});
 
 		addOptBoolean(transformers, config, "scoreboard-tags.clear", Entity.class, (entity, clear) -> {
@@ -623,7 +626,9 @@ public class EntityData {
 		addOptFloat(transformers, config, "shulker.peek", Shulker.class, (shulker, value) -> {
 			try {
 				shulker.setPeek(value);
-			} catch (IllegalArgumentException _) {} // debug
+			} catch (IllegalArgumentException e) {
+				DebugHandler.debugIllegalArgumentException(e);
+			}
 		});
 
 		fallback(
@@ -633,7 +638,9 @@ public class EntityData {
 		addOptEnum(transformers, config, "shulker.attach-face", Shulker.class, BlockFace.class, (shulker, face) -> {
 			try {
 				shulker.setAttachedFace(face);
-			} catch (IllegalArgumentException _) {} // debug
+			} catch (IllegalArgumentException e) {
+				DebugHandler.debugIllegalArgumentException(e);
+			}
 		});
 
 		// Sittable
