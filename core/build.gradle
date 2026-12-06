@@ -117,7 +117,8 @@ tasks.named("runServer") {
         project(":worldguard").tasks.named("jar").flatMap { it.archiveFile }
     )
     downloadPlugins {
-        modrinth("worldedit", "7.4.6")
-        modrinth("worldguard", "7.0.21")
+        // Modrinth version IDs, not numbers: "7.4.6" also names the NeoForge and Fabric builds of WorldEdit.
+        modrinth("worldedit", "YFnqiUlL") // 7.4.6 (Paper)
+        modrinth("worldguard", "fiHLM6oY") // 7.0.21 (Paper)
     }
 }
