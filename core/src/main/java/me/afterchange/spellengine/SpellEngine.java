@@ -106,8 +106,7 @@ public class SpellEngine extends JavaPlugin {
 	private Map<EntityType, String> entityNames;
 
 	// Profiling
-	private Map<String, Long> profilingTotalTime;
-	private Map<String, Integer> profilingRuns;
+	private final Profiler profiler = new Profiler();
 
 	private Map<String, Spell> spells; // Map internal names to spells
 	private Map<String, Spell> spellNames; // Map configured names to spells
@@ -327,10 +326,7 @@ public class SpellEngine extends JavaPlugin {
 		}
 
 		// Setup profiling
-		if (enableProfiling) {
-			profilingTotalTime = new HashMap<>();
-			profilingRuns = new HashMap<>();
-		}
+		if (enableProfiling) profiler.start();
 
 		// Load external data
 		Bukkit.getScheduler().runTaskLater(this, this::loadExternalData, 1);
@@ -588,15 +584,7 @@ public class SpellEngine extends JavaPlugin {
 			ignoreCastItemDurability = null;
 		}
 
-		if (profilingRuns != null) {
-			profilingRuns.clear();
-			profilingRuns = null;
-		}
-
-		if (profilingTotalTime != null) {
-			profilingTotalTime.clear();
-			profilingTotalTime = null;
-		}
+		profiler.stop();
 
 		if (manaHandler != null) {
 			manaHandler.disable();
@@ -1278,7 +1266,7 @@ public class SpellEngine extends JavaPlugin {
 	}
 
 	public static boolean hasProfilingEnabled() {
-		return plugin.enableProfiling;
+		return plugin.profiler.isRunning();
 	}
 
 	public static boolean hasCastPermsIgnored() {
@@ -1306,7 +1294,7 @@ public class SpellEngine extends JavaPlugin {
 	}
 
 	public static boolean profilingEnabled() {
-		return plugin.enableProfiling;
+		return plugin.profiler.isRunning();
 	}
 
 	public static boolean errorLoggingEnabled() {
@@ -1561,11 +1549,18 @@ public class SpellEngine extends JavaPlugin {
 	}
 
 	public static Map<String, Long> getProfilingTotalTime() {
-		return plugin.profilingTotalTime;
+		return plugin.profiler.getTotalTimes();
 	}
 
 	public static Map<String, Integer> getProfilingRuns() {
-		return plugin.profilingRuns;
+		return plugin.profiler.getRuns();
+	}
+
+	/**
+	 * @return the profiler measuring spell casts, event handlers and passive tick triggers
+	 */
+	public static Profiler getProfiler() {
+		return plugin.profiler;
 	}
 
 	public static EffectManager getEffectManager() {
@@ -1646,7 +1641,8 @@ public class SpellEngine extends JavaPlugin {
 			}
 
 			EventExecutor executor = new EventExecutor() {
-				final String eventKey = plugin.enableProfiling ? "Event:" + listenerClass.getName().replace("me.afterchange.spellengine.", "") + '.' + method.getName() + '(' + eventClass.getSimpleName() + ')' : null;
+				// Built even when profiling is off: it can be started later with /se profile start.
+				final String eventKey = "Event:" + listenerClass.getName().replace("me.afterchange.spellengine.", "") + '.' + method.getName() + '(' + eventClass.getSimpleName() + ')';
 
 				@Override
 				public void execute(@NotNull Listener listener, @NotNull Event event) {
@@ -1654,16 +1650,7 @@ public class SpellEngine extends JavaPlugin {
 						if (!eventClass.isAssignableFrom(event.getClass())) return;
 						long start = System.nanoTime();
 						methodHandle.invokeExact((Event) event);
-						if (plugin.enableProfiling) {
-							Long total = plugin.profilingTotalTime.get(eventKey);
-							if (total == null) total = 0L;
-							total += System.nanoTime() - start;
-							plugin.profilingTotalTime.put(eventKey, total);
-							Integer runs = plugin.profilingRuns.get(eventKey);
-							if (runs == null) runs = 0;
-							runs++;
-							plugin.profilingRuns.put(eventKey, runs);
-						}
+						plugin.profiler.add(eventKey, System.nanoTime() - start);
 					} catch (Throwable ex) {
 						if (ex instanceof Error e) throw e;
 						handleException(ex instanceof Exception exception ? exception : new RuntimeException(ex));
@@ -1792,31 +1779,22 @@ public class SpellEngine extends JavaPlugin {
 		}
 	}
 
-	public static void profilingReport() {
-		if (plugin.profilingTotalTime == null) return;
-		if (plugin.profilingRuns == null) return;
-
-		PrintWriter writer = null;
+	/**
+	 * Writes what the profiler measured since it started or since the last report to
+	 * {@code profiling_report_<time>.txt}, then starts measuring again from zero.
+	 *
+	 * @return the report, or {@code null} if it could not be written
+	 */
+	public static Profiler.Report profilingReport() {
+		Profiler.Report report = plugin.profiler.takeReport();
+		File file = new File(plugin.getDataFolder(), "profiling_report_" + System.currentTimeMillis() + ".txt");
 		try {
-			writer = new PrintWriter(new File(plugin.getDataFolder(), "profiling_report_" + System.currentTimeMillis() + ".txt"));
-			long totalTime = 0;
-			writer.println("Key\tRuns\tAvg\tTotal");
-			for (String key : plugin.profilingTotalTime.keySet()) {
-				long time = plugin.profilingTotalTime.get(key);
-				int runs = plugin.profilingRuns.get(key);
-				totalTime += time;
-				writer.println(key + '\t' + runs + '\t' + (time / runs / 1000000F) + "ms\t" + (time / 1000000F) + "ms");
-			}
-			writer.println();
-			writer.println("TOTAL TIME: " + (totalTime / 1000000F) + "ms");
-		} catch (Exception ex) {
-			error("Failed to save profiling report");
-			handleException(ex);
-		} finally {
-			if (writer != null) writer.close();
+			Profiler.write(report, file);
+			return report;
+		} catch (IOException e) {
+			error("Failed to save the profiling report.", e);
+			return null;
 		}
-		plugin.profilingTotalTime.clear();
-		plugin.profilingRuns.clear();
 	}
 
 	/**
@@ -1864,16 +1842,7 @@ public class SpellEngine extends JavaPlugin {
 	}
 
 	public static void addProfile(String key, long time) {
-		if (!plugin.enableProfiling) return;
-
-		Long total = plugin.profilingTotalTime.get(key);
-		if (total == null) total = (long) 0;
-		total += time;
-		plugin.profilingTotalTime.put(key, total);
-		Integer runs = plugin.profilingRuns.get(key);
-		if (runs == null) runs = 0;
-		runs += 1;
-		plugin.profilingRuns.put(key, runs);
+		plugin.profiler.add(key, time);
 	}
 
 	/**
