@@ -9,6 +9,7 @@ import org.bukkit.util.Vector;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.configuration.MemoryConfiguration;
 import org.bukkit.configuration.ConfigurationSection;
 
 import de.slikey.effectlib.Effect;
@@ -23,6 +24,7 @@ import me.afterchange.spellengine.castmodifiers.ModifierSet;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;
 import me.afterchange.spellengine.spelleffects.trackers.BuffTracker;
 import me.afterchange.spellengine.spelleffects.trackers.OrbitTracker;
+import me.afterchange.spellengine.spelleffects.trackers.MountAnimation;
 import me.afterchange.spellengine.spelleffects.trackers.BuffEffectlibTracker;
 import me.afterchange.spellengine.spelleffects.trackers.OrbitEffectlibTracker;
 
@@ -69,6 +71,7 @@ public abstract class SpellEffect {
 
 	private ConfigData<Boolean> dragEntity;
 	private ConfigData<Boolean> mountEntity;
+	private MountAnimation mountAnimation;
 
 	private ConfigData<Integer> horizExpandDelay;
 	private ConfigData<Integer> vertExpandDelay;
@@ -121,6 +124,9 @@ public abstract class SpellEffect {
 
 		dragEntity = ConfigDataUtil.getBoolean(config, "drag-entity", false);
 		mountEntity = ConfigDataUtil.getBoolean(config, "mount-entity", false);
+
+		ConfigurationSection mountSection = config.getConfigurationSection("mount");
+		mountAnimation = new MountAnimation(mountSection == null ? new MemoryConfiguration() : mountSection);
 
 		counterClockwise = ConfigDataUtil.getBoolean(config, path + "counter-clockwise", false);
 
@@ -500,6 +506,10 @@ public abstract class SpellEffect {
 
 	public ConfigData<Boolean> isMountingEntity() {
 		return mountEntity;
+	}
+
+	public MountAnimation getMountAnimation() {
+		return mountAnimation;
 	}
 
 	public ConfigData<Boolean> isCounterClockwise() {
