@@ -14,6 +14,7 @@ import me.afterchange.spellengine.util.SpellData;
 import me.afterchange.spellengine.util.EntityData;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
+import me.afterchange.spellengine.spelleffects.trackers.TimedMount;
 import me.afterchange.spellengine.spelleffects.trackers.MountedEffectEntities;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;
 
@@ -58,6 +59,17 @@ public class EntityEffect extends SpellEffect {
 	}
 
 	@Override
+	protected Runnable playEffectEntity(Entity entity, SpellData data) {
+		// On a position such as caster or target, the entities ride it for a while instead of standing still.
+		if (entity != null && entityData != null && isMountingEntity().get(data)) {
+			TimedMount.start(this, entity, data);
+			return null;
+		}
+
+		return super.playEffectEntity(entity, data);
+	}
+
+	@Override
 	public Runnable playEffectLocation(Location location, SpellData data) {
 		Entity entity = playEntityEffectLocation(location, data);
 		if (entity == null) return null;
@@ -78,6 +90,7 @@ public class EntityEffect extends SpellEffect {
 		entities.forEach(Entity::remove);
 		entities.clear();
 
+		TimedMount.removeAll();
 		MountedEffectEntities.removeFading();
 	}
 
