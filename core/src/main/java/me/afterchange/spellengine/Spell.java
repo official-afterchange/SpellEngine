@@ -1143,14 +1143,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		if (SpellEngine.isDebug() && data.hasArgs()) debug(3, "    Args: {" + Util.arrayJoin(data.args(), ',') + '}');
 
 		CastResult result = cast(castEvent.getSpellCastState(), data);
-		if (SpellEngine.hasProfilingEnabled()) {
-			long total = SpellEngine.getProfilingTotalTime().getOrDefault(profilingKey, 0L);
-			total += System.nanoTime() - start;
-			SpellEngine.getProfilingTotalTime().put(profilingKey, total);
-
-			int runs = SpellEngine.getProfilingRuns().getOrDefault(profilingKey, 0) + 1;
-			SpellEngine.getProfilingRuns().put(profilingKey, runs);
-		}
+		SpellEngine.addProfile(profilingKey, System.nanoTime() - start);
 
 		postCast(castEvent, result);
 		return result;

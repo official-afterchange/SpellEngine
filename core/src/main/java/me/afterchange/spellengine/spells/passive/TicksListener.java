@@ -164,7 +164,7 @@ public class TicksListener extends PassiveListener {
 		public Ticker(PassiveSpell passiveSpell, int interval) {
 			this.passiveSpell = passiveSpell;
 			taskId = SpellEngine.scheduleRepeatingTask(this, interval, interval);
-			profilingKey = SpellEngine.profilingEnabled() ? "PassiveTick:" + interval : null;
+			profilingKey = "PassiveTick:" + interval;
 			entities = new HashSet<>();
 		}
 
@@ -188,7 +188,7 @@ public class TicksListener extends PassiveListener {
 				passiveSpell.activate(entity);
 			}
 
-			if (profilingKey != null) SpellEngine.addProfile(profilingKey, System.nanoTime() - start);
+			SpellEngine.addProfile(profilingKey, System.nanoTime() - start);
 		}
 
 		public void turnOff() {
