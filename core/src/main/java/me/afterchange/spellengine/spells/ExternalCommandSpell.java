@@ -81,6 +81,15 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 		MESSAGE_LISTENER.acquire(MessageListenerFactory::create);
 	}
 
+	/**
+	 * Stops blocking and recording the player's chat output on the next tick. Commands dispatched while a command
+	 * runs (such as {@code /c <spell>}) are queued by the server until it ends, so their output comes after this cast.
+	 */
+	private static void stopListening(Player player) {
+		MessageListener listener = MESSAGE_LISTENER.get();
+		SpellEngine.scheduleDelayedTask(() -> listener.removePlayer(player), 1);
+	}
+
 	private static boolean hasTargetSelector(SpellData data) {
 		if (!data.hasArgs()) return false;
 		for (String arg : data.args()) {
@@ -192,7 +201,7 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 						Bukkit.dispatchCommand(actualSender, comm);
 					}
 				}
-				if (sender instanceof Player player) MESSAGE_LISTENER.get().removePlayer(player);
+				if (sender instanceof Player player) stopListening(player);
 			}
 		} catch (Exception e) {
 			SpellEngine.error("ExternalCommandSpell '" + internalName + "' failed to run its commands.", e);
@@ -302,7 +311,7 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 
 					Bukkit.dispatchCommand(actualSender, comm);
 				}
-				if (sender instanceof Player player) MESSAGE_LISTENER.get().removePlayer(player);
+				if (sender instanceof Player player) stopListening(player);
 			} catch (Exception e) {
 				SpellEngine.error("ExternalCommandSpell '" + internalName + "' failed to run its commands.", e);
 			}
