@@ -44,6 +44,9 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 	private final ConfigData<String> storeChatOutput;
 	private final ConfigData<String> strBlockedOutput;
 
+	private final ConfigData<Boolean> allowTargetSelectors;
+	private final String strSelectorNotAllowed;
+
 	public ExternalCommandSpell(MagicConfig config, String spellName) {
 		super(config, spellName);
 
@@ -68,11 +71,22 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 		strCantUseCommand = getConfigString("str-cant-use-command", "&4You don't have permission to do that.");
 
 		strBlockedOutput = getConfigDataString("str-blocked-output", "");
+
+		allowTargetSelectors = getConfigDataBoolean("allow-target-selectors", false);
+		strSelectorNotAllowed = getConfigString("str-selector-not-allowed", "&4You cannot use target selectors (@) here.");
 		storeChatOutput = getConfigDataString("store-chat-output", null);
 
 		if (requirePlayerTarget) validTargetList = new ValidTargetList(true, false);
 
 		MESSAGE_LISTENER.acquire(MessageListenerFactory::create);
+	}
+
+	private static boolean hasTargetSelector(SpellData data) {
+		if (!data.hasArgs()) return false;
+		for (String arg : data.args()) {
+			if (arg != null && arg.contains("@")) return true;
+		}
+		return false;
 	}
 
 	@Override
@@ -108,6 +122,12 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 	}
 
 	private void process(CommandSender sender, LivingEntity target, SpellData data) {
+		// A player's arguments go into the commands: a selector such as @a would make them act on every player.
+		if (sender instanceof Player player && hasTargetSelector(data) && !allowTargetSelectors.get(data)) {
+			sendMessage(strSelectorNotAllowed, player, data);
+			return;
+		}
+
 		boolean executeAsTargetInstead = this.executeAsTargetInstead.get(data);
 		boolean executeOnConsoleInstead = this.executeOnConsoleInstead.get(data);
 
