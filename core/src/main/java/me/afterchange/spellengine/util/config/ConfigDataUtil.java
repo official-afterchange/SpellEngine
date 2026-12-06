@@ -856,6 +856,15 @@ public class ConfigDataUtil {
 		return (VariableConfigData<ItemStack>) data -> parseItemString(supplier.get(data), def);
 	}
 
+	/**
+	 * Reads a vanilla item string, such as {@code diamond_sword[enchantments={sharpness:1}]}, or a magic item.
+	 * @return the item, or {@code null} if the string is neither
+	 */
+	@Nullable
+	public static ItemStack parseItem(@Nullable String string) {
+		return parseItemString(string, null);
+	}
+
 	private static ItemStack parseItemString(@Nullable String string, @Nullable ItemStack def) {
 		if (string == null) return def;
 

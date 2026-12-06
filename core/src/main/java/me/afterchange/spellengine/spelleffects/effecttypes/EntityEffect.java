@@ -14,6 +14,7 @@ import me.afterchange.spellengine.util.SpellData;
 import me.afterchange.spellengine.util.EntityData;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
+import me.afterchange.spellengine.spelleffects.trackers.MountedEffectEntities;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;
 
 @Name("entity")
@@ -76,6 +77,8 @@ public class EntityEffect extends SpellEffect {
 	public void turnOff() {
 		entities.forEach(Entity::remove);
 		entities.clear();
+
+		MountedEffectEntities.removeFading();
 	}
 
 }

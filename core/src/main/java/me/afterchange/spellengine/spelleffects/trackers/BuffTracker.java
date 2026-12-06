@@ -74,8 +74,9 @@ public class BuffTracker extends EffectTracker implements Runnable {
 
 	@Override
 	public void stop() {
+		// Before the tracker forgets its entity: the disappear animation needs it.
+		if (mounted != null) mounted.end(entity);
 		super.stop();
-		if (mounted != null) mounted.remove();
 	}
 
 }
