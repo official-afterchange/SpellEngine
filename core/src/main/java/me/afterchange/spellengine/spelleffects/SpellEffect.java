@@ -68,6 +68,7 @@ public abstract class SpellEffect {
 	private ConfigData<Float> secondsPerRevolution;
 
 	private ConfigData<Boolean> dragEntity;
+	private ConfigData<Boolean> mountEntity;
 
 	private ConfigData<Integer> horizExpandDelay;
 	private ConfigData<Integer> vertExpandDelay;
@@ -119,6 +120,7 @@ public abstract class SpellEffect {
 		effectInterval = ConfigDataUtil.getInteger(config, "effect-interval", TimeUtil.TICKS_PER_SECOND);
 
 		dragEntity = ConfigDataUtil.getBoolean(config, "drag-entity", false);
+		mountEntity = ConfigDataUtil.getBoolean(config, "mount-entity", false);
 
 		counterClockwise = ConfigDataUtil.getBoolean(config, path + "counter-clockwise", false);
 
@@ -494,6 +496,10 @@ public abstract class SpellEffect {
 
 	public ConfigData<Boolean> isDraggingEntity() {
 		return dragEntity;
+	}
+
+	public ConfigData<Boolean> isMountingEntity() {
+		return mountEntity;
 	}
 
 	public ConfigData<Boolean> isCounterClockwise() {
