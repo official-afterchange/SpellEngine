@@ -55,6 +55,14 @@ public class DelayableEntity<E extends Entity> {
 		stand.setHeadRotations(Rotations.ZERO.withX(entity.getPitch()));
 	}
 
+	/**
+	 * @return the {@link Entity}, or {@code null} while it is not spawned yet or if it failed to spawn
+	 */
+	@Nullable
+	public E getEntity() {
+		return now();
+	}
+
 	@Nullable
 	private E now() {
 		try {

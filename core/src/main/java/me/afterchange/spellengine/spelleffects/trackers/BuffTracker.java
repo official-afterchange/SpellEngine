@@ -13,10 +13,14 @@ public class BuffTracker extends EffectTracker implements Runnable {
 
 	private final boolean dragEntity;
 
+	private final MountedEffectEntities mounted;
+
 	public BuffTracker(Entity entity, SpellEffectActiveChecker checker, SpellEffect effect, SpellData data) {
 		super(entity, checker, effect, data);
 
 		dragEntity = effect.isDraggingEntity().get(data);
+		boolean mountEntity = isEntityEffect && effect.isMountingEntity().get(data);
+		mounted = mountEntity ? new MountedEffectEntities(effect, data) : null;
 	}
 
 	@Override
@@ -27,6 +31,9 @@ public class BuffTracker extends EffectTracker implements Runnable {
 		}
 
 		if (!entity.isValid()) {
+			// A dead or logged out player loses its passengers: spawn new ones once it is back.
+			if (mounted != null) mounted.remove();
+
 			if (!(entity instanceof Player)) stop();
 			return;
 		}
@@ -35,7 +42,10 @@ public class BuffTracker extends EffectTracker implements Runnable {
 			ModifierResult result = effect.getModifiers().apply(livingEntity, data);
 			data = result.data();
 
-			if (!result.check()) return;
+			if (!result.check()) {
+				if (mounted != null) mounted.inactive(entity, data);
+				return;
+			}
 		}
 
 		playEffects(entity, data);
@@ -44,6 +54,11 @@ public class BuffTracker extends EffectTracker implements Runnable {
 	private void playEffects(Entity entity, SpellData data) {
 		if (!isEntityEffect) {
 			effect.playEffect(entity, data);
+			return;
+		}
+
+		if (mounted != null) {
+			mounted.update(entity, data);
 			return;
 		}
 
@@ -58,6 +73,13 @@ public class BuffTracker extends EffectTracker implements Runnable {
 		}
 
 		effectEntity.teleport(effect.applyOffsets(entity.getLocation(), data));
+	}
+
+	@Override
+	public void stop() {
+		// Before the tracker forgets its entity: the disappear animation needs it.
+		if (mounted != null) mounted.end(entity);
+		super.stop();
 	}
 
 }
