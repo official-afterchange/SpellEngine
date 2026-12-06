@@ -53,6 +53,7 @@ public class SpellEffectManager {
 	private void initialize() {
 		addSpellEffect(ActionBarTextEffect.class);
 		addSpellEffect(ArmorStandEffect.class);
+		addSpellEffect(BeamEffect.class);
 		addSpellEffect(BlockBreakEffect.class);
 		addSpellEffect(BossBarEffect.class);
 		addSpellEffect(BroadcastEffect.class);

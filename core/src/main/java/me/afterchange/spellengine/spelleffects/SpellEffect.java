@@ -452,6 +452,14 @@ public abstract class SpellEffect {
 		return distanceBetween;
 	}
 
+	public ConfigData<Double> getStartLocationHeightOffset() {
+		return startLocationHeightOffset;
+	}
+
+	public ConfigData<Double> getEndLocationHeightOffset() {
+		return endLocationHeightOffset;
+	}
+
 	public ConfigData<Float> getOrbitXAxis() {
 		return orbitXAxis;
 	}
