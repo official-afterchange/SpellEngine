@@ -1781,12 +1781,14 @@ public class SpellEngine extends JavaPlugin {
 
 	/**
 	 * Writes what the profiler measured since it started or since the last report to
-	 * {@code profiling_report_<time>.txt}, then starts measuring again from zero.
+	 * {@code profiling_report_<time>.txt}, then starts measuring again from zero. Nothing is written if nothing was
+	 * measured.
 	 *
 	 * @return the report, or {@code null} if it could not be written
 	 */
 	public static Profiler.Report profilingReport() {
 		Profiler.Report report = plugin.profiler.takeReport();
+		if (report.entries().isEmpty()) return report;
 		File file = new File(plugin.getDataFolder(), "profiling_report_" + System.currentTimeMillis() + ".txt");
 		try {
 			Profiler.write(report, file);

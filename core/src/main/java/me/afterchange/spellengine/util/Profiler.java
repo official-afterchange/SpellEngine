@@ -29,7 +29,8 @@ public final class Profiler {
 	private final Map<String, Integer> runs = new HashMap<>();
 
 	private boolean running;
-	private long since;
+	private long since; // when measuring last started, or when the last report was taken
+	private long measuredMillis; // time measured before the last stop, since the last report
 
 	/**
 	 * Time measured for one key.
@@ -84,6 +85,8 @@ public final class Profiler {
 	 * Stops measuring. What was measured is kept until the next report or start.
 	 */
 	public void stop() {
+		if (!running) return;
+		measuredMillis += System.currentTimeMillis() - since;
 		running = false;
 	}
 
@@ -110,7 +113,8 @@ public final class Profiler {
 		totalTime.forEach((key, time) -> entries.add(new Entry(key, runs.getOrDefault(key, 1), time)));
 		entries.sort(Comparator.comparingLong(Entry::totalTime).reversed());
 
-		Report report = new Report(entries, System.currentTimeMillis() - since);
+		long duration = measuredMillis + (running ? System.currentTimeMillis() - since : 0);
+		Report report = new Report(entries, duration);
 		reset();
 		return report;
 	}
@@ -153,6 +157,7 @@ public final class Profiler {
 		totalTime.clear();
 		runs.clear();
 		since = System.currentTimeMillis();
+		measuredMillis = 0;
 	}
 
 }
