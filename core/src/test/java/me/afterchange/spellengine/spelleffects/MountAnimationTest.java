@@ -1,11 +1,15 @@
 package me.afterchange.spellengine.spelleffects;
 
 import java.util.List;
+import java.util.Random;
 
 import org.joml.Vector3f;
 import org.joml.Quaternionf;
 
 import org.junit.jupiter.api.Test;
+
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Color;
 import org.bukkit.Material;
@@ -23,6 +27,7 @@ import me.afterchange.spellengine.spelleffects.trackers.MountAnimation.Follow;
 import me.afterchange.spellengine.spelleffects.trackers.MountAnimation.Vehicle;
 import me.afterchange.spellengine.spelleffects.trackers.MountAnimation.Settings;
 import me.afterchange.spellengine.spelleffects.trackers.MountAnimation.Visibility;
+import me.afterchange.spellengine.spelleffects.trackers.MountAnimation.WhenInactive;
 import me.afterchange.spellengine.spelleffects.trackers.MountAnimation.OscillationType;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -302,6 +307,54 @@ class MountAnimationTest extends SpellEngineTestBase {
 		assertEquals(Material.GRAY_CONCRETE, settings.motions().get(1).block().getMaterial());
 		assertEquals(Material.BLACK_CONCRETE, settings.motions().get(2).block().getMaterial());
 		assertNull(settings("").motions().getFirst().block());
+	}
+
+	@Test
+	void sameSeedGivesTheSameRandomValues() throws InvalidConfigurationException {
+		YamlConfiguration config = new YamlConfiguration();
+		config.loadFromString("""
+			count: 5
+			offset: "1,0,0"
+			offset-variation: 0.5
+			scale-variation: 0.5
+			orbit:
+			  random-axis: true
+			  speed-variation: 30
+			""");
+		MountAnimation animation = new MountAnimation(config);
+
+		Settings first = animation.resolve(SpellData.NULL, new Random(42));
+		Settings again = animation.resolve(SpellData.NULL, new Random(42));
+		for (int i = 0; i < 5; i++) {
+			Motion a = first.motions().get(i);
+			Motion b = again.motions().get(i);
+			assertEquals(a.orbitAxis(), b.orbitAxis());
+			assertEquals(a.arm(), b.arm());
+			assertEquals(a.orbitSpeed(), b.orbitSpeed());
+			assertEquals(a.scale(), b.scale());
+		}
+	}
+
+	@Test
+	void textsAreGivenInTurn() {
+		Settings settings = settings("count: 2\ntexts: [\"<red>A\", \"B\"]");
+		assertEquals(Component.text("A", NamedTextColor.RED), settings.motions().get(0).text());
+		assertEquals(Component.text("B"), settings.motions().get(1).text());
+	}
+
+	@Test
+	void timingOptionsAreRead() {
+		Settings settings = settings("""
+			when-inactive: hide
+			appear-delay-step: 3
+			disappear-delay-step: 2
+			refresh-interval: 10
+			""");
+		assertEquals(WhenInactive.HIDE, settings.whenInactive());
+		assertEquals(3, settings.appearDelayStep());
+		assertEquals(2, settings.disappearDelayStep());
+		assertEquals(10, settings.refreshInterval());
+		assertEquals(WhenInactive.FREEZE, settings("").whenInactive());
 	}
 
 	@Test

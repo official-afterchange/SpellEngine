@@ -42,7 +42,10 @@ public class BuffTracker extends EffectTracker implements Runnable {
 			ModifierResult result = effect.getModifiers().apply(livingEntity, data);
 			data = result.data();
 
-			if (!result.check()) return;
+			if (!result.check()) {
+				if (mounted != null) mounted.inactive(entity, data);
+				return;
+			}
 		}
 
 		playEffects(entity, data);

@@ -4,12 +4,15 @@ import java.util.Map;
 import java.util.List;
 import java.util.Locale;
 import java.util.ArrayList;
+import java.util.random.RandomGenerator;
 import java.util.concurrent.ThreadLocalRandom;
 
 import org.joml.Vector3f;
 import org.joml.Quaternionf;
 
 import org.jetbrains.annotations.Nullable;
+
+import net.kyori.adventure.text.Component;
 
 import org.bukkit.Color;
 import org.bukkit.Bukkit;
@@ -87,6 +90,17 @@ public class MountAnimation {
 
 	}
 
+	public enum WhenInactive {
+
+		/** The entities stop moving until the modifiers pass again. */
+		FREEZE,
+		/** The entities disappear, and appear again when the modifiers pass. */
+		HIDE,
+		/** The entities keep moving as if the modifiers passed. */
+		CONTINUE
+
+	}
+
 	public enum OscillationType {
 
 		/** Moves the entity back and forth along the axis, by up to {@code amplitude} blocks. */
@@ -127,6 +141,11 @@ public class MountAnimation {
 
 	private final ConfigData<Integer> appearDuration;
 	private final ConfigData<Integer> disappearDuration;
+	private final ConfigData<Integer> appearDelayStep;
+	private final ConfigData<Integer> disappearDelayStep;
+
+	private final ConfigData<WhenInactive> whenInactive;
+	private final ConfigData<Integer> refreshInterval;
 
 	private final ConfigData<Integer> rampUp;
 	private final ConfigData<Float> sprintSpeedMultiplier;
@@ -152,6 +171,7 @@ public class MountAnimation {
 
 	private final List<ItemStack> items = new ArrayList<>();
 	private final List<BlockData> blocks = new ArrayList<>();
+	private final List<ConfigData<Component>> texts = new ArrayList<>();
 	private final ConfigData<AppearanceOrder> appearanceOrder;
 
 	private final List<Color> glowColors = new ArrayList<>();
@@ -176,6 +196,11 @@ public class MountAnimation {
 
 		appearDuration = ConfigDataUtil.getInteger(config, "appear-duration", 0);
 		disappearDuration = ConfigDataUtil.getInteger(config, "disappear-duration", 0);
+		appearDelayStep = ConfigDataUtil.getInteger(config, "appear-delay-step", 0);
+		disappearDelayStep = ConfigDataUtil.getInteger(config, "disappear-delay-step", 0);
+
+		whenInactive = ConfigDataUtil.getEnum(config, "when-inactive", WhenInactive.class, WhenInactive.FREEZE);
+		refreshInterval = ConfigDataUtil.getInteger(config, "refresh-interval", 0);
 
 		rampUp = ConfigDataUtil.getInteger(config, "ramp-up", 0);
 		sprintSpeedMultiplier = ConfigDataUtil.getFloat(config, "sprint-speed-multiplier", 1);
@@ -216,6 +241,8 @@ public class MountAnimation {
 			}
 		}
 
+		for (String value : config.getStringList("texts")) texts.add(ConfigDataUtil.getComponent(value));
+
 		appearanceOrder = ConfigDataUtil.getEnum(config, "appearance-order", AppearanceOrder.class, AppearanceOrder.CYCLE);
 
 		for (String value : config.getStringList("glow-colors")) {
@@ -229,11 +256,17 @@ public class MountAnimation {
 	}
 
 	/**
-	 * Evaluates the options once, when the effect starts. Random values are drawn here, once per entity.
+	 * Evaluates the options, with new random values.
 	 */
 	public Settings resolve(SpellData data) {
-		ThreadLocalRandom random = ThreadLocalRandom.current();
+		return resolve(data, ThreadLocalRandom.current());
+	}
 
+	/**
+	 * Evaluates the options. Random values are drawn here, once per entity, from {@code random}: evaluating the
+	 * options again with a generator seeded the same way gives each entity the same random values.
+	 */
+	public Settings resolve(SpellData data, RandomGenerator random) {
 		int count = Math.max(1, this.count.get(data));
 
 		Float angleStep = orbitAngleStep.get(data);
@@ -300,7 +333,8 @@ public class MountAnimation {
 				Math.max(0, vary(1, scaleVariation, random)),
 				List.copyOf(entityPhases),
 				pick(items, i, order, random),
-				pick(blocks, i, order, random)
+				pick(blocks, i, order, random),
+				resolveText(pick(texts, i, order, random), data)
 			));
 		}
 
@@ -319,6 +353,10 @@ public class MountAnimation {
 			Math.max(0, orbitMaxRadius.get(data)),
 			Math.max(0, appearDuration.get(data)),
 			Math.max(0, disappearDuration.get(data)),
+			Math.max(0, appearDelayStep.get(data)),
+			Math.max(0, disappearDelayStep.get(data)),
+			whenInactive.get(data),
+			Math.max(0, refreshInterval.get(data)),
 			Math.max(0, rampUp.get(data)),
 			sprintSpeedMultiplier.get(data),
 			sneakSpeedMultiplier.get(data),
@@ -331,13 +369,18 @@ public class MountAnimation {
 	}
 
 	@Nullable
-	private static <T> T pick(List<T> values, int index, AppearanceOrder order, ThreadLocalRandom random) {
+	private static Component resolveText(@Nullable ConfigData<Component> text, SpellData data) {
+		return text == null ? null : text.get(data);
+	}
+
+	@Nullable
+	private static <T> T pick(List<T> values, int index, AppearanceOrder order, RandomGenerator random) {
 		if (values.isEmpty()) return null;
 		if (order == AppearanceOrder.RANDOM) return values.get(random.nextInt(values.size()));
 		return values.get(index % values.size());
 	}
 
-	private static float vary(float value, float variation, ThreadLocalRandom random) {
+	private static float vary(float value, float variation, RandomGenerator random) {
 		if (variation == 0) return value;
 		return value + random.nextFloat(-variation, variation);
 	}
@@ -345,7 +388,7 @@ public class MountAnimation {
 	/**
 	 * A direction picked uniformly on the sphere.
 	 */
-	private static Vector3f randomAxis(ThreadLocalRandom random) {
+	private static Vector3f randomAxis(RandomGenerator random) {
 		float y = random.nextFloat(-1, 1);
 		double angle = random.nextDouble(2 * Math.PI);
 		float radius = (float) Math.sqrt(1 - y * y);
@@ -416,7 +459,7 @@ public class MountAnimation {
 
 	private record OscillationPhase(float phase, float step, float variation) {
 
-		private float of(int index, ThreadLocalRandom random) {
+		private float of(int index, RandomGenerator random) {
 			return vary(phase + step * index, variation, random);
 		}
 
@@ -450,14 +493,15 @@ public class MountAnimation {
 	 * @param phases start of each oscillation, in degrees, in the order of the oscillations
 	 * @param item item it shows if it is an item display, {@code null} to keep the entity data's
 	 * @param block block it shows if it is a block display, {@code null} to keep the entity data's
+	 * @param text text it shows if it is a text display, {@code null} to keep the entity data's
 	 */
 	public record Motion(Vector3f orbitAxis, Vector3f arm, float orbitSpeed, float orbitStartAngle,
 	                     Vector3f spinAxis, float spinSpeed, float scale, List<Float> phases,
-	                     @Nullable ItemStack item, @Nullable BlockData block) {
+	                     @Nullable ItemStack item, @Nullable BlockData block, @Nullable Component text) {
 
 		public Motion(Vector3f orbitAxis, Vector3f arm, float orbitSpeed, float orbitStartAngle, Vector3f spinAxis,
 		              float spinSpeed) {
-			this(orbitAxis, arm, orbitSpeed, orbitStartAngle, spinAxis, spinSpeed, 1, List.of(), null, null);
+			this(orbitAxis, arm, orbitSpeed, orbitStartAngle, spinAxis, spinSpeed, 1, List.of(), null, null, null);
 		}
 
 	}
@@ -492,11 +536,15 @@ public class MountAnimation {
 
 	/**
 	 * The options of one effect, evaluated.
+	 * @param appearDelayStep ticks between the appearance of two entities
+	 * @param disappearDelayStep ticks between the disappearance of two entities
+	 * @param refreshInterval ticks between two evaluations of the options, {@code 0} to evaluate them once
 	 * @param motions what each mounted entity does, one per entity
 	 */
 	public record Settings(Visibility visibleTo, Anchor anchor, Follow follow, boolean followPitch, Vector3f pivot,
 	                       boolean orbitRotateEntity, Vector3f orbitStretch, float orbitExpandSpeed,
-	                       float orbitMaxRadius, int appearDuration, int disappearDuration, int rampUp,
+	                       float orbitMaxRadius, int appearDuration, int disappearDuration, int appearDelayStep,
+	                       int disappearDelayStep, WhenInactive whenInactive, int refreshInterval, int rampUp,
 	                       float sprintSpeedMultiplier, float sneakSpeedMultiplier,
 	                       List<Color> glowColors, int glowColorPeriod, int glowColorStep,
 	                       List<Motion> motions, List<Oscillation> oscillations) {

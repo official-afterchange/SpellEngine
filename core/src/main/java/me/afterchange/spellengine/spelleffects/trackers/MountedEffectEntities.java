@@ -1,8 +1,12 @@
 package me.afterchange.spellengine.spelleffects.trackers;
 
 import java.util.Set;
+import java.util.List;
+import java.util.Random;
 import java.util.HashSet;
 import java.util.Objects;
+import java.util.ArrayList;
+import java.util.concurrent.ThreadLocalRandom;
 
 import org.bukkit.Color;
 import org.bukkit.entity.Entity;
@@ -34,41 +38,77 @@ public class MountedEffectEntities {
 	private static final Set<Entity> fading = new HashSet<>();
 
 	private final SpellEffect effect;
-	private final Settings settings;
 	private final int interval;
 
-	private final Slot[] slots;
+	/** Seed of the random values, so that each entity keeps its own when the options are evaluated again. */
+	private final long seed = ThreadLocalRandom.current().nextLong();
+
+	private Settings settings;
+	private final List<Slot> slots = new ArrayList<>();
 
 	private Vehicle lastVehicle;
 
+	/** Ticks since the effect started. */
 	private long ticks;
+	private long lastRefresh;
+
+	/** Whether the entities are shown, and since when: they appear one after the other from that moment. */
+	private boolean shown;
+	private long shownSince;
 
 	public MountedEffectEntities(SpellEffect effect, SpellData data) {
 		this.effect = effect;
-
-		settings = effect.getMountAnimation().resolve(data);
 		interval = Math.max(1, effect.getEffectInterval().get(data));
 
-		slots = new Slot[settings.count()];
-		for (int i = 0; i < slots.length; i++) slots[i] = new Slot();
+		settings = resolve(data);
+		resize(null);
+	}
+
+	private Settings resolve(SpellData data) {
+		return effect.getMountAnimation().resolve(data, new Random(seed));
+	}
+
+	/**
+	 * Matches the slots to the number of entities: new ones are spawned on the next update, extra ones disappear.
+	 */
+	private void resize(Entity vehicle) {
+		int count = settings.count();
+		while (slots.size() < count) slots.add(new Slot());
+
+		while (slots.size() > count) {
+			int index = slots.size() - 1;
+			disappear(slots.remove(index), index, 0, vehicle);
+		}
 	}
 
 	/**
 	 * Mounts the entities that are missing, then moves the display entities to their next position. Called on each
-	 * interval of the effect.
+	 * interval of the effect, while its modifiers pass.
 	 */
 	public void update(Entity vehicle, SpellData data) {
+		int refreshInterval = settings.refreshInterval();
+		if (refreshInterval > 0 && ticks - lastRefresh >= refreshInterval) {
+			lastRefresh = ticks;
+			settings = resolve(data);
+			resize(vehicle);
+		}
+
+		if (!shown) {
+			shown = true;
+			shownSince = ticks;
+		}
+
 		Vehicle state = vehicleState(vehicle);
 		lastVehicle = state;
 
 		float speedFactor = settings.speedFactor(ticks, state);
 		float seconds = interval / 20f;
 
-		for (int i = 0; i < slots.length; i++) {
-			Slot slot = slots[i];
+		for (int i = 0; i < slots.size(); i++) {
+			Slot slot = slots.get(i);
 			Motion motion = settings.motions().get(i);
 
-			mount(slot, i, vehicle, data);
+			if (ticks - shownSince >= (long) settings.appearDelayStep() * i) mount(slot, i, vehicle, data);
 			animate(slot, i, state);
 
 			slot.orbitAngle += motion.orbitSpeed() * speedFactor * seconds;
@@ -76,6 +116,19 @@ public class MountedEffectEntities {
 		}
 
 		ticks += interval;
+	}
+
+	/**
+	 * Called on each interval of the effect while its modifiers fail, as {@code when-inactive} says.
+	 */
+	public void inactive(Entity vehicle, SpellData data) {
+		switch (settings.whenInactive()) {
+			case FREEZE -> {}
+			case CONTINUE -> update(vehicle, data);
+			case HIDE -> {
+				if (shown) end(vehicle);
+			}
+		}
 	}
 
 	private static Vehicle vehicleState(Entity vehicle) {
@@ -159,6 +212,11 @@ public class MountedEffectEntities {
 			slot.last = transformation;
 		}
 
+		// Set on each update, so that a text with variables follows them when the options are evaluated again.
+		Motion motion = settings.motions().get(index);
+		if (motion.text() != null && display instanceof TextDisplay text && !motion.text().equals(text.text()))
+			text.text(motion.text());
+
 		animateLight(slot, display, index);
 	}
 
@@ -187,39 +245,53 @@ public class MountedEffectEntities {
 	}
 
 	/**
-	 * Ends the effect: the display entities shrink away with the disappear animation, if any, and the others are
-	 * removed at once.
+	 * Hides every entity: the display entities shrink away one after the other with the disappear animation, if
+	 * any, and the others are removed at once. They are spawned again, with the appear animation, on the next
+	 * {@link #update(Entity, SpellData)}.
 	 * @param vehicle the buffed entity, {@code null} if it is gone
 	 */
 	public void end(Entity vehicle) {
+		for (int i = 0; i < slots.size(); i++) {
+			disappear(slots.get(i), i, (long) settings.disappearDelayStep() * i, vehicle);
+		}
+
+		shown = false;
+	}
+
+	private void disappear(Slot slot, int index, long delay, Entity vehicle) {
+		if (slot.entity == null) return;
+
 		int duration = settings.disappearDuration();
 		boolean animate = duration > 0 && lastVehicle != null && vehicle != null && vehicle.isValid()
 			&& !SpellEngine.isUnloading();
 
-		for (int i = 0; i < slots.length; i++) {
-			Slot slot = slots[i];
-			if (slot.entity == null) continue;
-
-			if (!animate || slot.base == null || !(slot.entity.getEntity() instanceof Display display)) {
-				slot.entity.remove();
-				slot.reset();
-				continue;
-			}
-
-			Frame frame = new Frame(ticks, slot.orbitAngle, slot.spinAngle, 0);
-			display.setInterpolationDelay(0);
-			display.setInterpolationDuration(duration);
-			display.setTransformation(settings.compute(slot.base, i, frame, lastVehicle));
-
-			fading.add(display);
-			SpellEngine.scheduleDelayedTask(() -> {
-				fading.remove(display);
-				display.remove();
-			}, duration);
-
+		if (!animate || slot.base == null || !(slot.entity.getEntity() instanceof Display display)) {
+			slot.entity.remove();
 			slot.entity = null;
 			slot.reset();
+			return;
 		}
+
+		Transformation shrunk = settings.compute(slot.base, index,
+			new Frame(ticks, slot.orbitAngle, slot.spinAngle, 0), lastVehicle);
+
+		Runnable shrink = () -> {
+			display.setInterpolationDelay(0);
+			display.setInterpolationDuration(duration);
+			display.setTransformation(shrunk);
+		};
+
+		fading.add(display);
+		if (delay <= 0) shrink.run();
+		else SpellEngine.scheduleDelayedTask(shrink, delay);
+
+		SpellEngine.scheduleDelayedTask(() -> {
+			fading.remove(display);
+			display.remove();
+		}, delay + duration);
+
+		slot.entity = null;
+		slot.reset();
 	}
 
 	/**
@@ -231,6 +303,8 @@ public class MountedEffectEntities {
 			slot.entity = null;
 			slot.reset();
 		}
+
+		shown = false;
 	}
 
 	/**
