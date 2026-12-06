@@ -3,6 +3,7 @@ package me.afterchange.spellengine.spelleffects.trackers;
 import java.util.Map;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.concurrent.ThreadLocalRandom;
 
 import org.joml.Vector3f;
 import org.joml.Quaternionf;
@@ -64,9 +65,13 @@ public class MountAnimation {
 	private final ConfigData<Float> orbitStartAngle;
 	private final ConfigData<Float> orbitAngleStep;
 	private final ConfigData<Boolean> orbitRotateEntity;
+	private final ConfigData<Boolean> orbitRandomAxis;
+	private final ConfigData<Float> orbitSpeedVariation;
 
 	private final ConfigData<Vector> spinAxis;
 	private final ConfigData<Float> spinSpeed;
+	private final ConfigData<Boolean> spinRandomAxis;
+	private final ConfigData<Float> spinSpeedVariation;
 
 	private final List<OscillationConfig> oscillations = new ArrayList<>();
 
@@ -86,9 +91,13 @@ public class MountAnimation {
 		orbitStartAngle = ConfigDataUtil.getFloat(config, "orbit.start-angle", 0);
 		orbitAngleStep = ConfigDataUtil.getFloat(config, "orbit.angle-step");
 		orbitRotateEntity = ConfigDataUtil.getBoolean(config, "orbit.rotate-entity", true);
+		orbitRandomAxis = ConfigDataUtil.getBoolean(config, "orbit.random-axis", false);
+		orbitSpeedVariation = ConfigDataUtil.getFloat(config, "orbit.speed-variation", 0);
 
 		spinAxis = ConfigDataUtil.getVector(config, "spin.axis", UP);
 		spinSpeed = ConfigDataUtil.getFloat(config, "spin.speed", 0);
+		spinRandomAxis = ConfigDataUtil.getBoolean(config, "spin.random-axis", false);
+		spinSpeedVariation = ConfigDataUtil.getFloat(config, "spin.speed-variation", 0);
 
 		for (Object object : config.getList("oscillations", new ArrayList<>())) {
 			if (!(object instanceof Map<?, ?> map)) continue;
@@ -97,7 +106,7 @@ public class MountAnimation {
 	}
 
 	/**
-	 * Evaluates the options once, when the effect starts.
+	 * Evaluates the options once, when the effect starts. Random axes and speeds are drawn here, once per entity.
 	 */
 	public Settings resolve(SpellData data) {
 		int count = Math.max(1, this.count.get(data));
@@ -105,25 +114,81 @@ public class MountAnimation {
 		Float angleStep = orbitAngleStep.get(data);
 		if (angleStep == null) angleStep = 360f / count;
 
+		Vector3f offset = toVector(this.offset.get(data), new Vector3f());
+		Vector3f pivot = toVector(this.pivot.get(data), new Vector3f());
+		Vector3f arm = new Vector3f(offset).sub(pivot);
+
+		Vector3f orbitAxis = toAxis(this.orbitAxis.get(data));
+		float orbitSpeed = this.orbitSpeed.get(data);
+		float orbitStartAngle = this.orbitStartAngle.get(data);
+		boolean orbitRandomAxis = this.orbitRandomAxis.get(data);
+		float orbitSpeedVariation = Math.abs(this.orbitSpeedVariation.get(data));
+
+		Vector3f spinAxis = toAxis(this.spinAxis.get(data));
+		float spinSpeed = this.spinSpeed.get(data);
+		boolean spinRandomAxis = this.spinRandomAxis.get(data);
+		float spinSpeedVariation = Math.abs(this.spinSpeedVariation.get(data));
+
+		ThreadLocalRandom random = ThreadLocalRandom.current();
+
+		List<Motion> motions = new ArrayList<>();
+		for (int i = 0; i < count; i++) {
+			Vector3f entityOrbitAxis = orbitAxis;
+			Vector3f entityArm = arm;
+			float entityStartAngle = orbitStartAngle + angleStep * i;
+
+			if (orbitRandomAxis) {
+				// The distance to the pivot is kept, on a circle around the new axis.
+				entityOrbitAxis = randomAxis(random);
+				entityArm = perpendicular(entityOrbitAxis).mul(arm.length());
+				entityStartAngle = random.nextFloat(360);
+			}
+
+			motions.add(new Motion(
+				entityOrbitAxis,
+				entityArm,
+				vary(orbitSpeed, orbitSpeedVariation, random),
+				entityStartAngle,
+				spinRandomAxis ? randomAxis(random) : spinAxis,
+				vary(spinSpeed, spinSpeedVariation, random)
+			));
+		}
+
 		List<Oscillation> oscillations = new ArrayList<>();
 		for (OscillationConfig config : this.oscillations) oscillations.add(config.resolve(data));
 
 		return new Settings(
-			count,
 			hideFromOwner.get(data),
 			followYaw.get(data),
 			anchor.get(data),
-			toVector(offset.get(data), new Vector3f()),
-			toVector(pivot.get(data), new Vector3f()),
-			toAxis(orbitAxis.get(data)),
-			orbitSpeed.get(data),
-			orbitStartAngle.get(data),
-			angleStep,
+			pivot,
 			orbitRotateEntity.get(data),
-			toAxis(spinAxis.get(data)),
-			spinSpeed.get(data),
+			List.copyOf(motions),
 			List.copyOf(oscillations)
 		);
+	}
+
+	private static float vary(float value, float variation, ThreadLocalRandom random) {
+		if (variation == 0) return value;
+		return value + random.nextFloat(-variation, variation);
+	}
+
+	/**
+	 * A direction picked uniformly on the sphere.
+	 */
+	private static Vector3f randomAxis(ThreadLocalRandom random) {
+		float y = random.nextFloat(-1, 1);
+		double angle = random.nextDouble(2 * Math.PI);
+		float radius = (float) Math.sqrt(1 - y * y);
+		return new Vector3f((float) Math.cos(angle) * radius, y, (float) Math.sin(angle) * radius);
+	}
+
+	/**
+	 * A unit vector perpendicular to the given unit axis.
+	 */
+	private static Vector3f perpendicular(Vector3f axis) {
+		Vector3f other = Math.abs(axis.y) < 0.9f ? new Vector3f(0, 1, 0) : new Vector3f(1, 0, 0);
+		return axis.cross(other, new Vector3f()).normalize();
 	}
 
 	private static Vector3f toVector(Vector vector, Vector3f def) {
@@ -180,17 +245,29 @@ public class MountAnimation {
 	}
 
 	/**
-	 * The options of one effect, evaluated.
+	 * The motion of one mounted entity.
+	 * @param orbitAxis axis it orbits around the pivot
+	 * @param arm its position relative to the pivot, before the orbit turns it
 	 * @param orbitSpeed degrees per second
-	 * @param orbitAngleStep degrees between two mounted entities on the orbit
+	 * @param orbitStartAngle degrees
+	 * @param spinAxis axis it spins around
 	 * @param spinSpeed degrees per second
 	 */
-	public record Settings(int count, boolean hideFromOwner, boolean followYaw, Anchor anchor,
-	                       Vector3f offset, Vector3f pivot,
-	                       Vector3f orbitAxis, float orbitSpeed, float orbitStartAngle, float orbitAngleStep,
-	                       boolean orbitRotateEntity,
-	                       Vector3f spinAxis, float spinSpeed,
-	                       List<Oscillation> oscillations) {
+	public record Motion(Vector3f orbitAxis, Vector3f arm, float orbitSpeed, float orbitStartAngle,
+	                     Vector3f spinAxis, float spinSpeed) {
+
+	}
+
+	/**
+	 * The options of one effect, evaluated.
+	 * @param motions the motion of each mounted entity, one per entity
+	 */
+	public record Settings(boolean hideFromOwner, boolean followYaw, Anchor anchor, Vector3f pivot,
+	                       boolean orbitRotateEntity, List<Motion> motions, List<Oscillation> oscillations) {
+
+		public int count() {
+			return motions.size();
+		}
 
 		/**
 		 * The transformation of a mounted display entity at a moment of the effect.
@@ -205,14 +282,15 @@ public class MountAnimation {
 		 */
 		public Transformation compute(Transformation base, int index, long ticks, float yaw, float height) {
 			float seconds = ticks / 20f;
+			Motion motion = motions.get(index);
 
 			Quaternionf orbit = new Quaternionf().rotateAxis(
-				(float) Math.toRadians(orbitStartAngle + orbitAngleStep * index + orbitSpeed * seconds), orbitAxis);
+				(float) Math.toRadians(motion.orbitStartAngle() + motion.orbitSpeed() * seconds), motion.orbitAxis());
 
-			Vector3f position = new Vector3f(offset).sub(pivot).rotate(orbit).add(pivot);
+			Vector3f position = new Vector3f(motion.arm()).rotate(orbit).add(pivot);
 
 			Quaternionf rotation = orbitRotateEntity ? new Quaternionf(orbit) : new Quaternionf();
-			rotation.rotateAxis((float) Math.toRadians(spinSpeed * seconds), spinAxis);
+			rotation.rotateAxis((float) Math.toRadians(motion.spinSpeed() * seconds), motion.spinAxis());
 
 			float scale = 1;
 			for (Oscillation oscillation : oscillations) {
