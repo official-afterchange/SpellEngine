@@ -11,6 +11,8 @@ subprojects {
     }
 
     processResources {
+        // Declared as input so plugin.yml is regenerated when the version changes.
+        inputs.property("version", version.toString())
         expand(["version": version])
     }
 
