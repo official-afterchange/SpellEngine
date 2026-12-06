@@ -7,7 +7,9 @@ import org.jetbrains.annotations.ApiStatus;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 
 import org.joml.Vector3f;
 import org.joml.Quaternionf;
@@ -711,10 +713,16 @@ public class EntityData {
 		addOptRegistryEntry(transformers, config, "zombie-villager.type", ZombieVillager.class, Registry.VILLAGER_TYPE, ZombieVillager::setVillagerType);
 
 		// Display
-		ConfigData<Quaternionf> leftRotation = getQuaternion(config, "transformation.left-rotation");
-		ConfigData<Quaternionf> rightRotation = getQuaternion(config, "transformation.right-rotation");
-		ConfigData<Vector3f> translation = getVector(config, "transformation.translation");
-		ConfigData<Vector3f> scale = getVector(config, "transformation.scale");
+		// A part left out keeps its neutral value, instead of the whole transformation being ignored.
+		boolean hasTransformation = config.isConfigurationSection("transformation");
+		ConfigData<Quaternionf> leftRotation = getTransformationPart(config, hasTransformation, "left-rotation",
+			this::getQuaternion, Quaternionf::new);
+		ConfigData<Quaternionf> rightRotation = getTransformationPart(config, hasTransformation, "right-rotation",
+			this::getQuaternion, Quaternionf::new);
+		ConfigData<Vector3f> translation = getTransformationPart(config, hasTransformation, "translation",
+			this::getVector, Vector3f::new);
+		ConfigData<Vector3f> scale = getTransformationPart(config, hasTransformation, "scale",
+			this::getVector, () -> new Vector3f(1, 1, 1));
 		ConfigData<Transformation> transformation = data -> null;
 		if (!leftRotation.isNull() && !rightRotation.isNull() && !translation.isNull() && !scale.isNull()) {
 			if (leftRotation.isConstant() && rightRotation.isConstant() && translation.isConstant() && scale.isConstant()) {
@@ -1293,6 +1301,14 @@ public class EntityData {
 
 		};
 
+	}
+
+	private static <T> ConfigData<T> getTransformationPart(ConfigurationSection config, boolean hasTransformation,
+	                                                      String key, BiFunction<ConfigurationSection, String, ConfigData<T>> reader,
+	                                                      Supplier<T> neutral) {
+		String path = "transformation." + key;
+		if (hasTransformation && !config.contains(path)) return data -> neutral.get();
+		return reader.apply(config, path);
 	}
 
 	private ConfigData<Quaternionf> getQuaternion(ConfigurationSection config, String path) {
