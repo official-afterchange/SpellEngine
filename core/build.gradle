@@ -82,10 +82,14 @@ generateGrammarSource {
     arguments += ["-visitor", "-no-listener"]
 }
 
+// For addons: me.afterchange.spellengine:spellengine, the same jar servers install (dependencies shaded
+// and relocated), with no dependencies to resolve. Add it as compileOnly, next to the Paper API.
 publishing {
     publications {
         maven(MavenPublication) {
-            from components.java
+            groupId = "me.afterchange.spellengine"
+            artifactId = "spellengine"
+            from components.shadow
         }
     }
 }
