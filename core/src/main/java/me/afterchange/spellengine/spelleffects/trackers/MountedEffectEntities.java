@@ -64,6 +64,17 @@ public class MountedEffectEntities {
 		resize(null);
 	}
 
+	/**
+	 * @return ticks the entities stay when the effect is not played on the buff position
+	 */
+	public int duration() {
+		return settings.duration();
+	}
+
+	public int interval() {
+		return interval;
+	}
+
 	private Settings resolve(SpellData data) {
 		return effect.getMountAnimation().resolve(data, new Random(seed));
 	}

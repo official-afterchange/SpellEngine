@@ -145,6 +145,7 @@ public class MountAnimation {
 	private final ConfigData<Integer> disappearDelayStep;
 
 	private final ConfigData<WhenInactive> whenInactive;
+	private final ConfigData<Integer> duration;
 	private final ConfigData<Integer> refreshInterval;
 
 	private final ConfigData<Integer> rampUp;
@@ -200,6 +201,7 @@ public class MountAnimation {
 		disappearDelayStep = ConfigDataUtil.getInteger(config, "disappear-delay-step", 0);
 
 		whenInactive = ConfigDataUtil.getEnum(config, "when-inactive", WhenInactive.class, WhenInactive.FREEZE);
+		duration = ConfigDataUtil.getInteger(config, "duration", 100);
 		refreshInterval = ConfigDataUtil.getInteger(config, "refresh-interval", 0);
 
 		rampUp = ConfigDataUtil.getInteger(config, "ramp-up", 0);
@@ -356,6 +358,7 @@ public class MountAnimation {
 			Math.max(0, appearDelayStep.get(data)),
 			Math.max(0, disappearDelayStep.get(data)),
 			whenInactive.get(data),
+			Math.max(1, duration.get(data)),
 			Math.max(0, refreshInterval.get(data)),
 			Math.max(0, rampUp.get(data)),
 			sprintSpeedMultiplier.get(data),
@@ -538,13 +541,14 @@ public class MountAnimation {
 	 * The options of one effect, evaluated.
 	 * @param appearDelayStep ticks between the appearance of two entities
 	 * @param disappearDelayStep ticks between the disappearance of two entities
+	 * @param duration ticks the entities stay when the effect is not played on the buff position
 	 * @param refreshInterval ticks between two evaluations of the options, {@code 0} to evaluate them once
 	 * @param motions what each mounted entity does, one per entity
 	 */
 	public record Settings(Visibility visibleTo, Anchor anchor, Follow follow, boolean followPitch, Vector3f pivot,
 	                       boolean orbitRotateEntity, Vector3f orbitStretch, float orbitExpandSpeed,
 	                       float orbitMaxRadius, int appearDuration, int disappearDuration, int appearDelayStep,
-	                       int disappearDelayStep, WhenInactive whenInactive, int refreshInterval, int rampUp,
+	                       int disappearDelayStep, WhenInactive whenInactive, int duration, int refreshInterval, int rampUp,
 	                       float sprintSpeedMultiplier, float sneakSpeedMultiplier,
 	                       List<Color> glowColors, int glowColorPeriod, int glowColorStep,
 	                       List<Motion> motions, List<Oscillation> oscillations) {
