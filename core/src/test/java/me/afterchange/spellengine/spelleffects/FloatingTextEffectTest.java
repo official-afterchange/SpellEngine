@@ -48,7 +48,8 @@ class FloatingTextEffectTest extends SpellEngineTestBase {
 		assertEquals(0, display.getTransformation().getScale().x, 1e-4f, "pops up from nothing");
 
 		server.getScheduler().performTicks(10);
-		assertTrue(display.getLocation().getY() > 64.5, "rises");
+		assertTrue(display.getTransformation().getTranslation().y > 0.5f, "rises");
+		assertEquals(64, display.getLocation().getY(), 1e-6, "through its transformation, without teleports");
 		assertEquals(1, display.getTransformation().getScale().x, 1e-4f, "settled after the pop");
 
 		server.getScheduler().performTicks(17);

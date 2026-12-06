@@ -2,6 +2,7 @@ package me.afterchange.spellengine.spelleffects.effecttypes;
 
 import java.util.Set;
 import java.util.HashSet;
+import java.util.TreeSet;
 import java.util.ArrayList;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -44,6 +45,12 @@ public class FloatingTextEffect extends SpellEffect {
 
 	/** Below this opacity, the client would draw the text fully opaque again. */
 	private static final int MIN_OPACITY = 26;
+
+	/**
+	 * Ticks between two positions sent to the client after the pop: it moves the text smoothly between them. Sending
+	 * one every tick made the text stutter whenever a packet came late.
+	 */
+	private static final int STEP = 4;
 
 	private ConfigData<Component> text;
 
@@ -104,7 +111,6 @@ public class FloatingTextEffect extends SpellEffect {
 	private static class FloatingText implements Runnable {
 
 		private final TextDisplay display;
-		private final Location base;
 
 		private final int duration;
 		private final float rise;
@@ -113,6 +119,10 @@ public class FloatingTextEffect extends SpellEffect {
 		private final float popScale;
 		private final int fadeDuration;
 		private final Color background;
+
+		/** Ticks at which a new position is sent, the last one being the end of the duration. */
+		private final int[] keyTicks;
+		private int nextKey;
 
 		private final int taskId;
 
@@ -127,7 +137,7 @@ public class FloatingTextEffect extends SpellEffect {
 			fadeDuration = Math.max(0, effect.fadeDuration.get(data));
 			background = effect.background.get(data);
 
-			base = location.clone();
+			Location base = location.clone();
 			float spread = effect.spread.get(data);
 			if (spread > 0) {
 				ThreadLocalRandom random = ThreadLocalRandom.current();
@@ -158,13 +168,14 @@ public class FloatingTextEffect extends SpellEffect {
 				entity.setSeeThrough(seeThrough);
 				if (background != null) entity.setBackgroundColor(background);
 				if (fullBright) entity.setBrightness(new Display.Brightness(15, 15));
-				entity.setTeleportDuration(1);
-				entity.setTransformation(transformation(sizeAt(0)));
+				entity.setTransformation(transformation(0));
 
 				if (visibility != Visibility.EVERYONE) entity.setVisibleByDefault(false);
 			});
 
 			if (viewer instanceof Player player) player.showEntity(SpellEngine.getInstance(), display);
+
+			keyTicks = keyTicks();
 
 			taskId = SpellEngine.scheduleRepeatingTask(this, 1, 1);
 		}
@@ -178,14 +189,14 @@ public class FloatingTextEffect extends SpellEffect {
 				return;
 			}
 
-			float progress = (float) ticks / duration;
-			// Fast at first, then slowing down.
-			float height = rise * (1 - (1 - progress) * (1 - progress));
-			display.teleport(base.clone().add(0, height, 0));
-
-			display.setInterpolationDelay(0);
-			display.setInterpolationDuration(1);
-			display.setTransformation(transformation(sizeAt(ticks)));
+			// The text is spawned on the previous tick: from now on, the client can interpolate it.
+			if (nextKey < keyTicks.length - 1 && ticks >= keyTicks[nextKey]) {
+				int target = keyTicks[nextKey + 1];
+				display.setInterpolationDelay(0);
+				display.setInterpolationDuration(target - ticks);
+				display.setTransformation(transformation(target));
+				nextKey++;
+			}
 
 			int fadeStart = duration - fadeDuration;
 			if (fadeDuration > 0 && ticks > fadeStart) {
@@ -197,6 +208,35 @@ public class FloatingTextEffect extends SpellEffect {
 		}
 
 		/**
+		 * The ticks at which a new position is sent: during the pop, at its top and at its end, then every
+		 * {@link #STEP} ticks, and the end of the duration.
+		 */
+		private int[] keyTicks() {
+			TreeSet<Integer> keys = new TreeSet<>();
+			keys.add(1);
+			if (popDuration > 0) {
+				keys.add(Math.max(1, popDuration / 2));
+				keys.add(Math.max(1, popDuration));
+			}
+			for (int tick = Math.max(1, popDuration) + STEP; tick < duration; tick += STEP) keys.add(tick);
+			keys.add(duration);
+
+			return keys.stream().filter(tick -> tick <= duration).mapToInt(Integer::intValue).toArray();
+		}
+
+		/**
+		 * The text {@code ticks} after it was spawned: risen, fast at first then slowing down, and popped.
+		 */
+		private Transformation transformation(int ticks) {
+			float progress = Math.min(1, (float) ticks / duration);
+			float height = rise * (1 - (1 - progress) * (1 - progress));
+			float size = sizeAt(ticks);
+
+			return new Transformation(new Vector3f(0, height, 0), new Quaternionf(), new Vector3f(size, size, size),
+				new Quaternionf());
+		}
+
+		/**
 		 * Grows from nothing to {@code pop-scale} times the scale, then settles to the scale.
 		 */
 		private float sizeAt(int ticks) {
@@ -205,11 +245,6 @@ public class FloatingTextEffect extends SpellEffect {
 			float half = popDuration / 2f;
 			if (ticks <= half) return scale * popScale * ticks / half;
 			return scale * (popScale + (1 - popScale) * (ticks - half) / half);
-		}
-
-		private static Transformation transformation(float size) {
-			return new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(size, size, size),
-				new Quaternionf());
 		}
 
 		private void stop() {
