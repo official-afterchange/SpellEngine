@@ -68,6 +68,7 @@ public class SpellEffectManager {
 		addSpellEffect(ExperienceEffect.class);
 		addSpellEffect(ExplosionEffect.class);
 		addSpellEffect(FireworksEffect.class);
+		addSpellEffect(FloatingTextEffect.class);
 		addSpellEffect(ItemCooldownEffect.class);
 		addSpellEffect(ItemSprayEffect.class);
 		addSpellEffect(LightningEffect.class);
