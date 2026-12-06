@@ -122,7 +122,7 @@ public class ForgetSpell extends CommandSpell implements BlockingSuggestionProvi
 			return new CastResult(PostCastAction.NO_MESSAGES, data);
 		}
 
-		targetSpellbook.removeAllSpells();
+		targetSpellbook.forgetAllSpells();
 		targetSpellbook.save();
 
 		if (!caster.equals(target)) {
@@ -176,7 +176,7 @@ public class ForgetSpell extends CommandSpell implements BlockingSuggestionProvi
 			sendMessage(strCastTarget, target, args, "%a", consoleName, "%s", spellName, "%t", targetDisplayName);
 			sender.sendMessage(Util.getMiniMessage(formatMessage(strCastSelf, "%a", consoleName, "%s", spellName, "%t", targetDisplayName)));
 		} else {
-			targetSpellbook.removeAllSpells();
+			targetSpellbook.forgetAllSpells();
 			targetSpellbook.save();
 
 			sender.sendMessage(Util.getMiniMessage(formatMessage(strResetTarget, "%a", consoleName, "%t", targetDisplayName)));

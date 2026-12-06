@@ -116,12 +116,12 @@ public class Spellbook {
 	}
 
 	private void finishLoad() {
-		// Give all spells to ops, or if ignoring grant perms
+		// Lend all spells to ops, or if ignoring grant perms: they are not saved, so a player who loses op loses them
 		if ((SpellEngine.ignoreGrantPerms() && SpellEngine.ignoreGrantPermsFakeValue()) || (player.isOp() && SpellEngine.grantOpsAllSpells())) {
-			SpellEngine.debug("  ...is Op, granting all spells...");
+			SpellEngine.debug("  ...is Op, lending all spells...");
 			for (Spell spell : SpellEngine.getSpellsOrdered()) {
 				if (spell.isHelperSpell()) continue;
-				if (!spells.contains(spell)) addSpell(spell);
+				if (!spells.contains(spell)) addTemporarySpell(spell, SpellEngine.getInstance());
 			}
 		}
 
@@ -156,7 +156,11 @@ public class Spellbook {
 	public void reload() {
 		SpellEngine.debug(1, "Reloading data for player '" + playerName + "'...");
 		removeAllSpells();
-		loadFromStorage(() -> SpellEngine.debug(1, "...done reloading data for player '" + playerName + "'."));
+		// Granted and lent spells are not all stored: add them again, as on join.
+		loadFromStorage(() -> {
+			finishLoad();
+			SpellEngine.debug(1, "...done reloading data for player '" + playerName + "'.");
+		});
 	}
 
 	/**
@@ -293,6 +297,8 @@ public class Spellbook {
 			activeSpells.put(item, -1);
 		}
 		spells.remove(spell);
+		// Learned again later, it must be saved.
+		temporarySpells.values().forEach(temps -> temps.remove(spell));
 	}
 
 	public boolean hasSpell(Spell spell) {
@@ -495,6 +501,17 @@ public class Spellbook {
 		itemSpells.clear();
 		activeSpells.clear();
 		customBindings.clear();
+		temporarySpells.clear();
+	}
+
+	/**
+	 * Removes every spell, except the {@code always-granted} ones: every player is meant to know them.
+	 */
+	public void forgetAllSpells() {
+		for (Spell spell : new ArrayList<>(spells)) {
+			if (spell.isAlwaysGranted()) continue;
+			removeSpell(spell);
+		}
 	}
 
 	public Player getPlayer() {
