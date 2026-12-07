@@ -10,6 +10,7 @@ import com.google.common.collect.Multimap;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.*;
 import org.bukkit.Location;
+import org.bukkit.block.BlockFace;
 import org.bukkit.util.Vector;
 import org.bukkit.event.entity.*;
 import org.bukkit.event.EventHandler;
@@ -47,6 +48,7 @@ public class MinionSpell extends BuffSpell {
 	private ValidTargetList minionTargetList;
 
 	private boolean preventCombust;
+	private boolean teleportIfFar;
 	private final ConfigData<Boolean> baby;
 	private final ConfigData<Boolean> gravity;
 	private final ConfigData<Boolean> powerAffectsHealth;
@@ -54,6 +56,8 @@ public class MinionSpell extends BuffSpell {
 	private double followRange;
 	private double followSpeed;
 	private double maxDistance;
+	private double teleportDistance;
+	private double teleportMaxDistance;
 	private final ConfigData<Double> health;
 	private final ConfigData<Double> maxHealth;
 	private final ConfigData<Double> powerHealthFactor;
@@ -210,6 +214,12 @@ public class MinionSpell extends BuffSpell {
 		baby = getConfigDataBoolean("baby", false);
 		gravity = getConfigDataBoolean("gravity", true);
 		preventCombust = getConfigBoolean("prevent-sun-burn", true);
+
+		// Teleport the minion to its owner when it is too far, or cannot find a path, to follow them
+		teleportIfFar = getConfigBoolean("teleport-if-far", false);
+		teleportDistance = getConfigDouble("teleport-distance", 12);
+		// Above this distance (or in another world), the minion is not teleported; 0 means no limit
+		teleportMaxDistance = getConfigDouble("teleport-max-distance", 0);
 		powerAffectsHealth = getConfigDataBoolean("power-affects-health", false);
 	}
 
@@ -553,8 +563,25 @@ public class MinionSpell extends BuffSpell {
 			// The distance between minion and his owner is greater that the defined max distance or the minion has no targets, he will follow his owner
 			Location loc = pl.getLocation().clone();
 			loc.add(loc.getDirection().setY(0).normalize().multiply(followRange));
-			minion.getPathfinder().moveTo(loc, followSpeed);
+			boolean pathFound = minion.getPathfinder().moveTo(loc, followSpeed);
+
+			if (teleportIfFar && shouldTeleportToOwner(pl, minion, pathFound)) {
+				minion.getPathfinder().stopPathfinding();
+				minion.teleport(pl.getLocation());
+			}
 		}
+	}
+
+	private boolean shouldTeleportToOwner(Player owner, Mob minion, boolean pathFound) {
+		// Only onto solid ground, so the minion does not fall when its owner flies, swims or jumps
+		if (!owner.getLocation().getBlock().getRelative(BlockFace.DOWN).isSolid()) return false;
+
+		if (!owner.getWorld().equals(minion.getWorld())) return teleportMaxDistance <= 0;
+
+		double distanceSquared = owner.getLocation().distanceSquared(minion.getLocation());
+		if (teleportMaxDistance > 0 && distanceSquared > teleportMaxDistance * teleportMaxDistance) return false;
+
+		return !pathFound || distanceSquared > teleportDistance * teleportDistance;
 	}
 
 	@EventHandler(ignoreCancelled = true)
@@ -646,6 +673,30 @@ public class MinionSpell extends BuffSpell {
 
 	public void setMaxDistance(float maxDistance) {
 		this.maxDistance = maxDistance;
+	}
+
+	public boolean shouldTeleportIfFar() {
+		return teleportIfFar;
+	}
+
+	public void setTeleportIfFar(boolean teleportIfFar) {
+		this.teleportIfFar = teleportIfFar;
+	}
+
+	public double getTeleportDistance() {
+		return teleportDistance;
+	}
+
+	public void setTeleportDistance(double teleportDistance) {
+		this.teleportDistance = teleportDistance;
+	}
+
+	public double getTeleportMaxDistance() {
+		return teleportMaxDistance;
+	}
+
+	public void setTeleportMaxDistance(double teleportMaxDistance) {
+		this.teleportMaxDistance = teleportMaxDistance;
 	}
 
 	public Subspell getSpawnSpell() {
