@@ -1,8 +1,10 @@
 package me.afterchange.spellengine.spells.instant;
 
 import java.util.Map;
+import java.util.List;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.ArrayList;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -126,16 +128,18 @@ public class RitualSpell extends InstantSpell {
 
 	@EventHandler
 	public void onPlayerQuit(PlayerQuitEvent event) {
-		for (ActiveRitual ritual : activeRituals.values()) {
-			if (!ritual.isChanneler(event.getPlayer())) continue;
-			ritual.stop(strInterrupted);
-		}
+		stopRitualsOf(event.getPlayer());
 	}
 
 	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
 	public void onPlayerDeath(PlayerDeathEvent event) {
-		for (ActiveRitual ritual : activeRituals.values()) {
-			if (!ritual.isChanneler(event.getEntity())) continue;
+		stopRitualsOf(event.getEntity());
+	}
+
+	private void stopRitualsOf(Player player) {
+		// Stopping a ritual removes it from activeRituals: iterate over a copy.
+		for (ActiveRitual ritual : new ArrayList<>(activeRituals.values())) {
+			if (!ritual.isChanneler(player)) continue;
 			ritual.stop(strInterrupted);
 		}
 	}
@@ -240,12 +244,15 @@ public class RitualSpell extends InstantSpell {
 			if (interrupted) {
 				stop(strRitualInterrupted);
 				if (spellOnInterrupt != null && caster.isValid()) spellOnInterrupt.subcast(data.location(caster.getLocation()));
+				return;
 			}
 
 			if (duration >= ritualDuration) {
 				// Channel is done
 				if (count >= reqParticipants && !caster.isDead() && caster.isOnline()) {
 					if (chargeReagentsImmediately || hasReagents(caster)) {
+						// stop() clears the channelers, who may all get the cooldown.
+						List<Player> participants = new ArrayList<>(channelers.keySet());
 						stop(strRitualSuccess);
 						playSpellEffects(EffectPosition.DELAYED, caster, data);
 
@@ -253,7 +260,7 @@ public class RitualSpell extends InstantSpell {
 						if (!chargeReagentsImmediately && result.action().chargeReagents()) removeReagents(caster);
 						if (!setCooldownImmediately && result.action().setCooldown()) setCooldown(caster, data);
 						if (setCooldownForAll && result.action().setCooldown()) {
-							for (Player p : channelers.keySet()) {
+							for (Player p : participants) {
 								setCooldown(p, data.caster(p));
 							}
 						}
