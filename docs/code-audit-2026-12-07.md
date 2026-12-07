@@ -66,10 +66,21 @@ File: `core/src/main/java/me/afterchange/spellengine/spells/instant/RitualSpell.
   world.
 - **`PulserSpell.stop`** — **fixed**, not covered by a test (MockBukkit loads chunks at once): on unload, the
   blocks are now removed at once instead of after an async chunk load.
-- **Design**, not changed: `SpellEngine.clearLoadedState()` sets every singleton to `null`, so any late
-  callback after an unload throws `NullPointerException` (hence the `catch (NullPointerException)` in
-  `MagicPlayerListener.onPreLogin`). A "loaded" flag checked by callers would be more robust; this is a
-  larger refactoring.
+- **Design: late callbacks after an unload** — **fixed**, tested by `LateCallbackTest` and `SilenceSpellTest`.
+  `SpellEngine.clearLoadedState()` sets every singleton to `null`. Listeners and scheduled tasks are already
+  unregistered or cancelled on unload, so only callbacks outside the scheduler could reach that state:
+  - `SpellEngine.whileLoaded(...)` now guards them: the callback does nothing if SpellEngine was unloaded or
+    reloaded since. Used for the async chunk loads of `PulserSpell` and `TotemSpell`, and for the report of
+    `ItemSerializeSpell`, whose async task called `SpellEngine.scheduleDelayedTask` after an unload. On
+    unload, totems are now removed at once, as pulsers already were.
+  - The login thread: `MagicPlayerListener.onPreLogin` no longer catches `NullPointerException`.
+    `getStorageHandler()` and `getVariableManager()` return `null` while unloaded, and preloading into a closed
+    storage is ignored instead of logged as an error.
+  - Found on the way: `SilenceSpell` cast `spell-on-denied-chat` and sent its message on the chat thread.
+    Both now run on the main thread.
+
+  Not covered by a test: the `PulserSpell` and `TotemSpell` changes (MockBukkit does not implement
+  `Block.canPlace` and `Block.isPassable`, which they use to place their block or totem).
 
 ## Checked, nothing to report
 
@@ -83,4 +94,4 @@ and the cleanup of `BeamEffect` / `FloatingTextEffect`.
 1. ~~The three `RitualSpell` bugs, with tests reproducing each one.~~ Done (#101).
 2. ~~The `Spellbook.spells.add` guard.~~ Done.
 3. ~~Player lookup in the command spells, and `ExperienceBarManager` keyed by `UUID`.~~ Done.
-4. ~~The edge cases above.~~ Done, except the `clearLoadedState()` design.
+4. ~~The edge cases above.~~ Done.

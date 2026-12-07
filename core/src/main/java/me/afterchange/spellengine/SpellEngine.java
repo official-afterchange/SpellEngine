@@ -7,6 +7,7 @@ import java.io.*;
 
 import java.util.*;
 import java.util.logging.Level;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 import java.lang.reflect.Method;
@@ -90,7 +91,11 @@ import me.afterchange.spellengine.spells.targeted.cleanse.util.CleanserManager;
 
 public class SpellEngine extends JavaPlugin {
 
-	public static SpellEngine plugin;
+	// Volatile: read by threads other than the main one (login, chat, storage).
+	public static volatile SpellEngine plugin;
+
+	// Increased by each unload, so a callback started before it can tell (see whileLoaded).
+	private static volatile int loadGeneration;
 
 	private static final FilenameFilter CLASS_DIRECTORY_FILTER = (File dir, String name) -> name.startsWith("classes");
 
@@ -119,7 +124,7 @@ public class SpellEngine extends JavaPlugin {
 
 	// Container vars
 	private ManaHandler manaHandler;
-	private StorageHandler storageHandler;
+	private volatile StorageHandler storageHandler;
 	private String storageType;
 	private DeprecationHandler deprecationHandler;
 	private VolatileCodeHandle volatileCodeHandle;
@@ -127,7 +132,7 @@ public class SpellEngine extends JavaPlugin {
 	private BuffManager buffManager;
 	private EffectManager effectManager;
 	private BossBarManager bossBarManager;
-	private VariableManager variableManager;
+	private volatile VariableManager variableManager;
 	private PassiveManager passiveManager;
 	private SpellEffectManager spellEffectManager;
 	private ConditionManager conditionManager;
@@ -228,7 +233,7 @@ public class SpellEngine extends JavaPlugin {
 	private String soundFailOnCooldown;
 	private String soundFailMissingReagents;
 
-	private boolean loaded = false;
+	private volatile boolean loaded = false;
 	private boolean unloading = false;
 
 	@Override
@@ -1006,7 +1011,36 @@ public class SpellEngine extends JavaPlugin {
 	}
 
 	public static boolean isLoaded() {
-		return plugin != null && plugin.loaded;
+		SpellEngine instance = plugin;
+		return instance != null && instance.loaded;
+	}
+
+	/**
+	 * Wraps a callback that may run after SpellEngine was unloaded, such as one run when an async chunk load or
+	 * teleport completes: the spells and state it would use are then gone, so it does nothing. It may be called
+	 * from any thread (the moment it is called is the one compared with); run the callback on the main thread.
+	 * Made while SpellEngine is not loaded (during an unload), it never runs.
+	 */
+	public static Runnable whileLoaded(Runnable task) {
+		// Made while unloading: the spells it would use are already going.
+		if (!isLoaded()) return () -> {};
+
+		int generation = loadGeneration;
+		return () -> {
+			if (isLoaded() && loadGeneration == generation) task.run();
+		};
+	}
+
+	/**
+	 * @see #whileLoaded(Runnable)
+	 */
+	public static <T> Consumer<T> whileLoaded(Consumer<T> task) {
+		if (!isLoaded()) return value -> {};
+
+		int generation = loadGeneration;
+		return value -> {
+			if (isLoaded() && loadGeneration == generation) task.accept(value);
+		};
 	}
 
 	/**
@@ -1524,12 +1558,20 @@ public class SpellEngine extends JavaPlugin {
 		return plugin.storageType;
 	}
 
+	/**
+	 * @return the storage, or {@code null} while SpellEngine is not loaded. Safe to call from any thread.
+	 */
 	public static StorageHandler getStorageHandler() {
-		return plugin.storageHandler;
+		SpellEngine instance = plugin;
+		return instance == null ? null : instance.storageHandler;
 	}
 
+	/**
+	 * @return the variable manager, or {@code null} while SpellEngine is not loaded. Safe to call from any thread.
+	 */
 	public static VariableManager getVariableManager() {
-		return plugin.variableManager;
+		SpellEngine instance = plugin;
+		return instance == null ? null : instance.variableManager;
 	}
 
 	public static LifeLengthTracker getLifeLengthTracker() {
@@ -1892,6 +1934,7 @@ public class SpellEngine extends JavaPlugin {
 
 	public void unload() {
 		loaded = false;
+		loadGeneration++;
 		unloading = true;
 
 		// Stop reacting to events first: turning spells off below can fire events (spell-on-break, buff ends...)

@@ -339,7 +339,7 @@ public class PulserSpell extends TargetedSpell implements TargetedLocationSpell 
 
 			if (remove) pulsers.remove(block);
 
-			block.getWorld().getChunkAtAsync(block).thenAccept(chunk -> breakBlock());
+			block.getWorld().getChunkAtAsync(block).thenAccept(SpellEngine.whileLoaded(chunk -> breakBlock()));
 		}
 
 		/**

@@ -177,7 +177,7 @@ public class TotemSpell extends TargetedSpell implements TargetedLocationSpell {
 
 	@Override
 	public void turnOff() {
-		totems.values().forEach(totem -> totem.stop(false));
+		totems.values().forEach(Totem::stopNow);
 		totems.clear();
 	}
 
@@ -389,12 +389,27 @@ public class TotemSpell extends TargetedSpell implements TargetedLocationSpell {
 
 			if (remove) totems.remove(data.hasCaster() ? data.caster().getUniqueId() : null, this);
 
-			totemLocation.getWorld().getChunkAtAsync(totemLocation).thenAccept(chunk -> {
-				armorStand.remove();
+			totemLocation.getWorld().getChunkAtAsync(totemLocation).thenAccept(SpellEngine.whileLoaded(chunk -> breakTotem()));
+		}
 
-				playSpellEffects(EffectPosition.DISABLED, totemLocation, data);
-				if (spellOnBreak != null) spellOnBreak.subcast(data);
-			});
+		/**
+		 * Stops the totem with the spell (unload, shutdown): an async chunk load may never finish, leaving the totem.
+		 */
+		private void stopNow() {
+			if (taskId < 0) return;
+
+			SpellEngine.cancelTask(taskId);
+			taskId = -1;
+
+			totemLocation.getChunk();
+			breakTotem();
+		}
+
+		private void breakTotem() {
+			armorStand.remove();
+
+			playSpellEffects(EffectPosition.DISABLED, totemLocation, data);
+			if (spellOnBreak != null) spellOnBreak.subcast(data);
 		}
 
 	}

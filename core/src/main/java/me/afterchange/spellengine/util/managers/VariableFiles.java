@@ -13,6 +13,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.RejectedExecutionException;
 
 import java.nio.file.Files;
 import java.nio.charset.StandardCharsets;
@@ -55,6 +56,8 @@ class VariableFiles {
 
 		try {
 			preloaded.put(uniqueId, new Preloaded(onThread(() -> readPlayerFile(playerName, uniqueId)), now));
+		} catch (RejectedExecutionException e) {
+			// Closed in the meantime (reload): the variables are read when the player joins.
 		} catch (Exception e) {
 			// Read again when the player joins.
 			logger.log(Level.WARNING, "Could not preload the variables of player '" + playerName + "'.", e);

@@ -3,6 +3,7 @@ package me.afterchange.spellengine.spells.command;
 import java.io.File;
 import java.util.*;
 import java.io.IOException;
+import java.util.function.Consumer;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
@@ -11,6 +12,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.command.CommandSender;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.plugin.IllegalPluginAccessException;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
@@ -99,24 +101,32 @@ public class ItemSerializeSpell extends CommandSpell {
 		if (name == null || name.isEmpty()) name = caster.getName() + "-" + LocalDateTime.now().format(TIMESTAMP);
 		File file = uniqueFile(sanitize(name));
 
-		// Write the file off the main thread, then report back on it.
+		// Write the file off the main thread, then report back on it, unless SpellEngine was unloaded meanwhile.
 		String count = String.valueOf(stacks.size());
-		Bukkit.getScheduler().runTaskAsynchronously(SpellEngine.getInstance(), () -> {
+		SpellData reportData = data;
+		Consumer<Boolean> report = SpellEngine.whileLoaded(success -> {
+			if (!caster.isOnline()) return;
+			if (success) sendMessage(strSaved, caster, reportData, "%file", file.getName(), "%count", count);
+			else sendMessage(strFailed, caster, reportData);
+		});
+
+		SpellEngine plugin = SpellEngine.getInstance();
+		Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
 			boolean saved;
 			try {
 				config.save(file);
 				saved = true;
 			} catch (IOException e) {
-				SpellEngine.error("ItemSerializeSpell '" + internalName + "' could not save '" + file.getName() + "': " + e.getMessage());
+				plugin.getLogger().warning("ItemSerializeSpell '" + internalName + "' could not save '" + file.getName() + "': " + e.getMessage());
 				saved = false;
 			}
 
 			boolean success = saved;
-			SpellEngine.scheduleDelayedTask(() -> {
-				if (!caster.isOnline()) return;
-				if (success) sendMessage(strSaved, caster, data, "%file", file.getName(), "%count", count);
-				else sendMessage(strFailed, caster, data);
-			}, 0);
+			try {
+				Bukkit.getScheduler().runTask(plugin, () -> report.accept(success));
+			} catch (IllegalPluginAccessException ignored) {
+				// The plugin was disabled in the meantime.
+			}
 		});
 
 		playSpellEffects(data);
