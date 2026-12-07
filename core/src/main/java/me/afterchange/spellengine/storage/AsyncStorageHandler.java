@@ -15,6 +15,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.function.BooleanSupplier;
 
 import org.bukkit.Bukkit;
@@ -40,7 +41,8 @@ public abstract class AsyncStorageHandler extends StorageHandler {
 	private static final long PRELOAD_LIFETIME_MILLIS = TimeUnit.MINUTES.toMillis(5);
 
 	private final Map<UUID, Preloaded> preloaded = new ConcurrentHashMap<>();
-	private ExecutorService executor;
+	// Volatile: preload() runs on login threads, while disable() may run on the main thread.
+	private volatile ExecutorService executor;
 
 	private record Preloaded(SpellbookData data, long time) {}
 
@@ -129,6 +131,8 @@ public abstract class AsyncStorageHandler extends StorageHandler {
 		StorageKey key = StorageKey.of(uuid, playerName);
 		try {
 			preloaded.put(uuid, new Preloaded(onStorageThread(() -> read(key)), now));
+		} catch (RejectedExecutionException e) {
+			// The storage was closed in the meantime (reload): the spellbook is read when the player joins.
 		} catch (Exception e) {
 			// Loaded again when the player joins.
 			logError("Could not preload the spellbook of player '" + playerName + "'", e);
@@ -307,6 +311,8 @@ public abstract class AsyncStorageHandler extends StorageHandler {
 	}
 
 	private <T> T onStorageThread(Callable<T> task) throws Exception {
+		ExecutorService executor = this.executor;
+		if (executor == null) throw new RejectedExecutionException("The storage is closed.");
 		try {
 			return executor.submit(task).get();
 		} catch (ExecutionException e) {

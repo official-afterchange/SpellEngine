@@ -33,17 +33,11 @@ public class MagicPlayerListener implements Listener {
 	public void onPreLogin(AsyncPlayerPreLoginEvent event) {
 		if (event.getLoginResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED) return;
 
-		// A reload may unload SpellEngine while the player logs in. Preloading is only a head start:
-		// without it, the data is read when the player joins.
-		StorageHandler storage;
-		VariableManager variables;
-		try {
-			if (!SpellEngine.isLoaded()) return;
-			storage = SpellEngine.getStorageHandler();
-			variables = SpellEngine.getVariableManager();
-		} catch (NullPointerException e) {
-			return;
-		}
+		// A reload may unload SpellEngine while the player logs in: these are then null, or already closed.
+		// Preloading is only a head start: without it, the data is read when the player joins.
+		if (!SpellEngine.isLoaded()) return;
+		StorageHandler storage = SpellEngine.getStorageHandler();
+		VariableManager variables = SpellEngine.getVariableManager();
 
 		UUID uuid = event.getUniqueId();
 		String name = event.getName();
