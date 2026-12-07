@@ -73,12 +73,11 @@ public class ForgetSpell extends CommandSpell implements BlockingSuggestionProvi
 		Player target;
 		if (data.args().length == 1 && allowSelfForget.get(data)) target = caster;
 		else if (data.args().length == 2 && casterSpellbook.hasAdvancedPerm("forget")) {
-			List<Player> players = Bukkit.matchPlayer(data.args()[0]);
-			if (players.size() != 1) {
+			target = Util.matchSinglePlayer(data.args()[0]);
+			if (target == null) {
 				sendMessage(strNoTarget, caster, data);
 				return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 			}
-			target = players.get(0);
 		} else {
 			sendMessage(strUsage, caster, data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
@@ -142,7 +141,7 @@ public class ForgetSpell extends CommandSpell implements BlockingSuggestionProvi
 			sender.sendMessage(strUsage);
 			return false;
 		}
-		Player target = Bukkit.getPlayer(args[0]);
+		Player target = Util.matchSinglePlayer(args[0]);
 		if (target == null) {
 			sender.sendMessage(strNoTarget);
 			return false;

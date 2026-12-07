@@ -183,13 +183,13 @@ public class ScrollSpell extends CommandSpell implements BlockingSuggestionProvi
 
 	@Override
 	public boolean castFromConsole(CommandSender sender, String[] args) {
-		if (args == null || args.length < 1) {
+		if (args == null || args.length < 2) {
 			sender.sendMessage(strConsoleUsage);
 			return false;
 		}
 
-		List<Player> players = Bukkit.matchPlayer(args[0]);
-		if (players.isEmpty()) {
+		Player target = Util.matchSinglePlayer(args[0]);
+		if (target == null) {
 			sender.sendMessage("Invalid player defined!");
 			return false;
 		}
@@ -209,13 +209,13 @@ public class ScrollSpell extends CommandSpell implements BlockingSuggestionProvi
 
 		int slot = -1;
 		for (int i = 0; i <= 35; i++) {
-			if (players.get(0).getInventory().getItem(i) == null) {
+			if (target.getInventory().getItem(i) == null) {
 				slot = i;
 				break;
 			}
 		}
 
-		if (slot != -1) players.get(0).getInventory().setItem(slot, createScroll(spell, uses, new ItemStack(itemType, 1)));
+		if (slot != -1) target.getInventory().setItem(slot, createScroll(spell, uses, new ItemStack(itemType, 1)));
 
 		return true;
 	}
