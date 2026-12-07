@@ -130,7 +130,8 @@ public class DelayedSpellCast implements Runnable, Listener {
 	}
 
 	private boolean inBounds(Location to) {
-		return Math.abs(from.getX() - to.getX()) < MOTION_TOLERANCE
+		return from.getWorld().equals(to.getWorld())
+			&& Math.abs(from.getX() - to.getX()) < MOTION_TOLERANCE
 			&& Math.abs(from.getY() - to.getY()) < MOTION_TOLERANCE
 			&& Math.abs(from.getZ() - to.getZ()) < MOTION_TOLERANCE;
 	}
