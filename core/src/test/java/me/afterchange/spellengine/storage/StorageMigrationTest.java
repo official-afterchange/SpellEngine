@@ -119,6 +119,23 @@ class StorageMigrationTest extends SpellEngineTestBase {
 	}
 
 	@Test
+	void noStorageSavesNothingAndCannotMigrate() {
+		useStorage("none");
+		PlayerMock player = server.addPlayer();
+		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		assertTrue(spellbook.isLoaded());
+
+		spellbook.addSpell(spell("test-heal", Spell.class));
+		spellbook.save();
+		reload();
+
+		assertFalse(SpellEngine.getSpellbook(player).getSpells().contains(spell("test-heal", Spell.class)));
+		assertFalse(textFile(id(player.getUniqueId())).exists());
+		assertThrows(IllegalStateException.class, () -> StorageMigration.migrate("txt"));
+		assertThrows(IllegalArgumentException.class, () -> StorageMigration.migrate("none"));
+	}
+
+	@Test
 	void anInvalidTypeIsRefused() {
 		assertThrows(IllegalArgumentException.class, () -> StorageMigration.migrate("floppy"));
 	}

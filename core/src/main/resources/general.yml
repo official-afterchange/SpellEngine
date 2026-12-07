@@ -16,6 +16,9 @@ ops-have-all-spells: true
 default-all-perms-false: false
 ignore-grant-perms: false
 ignore-grant-perms-fake-value: true
+# Removes a spell from a spellbook once the player loses its grant permission (checked on join, reload and use).
+# Only for servers that give every spell by permission: spells learned in game (scrolls, teach) are removed too.
+remove-ungranted-spells: false
 ignore-cast-perms: false
 enable-tempgrant-perms: true
 separate-player-spells-per-world: false
@@ -157,6 +160,7 @@ glow-spell-scoreboard-teams:
     name-tag-visibility: always
     collision-rule: always
 # Where player spellbooks are saved: txt (one file per player), sqlite or mysql.
+# none saves nothing: players only have the spells their permissions, always-granted or op status give them.
 storage:
     type: txt
     # Prefix of the database table name (sqlite and mysql).

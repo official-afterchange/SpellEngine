@@ -127,6 +127,7 @@ public class Spellbook {
 
 		// Add spells granted by permissions
 		if (!SpellEngine.ignoreGrantPerms()) addGrantedSpells();
+		removeUngrantedSpells();
 
 		// Sort spells or pre-select if just one
 		for (CastItem i : itemSpells.keySet()) {
@@ -183,6 +184,29 @@ public class Spellbook {
 			}
 		}
 		if (added) save();
+	}
+
+	/**
+	 * With {@code remove-ungranted-spells}, removes the spells whose grant permission the player lost.
+	 */
+	public void removeUngrantedSpells() {
+		if (!SpellEngine.removeUngrantedSpells()) return;
+
+		boolean removed = false;
+		for (Spell spell : new ArrayList<>(spells)) {
+			if (isStillGranted(spell)) continue;
+
+			SpellEngine.debug("Removing spell '" + spell.getInternalName() + "' from player '" + player.getName() + "': its grant permission is gone.");
+			removeSpell(spell);
+			removed = true;
+		}
+		if (removed) save();
+	}
+
+	private boolean isStillGranted(Spell spell) {
+		if (!SpellEngine.removeUngrantedSpells()) return true;
+		if (spell.isHelperSpell() || spell.isAlwaysGranted() || isTemporary(spell)) return true;
+		return Perm.GRANT.has(player, spell);
 	}
 
 	public boolean canLearn(Spell spell) {
@@ -307,7 +331,13 @@ public class Spellbook {
 
 	public boolean hasSpell(Spell spell, boolean checkGranted) {
 		if (SpellEngine.ignoreGrantPerms() && SpellEngine.ignoreGrantPermsFakeValue()) return true;
-		if (spells.contains(spell)) return true;
+		if (spells.contains(spell)) {
+			if (isStillGranted(spell)) return true;
+
+			SpellEngine.debug("Removing spell '" + spell.getInternalName() + "' from player '" + player.getName() + "': its grant permission is gone.");
+			removeSpell(spell);
+			save();
+		}
 
 		if (checkGranted && !SpellEngine.ignoreGrantPerms() && Perm.GRANT.has(player, spell)) {
 			SpellEngine.debug("Adding granted spell '" + spell.getName() + "' for player '" + player.getName() + "'.");

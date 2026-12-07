@@ -72,6 +72,7 @@ import me.afterchange.spellengine.util.recipes.CustomRecipes;
 import me.afterchange.spellengine.util.ai.CustomGoalsManager;
 import me.afterchange.spellengine.handlers.DeprecationHandler;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
+import me.afterchange.spellengine.storage.types.NoStorage;
 import me.afterchange.spellengine.storage.types.TXTFileStorage;
 import me.afterchange.spellengine.storage.types.DatabaseStorage;
 import me.afterchange.spellengine.storage.databases.MySQLDatabase;
@@ -189,6 +190,7 @@ public class SpellEngine extends JavaPlugin {
 	private boolean alwaysShowMessageOnCycle;
 	private boolean onlyCycleToCastableSpells;
 	private boolean ignoreGrantPermsFakeValue;
+	private boolean removeUngrantedSpells;
 	private boolean cycleSpellsOnOffhandAction;
 	private boolean separatePlayerSpellsPerWorld;
 	private boolean showStrCostOnMissingReagents;
@@ -367,6 +369,7 @@ public class SpellEngine extends JavaPlugin {
 		defaultAllPermsFalse = config.getBoolean(path + "default-all-perms-false", false);
 		ignoreGrantPerms = config.getBoolean(path + "ignore-grant-perms", false);
 		ignoreGrantPermsFakeValue = config.getBoolean(path + "ignore-grant-perms-fake-value", true);
+		removeUngrantedSpells = config.getBoolean(path + "remove-ungranted-spells", false);
 		ignoreCastPerms = config.getBoolean(path + "ignore-cast-perms", false);
 		enableTempGrantPerms = config.getBoolean(path + "enable-tempgrant-perms", true);
 
@@ -1321,6 +1324,13 @@ public class SpellEngine extends JavaPlugin {
 		return plugin.ignoreGrantPermsFakeValue;
 	}
 
+	/**
+	 * @return whether spells are removed from spellbooks once their grant permission is gone
+	 */
+	public static boolean removeUngrantedSpells() {
+		return plugin.removeUngrantedSpells && !plugin.ignoreGrantPerms;
+	}
+
 	public static boolean ignoreDefaultBindings() {
 		return plugin.ignoreDefaultBindings;
 	}
@@ -1460,13 +1470,19 @@ public class SpellEngine extends JavaPlugin {
 		for (String other : List.of("sqlite", "mysql"))
 			if (!other.equals(type)) config.markUsed(path + other);
 
+		if (type.equals("none")) {
+			storageType = type;
+			log("...spellbooks are not saved (storage type 'none')...");
+			return new NoStorage(this);
+		}
+
 		try {
 			AsyncStorageHandler storage = createStorage(type, tablePrefix, path);
 			storageType = type;
 			if (!type.equals("txt")) log("...using " + type + " storage...");
 			return storage;
 		} catch (IllegalArgumentException e) {
-			error(e.getMessage() + " Using txt storage.");
+			error(e.getMessage() + " Or use 'none' to save no spellbooks. Using txt storage.");
 			storageType = "txt";
 			return new TXTFileStorage(this);
 		}
@@ -1502,7 +1518,7 @@ public class SpellEngine extends JavaPlugin {
 	}
 
 	/**
-	 * @return the storage type set in general.yml and in use: txt, sqlite or mysql
+	 * @return the storage type set in general.yml and in use: txt, sqlite, mysql or none
 	 */
 	public static String getStorageType() {
 		return plugin.storageType;
