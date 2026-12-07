@@ -39,6 +39,9 @@ public final class StorageMigration {
 		if (type.equals(SpellEngine.getStorageType()))
 			throw new IllegalArgumentException("Spellbooks are already stored with '" + type + "'.");
 
+		if (SpellEngine.getStorageType().equals("none"))
+			throw new IllegalStateException("Spellbooks are not saved (storage type 'none'): there is nowhere to copy them.");
+
 		if (!(SpellEngine.getStorageHandler() instanceof AsyncStorageHandler target))
 			throw new IllegalStateException("The storage in use is provided by another plugin and cannot import spellbooks.");
 
