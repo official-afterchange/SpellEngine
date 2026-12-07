@@ -34,7 +34,8 @@ public class Spellbook {
 		public boolean add(Spell s) {
 			if (s == null) throw new NullPointerException("Spell cant be null here");
 			boolean ret = super.add(s);
-			s.initializePlayerEffectTracker(player);
+			// A known spell keeps its tracker: a new one would lose its running effects, which could no longer be cancelled.
+			if (ret) s.initializePlayerEffectTracker(player);
 			return ret;
 		}
 

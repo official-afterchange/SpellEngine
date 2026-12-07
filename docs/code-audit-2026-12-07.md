@@ -14,6 +14,8 @@ Build and tests at that commit: `./gradlew build` passes, 661 tests, 0 failures.
 
 ## Bugs — `RitualSpell`
 
+**Status:** items 1–3 fixed in #101, with tests in `RitualSpellTest`. Item 4 is unchanged.
+
 File: `core/src/main/java/me/afterchange/spellengine/spells/instant/RitualSpell.java`
 
 1. **`ConcurrentModificationException`** (`onPlayerQuit` / `onPlayerDeath`, lines 128–141).
@@ -34,7 +36,7 @@ File: `core/src/main/java/me/afterchange/spellengine/spells/instant/RitualSpell.
 
 ## Moderate
 
-- **`Spellbook.spells.add`** (`Spellbook.java`, line 35): `initializePlayerEffectTracker` runs even when the
+- **`Spellbook.spells.add`** (`Spellbook.java`, line 35) — **fixed**, tested by `SpellbookEffectTrackerTest`: `initializePlayerEffectTracker` runs even when the
   spell is already present (`ret == false`). This replaces the list of running effect cancelers, so those
   effects can no longer be cancelled. `addSpell` (line 259) does not check for duplicates.
   Fix: only initialize the tracker when `ret` is true.
@@ -68,6 +70,6 @@ and the cleanup of `BeamEffect` / `FloatingTextEffect`.
 
 ## Suggested order
 
-1. The three `RitualSpell` bugs, with tests reproducing each one.
-2. The `Spellbook.spells.add` guard.
+1. ~~The three `RitualSpell` bugs, with tests reproducing each one.~~ Done (#101).
+2. ~~The `Spellbook.spells.add` guard.~~ Done.
 3. `getPlayerExact` in the command spells, and `ExperienceBarManager` keyed by `UUID`.
