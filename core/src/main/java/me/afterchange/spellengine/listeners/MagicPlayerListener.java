@@ -19,6 +19,7 @@ import me.afterchange.spellengine.Spellbook;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.storage.StorageHandler;
 import me.afterchange.spellengine.util.managers.VariableManager;
+import me.afterchange.spellengine.util.managers.ExperienceBarManager;
 import me.afterchange.spellengine.util.SpellUtil;
 import me.afterchange.spellengine.util.recipes.CustomRecipes;
 
@@ -67,6 +68,9 @@ public class MagicPlayerListener implements Listener {
 
 		Spellbook spellbook = SpellEngine.getSpellbooks().remove(player.getUniqueId());
 		if (spellbook != null) spellbook.destroy();
+
+		ExperienceBarManager expBar = SpellEngine.getExpBarManager();
+		if (expBar != null) expBar.forget(player);
 
 		player.undiscoverRecipes(CustomRecipes.getAutoDiscover());
 		// Last: other quit handlers (variable saves) may still look the player up by name.

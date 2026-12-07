@@ -47,7 +47,7 @@ File: `core/src/main/java/me/afterchange/spellengine/spells/instant/RitualSpell.
   a partial name, and `ScrollSpell` took the first of several matches and threw
   `ArrayIndexOutOfBoundsException` when given only a player name. `TeachSpell`, `ForgetSpell` and `ScrollSpell`
   now use `Util.matchSinglePlayer`: the player with the exact name, otherwise the only one whose name starts with it.
-- **`ExperienceBarManager`**: its map is keyed by `Player` and never cleared on quit — a small leak when a lock
+- **`ExperienceBarManager`** — **fixed**, tested by `ExperienceBarManagerTest`: its map is keyed by `Player` and never cleared on quit — a small leak when a lock
   is not released. Fix: key by `UUID` and clear on quit.
 
 ## Edge cases (low priority)
@@ -76,4 +76,5 @@ and the cleanup of `BeamEffect` / `FloatingTextEffect`.
 
 1. ~~The three `RitualSpell` bugs, with tests reproducing each one.~~ Done (#101).
 2. ~~The `Spellbook.spells.add` guard.~~ Done.
-3. ~~Player lookup in the command spells.~~ Done. Next: `ExperienceBarManager` keyed by `UUID`.
+3. ~~Player lookup in the command spells, and `ExperienceBarManager` keyed by `UUID`.~~ Done.
+4. The edge cases above, by priority.
