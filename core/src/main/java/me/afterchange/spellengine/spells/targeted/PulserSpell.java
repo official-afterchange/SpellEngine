@@ -255,7 +255,7 @@ public class PulserSpell extends TargetedSpell implements TargetedLocationSpell 
 
 	@Override
 	public void turnOff() {
-		for (Pulser pulser : pulsers.values()) pulser.stop(false);
+		for (Pulser pulser : pulsers.values()) pulser.stopNow();
 		pulsers.clear();
 	}
 
@@ -339,12 +339,26 @@ public class PulserSpell extends TargetedSpell implements TargetedLocationSpell 
 
 			if (remove) pulsers.remove(block);
 
-			block.getWorld().getChunkAtAsync(block).thenAccept(chunk -> {
-				block.setType(Material.AIR);
+			block.getWorld().getChunkAtAsync(block).thenAccept(chunk -> breakBlock());
+		}
 
-				playSpellEffects(EffectPosition.BLOCK_DESTRUCTION, block.getLocation(), data);
-				if (spellOnBreak != null) spellOnBreak.subcast(data);
-			});
+		/**
+		 * Stops the pulser with the spell (unload, shutdown): an async chunk load may never finish, leaving the block.
+		 */
+		private void stopNow() {
+			if (taskId < 0) return;
+
+			SpellEngine.cancelTask(taskId);
+			taskId = -1;
+
+			breakBlock();
+		}
+
+		private void breakBlock() {
+			block.setType(Material.AIR);
+
+			playSpellEffects(EffectPosition.BLOCK_DESTRUCTION, block.getLocation(), data);
+			if (spellOnBreak != null) spellOnBreak.subcast(data);
 		}
 
 	}
