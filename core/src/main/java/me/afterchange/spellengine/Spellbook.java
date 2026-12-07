@@ -73,6 +73,9 @@ public class Spellbook {
 	}
 
 	public void destroy() {
+		// Spells learned while the stored ones were loading would be lost: add them to the stored ones.
+		if (!loaded && saveWhenLoaded && player != null) SpellEngine.getStorageHandler().saveAddedBeforeLoad(this);
+
 		loaded = false;
 		saveWhenLoaded = false;
 		loadGeneration++;
