@@ -55,6 +55,13 @@ public abstract class StorageHandler {
 	public abstract void save(Spellbook spellbook);
 
 	/**
+	 * Saves the spells added to a spellbook dropped before its stored spells were in, keeping the stored ones.
+	 * The default does nothing: {@link #load(Spellbook, BooleanSupplier, Runnable)} loads at once.
+	 */
+	public void saveAddedBeforeLoad(Spellbook spellbook) {
+	}
+
+	/**
 	 * Stops the handler. Any save still pending must be written before this returns.
 	 */
 	public abstract void disable();

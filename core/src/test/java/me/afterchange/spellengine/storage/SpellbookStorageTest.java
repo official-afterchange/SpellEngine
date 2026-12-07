@@ -203,6 +203,32 @@ class SpellbookStorageTest extends SpellEngineTestBase {
 		assertTrue(spellbook.getSpells().isEmpty());
 	}
 
+	@Test
+	void spellsLearnedWhileLoadingAreSavedWhenThePlayerQuitsFirst() throws Exception {
+		setStorage("type: sqlite");
+		DatabaseStorage storage = (DatabaseStorage) SpellEngine.getStorageHandler();
+
+		PlayerMock player = server.addPlayer();
+		awaitStorage(storage);
+		AsyncStorageHandler.StorageKey key = AsyncStorageHandler.StorageKey.of(player.getUniqueId(), player.getName());
+		SpellEngine.getSpellbook(player).addSpell(spell("test-fireball"));
+		SpellEngine.getSpellbook(player).save();
+
+		// After a reload, the spellbook of an online player is read on the storage thread, and added on the
+		// main thread: no tick runs, so the player quits before the stored spells are in.
+		plugin.unload();
+		plugin.load();
+		storage = (DatabaseStorage) SpellEngine.getStorageHandler();
+		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		assertFalse(spellbook.isLoaded());
+		spellbook.addSpell(spell("test-heal"));
+		spellbook.save();
+		player.disconnect();
+		awaitStorage(storage);
+
+		assertEquals(List.of("test-fireball", "test-heal"), testSpells(storage.read(key)));
+	}
+
 	// Leaves out the spells every player is granted by the default configuration.
 	private static boolean isTestSpell(Spell spell) {
 		return spell.getInternalName().startsWith("test-");

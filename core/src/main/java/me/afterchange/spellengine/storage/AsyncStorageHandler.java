@@ -200,6 +200,23 @@ public abstract class AsyncStorageHandler extends StorageHandler {
 		});
 	}
 
+	@Override
+	public void saveAddedBeforeLoad(Spellbook spellbook) {
+		StorageKey key = StorageKey.of(spellbook);
+		SpellbookData added = SpellbookData.of(spellbook);
+		if (added.entries().isEmpty()) return;
+
+		preloaded.remove(spellbook.getPlayer().getUniqueId());
+		executor.execute(() -> {
+			try {
+				// Read now: only adds spells, so a spellbook that cannot be read is left alone.
+				write(key, read(key).withMissingFrom(added));
+			} catch (Exception e) {
+				logError("Could not save the spells learned by player '" + key.playerName() + "' while their spellbook loaded", e);
+			}
+		});
+	}
+
 	/**
 	 * What {@link #importFrom} did.
 	 *

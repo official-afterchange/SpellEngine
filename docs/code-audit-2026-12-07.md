@@ -52,18 +52,24 @@ File: `core/src/main/java/me/afterchange/spellengine/spells/instant/RitualSpell.
 
 ## Edge cases (low priority)
 
-- **`Spellbook.destroy()`**: if the player quits before loading finishes with `saveWhenLoaded = true`,
-  spells added in the meantime are lost.
-- **Spellbooks separated per world**: a deferred save computes its key with `player.getWorld()` when it is
-  written; if the player changed world in between, it may be stored under the wrong world.
-- **`DatabaseStorage.write`**: if `rollback()` throws, its exception hides the original one. MySQL compares
-  names case-insensitively by default: two spells differing only by case make the whole save fail on a
-  duplicate key.
-- **`DelayedSpellCast.inBounds`**: compares coordinates only, not the world.
-- **`PulserSpell.stop`**: goes through `getChunkAtAsync`; on unload, a block in an unloaded chunk may stay.
-- **Design**: `SpellEngine.clearLoadedState()` sets every singleton to `null`, so any late callback after an
-  unload throws `NullPointerException` (hence the `catch (NullPointerException)` in
-  `MagicPlayerListener.onPreLogin`). A "loaded" flag checked by callers would be more robust.
+- **`Spellbook.destroy()`** — **fixed**, tested in `SpellbookStorageTest`: if the player quit before loading
+  finished with `saveWhenLoaded = true`, spells added in the meantime were lost. This happens when the
+  spellbook is not preloaded (after a reload, or with spellbooks separated per world). They are now added to
+  the stored spells (`StorageHandler.saveAddedBeforeLoad`).
+- **Spellbooks separated per world** — **fixed**, tested by `PerWorldSpellbookTest`. The real cause: the
+  spellbook switched world at `MONITOR` priority, so a spell taught and saved by another plugin's listener
+  before then was saved under the new world with the old world's spells. It now switches at `LOWEST`.
+- **`DatabaseStorage.write`** — **fixed**, tested by `DatabaseWriteTest`: if `rollback()` threw, its exception
+  hid the original one; it is now added as a suppressed exception. Not an issue: MySQL comparing names
+  case-insensitively, since spell internal names are stored in lower case.
+- **`DelayedSpellCast.inBounds`** — **fixed**, tested by `CastTimeTest`: it compared coordinates only, not the
+  world.
+- **`PulserSpell.stop`** — **fixed**, not covered by a test (MockBukkit loads chunks at once): on unload, the
+  blocks are now removed at once instead of after an async chunk load.
+- **Design**, not changed: `SpellEngine.clearLoadedState()` sets every singleton to `null`, so any late
+  callback after an unload throws `NullPointerException` (hence the `catch (NullPointerException)` in
+  `MagicPlayerListener.onPreLogin`). A "loaded" flag checked by callers would be more robust; this is a
+  larger refactoring.
 
 ## Checked, nothing to report
 
@@ -77,4 +83,4 @@ and the cleanup of `BeamEffect` / `FloatingTextEffect`.
 1. ~~The three `RitualSpell` bugs, with tests reproducing each one.~~ Done (#101).
 2. ~~The `Spellbook.spells.add` guard.~~ Done.
 3. ~~Player lookup in the command spells, and `ExperienceBarManager` keyed by `UUID`.~~ Done.
-4. The edge cases above, by priority.
+4. ~~The edge cases above.~~ Done, except the `clearLoadedState()` design.
