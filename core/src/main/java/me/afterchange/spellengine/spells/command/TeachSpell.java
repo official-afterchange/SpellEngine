@@ -2,7 +2,6 @@ package me.afterchange.spellengine.spells.command;
 
 import org.jetbrains.annotations.NotNull;
 
-import java.util.List;
 import java.util.Objects;
 
 import org.incendo.cloud.context.CommandInput;
@@ -63,13 +62,12 @@ public class TeachSpell extends CommandSpell implements BlockingSuggestionProvid
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 
-		List<Player> players = Bukkit.matchPlayer(data.args()[0]);
-		if (players.size() != 1) {
+		Player target = Util.matchSinglePlayer(data.args()[0]);
+		if (target == null) {
 			sendMessage(strNoTarget, player, data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 
-		Player target = players.get(0);
 		data = data.target(target);
 
 		Spell spell = SpellEngine.getSpellByName(data.args()[1]);
@@ -122,8 +120,8 @@ public class TeachSpell extends CommandSpell implements BlockingSuggestionProvid
 			sender.sendMessage(strUsage);
 			return true;
 		}
-		List<Player> players = Bukkit.matchPlayer(args[0]);
-		if (players.size() != 1) {
+		Player target = Util.matchSinglePlayer(args[0]);
+		if (target == null) {
 			sender.sendMessage(strNoTarget);
 			return true;
 		}
@@ -132,7 +130,7 @@ public class TeachSpell extends CommandSpell implements BlockingSuggestionProvid
 			sender.sendMessage(strNoSpell);
 			return true;
 		}
-		Spellbook targetSpellbook = SpellEngine.getSpellbook(players.get(0));
+		Spellbook targetSpellbook = SpellEngine.getSpellbook(target);
 		if (!targetSpellbook.canLearn(spell)) {
 			sender.sendMessage(strCantLearn);
 			return true;
@@ -141,7 +139,7 @@ public class TeachSpell extends CommandSpell implements BlockingSuggestionProvid
 			sender.sendMessage(strAlreadyKnown);
 			return true;
 		}
-		boolean cancelled = callEvent(spell, players.get(0), sender);
+		boolean cancelled = callEvent(spell, target, sender);
 		if (cancelled) {
 			sender.sendMessage(strCantLearn);
 			return true;
@@ -151,8 +149,8 @@ public class TeachSpell extends CommandSpell implements BlockingSuggestionProvid
 		targetSpellbook.save();
 
 		String consoleName = SpellEngine.getConsoleName();
-		String displayName = Util.getStringFromComponent(players.get(0).displayName());
-		sendMessage(spell.getStrOnTeach() == null ? strCastTarget : spell.getStrOnTeach(), players.get(0), args, "%a", consoleName, "%s", spell.getName(), "%t", displayName);
+		String displayName = Util.getStringFromComponent(target.displayName());
+		sendMessage(spell.getStrOnTeach() == null ? strCastTarget : spell.getStrOnTeach(), target, args, "%a", consoleName, "%s", spell.getName(), "%t", displayName);
 		sender.sendMessage(formatMessage(strCastSelf, "%a", consoleName, "%s", spell.getName(), "%t", displayName));
 		return true;
 	}

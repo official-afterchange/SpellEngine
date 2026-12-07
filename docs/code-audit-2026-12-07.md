@@ -40,9 +40,13 @@ File: `core/src/main/java/me/afterchange/spellengine/spells/instant/RitualSpell.
   spell is already present (`ret == false`). This replaces the list of running effect cancelers, so those
   effects can no longer be cancelled. `addSpell` (line 259) does not check for duplicates.
   Fix: only initialize the tracker when `ret` is true.
-- **Player lookup by prefix**: `TeachSpell:168`, `ForgetSpell:203` and `ScrollSpell:258` use
-  `Bukkit.getPlayer(name)`, which matches partial names (`/forget Bo …` may target `Bob123`).
-  Fix: use `Bukkit.getPlayerExact`.
+- **Player lookup from the console** — **fixed**, tested by `ConsoleTargetTest`. Correction: the lines first
+  listed here (`TeachSpell:168`, `ForgetSpell:203`, `ScrollSpell:258`) only drive tab completion and are
+  harmless; casts by players already require a single matching player (`Bukkit.matchPlayer`). The real issues
+  were in `castFromConsole`: `ForgetSpell` used `Bukkit.getPlayer`, which picks one of several players matching
+  a partial name, and `ScrollSpell` took the first of several matches and threw
+  `ArrayIndexOutOfBoundsException` when given only a player name. `TeachSpell`, `ForgetSpell` and `ScrollSpell`
+  now use `Util.matchSinglePlayer`: the player with the exact name, otherwise the only one whose name starts with it.
 - **`ExperienceBarManager`**: its map is keyed by `Player` and never cleared on quit — a small leak when a lock
   is not released. Fix: key by `UUID` and clear on quit.
 
@@ -72,4 +76,4 @@ and the cleanup of `BeamEffect` / `FloatingTextEffect`.
 
 1. ~~The three `RitualSpell` bugs, with tests reproducing each one.~~ Done (#101).
 2. ~~The `Spellbook.spells.add` guard.~~ Done.
-3. `getPlayerExact` in the command spells, and `ExperienceBarManager` keyed by `UUID`.
+3. ~~Player lookup in the command spells.~~ Done. Next: `ExperienceBarManager` keyed by `UUID`.

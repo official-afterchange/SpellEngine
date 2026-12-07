@@ -566,6 +566,20 @@ public class Util {
 		return null;
 	}
 
+	/**
+	 * Finds the online player a command names: the one with this exact name, otherwise the only one whose
+	 * name starts with it.
+	 *
+	 * @return the player, or null if none or several match
+	 */
+	public static Player matchSinglePlayer(String name) {
+		Player exact = Bukkit.getPlayerExact(name);
+		if (exact != null) return exact;
+
+		List<Player> players = Bukkit.matchPlayer(name);
+		return players.size() == 1 ? players.getFirst() : null;
+	}
+
 	public static String flattenLineBreaks(String raw) {
 		return raw.replaceAll("\n", "\\\\n");
 	}
