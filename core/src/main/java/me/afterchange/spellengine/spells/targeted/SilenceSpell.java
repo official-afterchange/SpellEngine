@@ -8,6 +8,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import io.papermc.paper.event.player.AsyncChatEvent;
 
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.IllegalPluginAccessException;
 import org.bukkit.event.Listener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.entity.LivingEntity;
@@ -156,10 +158,29 @@ public class SilenceSpell extends TargetedSpell implements TargetedEntitySpell {
 
 		@EventHandler(ignoreCancelled = true)
 		public void onChat(AsyncChatEvent event) {
-			if (!silenced.containsKey(event.getPlayer().getUniqueId())) return;
+			Player player = event.getPlayer();
+			if (!silenced.containsKey(player.getUniqueId())) return;
 			event.setCancelled(true);
-			if (preventChatSpell != null) preventChatSpell.subcast(new SpellData(event.getPlayer()));
-			sendMessage(strSilenced, event.getPlayer(), SpellData.NULL);
+
+			Runnable deny = SpellEngine.whileLoaded(() -> {
+				if (!player.isOnline()) return;
+				if (preventChatSpell != null) preventChatSpell.subcast(new SpellData(player));
+				sendMessage(strSilenced, player, SpellData.NULL);
+			});
+
+			// Chat usually runs off the main thread: the spell is cast on the main thread.
+			if (Bukkit.isPrimaryThread()) {
+				deny.run();
+				return;
+			}
+
+			SpellEngine plugin = SpellEngine.getInstance();
+			if (plugin == null || !plugin.isEnabled()) return;
+			try {
+				Bukkit.getScheduler().runTask(plugin, deny);
+			} catch (IllegalPluginAccessException ignored) {
+				// The plugin was disabled in the meantime.
+			}
 		}
 
 	}
