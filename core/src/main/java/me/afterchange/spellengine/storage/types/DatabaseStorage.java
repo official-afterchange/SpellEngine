@@ -123,11 +123,16 @@ public class DatabaseStorage extends AsyncStorageHandler {
 
 			connection.commit();
 		} catch (SQLException e) {
-			connection.rollback();
+			// The first failure is the one to report: one of these failing (the connection was lost) is kept with it.
+			try {
+				connection.rollback();
+				connection.setAutoCommit(true);
+			} catch (SQLException cleanup) {
+				e.addSuppressed(cleanup);
+			}
 			throw e;
-		} finally {
-			connection.setAutoCommit(true);
 		}
+		connection.setAutoCommit(true);
 	}
 
 }
