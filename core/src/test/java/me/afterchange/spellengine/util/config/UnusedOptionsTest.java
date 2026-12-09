@@ -94,6 +94,29 @@ class UnusedOptionsTest extends SpellEngineTestBase {
 	}
 
 	@Test
+	void effectLibColorWrittenAsASectionIsRead() {
+		loadSpells("""
+			test-color:
+			    spell-class: ".buff.DummySpell"
+			    effects:
+			        circle:
+			            position: caster
+			            effect: effectlib
+			            effectlib:
+			                class: CircleEffect
+			                particle: dust
+			                color:
+			                    red: 0
+			                    green: 200
+			                    blu: 0
+			""");
+
+		// red and green are EffectLib color components: only the typo is reported.
+		assertEquals(List.of(new UnknownOption("spells-test.yml", "test-color.effects.circle.effectlib.color.blu", false, "blue")),
+			SpellEngine.getUnknownOptions());
+	}
+
+	@Test
 	void unknownSectionIsReportedOnceWithoutItsKeys() {
 		loadSpells("""
 			test-section:
