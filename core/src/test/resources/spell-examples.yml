@@ -1487,7 +1487,7 @@ spells:
           cloudParticles: 50
           cloudSpeed: 0
           cloudSize: 0.7
-          mainParticle: WATER_DRIP
+          mainParticle: DRIPPING_WATER
           mainParticles: 15
           particleRadius: 0.6
           yOffset: 0.8
