@@ -7,8 +7,8 @@ plugins {
 dependencies {
     implementation("org.apache.commons:commons-math4-core:4.0-beta1")
     implementation("com.github.ben-manes.caffeine:caffeine:3.3.1")
-    // Fork of Chronoken/EffectLib with the Minecraft 26.4 snowball particle fix.
-    implementation("com.github.official-afterchange:EffectLib:a916dba")
+    // Fork of Chronoken/EffectLib: Minecraft 26.4 snowball particle fix, fixes taken from elBukkit/EffectLib and our own.
+    implementation("com.github.official-afterchange:EffectLib:33cf290")
     implementation("org.incendo:cloud-paper:2.0.1")
     implementation("org.incendo:cloud-minecraft-extras:2.0.1")
     implementation("org.incendo:cloud-processors-requirements:1.0.0-rc.1")
