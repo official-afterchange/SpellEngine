@@ -2,6 +2,7 @@ package me.afterchange.spellengine.spelleffects.effecttypes;
 
 import java.awt.Font;
 import java.util.Map;
+import java.util.List;
 import java.util.Set;
 import java.util.HashMap;
 import java.lang.reflect.Field;
@@ -28,6 +29,8 @@ import me.afterchange.spellengine.util.config.ConfigDataUtil;
 
 @Name("effectlib")
 public class EffectLibEffect extends SpellEffect {
+
+	private static final List<String> COLOR_COMPONENTS = List.of("red", "green", "blue", "alpha");
 
 	private static final Set<String> CLASS_STRINGS = Set.of("class", "effectClass", "subEffectClass", "subEffectAtEndClass", "subEffectAtEndCachedClass");
 
@@ -82,7 +85,12 @@ public class EffectLibEffect extends SpellEffect {
 				options.put(path + actualKey, ConfigDataUtil.getDouble(section, actualKey, 0));
 			else if (type.equals(boolean.class) || type.equals(Boolean.class))
 				options.put(path + actualKey, ConfigDataUtil.getBoolean(section, actualKey, false));
-			else if (Enum.class.isAssignableFrom(type)
+			else if (type.equals(Color.class) && section.isConfigurationSection(actualKey)) {
+				// A color written as a section is read by EffectLib: count its keys as used, so they are not
+				// reported as unused options (a typo among them still is).
+				ConfigurationSection colorSection = section.getConfigurationSection(actualKey);
+				for (String component : COLOR_COMPONENTS) colorSection.get(component);
+			} else if (Enum.class.isAssignableFrom(type)
 				|| type.equals(String.class)
 				|| type.equals(Color.class)
 				|| Font.class.isAssignableFrom(type)
