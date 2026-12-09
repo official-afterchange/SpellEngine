@@ -109,7 +109,8 @@ public class ParticleCloudSpell extends TargetedSpell implements TargetedLocatio
 		geyserWaterBlocks = getConfigDataInt("geyser.water-blocks", _ -> null);
 		geyserBurstImpulse = getConfigDataFloat("geyser.burst-impulse", _ -> null);
 
-		ConfigData<Material> material = getConfigDataMaterial("material", null);
+		String particleName = config.getString(internalKey + "particle-name", config.getString(internalKey + "particle", null));
+		ConfigData<Material> material = getConfigDataMaterial("material", ParticleUtil.getDefaultMaterial(particleName));
 		if (material.isConstant()) {
 			Material mat = material.get();
 
