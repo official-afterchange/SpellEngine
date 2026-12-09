@@ -3,6 +3,6 @@ plugins {
 }
 
 dependencies {
-    paperweight.paperDevBundle("26.3.build.273-stable")
+    paperweight.paperDevBundle(paperVersion)
     compileOnly project(":nms:shared")
 }

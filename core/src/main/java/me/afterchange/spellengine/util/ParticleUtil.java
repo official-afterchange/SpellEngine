@@ -32,7 +32,7 @@ public class ParticleUtil {
 			case "townaura", "town_aura" -> Particle.MYCELIUM;
 			case "enchantmenttable", "enchantment_table" -> Particle.ENCHANT;
 			case "reddust", "redstone" -> Particle.DUST;
-			case "snowballpoof", "snowshovel", "snow_shovel", "snowball" -> Particle.ITEM_SNOWBALL;
+			case "snowballpoof", "snowshovel", "snow_shovel", "snowball" -> Registry.PARTICLE_TYPE.get(NamespacedKey.minecraft("item_snowball")); // Removed in 26.4: null there.
 			case "slime" -> Particle.ITEM_SLIME;
 			case "iconcrack", "item_crack" -> Particle.ITEM;
 			case "blockcrack", "blockdust", "block_dust", "block_crack" -> Particle.BLOCK;

@@ -111,7 +111,8 @@ test {
 
 // Local test server: ./gradlew runServer (files are kept in core/run/).
 tasks.named("runServer") {
-    minecraftVersion("26.3")
+    // "26.3.build.273-stable" -> "26.3"
+    minecraftVersion(paperVersion.substring(0, paperVersion.indexOf(".build")))
     pluginJars(
         project(":teams").tasks.named("jar").flatMap { it.archiveFile },
         project(":worldguard").tasks.named("jar").flatMap { it.archiveFile }
