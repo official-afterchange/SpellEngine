@@ -4,7 +4,7 @@ import java.util.*;
 
 import org.jetbrains.annotations.NotNull;
 
-import org.bukkit.Fluid;
+import org.bukkit.Tag;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -103,8 +103,8 @@ public class WaterwalkSpell extends BuffSpell {
 		}
 
 		private boolean isWater(Location location) {
-			Fluid fluid = location.getWorld().getFluidData(location).getFluidType();
-			return fluid == Fluid.WATER || fluid == Fluid.FLOWING_WATER;
+			// The fluid tag also covers flowing water, which is no longer a separate Fluid in 26.4.
+			return Tag.FLUIDS_WATER.isTagged(location.getWorld().getFluidData(location).getFluidType());
 		}
 
 		@Override

@@ -3,7 +3,7 @@
 A [PaperMC](https://papermc.io/) plugin for creating spells, mechanics and effects
 entirely through YAML configuration, without writing any Java.
 
-Supports **Paper 26.3**. Requires Java 25.
+Supports **Paper 26.3 and 26.4** (one jar for both). Requires Java 25.
 
 ## Modules
 
@@ -35,6 +35,7 @@ The main jar is written to `core/build/libs/`.
 ```
 
 Starts a local Paper 26.3 server with SpellEngine, both addons, WorldEdit and WorldGuard.
+Add `-PpaperVersion=26.4.build.57-alpha` to compile against Paper 26.4 and start a 26.4 server instead.
 Server files are kept in `core/run/`. On the first start, accept the
 [Minecraft EULA](https://aka.ms/MinecraftEULA) by setting `eula=true` in `core/run/eula.txt`, then run it again.
 

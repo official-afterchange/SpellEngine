@@ -1,10 +1,30 @@
 package me.afterchange.spellengine.util;
 
+import java.util.Set;
+
+import org.jetbrains.annotations.Nullable;
+
+import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Registry;
 import org.bukkit.NamespacedKey;
 
 public class ParticleUtil {
+
+	/**
+	 * Names of the snowball particle. Minecraft 26.4 removed it: a snowball now shows the item particle of a
+	 * snowball, which also exists in 26.3 and looks the same. These names give {@link Particle#ITEM}, shown with
+	 * a snowball when no material is set (see {@link #getDefaultMaterial(String)}).
+	 */
+	private static final Set<String> SNOWBALL_NAMES = Set.of("snowballpoof", "snowshovel", "snow_shovel", "snowball", "item_snowball", "minecraft:item_snowball");
+
+	/**
+	 * @return the material the item particle shows when the config sets none: a snowball for the snowball names
+	 */
+	@Nullable
+	public static Material getDefaultMaterial(@Nullable String particleName) {
+		return particleName != null && SNOWBALL_NAMES.contains(particleName.toLowerCase()) ? Material.SNOWBALL : null;
+	}
 
 	public static Particle getParticle(String particleName) {
 		String lower = particleName.toLowerCase();
@@ -32,7 +52,7 @@ public class ParticleUtil {
 			case "townaura", "town_aura" -> Particle.MYCELIUM;
 			case "enchantmenttable", "enchantment_table" -> Particle.ENCHANT;
 			case "reddust", "redstone" -> Particle.DUST;
-			case "snowballpoof", "snowshovel", "snow_shovel", "snowball" -> Particle.ITEM_SNOWBALL;
+			case "snowballpoof", "snowshovel", "snow_shovel", "snowball", "item_snowball", "minecraft:item_snowball" -> Particle.ITEM;
 			case "slime" -> Particle.ITEM_SLIME;
 			case "iconcrack", "item_crack" -> Particle.ITEM;
 			case "blockcrack", "blockdust", "block_dust", "block_crack" -> Particle.BLOCK;

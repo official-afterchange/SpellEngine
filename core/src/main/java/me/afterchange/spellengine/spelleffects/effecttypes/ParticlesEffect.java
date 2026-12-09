@@ -22,6 +22,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import me.afterchange.spellengine.util.Name;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.util.ParticleUtil;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;
@@ -81,7 +82,7 @@ public class ParticlesEffect extends SpellEffect {
 		rgbColor = ConfigDataUtil.getColor(config, "color", null);
 		argbColor = ConfigDataUtil.getARGBColor(config, "argb-color", null).orDefault(rgbColor);
 
-		material = ConfigDataUtil.getMaterial(config, "material", null);
+		material = ConfigDataUtil.getMaterial(config, "material", ParticleUtil.getDefaultMaterial(config.getString("particle-name")));
 		blockData = ConfigDataUtil.getBlockData(config, "material", null);
 		dustOptions = ConfigDataUtil.getDustOptions(config, "color", "size", new DustOptions(Color.RED, 1));
 		dustTransition = ConfigDataUtil.getDustTransition(config, "color", "to-color", "size", new DustTransition(Color.RED, Color.BLACK, 1));

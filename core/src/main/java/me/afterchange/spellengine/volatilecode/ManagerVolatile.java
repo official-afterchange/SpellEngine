@@ -47,7 +47,7 @@ public class ManagerVolatile {
 	};
 
 	public static VolatileCodeHandle constructVolatileCodeHandler() {
-		// Only Paper 26.3 is supported (see api-version in plugin.yml).
+		// Paper 26.3 and 26.4 are supported: the NMS code compiles to the same bytecode on both.
 		try {
 			return new VolatileCodeLatest(helper);
 		} catch (Throwable throwable) {
