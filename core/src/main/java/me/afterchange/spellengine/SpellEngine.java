@@ -1808,13 +1808,19 @@ public class SpellEngine extends JavaPlugin {
 
 		plugin.getLogger().severe("AN EXCEPTION HAS OCCURED (identical errors in the next minute are only counted):");
 		try (PrintWriter writer = new PrintWriter(new File(folder, System.currentTimeMillis() + ".txt"))) {
-			Throwable t = ex;
-			while (t != null) {
-				plugin.getLogger().severe("    " + t.getMessage() + " (" + t.getClass().getName() + ')');
-				t.printStackTrace(writer);
-				writer.println();
-				t = t.getCause();
+			String previous = null;
+			for (Throwable t = ex; t != null; t = t.getCause()) {
+				String message = t.getMessage();
+				// An exception wrapping another often repeats its message: log it once.
+				if (previous != null && (previous.equals(message) || previous.equals(t.toString()))) continue;
+
+				plugin.getLogger().severe("    " + message + " (" + t.getClass().getName() + ')');
+				previous = message;
 			}
+
+			// The stack trace already contains the causes.
+			ex.printStackTrace(writer);
+			writer.println();
 
 			plugin.getLogger().severe("This error has been saved in the errors folder.");
 			writer.println("Server version: " + Bukkit.getVersion());
