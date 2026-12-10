@@ -19,6 +19,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.damage.DamageType;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.block.BlockBreakEvent;
 
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
@@ -174,6 +175,15 @@ class BuffSpellsTest extends SpellEngineTestBase {
 		return buff;
 	}
 
+	/**
+	 * Whether the caster may break this block: platform spells cancel breaking their own blocks.
+	 */
+	private boolean canBreak(Block block) {
+		BlockBreakEvent event = new BlockBreakEvent(block, caster);
+		server.getPluginManager().callEvent(event);
+		return !event.isCancelled();
+	}
+
 	private Zombie zombie(double dx) {
 		return (Zombie) world.spawnEntity(spot.clone().add(dx, 0, 0), EntityType.ZOMBIE);
 	}
@@ -260,6 +270,11 @@ class BuffSpellsTest extends SpellEngineTestBase {
 		BuffSpell frostwalk = buff("test-frostwalk");
 		assertEquals(Material.ICE, below().getType());
 
+		assertFalse(canBreak(below()), "the platform's ice");
+		Block otherIce = world.getBlockAt(10, Y - 1, 10);
+		otherIce.setType(Material.ICE);
+		assertTrue(canBreak(otherIce), "ice that is not part of the platform");
+
 		frostwalk.turnOff(caster);
 		assertEquals(Material.WATER, below().getType());
 	}
@@ -268,6 +283,14 @@ class BuffSpellsTest extends SpellEngineTestBase {
 	void carpetPutsAPlatformUnderThePlayer() {
 		BuffSpell carpet = buff("test-carpet");
 		assertEquals(Material.GLASS, below().getType());
+
+		assertFalse(canBreak(below()), "the platform's glass");
+		Block otherGlass = world.getBlockAt(10, Y - 1, 10);
+		otherGlass.setType(Material.GLASS);
+		assertTrue(canBreak(otherGlass), "glass that is not part of the platform");
+		Block stone = world.getBlockAt(11, Y - 1, 10);
+		stone.setType(Material.STONE);
+		assertTrue(canBreak(stone), "a block of another type");
 
 		carpet.turnOff(caster);
 		assertEquals(Material.AIR, below().getType());
@@ -280,6 +303,11 @@ class BuffSpellsTest extends SpellEngineTestBase {
 		BuffSpell lilywalk = buff("test-lilywalk");
 		assertEquals(Material.LILY_PAD, world.getBlockAt(0, Y, 0).getType());
 		assertEquals(Material.LILY_PAD, world.getBlockAt(1, Y, 1).getType());
+
+		assertFalse(canBreak(world.getBlockAt(0, Y, 0)), "a lily pad the spell placed");
+		Block otherLily = world.getBlockAt(10, Y, 10);
+		otherLily.setType(Material.LILY_PAD);
+		assertTrue(canBreak(otherLily), "a lily pad the spell did not place");
 
 		lilywalk.turnOff(caster);
 		assertEquals(Material.AIR, world.getBlockAt(0, Y, 0).getType());

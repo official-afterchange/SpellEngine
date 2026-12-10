@@ -124,7 +124,7 @@ public class FrostwalkSpell extends BuffSpell {
 		if (entities.isEmpty()) return;
 		Block block = event.getBlock();
 		if (block.getType() != Material.ICE) return;
-		if (Util.containsValueParallel(entities, platform -> platform.blockInPlatform(block))) event.setCancelled(true);
+		if (entities.values().stream().anyMatch(platform -> platform.blockInPlatform(block))) event.setCancelled(true);
 	}
 
 	public Map<UUID, BlockPlatform> getEntities() {

@@ -83,7 +83,7 @@ public class LilywalkSpell extends BuffSpell {
 		if (entities.isEmpty()) return;
 		final Block block = event.getBlock();
 		if (block.getType() != Material.LILY_PAD) return;
-		if (Util.containsValueParallel(entities, lilies -> lilies.contains(block))) event.setCancelled(true);
+		if (entities.values().stream().anyMatch(lilies -> lilies.contains(block))) event.setCancelled(true);
 	}
 
 	private static class Lilies {

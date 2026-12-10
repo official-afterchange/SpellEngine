@@ -140,7 +140,7 @@ public class CarpetSpell extends BuffSpell {
 	public void onBlockBreak(BlockBreakEvent event) {
 		if (entities.isEmpty()) return;
 		final Block block = event.getBlock();
-		if (Util.containsValueParallel(entities, platform -> platform.blockInPlatform(block))) event.setCancelled(true);
+		if (entities.values().stream().anyMatch(platform -> platform.blockInPlatform(block))) event.setCancelled(true);
 	}
 
 	public Map<UUID, BlockPlatform> getEntities() {
