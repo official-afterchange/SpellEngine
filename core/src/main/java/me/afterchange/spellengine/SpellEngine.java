@@ -155,6 +155,9 @@ public class SpellEngine extends JavaPlugin {
 	private boolean terminateEffectlibInstances;
 
 	private boolean enableProfiling;
+	private boolean checkForUpdates;
+	// Kept across reloads: a reload does not check again right away, and remembers the newer version found.
+	private UpdateChecker updateChecker;
 	private boolean enableErrorLogging;
 
 	private boolean hideMagicItemTooltips;
@@ -337,6 +340,11 @@ public class SpellEngine extends JavaPlugin {
 		// Setup profiling
 		if (enableProfiling) profiler.start();
 
+		if (checkForUpdates) {
+			if (updateChecker == null) updateChecker = new UpdateChecker(getPluginMeta().getVersion());
+			updateChecker.start();
+		}
+
 		// Load external data
 		Bukkit.getScheduler().runTaskLater(this, this::loadExternalData, 1);
 	}
@@ -369,6 +377,7 @@ public class SpellEngine extends JavaPlugin {
 		enableErrorLogging = config.getBoolean(path + "enable-error-logging", true);
 		errorLogLimit = config.getInt(path + "error-log-limit", 100);
 		enableProfiling = config.getBoolean(path + "enable-profiling", false);
+		checkForUpdates = config.getBoolean(path + "update-checker", true);
 		broadcastRange = config.getInt(path + "broadcast-range", 20);
 		effectlibInstanceLimit = config.getInt(path + "effectlib-instance-limit", 20000);
 

@@ -24,6 +24,7 @@ public enum Perm implements Permission {
 	ADVANCED_LIST("spellengine.advanced.list"),
 	ADVANCED_FORGET("spellengine.advanced.forget"),
 	ADVANCED_SCROLL("spellengine.advanced.scroll"),
+	UPDATE("spellengine.update"),
 
 	// Command permissions.
 	COMMAND_HELP("spellengine.command.help"),

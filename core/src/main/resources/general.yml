@@ -8,6 +8,8 @@ terminate-effectlib-instances: true
 enable-error-logging: true
 warn-unknown-options: true
 enable-profiling: false
+# Checks GitHub for a newer SpellEngine release, then tells the console and players with spellengine.update.
+update-checker: true
 error-log-limit: 100
 text-format: <dark_aqua><text></dark_aqua>
 broadcast-range: 20
