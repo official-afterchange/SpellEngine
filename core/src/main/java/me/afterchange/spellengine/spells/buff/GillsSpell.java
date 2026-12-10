@@ -99,7 +99,7 @@ public class GillsSpell extends BuffSpell {
 
 	private ItemStack getHelmet(SpellData data) {
 		Material headMaterial = this.headMaterial.get(data);
-		if (headMaterial.getEquipmentSlot() != EquipmentSlot.HEAD && !headMaterial.isBlock()) return null;
+		if (!headMaterial.isBlock() && headMaterial.getEquipmentSlot() != EquipmentSlot.HEAD) return null;
 
 		ItemStack helmet = new ItemStack(headMaterial);
 		helmet.editMeta(meta -> meta.getPersistentDataContainer().set(MARKER, PersistentDataType.BOOLEAN, true));
