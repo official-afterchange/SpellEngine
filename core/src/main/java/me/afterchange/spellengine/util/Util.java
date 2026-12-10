@@ -582,14 +582,6 @@ public class Util {
 		return raw.replaceAll("\n", "\\\\n");
 	}
 
-	public static <T> boolean containsParallel(Collection<T> elements, Predicate<? super T> predicate) {
-		return elements.parallelStream().anyMatch(predicate);
-	}
-
-	public static <T> boolean containsValueParallel(Map<?, T> map, Predicate<? super T> predicate) {
-		return containsParallel(map.values(), predicate);
-	}
-
 	public static void forEachPlayerOnline(Consumer<? super Player> consumer) {
 		Bukkit.getOnlinePlayers().forEach(consumer);
 	}
