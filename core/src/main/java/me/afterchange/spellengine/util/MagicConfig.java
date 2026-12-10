@@ -3,6 +3,7 @@ package me.afterchange.spellengine.util;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.Set;
+import java.util.Arrays;
 import java.util.List;
 import java.io.FilenameFilter;
 
@@ -100,7 +101,8 @@ public class MagicConfig {
 	}
 
 	private void loadSpellDirectory(File directory) {
-		File[] files = directory.listFiles(FILENAME_FILTER);
+		// Sorted by name: when two files define the same spell, the last one wins, and listFiles has no order.
+		File[] files = sorted(directory.listFiles(FILENAME_FILTER));
 		if (files != null) {
 			for (File file : files) {
 				if (!file.isFile()) continue;
@@ -108,13 +110,18 @@ public class MagicConfig {
 			}
 		}
 
-		files = directory.listFiles(DIRECTORY_FILTER);
+		files = sorted(directory.listFiles(DIRECTORY_FILTER));
 		if (files != null) {
 			for (File file : files) {
 				if (!file.isDirectory()) continue;
 				loadSpellDirectory(file);
 			}
 		}
+	}
+
+	private static File[] sorted(File[] files) {
+		if (files != null) Arrays.sort(files);
+		return files;
 	}
 
 	private void loadSpellFiles(File spellConfigFile) {
@@ -197,7 +204,8 @@ public class MagicConfig {
 	private void loadSpellConfigs(File folder) {
 		YamlConfiguration conf;
 		String name;
-		File[] files = folder.listFiles();
+		File[] files = sorted(folder.listFiles());
+		if (files == null) return;
 		for (File file : files) {
 			if (file.isDirectory()) {
 				// Recurse into folders
