@@ -1,5 +1,8 @@
 # SpellEngine
 
+[![Servers](https://img.shields.io/bstats/servers/35973?label=servers)](https://bstats.org/plugin/bukkit/SpellEngine/35973)
+[![Players](https://img.shields.io/bstats/players/35973?label=players)](https://bstats.org/plugin/bukkit/SpellEngine/35973)
+
 A [PaperMC](https://papermc.io/) plugin for creating spells, mechanics and effects
 entirely through YAML configuration, without writing any Java.
 
@@ -12,6 +15,12 @@ Supports **Paper 26.3**. Requires Java 25.
 | `core` | `SpellEngine-<version>.jar` | The main plugin (required). Includes the version-specific code (`nms/`). |
 | `teams` | `SpellEngineTeams-<version>.jar` | Teams: friendly fire and targeting between teams. |
 | `worldguard` | `SpellEngineWorldGuard-<version>.jar` | WorldGuard flags: `spellengine-cast`, `spellengine-blocked-spells`, `spellengine-allowed-spells`. |
+
+## Statistics
+
+Anonymous usage statistics from [bStats](https://bstats.org/plugin/bukkit/SpellEngine/35973). Server owners can turn them off in `plugins/bStats/config.yml`.
+
+[![bStats](https://bstats.org/signatures/bukkit/SpellEngine.svg)](https://bstats.org/plugin/bukkit/SpellEngine/35973)
 
 ## For developers
 
