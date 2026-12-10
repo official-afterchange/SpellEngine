@@ -49,8 +49,6 @@ shadowJar {
     relocate("de.slikey.effectlib", "me.afterchange.spellengine.shaded.effectlib")
     relocate("org.incendo.cloud", "me.afterchange.spellengine.shaded.cloud")
     relocate("io.leangen.geantyref", "me.afterchange.spellengine.shaded.geantyref")
-    relocate("xyz.jpenilla.reflectionremapper", "me.afterchange.spellengine.shaded.reflectionremapper")
-    relocate("net.fabricmc.mappingio", "me.afterchange.spellengine.shaded.mappingio")
     relocate("com.ezylang.evalex", "me.afterchange.spellengine.shaded.evalex")
     relocate("net.kyori.adventure.nbt", "me.afterchange.spellengine.shaded.adventure.nbt")
 
