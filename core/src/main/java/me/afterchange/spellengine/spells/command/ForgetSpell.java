@@ -10,7 +10,6 @@ import org.incendo.cloud.context.CommandInput;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.suggestion.BlockingSuggestionProvider;
 
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
@@ -199,7 +198,7 @@ public class ForgetSpell extends CommandSpell implements BlockingSuggestionProvi
 
 		String playerName = input.readString();
 		if (!input.isEmpty() || input.input().endsWith(" ")) {
-			Player target = Bukkit.getPlayer(playerName);
+			Player target = Util.matchSinglePlayer(playerName);
 
 			if (target != null) {
 				String prefix = original.difference(input.skipWhitespace(), true);
