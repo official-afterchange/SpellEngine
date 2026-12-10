@@ -100,8 +100,12 @@ public class PathfindToSpell extends TargetedSpell implements TargetedEntitySpel
 			}
 		} else {
 			if (data.target() instanceof Mob mob) {
+				// No position to go to: nothing to do.
+				Vector position = this.position.get(data);
+				if (position == null) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
+
 				navigator = mob;
-				destination = position.get(data).toLocation(mob.getWorld());
+				destination = position.toLocation(mob.getWorld());
 			}
 		}
 		if (navigator == null) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
