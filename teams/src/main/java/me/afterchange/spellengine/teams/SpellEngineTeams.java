@@ -82,6 +82,8 @@ public class SpellEngineTeams extends JavaPlugin implements Listener {
 		LivingEntity caster = event.getCaster();
 		if (caster == null) return;
 		if (!(event.getTarget() instanceof Player)) return;
+		// Teams are about other players: a spell cast on oneself (target-self) is never blocked.
+		if (caster.equals(event.getTarget())) return;
 		
 		boolean beneficial = event.getSpell().isBeneficial();
 		if (!canTarget(caster, (Player)event.getTarget())) {
