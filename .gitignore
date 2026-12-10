@@ -8,3 +8,4 @@ Build/
 .gradle/
 bin/
 run/
+.vscode/

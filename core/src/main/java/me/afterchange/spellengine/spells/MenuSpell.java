@@ -189,7 +189,8 @@ public class MenuSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 		InventoryView view;
 		for (Player player : Bukkit.getOnlinePlayers()) {
 			view = player.getOpenInventory();
-			if (view.getTopInventory().getHolder(false) instanceof MenuInventory menu && menu.getSpell() == this)
+			// No top inventory: nothing open (MockBukkit).
+			if (view.getTopInventory() != null && view.getTopInventory().getHolder(false) instanceof MenuInventory menu && menu.getSpell() == this)
 				view.close();
 		}
 	}
@@ -243,7 +244,7 @@ public class MenuSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 	public boolean castFromConsole(CommandSender sender, String[] args) {
 		if (args.length < 1) return false;
 
-		Player player = Bukkit.getPlayer(args[0]);
+		Player player = Util.matchSinglePlayer(args[0]);
 		if (player == null) return false;
 
 		String[] spellArgs = args.length > 1 ? Arrays.copyOfRange(args, 1, args.length) : null;

@@ -117,7 +117,7 @@ public class SublistSpell extends CommandSpell implements BlockingSuggestionProv
 
 		Collection<Spell> spells = SpellEngine.spells();
 		if (args != null && args.length > 0) {
-			Player player = Bukkit.getPlayer(args[0]);
+			Player player = Util.matchSinglePlayer(args[0]);
 			if (player == null) {
 				sender.sendPlainMessage("No such player.");
 				return true;
