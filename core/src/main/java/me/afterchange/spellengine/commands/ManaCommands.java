@@ -1,7 +1,5 @@
 package me.afterchange.spellengine.commands;
 
-import org.jetbrains.annotations.NotNull;
-
 import java.util.Objects;
 import java.util.Collection;
 import java.util.Collections;
@@ -21,9 +19,7 @@ import org.incendo.cloud.paper.PaperCommandManager;
 import org.incendo.cloud.component.CommandComponent;
 import org.incendo.cloud.parser.ArgumentParseResult;
 import org.incendo.cloud.parser.standard.IntegerParser;
-import org.incendo.cloud.processors.requirements.Requirement;
-import org.incendo.cloud.processors.requirements.Requirements;
-import org.incendo.cloud.processors.requirements.RequirementPostprocessor;
+import org.incendo.cloud.services.type.ConsumerService;
 import org.incendo.cloud.bukkit.parser.selector.MultiplePlayerSelectorParser;
 
 import org.bukkit.entity.Player;
@@ -40,18 +36,22 @@ import me.afterchange.spellengine.commands.exceptions.InvalidCommandArgumentExce
 
 public class ManaCommands {
 
-	private static final CloudKey<Requirements<CommandSourceStack, ManaRequirement>> MANA_REQUIREMENT_KEY = CloudKey.of("mana_is_enabled", new TypeToken<>() {});
+	/**
+	 * Marks the commands that only run while the mana system is enabled.
+	 */
+	private static final CloudKey<Boolean> REQUIRES_MANA_KEY = CloudKey.of("requires_mana", Boolean.class);
 	private static final CloudKey<Collection<Player>> PLAYERS_KEY = CloudKey.of("players", new TypeToken<>() {});
 	private static final CloudKey<Integer> AMOUNT_KEY = CloudKey.of("amount", Integer.class);
 
 	static void register(PaperCommandManager<CommandSourceStack> manager) {
-		manager.registerCommandPostProcessor(RequirementPostprocessor.of(
-			MANA_REQUIREMENT_KEY,
-			(context, requirement) -> {
-				CommandSender sender = context.sender().getSender();
-				sender.sendMessage(Component.text("The mana system is not enabled.", NamedTextColor.RED));
-			}
-		));
+		manager.registerCommandPostProcessor(context -> {
+			if (!context.command().commandMeta().getOrDefault(REQUIRES_MANA_KEY, false)) return;
+			if (SpellEngine.isManaSystemEnabled()) return;
+
+			CommandSender sender = context.commandContext().sender().getSender();
+			sender.sendMessage(Component.text("The mana system is not enabled.", NamedTextColor.RED));
+			ConsumerService.interrupt();
+		});
 
 		CommandComponent.Builder<CommandSourceStack, Collection<Player>> playersComponent = CommandComponent
 			.builder(
@@ -87,11 +87,11 @@ public class ManaCommands {
 
 		Command.Builder<CommandSourceStack> base = manager.commandBuilder("se", "spellengine")
 			.literal("mana")
-			.meta(MANA_REQUIREMENT_KEY, Requirements.of(new ManaRequirement()));
+			.meta(REQUIRES_MANA_KEY, true);
 
 		manager.command(manager.commandBuilder("mana")
 			.commandDescription(Description.of("Display your mana."))
-			.meta(MANA_REQUIREMENT_KEY, Requirements.of(new ManaRequirement()))
+			.meta(REQUIRES_MANA_KEY, true)
 			.permission(Perm.COMMAND_MANA_SHOW)
 			.handler(ManaCommands::show)
 		);
@@ -231,15 +231,6 @@ public class ManaCommands {
 
 	private static String getName(Collection<Player> players) {
 		return players.size() == 1 ? players.iterator().next().getName() + "'s " : "The selected players' ";
-	}
-
-	private static class ManaRequirement implements Requirement<CommandSourceStack, ManaRequirement> {
-
-		@Override
-		public boolean evaluateRequirement(@NotNull CommandContext<CommandSourceStack> commandContext) {
-			return SpellEngine.isManaSystemEnabled();
-		}
-
 	}
 
 }
