@@ -404,7 +404,7 @@ public class StringData implements ConfigData<String> {
 		@Override
 		public String get(@NotNull SpellData data) {
 			if (!Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) return placeholder;
-			return PlaceholderAPI.setPlaceholders(Bukkit.getOfflinePlayer(player), papiPlaceholder);
+			return PlaceholderAPI.setPlaceholders(Bukkit.getOfflinePlayerIfCached(player), papiPlaceholder);
 		}
 
 	}
