@@ -183,7 +183,10 @@ public class RepairSpell extends InstantSpell {
 		if (ignoredItems != null && ignoredItems.contains(type)) return null;
 		if (allowedItems != null && !allowedItems.contains(type)) return null;
 
-		boolean repaired = item.editMeta(Damageable.class, meta -> {
+		// Every item meta is Damageable: only an item that loses some damage is repaired.
+		if (!(item.getItemMeta() instanceof Damageable damageable) || damageable.getDamage() <= 0) return null;
+
+		item.editMeta(Damageable.class, meta -> {
 			int repairAmount = resolveRepairAmtPerItem ? this.repairAmt.get(data) : repairAmt;
 			int damage = meta.getDamage() - repairAmount;
 
@@ -193,7 +196,7 @@ public class RepairSpell extends InstantSpell {
 			meta.setDamage(damage);
 		});
 
-		return repaired ? item : null;
+		return item;
 	}
 
 	public String getStrNothingToRepair() {

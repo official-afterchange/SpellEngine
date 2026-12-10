@@ -64,7 +64,8 @@ public class CastAtMarkSpell extends InstantSpell {
 		Location effectiveMark = markSpell.getEffectiveMark(data.caster());
 		if (effectiveMark == null) {
 			sendMessage(strNoMark, data.caster(), data);
-			return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
+			// Nothing was cast: no cooldown and no cost, like RecallSpell.
+			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 		data = data.location(effectiveMark);
 
