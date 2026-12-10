@@ -6,6 +6,11 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
+    ignore:
+      # MockBukkit releases after 4.130.0 need a newer Paper API than Paper 26.3 has
+      # (RegistryKey.WORLD_CLOCK): keep 4.130.0 until SpellEngine moves to Paper 26.4.
+      - dependency-name: "org.mockbukkit.mockbukkit:*"
+        versions: [">4.130.0"]
     groups:
       junit:
         patterns:
