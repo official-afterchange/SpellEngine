@@ -43,10 +43,11 @@ public class SwitchSpell extends TargetedSpell implements TargetedEntitySpell {
 
 		SpellEngine.scheduleDelayedTask(() -> {
 			if (!data.caster().isValid() || !data.target().isValid()) return;
+			// Swap them again: each goes to where the other stands now.
 			Location targetLoc1 = data.target().getLocation();
 			Location casterLoc1 = data.caster().getLocation();
-			data.target().teleport(targetLoc1);
-			data.caster().teleport(casterLoc1);
+			data.target().teleport(casterLoc1);
+			data.caster().teleport(targetLoc1);
 		}, switchBack);
 
 		return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
