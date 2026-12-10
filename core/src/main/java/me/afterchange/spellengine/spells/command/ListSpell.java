@@ -15,7 +15,6 @@ import org.incendo.cloud.context.CommandInput;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.suggestion.BlockingSuggestionProvider;
 
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
@@ -71,7 +70,7 @@ public class ListSpell extends CommandSpell implements BlockingSuggestionProvide
 		Spellbook spellbook = SpellEngine.getSpellbook(caster);
 		ComponentLike extra = Component.space();
 		if (data.hasArgs() && spellbook.hasAdvancedPerm("list")) {
-			Player player = Bukkit.getPlayer(data.args()[0]);
+			Player player = Util.matchSinglePlayer(data.args()[0]);
 			if (player != null) {
 				spellbook = SpellEngine.getSpellbook(player);
 
