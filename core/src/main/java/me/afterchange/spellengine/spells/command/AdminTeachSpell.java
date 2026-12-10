@@ -10,7 +10,6 @@ import org.incendo.cloud.bukkit.parser.PlayerParser;
 import org.incendo.cloud.suggestion.SuggestionProvider;
 import org.incendo.cloud.parser.aggregate.AggregateParser;
 
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.command.CommandSender;
 
@@ -69,7 +68,7 @@ public class AdminTeachSpell extends CommandSpell {
 			return true;
 		}
 
-		Player targetPlayer = Bukkit.getPlayer(args[0]);
+		Player targetPlayer = Util.matchSinglePlayer(args[0]);
 		if (targetPlayer == null) {
 			sender.sendMessage(strNoTarget.replace("%player", args[0]));
 			return true;

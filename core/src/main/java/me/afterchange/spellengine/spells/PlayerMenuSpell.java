@@ -156,7 +156,8 @@ public class PlayerMenuSpell extends TargetedSpell implements TargetedEntitySpel
 		InventoryView view;
 		for (Player player : Bukkit.getOnlinePlayers()) {
 			view = player.getOpenInventory();
-			if (view.getTopInventory().getHolder(false) instanceof PlayerMenuInventory menu && menu.getSpell() == this)
+			// No top inventory: nothing open (MockBukkit).
+			if (view.getTopInventory() != null && view.getTopInventory().getHolder(false) instanceof PlayerMenuInventory menu && menu.getSpell() == this)
 				view.close();
 		}
 	}
@@ -182,7 +183,7 @@ public class PlayerMenuSpell extends TargetedSpell implements TargetedEntitySpel
 	public boolean castFromConsole(CommandSender sender, String[] args) {
 		if (args.length < 1) return false;
 
-		Player opener = Bukkit.getPlayer(args[0]);
+		Player opener = Util.matchSinglePlayer(args[0]);
 		if (opener == null) return false;
 
 		String[] spellArgs = Arrays.copyOfRange(args, 1, args.length);

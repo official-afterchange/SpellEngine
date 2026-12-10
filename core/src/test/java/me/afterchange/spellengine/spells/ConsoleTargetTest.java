@@ -5,13 +5,17 @@ import org.junit.jupiter.api.Test;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.command.CommandSender;
+import org.bukkit.event.inventory.InventoryType;
 
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellEngineTestBase;
+import me.afterchange.spellengine.spells.command.ListSpell;
 import me.afterchange.spellengine.spells.command.ForgetSpell;
+import me.afterchange.spellengine.spells.command.SublistSpell;
+import me.afterchange.spellengine.spells.command.AdminTeachSpell;
 import me.afterchange.spellengine.spells.command.ScrollSpell;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -28,6 +32,21 @@ class ConsoleTargetTest extends SpellEngineTestBase {
 		    spell-class: ".command.ScrollSpell"
 		test-learned:
 		    spell-class: ".buff.DummySpell"
+		test-admin-teach:
+		    spell-class: ".command.AdminTeachSpell"
+		test-list:
+		    spell-class: ".command.ListSpell"
+		test-sublist:
+		    spell-class: ".command.SublistSpell"
+		test-menu:
+		    spell-class: ".MenuSpell"
+		    options:
+		        option1:
+		            slot: 0
+		            item: stone
+		test-player-menu:
+		    spell-class: ".PlayerMenuSpell"
+		    title: "Players"
 		""";
 
 	@Test
@@ -78,6 +97,81 @@ class ConsoleTargetTest extends SpellEngineTestBase {
 
 		assertDoesNotThrow(() -> scroll.castFromConsole(console(), new String[] {"Bob"}));
 		assertTrue(isEmpty(bob));
+	}
+
+	@Test
+	void adminTeachRefusesAPartialNameMatchingSeveralPlayers() {
+		loadSpells(SPELLS);
+		PlayerMock bob = server.addPlayer("Bob");
+		PlayerMock bobby = server.addPlayer("Bobby");
+		Spell learned = spell("test-learned", Spell.class);
+
+		spell("test-admin-teach", AdminTeachSpell.class).castFromConsole(console(), new String[] {"Bo", learned.getPermissionName()});
+
+		assertFalse(SpellEngine.getSpellbook(bob).hasSpell(learned, false));
+		assertFalse(SpellEngine.getSpellbook(bobby).hasSpell(learned, false));
+	}
+
+	@Test
+	void adminTeachStillAcceptsAnExactName() {
+		loadSpells(SPELLS);
+		PlayerMock bob = server.addPlayer("Bob");
+		server.addPlayer("Bobby");
+		Spell learned = spell("test-learned", Spell.class);
+
+		spell("test-admin-teach", AdminTeachSpell.class).castFromConsole(console(), new String[] {"Bob", learned.getPermissionName()});
+
+		assertTrue(SpellEngine.getSpellbook(bob).hasSpell(learned, false));
+	}
+
+	@Test
+	void listAndSublistRefuseAPartialNameMatchingSeveralPlayers() {
+		loadSpells(SPELLS);
+		server.addPlayer("Bob");
+		server.addPlayer("Bobby");
+
+		spell("test-list", ListSpell.class).castFromConsole(console(), new String[] {"Bo"});
+		assertEquals("No such player.", server.getConsoleSender().nextMessage());
+
+		spell("test-sublist", SublistSpell.class).castFromConsole(console(), new String[] {"Bo"});
+		assertEquals("No such player.", server.getConsoleSender().nextMessage());
+	}
+
+	@Test
+	void listStillAcceptsAnExactName() {
+		loadSpells(SPELLS);
+		server.addPlayer("Bob");
+		server.addPlayer("Bobby");
+
+		spell("test-list", ListSpell.class).castFromConsole(console(), new String[] {"Bob"});
+
+		assertTrue(server.getConsoleSender().nextMessage().startsWith("Bob's spells: "));
+	}
+
+	@Test
+	void menusRefuseAPartialNameMatchingSeveralPlayers() {
+		loadSpells(SPELLS);
+		PlayerMock bob = server.addPlayer("Bob");
+		PlayerMock bobby = server.addPlayer("Bobby");
+
+		assertFalse(spell("test-menu", Spell.class).castFromConsole(console(), new String[] {"Bo"}));
+		assertFalse(spell("test-player-menu", Spell.class).castFromConsole(console(), new String[] {"Bo"}));
+		server.getScheduler().performTicks(5);
+
+		assertNotEquals(InventoryType.CHEST, bob.getOpenInventory().getType());
+		assertNotEquals(InventoryType.CHEST, bobby.getOpenInventory().getType());
+	}
+
+	@Test
+	void menuStillAcceptsAnExactName() {
+		loadSpells(SPELLS);
+		PlayerMock bob = server.addPlayer("Bob");
+		server.addPlayer("Bobby");
+
+		assertTrue(spell("test-menu", Spell.class).castFromConsole(console(), new String[] {"Bob"}));
+		server.getScheduler().performTicks(5);
+
+		assertEquals(InventoryType.CHEST, bob.getOpenInventory().getType());
 	}
 
 	private CommandSender console() {
