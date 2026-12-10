@@ -6,8 +6,6 @@ import java.util.function.Predicate;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntArrayMap;
 
-import org.apache.commons.math4.core.jdkmath.AccurateMath;
-
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.util.Vector;
@@ -274,7 +272,7 @@ public class OrbitSpell extends TargetedSpell implements TargetedEntitySpell, Ta
 			box = BoundingBox.of(center, hitRadius, verticalHitRadius, hitRadius);
 
 			yawOffset = OrbitSpell.this.yawOffset.get(data);
-			angleOffset = AccurateMath.toRadians(OrbitSpell.this.angleOffset.get(data));
+			angleOffset = Math.toRadians(OrbitSpell.this.angleOffset.get(data));
 			pitchOffset = OrbitSpell.this.pitchOffset.get(data);
 			lockStartYaw = OrbitSpell.this.lockStartYaw.get(data);
 			lockStartPitch = OrbitSpell.this.lockStartPitch.get(data);

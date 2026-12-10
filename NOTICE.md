@@ -7,14 +7,6 @@ The project includes software developed by third parties. For their full license
   - Licensed by: **The ANTLR Project**
   - License: **BSD 3-Clause "New" or "Revised" License** (See `3rd_party_licenses/LICENSE-BSDv3`)
 
-- Apache Commons Math:
-  - Repository: `apache/commons-math`
-  - Licensed by: **Apache Software Foundation**
-  - License: See `3rd_party_licenses/LICENSE-apache_math`
-  - Attributions:
-    - *This product includes software developed at The Apache Software Foundation (http://www.apache.org/).*
-    - *This product includes software developed for Orekit by CS Systèmes d'Information (http://www.c-s.fr/)*
-
 - EvalEx:
   - Repository: `ezylang/EvalEx`
   - Licensed by: **Udo Klimaschewski**, with thanks to contributors.

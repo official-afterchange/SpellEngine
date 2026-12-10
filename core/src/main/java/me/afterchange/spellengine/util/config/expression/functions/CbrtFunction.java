@@ -9,8 +9,6 @@ import com.ezylang.evalex.functions.FunctionParameter;
 
 import me.afterchange.spellengine.util.Name;
 
-import org.apache.commons.math4.core.jdkmath.AccurateMath;
-
 @Name("cbrt")
 @FunctionParameter(name = "value")
 public class CbrtFunction extends AbstractFunction {
@@ -18,7 +16,7 @@ public class CbrtFunction extends AbstractFunction {
 	@Override
 	public EvaluationValue evaluate(Expression expression, Token functionToken, EvaluationValue... args) throws EvaluationException {
 		double x = args[0].getNumberValue().doubleValue();
-		return expression.convertDoubleValue(AccurateMath.cbrt(x));
+		return expression.convertDoubleValue(Math.cbrt(x));
 	}
 
 }

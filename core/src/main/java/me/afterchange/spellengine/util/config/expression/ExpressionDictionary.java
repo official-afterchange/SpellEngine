@@ -11,15 +11,13 @@ import com.ezylang.evalex.operators.AbstractOperator;
 import com.ezylang.evalex.config.ExpressionConfiguration;
 import com.ezylang.evalex.functions.basic.CeilingFunction;
 
-import org.apache.commons.math4.core.jdkmath.AccurateMath;
-
 import me.afterchange.spellengine.util.Name;
 import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.util.config.expression.functions.*;
 
 public class ExpressionDictionary {
 
-	private static final double TAU = 2 * AccurateMath.PI;
+	private static final double TAU = 2 * Math.PI;
 	private static final double GOLDEN_RATIO = (1 + Math.sqrt(5)) / 2;
 
 	private final Map<String, FunctionIfc> FUNCTIONS = new HashMap<>();
@@ -122,7 +120,7 @@ public class ExpressionDictionary {
 		addFunction(SignumFunction.class);
 
 		addConstant("φ", GOLDEN_RATIO);
-		addConstant("π", AccurateMath.PI);
+		addConstant("π", Math.PI);
 
 		// extra
 		addConstant("tau", TAU);

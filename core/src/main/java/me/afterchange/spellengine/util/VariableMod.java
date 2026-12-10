@@ -13,8 +13,6 @@ import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.util.config.FunctionData;
 
-import org.apache.commons.math4.core.jdkmath.AccurateMath;
-
 public class VariableMod {
 
 	public enum VariableOwner {
@@ -29,7 +27,7 @@ public class VariableMod {
 		MULTIPLY((a, b) -> a * b),
 		DIVIDE((a, b) -> a / b),
 		MODULO((a, b) -> a % b),
-		POWER(AccurateMath::pow),
+		POWER(Math::pow),
 		RANDOM((a, b) -> ThreadLocalRandom.current().nextDouble() * b);
 
 		private final BinaryOperator<Double> operator;

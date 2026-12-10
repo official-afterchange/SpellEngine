@@ -4,8 +4,6 @@ import java.util.Set;
 import java.util.HashSet;
 import java.util.function.Predicate;
 
-import org.apache.commons.math4.core.jdkmath.AccurateMath;
-
 import org.bukkit.Location;
 import org.bukkit.util.Vector;
 import org.bukkit.entity.Entity;
@@ -64,7 +62,7 @@ public class BeamSpell extends InstantSpell implements TargetedLocationSpell, Ta
 
 	private NoMagicZoneManager zoneManager;
 
-	private static final double ANGLE_Y = AccurateMath.toRadians(-90);
+	private static final double ANGLE_Y = Math.toRadians(-90);
 
 	public BeamSpell(MagicConfig config, String spellName) {
 		super(config, spellName);
@@ -201,13 +199,13 @@ public class BeamSpell extends InstantSpell implements TargetedLocationSpell, Ta
 		double verticalRotation = this.verticalRotation.get(data);
 		if (verticalRotation != 0) {
 			Vector angleZ = Util.rotateVector(new Vector(0, 0, 1), yaw, pitch);
-			direction.rotateAroundAxis(angleZ, AccurateMath.toRadians(verticalRotation));
+			direction.rotateAroundAxis(angleZ, Math.toRadians(verticalRotation));
 		}
 
 		double horizontalRotation = this.horizontalRotation.get(data);
 		if (horizontalRotation != 0) {
 			Vector angleY = Util.rotateVector(new Vector(0, -1, 0), yaw, pitch);
-			direction.rotateAroundAxis(angleY, AccurateMath.toRadians(horizontalRotation));
+			direction.rotateAroundAxis(angleY, Math.toRadians(horizontalRotation));
 		}
 
 		Vector step = direction.clone().multiply(interval);

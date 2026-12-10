@@ -1,6 +1,8 @@
 package me.afterchange.spellengine.util.config;
 
 import java.util.Map;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.HashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -13,8 +15,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import me.clip.placeholderapi.PlaceholderAPI;
-
-import org.apache.commons.numbers.core.Precision;
 
 import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.parser.ParseException;
@@ -303,7 +303,7 @@ public class FunctionData<T extends Number> implements ConfigData<T> {
 				}
 			} else value = var.getValue(player);
 
-			return places >= 0 ? Precision.round(value, places) : value;
+			return places >= 0 ? roundToPlaces(value, places) : value;
 		}
 
 		@Override
@@ -341,7 +341,7 @@ public class FunctionData<T extends Number> implements ConfigData<T> {
 				}
 			} else value = var.getValue(player);
 
-			return places >= 0 ? Precision.round(value, places) : value;
+			return places >= 0 ? roundToPlaces(value, places) : value;
 		}
 
 		@Override
@@ -379,7 +379,7 @@ public class FunctionData<T extends Number> implements ConfigData<T> {
 				}
 			} else value = var.getValue(player);
 
-			return places >= 0 ? Precision.round(value, places) : value;
+			return places >= 0 ? roundToPlaces(value, places) : value;
 		}
 
 		@Override
@@ -415,7 +415,7 @@ public class FunctionData<T extends Number> implements ConfigData<T> {
 				}
 			} else value = var.getValue(player);
 
-			return places >= 0 ? Precision.round(value, places) : value;
+			return places >= 0 ? roundToPlaces(value, places) : value;
 		}
 
 		@Override
@@ -539,6 +539,17 @@ public class FunctionData<T extends Number> implements ConfigData<T> {
 			return false;
 		}
 
+	}
+
+	/**
+	 * Rounds half up to {@code places} decimal places. The decimal representation of the value is rounded, so 2.675
+	 * gives 2.68; NaN and infinities are kept, and a negative value rounded to zero keeps its sign.
+	 */
+	private static double roundToPlaces(double value, int places) {
+		if (Double.isNaN(value) || Double.isInfinite(value)) return value;
+
+		double rounded = new BigDecimal(Double.toString(value)).setScale(places, RoundingMode.HALF_UP).doubleValue();
+		return rounded == 0 ? 0.0 * value : rounded;
 	}
 
 }

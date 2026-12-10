@@ -9,18 +9,16 @@ import com.ezylang.evalex.functions.FunctionParameter;
 
 import me.afterchange.spellengine.util.Name;
 
-import org.apache.commons.math4.core.jdkmath.AccurateMath;
-
 @Name("log2")
 @FunctionParameter(name = "value")
 public class Log2Function extends AbstractFunction {
 
-	private static final Double LOG2 = AccurateMath.log(2);
+	private static final Double LOG2 = Math.log(2);
 
 	@Override
 	public EvaluationValue evaluate(Expression expression, Token token, EvaluationValue... args) throws EvaluationException {
 		double x = args[0].getNumberValue().doubleValue();
-		return expression.convertDoubleValue(AccurateMath.log(x) / LOG2);
+		return expression.convertDoubleValue(Math.log(x) / LOG2);
 	}
 
 }
