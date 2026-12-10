@@ -323,6 +323,9 @@ public class SpellEngine extends JavaPlugin {
 			manaHandler = new ManaSystem(config);
 
 			log("...done");
+		} else if (config.contains("mana.enable-mana-system")) {
+			// Turned off on purpose: the mana settings are kept for later, not unused.
+			config.markUsed("mana");
 		}
 
 		registerCastListeners(path);
