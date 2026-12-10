@@ -10,7 +10,6 @@ dependencies {
     implementation("com.github.official-afterchange:EffectLib:33cf290")
     implementation("org.incendo:cloud-paper:2.0.1")
     implementation("org.incendo:cloud-minecraft-extras:2.0.1")
-    implementation("org.incendo:cloud-processors-requirements:1.0.0-rc.1")
     implementation("com.github.ezylang:EvalEx:3.6.2")
     // Not provided by Paper; used by dialog custom click actions.
     implementation("net.kyori:adventure-nbt:5.2.0") { transitive = false }
