@@ -22,7 +22,7 @@ public class CreateTeamSubCommand implements TeamsSubCommand {
 				return true;
 			}
 			sender.sendMessage("Creating team '" + name + "' with membership permission 'spellengine.team." + name + '\'');
-			if (makeTeam(name)) sender.sendMessage("Team successfully created! Use /cast reload to apply the changes");
+			if (makeTeam(name)) sender.sendMessage("Team successfully created! Use /se reload to apply the changes");
 			return true;
 		}
 		return false;
