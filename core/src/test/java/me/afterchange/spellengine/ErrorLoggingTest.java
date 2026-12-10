@@ -5,13 +5,19 @@ import java.io.IOException;
 
 import java.nio.file.Files;
 
+import java.util.List;
+import java.util.ArrayList;
+import java.util.logging.Handler;
+import java.util.logging.LogRecord;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Error files: repeated errors are written once, and the folder keeps at most error-log-limit files.
+ * Error files: repeated errors are written once, the folder keeps at most error-log-limit files, and a message
+ * repeated by a wrapping exception is shown once.
  */
 class ErrorLoggingTest extends SpellEngineTestBase {
 
@@ -54,6 +60,39 @@ class ErrorLoggingTest extends SpellEngineTestBase {
 		}
 
 		assertEquals(2, files());
+	}
+
+	@Test
+	void aWrappedErrorIsShownOnce() throws IOException {
+		List<String> logged = new ArrayList<>();
+		Handler handler = new Handler() {
+			@Override
+			public void publish(LogRecord record) {
+				logged.add(record.getMessage());
+			}
+
+			@Override
+			public void flush() {}
+
+			@Override
+			public void close() {}
+		};
+
+		plugin.getLogger().addHandler(handler);
+		try {
+			IllegalStateException cause = new IllegalStateException("inner message");
+			SpellEngine.handleException(new RuntimeException(cause.getMessage(), cause));
+		} finally {
+			plugin.getLogger().removeHandler(handler);
+		}
+
+		assertEquals(1, logged.stream().filter(line -> line.contains("inner message")).count(), "logged: " + logged);
+
+		File[] written = errors.listFiles();
+		assertNotNull(written);
+		assertEquals(1, written.length);
+		String file = Files.readString(written[0].toPath());
+		assertEquals(1, file.split("java.lang.IllegalStateException: inner message", -1).length - 1, file);
 	}
 
 	private static Exception sameError() {
