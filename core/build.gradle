@@ -5,7 +5,6 @@ plugins {
 }
 
 dependencies {
-    implementation("org.apache.commons:commons-math4-core:4.0-beta1")
     implementation("com.github.ben-manes.caffeine:caffeine:3.3.1")
     // Fork of Chronoken/EffectLib: Minecraft 26.4 snowball particle fix, fixes taken from elBukkit/EffectLib and our own.
     implementation("com.github.official-afterchange:EffectLib:33cf290")
@@ -48,7 +47,6 @@ base {
 
 shadowJar {
     relocate("com.github.benmanes.caffeine", "me.afterchange.spellengine.shaded.com.github.benmanes.caffeine")
-    relocate("org.apache.commons.math4", "me.afterchange.spellengine.shaded.org.apache.commons.math4")
     relocate("de.slikey.effectlib", "me.afterchange.spellengine.shaded.effectlib")
     relocate("org.incendo.cloud", "me.afterchange.spellengine.shaded.cloud")
     relocate("io.leangen.geantyref", "me.afterchange.spellengine.shaded.geantyref")
@@ -57,7 +55,7 @@ shadowJar {
     relocate("com.ezylang.evalex", "me.afterchange.spellengine.shaded.evalex")
     relocate("net.kyori.adventure.nbt", "me.afterchange.spellengine.shaded.adventure.nbt")
 
-    // Included by apache/commons-math, copied by this project.
+    // Licenses of shaded libraries: this project ships its own copies, below.
     exclude("META-INF/LICENSE")
     exclude("META-INF/NOTICE")
     // Include our own copies of attributions.

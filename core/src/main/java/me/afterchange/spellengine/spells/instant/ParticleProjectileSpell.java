@@ -27,8 +27,6 @@ import me.afterchange.spellengine.spells.TargetedEntityFromLocationSpell;
 import me.afterchange.spellengine.spelleffects.util.EffectlibSpellEffect;
 import me.afterchange.spellengine.util.trackers.ParticleProjectileTracker;
 
-import org.apache.commons.math4.core.jdkmath.AccurateMath;
-
 public class ParticleProjectileSpell extends InstantSpell implements TargetedLocationSpell, TargetedEntitySpell, TargetedEntityFromLocationSpell {
 
 	// Shared by every spell of this class, so other spells (projectile modifiers...) can find the trackers.
@@ -419,9 +417,9 @@ public class ParticleProjectileSpell extends InstantSpell implements TargetedLoc
 
 		tracker.setProjectileTurn(projectileTurn.get(data));
 		tracker.setProjectileVelocity(projectileVelocity.get(data));
-		tracker.setVerticalRotation(AccurateMath.toRadians(verticalRotation.get(data)));
-		tracker.setHorizontalRotation(AccurateMath.toRadians(horizontalRotation.get(data)));
-		tracker.setXRotation(AccurateMath.toRadians(xRotation.get(data)));
+		tracker.setVerticalRotation(Math.toRadians(verticalRotation.get(data)));
+		tracker.setHorizontalRotation(Math.toRadians(horizontalRotation.get(data)));
+		tracker.setXRotation(Math.toRadians(xRotation.get(data)));
 		tracker.setProjectileVertOffset(projectileVertOffset.get(data));
 		tracker.setProjectileHorizOffset(projectileHorizOffset.get(data));
 		tracker.setProjectileVertGravity(projectileVertGravity.get(data));

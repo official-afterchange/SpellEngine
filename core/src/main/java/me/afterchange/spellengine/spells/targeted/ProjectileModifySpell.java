@@ -3,8 +3,6 @@ package me.afterchange.spellengine.spells.targeted;
 import java.util.List;
 import java.util.Iterator;
 
-import org.apache.commons.math4.core.jdkmath.AccurateMath;
-
 import org.bukkit.Location;
 import org.bukkit.util.Vector;
 import org.bukkit.util.NumberConversions;
@@ -272,7 +270,7 @@ public class ProjectileModifySpell extends TargetedSpell implements TargetedLoca
 
 			if (cone > 0) {
 				Vector dir = currentLoc.toVector().subtract(vLoc);
-				if (AccurateMath.abs(dir.angle(facing)) > cone) continue;
+				if (Math.abs(dir.angle(facing)) > cone) continue;
 			}
 
 			SpellData subData = data.location(currentLoc);

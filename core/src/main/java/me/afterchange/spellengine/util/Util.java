@@ -27,8 +27,6 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import org.apache.commons.math4.core.jdkmath.AccurateMath;
-
 import com.destroystokyo.paper.profile.PlayerProfile;
 import com.destroystokyo.paper.profile.ProfileProperty;
 
@@ -254,7 +252,7 @@ public class Util {
 	}
 
 	public static double getYawOfVector(Vector vector) {
-		return AccurateMath.toDegrees(AccurateMath.atan2(-vector.getX(), vector.getZ()));
+		return Math.toDegrees(Math.atan2(-vector.getX(), vector.getZ()));
 	}
 
 	public static void playHurtEffect(@NotNull LivingEntity receiver, @Nullable LivingEntity source) {
@@ -264,8 +262,8 @@ public class Util {
 		if (source != null && !receiver.equals(source)) {
 			Vector first = receiver.getLocation().getDirection();
 			Vector second = source.getLocation().toVector().subtract(receiver.getLocation().toVector());
-			double angrad = AccurateMath.atan2(second.getZ(), second.getX()) - AccurateMath.atan2(first.getZ(), first.getX());
-			angle = (float) AccurateMath.toDegrees(angrad);
+			double angrad = Math.atan2(second.getZ(), second.getX()) - Math.atan2(first.getZ(), first.getX());
+			angle = (float) Math.toDegrees(angrad);
 			if (angle < 0) angle += 360;
 		}
 
@@ -474,9 +472,9 @@ public class Util {
 	}
 
 	public static void rotateVector(Vector v, double degrees) {
-		double rad = AccurateMath.toRadians(degrees);
-		double sin = AccurateMath.sin(rad);
-		double cos = AccurateMath.cos(rad);
+		double rad = Math.toRadians(degrees);
+		double sin = Math.sin(rad);
+		double cos = Math.cos(rad);
 
 		double x = (v.getX() * cos) - (v.getZ() * sin);
 		double z = (v.getX() * sin) + (v.getZ() * cos);
@@ -494,12 +492,12 @@ public class Util {
 	}
 
 	public static Vector rotateVector(Vector v, float yawDegrees, float pitchDegrees) {
-		double yaw = AccurateMath.toRadians(-1.0F * (yawDegrees + 90.0F));
-		double pitch = AccurateMath.toRadians(-pitchDegrees);
-		double cosYaw = AccurateMath.cos(yaw);
-		double cosPitch = AccurateMath.cos(pitch);
-		double sinYaw = AccurateMath.sin(yaw);
-		double sinPitch = AccurateMath.sin(pitch);
+		double yaw = Math.toRadians(-1.0F * (yawDegrees + 90.0F));
+		double pitch = Math.toRadians(-pitchDegrees);
+		double cosYaw = Math.cos(yaw);
+		double cosPitch = Math.cos(pitch);
+		double sinYaw = Math.sin(yaw);
+		double sinPitch = Math.sin(pitch);
 		double initialX = v.getX();
 		double initialY = v.getY();
 		double x = initialX * cosPitch - initialY * sinPitch;
@@ -515,8 +513,8 @@ public class Util {
 	}
 
 	public static Vector getDirection(Vector vector, double yaw, double pitch) {
-		yaw = AccurateMath.toRadians(yaw);
-		pitch = AccurateMath.toRadians(pitch);
+		yaw = Math.toRadians(yaw);
+		pitch = Math.toRadians(pitch);
 
 		vector.setY(-Math.sin(pitch));
 

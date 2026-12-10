@@ -19,8 +19,6 @@ import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.spells.TargetedLocationSpell;
 import me.afterchange.spellengine.events.SpellTargetLocationEvent;
 
-import org.apache.commons.math4.core.jdkmath.AccurateMath;
-
 public class AreaEffectSpell extends TargetedSpell implements TargetedLocationSpell {
 
 	private List<Subspell> spells;
@@ -213,7 +211,7 @@ public class AreaEffectSpell extends TargetedSpell implements TargetedLocationSp
 
 			if (cone > 0) {
 				Vector dir = target.getLocation().toVector().subtract(location.toVector());
-				if (AccurateMath.toDegrees(AccurateMath.abs(dir.angle(location.getDirection()))) > cone) continue;
+				if (Math.toDegrees(Math.abs(dir.angle(location.getDirection()))) > cone) continue;
 			}
 
 			SpellTargetEvent event = new SpellTargetEvent(this, data, target);
@@ -264,7 +262,7 @@ public class AreaEffectSpell extends TargetedSpell implements TargetedLocationSp
 
 		Vector direction = endLoc.toVector().subtract(startLoc.toVector()).normalize();
 
-		return AccurateMath.toDegrees(direction.angle(startLoc.getDirection()));
+		return Math.toDegrees(direction.angle(startLoc.getDirection()));
 	}
 
 }

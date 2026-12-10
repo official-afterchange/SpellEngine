@@ -9,8 +9,6 @@ import com.ezylang.evalex.functions.FunctionParameter;
 
 import me.afterchange.spellengine.util.Name;
 
-import org.apache.commons.math4.core.jdkmath.AccurateMath;
-
 @Name("log1p")
 @FunctionParameter(name = "value")
 public class Log1pFunction extends AbstractFunction {
@@ -18,7 +16,7 @@ public class Log1pFunction extends AbstractFunction {
 	@Override
 	public EvaluationValue evaluate(Expression expression, Token token, EvaluationValue... args) throws EvaluationException {
 		double x = args[0].getNumberValue().doubleValue();
-		return expression.convertDoubleValue(AccurateMath.log1p(x));
+		return expression.convertDoubleValue(Math.log1p(x));
 	}
 
 }

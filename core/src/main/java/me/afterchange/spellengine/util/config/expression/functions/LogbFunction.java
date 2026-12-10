@@ -9,8 +9,6 @@ import com.ezylang.evalex.functions.FunctionParameter;
 
 import me.afterchange.spellengine.util.Name;
 
-import org.apache.commons.math4.core.jdkmath.AccurateMath;
-
 /**
  * Calculates the logarithm to an arbitrary base using the identity log(value, base) = ln(value)/ln(base)
  */
@@ -21,8 +19,8 @@ public class LogbFunction extends AbstractFunction {
 
 	@Override
 	public EvaluationValue evaluate(Expression expression, Token functionToken, EvaluationValue... args) throws EvaluationException {
-		double value = AccurateMath.log(args[0].getNumberValue().doubleValue());
-		double base = AccurateMath.log(args[1].getNumberValue().doubleValue());
+		double value = Math.log(args[0].getNumberValue().doubleValue());
+		double base = Math.log(args[1].getNumberValue().doubleValue());
 		return expression.convertDoubleValue(value / base);
 	}
 

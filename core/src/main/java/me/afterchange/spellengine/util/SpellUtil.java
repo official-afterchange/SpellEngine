@@ -22,8 +22,6 @@ import me.afterchange.spellengine.mana.ManaSystem;
 import me.afterchange.spellengine.mana.ManaChangeReason;
 import me.afterchange.spellengine.util.managers.VariableManager;
 
-import org.apache.commons.math4.core.jdkmath.AccurateMath;
-
 public class SpellUtil {
 	
 	// Currently will only work with direct permission nodes, doesn't handle child nodes yet
@@ -199,7 +197,7 @@ public class SpellUtil {
 				int maxDurability = item.getType().getMaxDurability();
 				if (maxDurability > 0 && meta instanceof Damageable damageable) {
 					int damage = damageable.getDamage() + durabilityCost;
-					damage = AccurateMath.max(AccurateMath.min(damage, maxDurability), 0);
+					damage = Math.max(Math.min(damage, maxDurability), 0);
 
 					damageable.setDamage(damage);
 					item.setItemMeta(meta);

@@ -11,8 +11,6 @@ import org.bukkit.entity.Entity;
 import org.bukkit.util.NumberConversions;
 import org.bukkit.command.BlockCommandSender;
 
-import org.apache.commons.math4.core.jdkmath.AccurateMath;
-
 public class LocationUtil {
 
 	/**
@@ -144,7 +142,7 @@ public class LocationUtil {
 
 	// setDirection function with fast math
 	public static Location setDirection(Location loc, Vector v) {
-		final double _2PI = 2 * AccurateMath.PI;
+		final double _2PI = 2 * Math.PI;
 		final double x = v.getX();
 		final double z = v.getZ();
 
@@ -153,13 +151,13 @@ public class LocationUtil {
 			return loc;
 		}
 
-		double theta = AccurateMath.atan2(-x, z);
-		loc.setYaw((float) AccurateMath.toDegrees((theta + _2PI) % _2PI));
+		double theta = Math.atan2(-x, z);
+		loc.setYaw((float) Math.toDegrees((theta + _2PI) % _2PI));
 
 		double x2 = NumberConversions.square(x);
 		double z2 = NumberConversions.square(z);
 		double xz = Math.sqrt(x2 + z2);
-		loc.setPitch((float) AccurateMath.toDegrees(AccurateMath.atan(-v.getY() / xz)));
+		loc.setPitch((float) Math.toDegrees(Math.atan(-v.getY() / xz)));
 
 		return loc;
 	}

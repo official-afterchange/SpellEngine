@@ -9,8 +9,6 @@ import com.ezylang.evalex.functions.FunctionParameter;
 
 import me.afterchange.spellengine.util.Name;
 
-import org.apache.commons.math4.core.jdkmath.AccurateMath;
-
 @Name("expm1")
 @FunctionParameter(name = "value")
 public class Expm1Function extends AbstractFunction {
@@ -18,7 +16,7 @@ public class Expm1Function extends AbstractFunction {
 	@Override
 	public EvaluationValue evaluate(Expression expression, Token functionToken, EvaluationValue... args) throws EvaluationException {
 		double x = args[0].getNumberValue().doubleValue();
-		return expression.convertDoubleValue(AccurateMath.expm1(x));
+		return expression.convertDoubleValue(Math.expm1(x));
 	}
 
 }

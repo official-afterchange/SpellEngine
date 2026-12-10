@@ -6,8 +6,6 @@ import org.bukkit.entity.LivingEntity;
 
 import org.jetbrains.annotations.NotNull;
 
-import org.apache.commons.math4.core.jdkmath.AccurateMath;
-
 import me.afterchange.spellengine.util.Name;
 import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.castmodifiers.conditions.util.OperatorCondition;
@@ -22,7 +20,7 @@ public class AngleCondition extends OperatorCondition {
 		if (var.length() < 2 || !super.initialize(var)) return false;
 
 		try {
-			angle = AccurateMath.toRadians(Double.parseDouble(var.substring(1)));
+			angle = Math.toRadians(Double.parseDouble(var.substring(1)));
 			return true;
 		} catch (NumberFormatException e) {
 			DebugHandler.debugNumberFormat(e);

@@ -9,8 +9,6 @@ import com.ezylang.evalex.functions.FunctionParameter;
 
 import me.afterchange.spellengine.util.Name;
 
-import org.apache.commons.math4.core.jdkmath.AccurateMath;
-
 @Name("pow")
 @FunctionParameter(name = "base")
 @FunctionParameter(name = "exponent")
@@ -20,7 +18,7 @@ public class PowFunction extends AbstractFunction {
 	public EvaluationValue evaluate(Expression expression, Token functionToken, EvaluationValue... args) throws EvaluationException {
 		double base = args[0].getNumberValue().doubleValue();
 		double exponent = args[1].getNumberValue().doubleValue();
-		return expression.convertDoubleValue(AccurateMath.pow(base, exponent));
+		return expression.convertDoubleValue(Math.pow(base, exponent));
 	}
 
 }
