@@ -525,7 +525,7 @@ public class FunctionData<T extends Number> implements ConfigData<T> {
 		public Double get(@NotNull SpellData data) {
 			if (!Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) return 0d;
 
-			String value = PlaceholderAPI.setPlaceholders(Bukkit.getOfflinePlayer(player), placeholder);
+			String value = PlaceholderAPI.setPlaceholders(Bukkit.getOfflinePlayerIfCached(player), placeholder);
 
 			try {
 				return Double.parseDouble(value);

@@ -309,7 +309,8 @@ public final class MessageUtil {
 				case "papi" -> playerRecipient;
 				case "casterpapi" -> playerCaster;
 				case "targetpapi" -> playerTarget;
-				default -> Bukkit.getOfflinePlayer(matcher.group(2));
+				// Only players the server knows: an unknown name would be looked up at Mojang, blocking the main thread.
+				default -> Bukkit.getOfflinePlayerIfCached(matcher.group(2));
 			};
 
 			String placeholder = '%' + matcher.group(3) + '%';
