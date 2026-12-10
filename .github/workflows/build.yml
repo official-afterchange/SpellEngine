@@ -34,7 +34,7 @@ jobs:
       - name: Build and test
         run: ./gradlew "-Pversion=${{steps.version.outputs.version}}-${{steps.version.outputs.sha_short}}" build
 
-      # The jar is built against Paper 26.3 and also runs on 26.4: check that the code still compiles there.
+      # Paper 26.4 is not supported yet (commands do not register there), but keep the code compiling on it.
       - name: Compile against Paper 26.4
         run: ./gradlew -PpaperVersion=26.4.build.57-alpha compileJava
 

@@ -938,11 +938,12 @@ public class SpellEngine extends JavaPlugin {
 			debug(2, "Loaded spell: " + spellName);
 
 			elapsed = System.currentTimeMillis() - startTime;
-			if (elapsed > LONG_LOAD_THRESHOLD) getLogger().warning("LONG SPELL LOAD TIME: " + spellName + ": " + elapsed + "ms");
+			// The first load also pays for loading the classes, so only reloads are timed per spell.
+			if (lastReloadTime != 0 && elapsed > LONG_LOAD_THRESHOLD) getLogger().warning("Spell '" + spellName + "' took " + elapsed + "ms to load");
 		}
 
 		finalElapsed = System.currentTimeMillis() - startTimePre;
-		if (lastReloadTime != 0) getLogger().warning("Loaded in " + finalElapsed + "ms (previously " + lastReloadTime + " ms)");
+		if (lastReloadTime != 0) log("Spells loaded in " + finalElapsed + "ms (previous load: " + lastReloadTime + "ms)");
 		lastReloadTime = finalElapsed;
 
 		log("...spells loaded: " + spells.size());
