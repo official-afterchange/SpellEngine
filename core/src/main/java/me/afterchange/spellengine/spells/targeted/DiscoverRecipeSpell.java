@@ -32,7 +32,7 @@ public class DiscoverRecipeSpell extends TargetedSpell implements TargetedEntity
 
 	@Override
 	public CastResult castAtEntity(SpellData data) {
-		if (!(data.caster() instanceof Player target)) return noTarget(data);
+		if (!(data.target() instanceof Player target)) return noTarget(data);
 		return discover(target, data);
 	}
 
