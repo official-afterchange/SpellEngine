@@ -32,7 +32,7 @@ public class DistanceToLocationVariable extends Variable {
 	
 	@Override
 	public double getValue(String player) {
-		Player p = Bukkit.getPlayer(player);
+		Player p = Bukkit.getPlayerExact(player);
 		if (p == null) return defaultValue;
 		
 		if (targetLocation == null) return defaultValue;

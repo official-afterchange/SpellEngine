@@ -218,7 +218,7 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 	}
 
 	public Location getEffectiveMark(String player) {
-		Player pl = Bukkit.getPlayer(player);
+		Player pl = Bukkit.getPlayerExact(player);
 		if (pl == null) return null;
 		if (!pl.isOnline()) return null;
 		Location mark = marks.get(pl.getUniqueId());
