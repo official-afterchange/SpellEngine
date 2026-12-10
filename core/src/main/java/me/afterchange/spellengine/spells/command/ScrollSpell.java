@@ -11,7 +11,6 @@ import org.incendo.cloud.context.CommandInput;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.suggestion.BlockingSuggestionProvider;
 
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -255,7 +254,7 @@ public class ScrollSpell extends CommandSpell implements BlockingSuggestionProvi
 		CommandInput original = input.copy();
 
 		String playerName = input.readString();
-		if (playerName.isEmpty() || input.isEmpty() || Bukkit.getPlayer(playerName) == null)
+		if (playerName.isEmpty() || input.isEmpty() || Util.matchSinglePlayer(playerName) == null)
 			return TxtUtil.tabCompletePlayerName(executor);
 
 		String diff = original.difference(input.skipWhitespace(), true);

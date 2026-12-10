@@ -8,7 +8,6 @@ import org.incendo.cloud.context.CommandInput;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.suggestion.BlockingSuggestionProvider;
 
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.command.CommandSender;
 
@@ -163,7 +162,7 @@ public class TeachSpell extends CommandSpell implements BlockingSuggestionProvid
 		CommandInput original = input.copy();
 
 		String playerName = input.readString();
-		if (playerName.isEmpty() || Bukkit.getPlayer(playerName) == null) {
+		if (playerName.isEmpty() || Util.matchSinglePlayer(playerName) == null) {
 			return TxtUtil.tabCompletePlayerName(executor,
 				!(executor instanceof Player caster) || !requireKnownSpell.get(new SpellData(caster)));
 		}
