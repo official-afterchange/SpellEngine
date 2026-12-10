@@ -11,6 +11,8 @@ dependencies {
     implementation("org.incendo:cloud-paper:2.0.1")
     implementation("org.incendo:cloud-minecraft-extras:2.0.1")
     implementation("com.github.ezylang:EvalEx:3.6.2")
+    // Anonymous usage statistics: https://bstats.org/plugin/bukkit/SpellEngine/35973
+    implementation("org.bstats:bstats-bukkit:3.2.1")
     // Not provided by Paper; used by dialog custom click actions.
     implementation("net.kyori:adventure-nbt:5.2.0") { transitive = false }
 
@@ -51,6 +53,8 @@ shadowJar {
     relocate("io.leangen.geantyref", "me.afterchange.spellengine.shaded.geantyref")
     relocate("com.ezylang.evalex", "me.afterchange.spellengine.shaded.evalex")
     relocate("net.kyori.adventure.nbt", "me.afterchange.spellengine.shaded.adventure.nbt")
+    // Required by bStats: it refuses to start from its own package, shared with other plugins.
+    relocate("org.bstats", "me.afterchange.spellengine.shaded.bstats")
 
     // Licenses of shaded libraries: this project ships its own copies, below.
     exclude("META-INF/LICENSE")
