@@ -101,7 +101,7 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     // Paper provides the SQLite driver on servers; tests need their own copy.
-    testRuntimeOnly("org.xerial:sqlite-jdbc:3.49.1.0")
+    testRuntimeOnly("org.xerial:sqlite-jdbc:3.54.1.0")
 }
 
 test {
