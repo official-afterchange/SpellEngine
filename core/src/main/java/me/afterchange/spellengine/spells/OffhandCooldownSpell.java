@@ -61,13 +61,11 @@ public class OffhandCooldownSpell extends InstantSpell {
 
 				PlayerInventory inventory = pl.getInventory();
 				ItemStack off = inventory.getItemInOffHand();
+				if (!off.isSimilar(item)) off = item.clone();
 
-				if (!off.isSimilar(item)) {
-					off = item.clone();
-					inventory.setItemInOffHand(off);
-				}
-
+				// The inventory keeps a copy: set the amount first, then the item.
 				off.setAmount(amt);
+				inventory.setItemInOffHand(off);
 			}
 		}, TimeUtil.TICKS_PER_SECOND, TimeUtil.TICKS_PER_SECOND);
 	}

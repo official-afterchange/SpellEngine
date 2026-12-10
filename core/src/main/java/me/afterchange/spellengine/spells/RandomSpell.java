@@ -102,14 +102,24 @@ public class RandomSpell extends InstantSpell {
 	private class RandomOptionSet {
 
 		private List<SpellOption> randomOptionSetOptions = new ArrayList<>();
-		private int total = 0;
 
 		private void add(SpellOption option) {
 			randomOptionSetOptions.add(option);
-			total += option.adjustedWeight;
 		}
 
 		private Subspell choose() {
+			// Pseudo-random choices change the weights: sum them now. Once every option was just chosen
+			// (a single option left, for example), start again from the configured weights.
+			int total = 0;
+			for (SpellOption o : randomOptionSetOptions) total += o.adjustedWeight;
+			if (total <= 0) {
+				for (SpellOption o : randomOptionSetOptions) {
+					o.adjustedWeight = o.weight;
+					total += o.weight;
+				}
+			}
+			if (total <= 0) return null;
+
 			int r = random.nextInt(total);
 			int x = 0;
 			Subspell spell = null;

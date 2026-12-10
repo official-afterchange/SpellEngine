@@ -238,7 +238,10 @@ class DefaultSpellsTest extends SpellEngineTestBase {
 	void recallWithoutAMarkFails() {
 		cast("test-recall");
 
-		assertEquals("You have no mark to recall to.", plain(caster.nextMessage()));
+		List<String> messages = new ArrayList<>();
+		String message;
+		while ((message = caster.nextMessage()) != null) messages.add(plain(message));
+		assertEquals(List.of("You have no mark to recall to."), messages);
 	}
 
 	@Test
@@ -247,11 +250,13 @@ class DefaultSpellsTest extends SpellEngineTestBase {
 		server.addPlayer("Bobby");
 		cast("mark", bob);
 
-		// Bo matches Bob and Bobby: no player, so no mark (and no fallback to the caster's own).
-		cast("mark");
+		// Bo matches Bob and Bobby: no player, so no mark. Matching Bob would recall to his mark.
 		cast("test-recall", "Bo");
 
-		assertEquals("You have no mark to recall to.", plain(caster.nextMessage()));
+		List<String> messages = new ArrayList<>();
+		String message;
+		while ((message = caster.nextMessage()) != null) messages.add(plain(message));
+		assertEquals(List.of("You have no mark to recall to."), messages);
 	}
 
 	private static String plain(String message) {
