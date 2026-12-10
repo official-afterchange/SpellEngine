@@ -33,6 +33,8 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import de.slikey.effectlib.EffectManager;
 
 
+import org.bstats.bukkit.Metrics;
+
 import org.bukkit.*;
 import org.bukkit.event.Event;
 import org.bukkit.entity.Player;
@@ -156,6 +158,9 @@ public class SpellEngine extends JavaPlugin {
 
 	private boolean enableProfiling;
 	private boolean checkForUpdates;
+
+	private static final int BSTATS_PLUGIN_ID = 35973;
+	private Metrics metrics;
 	// Kept across reloads: a reload does not check again right away, and remembers the newer version found.
 	private UpdateChecker updateChecker;
 	private boolean enableErrorLogging;
@@ -242,6 +247,21 @@ public class SpellEngine extends JavaPlugin {
 	public void onEnable() {
 		load();
 		initCommands();
+		startMetrics();
+	}
+
+	/**
+	 * Starts bStats, which sends anonymous usage statistics (server and plugin versions...) to
+	 * https://bstats.org/plugin/bukkit/SpellEngine/35973. Server owners turn it off for every plugin in
+	 * plugins/bStats/config.yml. Started once: a reload keeps it running.
+	 */
+	private void startMetrics() {
+		try {
+			metrics = new Metrics(this, BSTATS_PLUGIN_ID);
+		} catch (Throwable throwable) {
+			// Statistics are optional: never keep the plugin from enabling.
+			debug("Could not start bStats: " + throwable);
+		}
 	}
 
 	public void load() {
@@ -2006,6 +2026,11 @@ public class SpellEngine extends JavaPlugin {
 
 	@Override
 	public void onDisable() {
+		if (metrics != null) {
+			metrics.shutdown();
+			metrics = null;
+		}
+
 		unload();
 	}
 

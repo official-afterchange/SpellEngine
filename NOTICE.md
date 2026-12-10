@@ -37,3 +37,8 @@ The project includes software developed by third parties. For their full license
 - Caffeine:
   - Repository: `ben-manes/caffeine`
   - License: **Apache-2.0 License** (See `3rd_party_licenses/LICENSE-Apache_v2`)
+
+- bStats:
+  - Repository: `Bastian/bStats-Metrics`
+  - Licensed by: **Bastian Oppermann**
+  - License: **MIT License** (See `3rd_party_licenses/LICENSE-MIT`)
