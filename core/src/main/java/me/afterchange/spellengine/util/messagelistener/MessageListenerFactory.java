@@ -12,8 +12,8 @@ public class MessageListenerFactory {
 		ChatInterceptor interceptor = SpellEngine.getVolatileCodeHandler().getChatInterceptor();
 		if (interceptor != null) return new PacketMessageListener(interceptor);
 
-		// Unsupported server version: only blocks the output of some commands.
-		return new ConversationBlocker();
+		// Unsupported server version: chat output can be neither blocked nor recorded.
+		return new UnsupportedMessageListener();
 	}
 
 }

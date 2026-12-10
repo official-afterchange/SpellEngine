@@ -63,7 +63,6 @@ import me.afterchange.spellengine.spells.PassiveSpell;
 import me.afterchange.spellengine.util.compat.EventUtil;
 import me.afterchange.spellengine.commands.MagicCommands;
 import me.afterchange.spellengine.storage.StorageHandler;
-import me.afterchange.spellengine.util.prompt.PromptType;
 import me.afterchange.spellengine.zones.NoMagicZoneManager;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
 import me.afterchange.spellengine.util.magicitems.MagicItem;
@@ -1983,7 +1982,6 @@ public class SpellEngine extends JavaPlugin {
 
 		ModifierSet.unload();
 		CustomRecipes.clearRecipes();
-		PromptType.unloadDestructPromptData();
 
 		classLoaders.clear();
 		effectManager.dispose();

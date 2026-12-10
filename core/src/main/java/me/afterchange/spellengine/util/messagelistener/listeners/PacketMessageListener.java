@@ -47,6 +47,11 @@ public class PacketMessageListener implements MessageListener {
 			String output = recording.output();
 			SpellEngine.scheduleDelayedTask(() -> SpellEngine.getVariableManager().set(variable, player, output), 0);
 		});
+
+		// Sent after stopping, so it is not blocked itself.
+		ListenerData data = recording.data;
+		if (data.blockChatOutput() && data.strBlockedOutput() != null && !data.strBlockedOutput().isEmpty())
+			player.sendMessage(Util.getMiniMessage(data.strBlockedOutput()));
 	}
 
 	@Override
