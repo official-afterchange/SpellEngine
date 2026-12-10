@@ -16,6 +16,7 @@ public class Team {
 	private String permissionNode;
 	private boolean friendlyFire;
 	
+	// Kept after initialize(), for /spellengineteams info.
 	private List<String> canTargetNames;
 	private List<Team> canTargetTeams;
 	private List<String> cantTargetNames;
@@ -37,14 +38,13 @@ public class Team {
 				if (team != null) {
 					this.canTargetTeams.add(team);
 				} else {
-					SpellEngine.error("Invalid team defined in can-target list");
+					SpellEngine.error("Team '" + this.name + "': unknown team '" + name + "' in can-target.");
 				}
 			}
 			if (this.canTargetTeams.isEmpty()) {
 				this.canTargetTeams = null;
 			}
 		}
-		this.canTargetNames = null;
 		if (this.cantTargetNames != null && !this.cantTargetNames.isEmpty()) {
 			this.cantTargetTeams = new ArrayList<>();
 			for (String name : this.cantTargetNames) {
@@ -52,14 +52,13 @@ public class Team {
 				if (team != null) {
 					this.cantTargetTeams.add(team);
 				} else {
-					SpellEngine.error("Invalid team defined in cant-target list");
+					SpellEngine.error("Team '" + this.name + "': unknown team '" + name + "' in cant-target.");
 				}
 			}
 			if (this.cantTargetTeams.isEmpty()) {
 				this.cantTargetTeams = null;
 			}
 		}
-		this.cantTargetNames = null;
 	}
 	
 	public boolean inTeam(LivingEntity livingEntity) {
