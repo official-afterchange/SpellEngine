@@ -657,7 +657,8 @@ spells:
     str-fade: Your magical walkway disappears.
   .buff.WaterwalkSpell#0:
     spell-class: .buff.WaterwalkSpell
-    speed: 0.05
+    radius: 2
+    dive-on-sneak: true
     duration: 60
     cancel-on-logout: true
     cost:

@@ -1444,7 +1444,7 @@ waterwalk:
     spell-icon: oak_boat
     description: Walk across the water.
     cast-item: book
-    speed: 0.05
+    radius: 2
     duration: 60
     cancel-on-logout: true
     cancel-on-teleport: true
