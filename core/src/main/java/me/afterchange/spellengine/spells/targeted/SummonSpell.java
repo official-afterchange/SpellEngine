@@ -99,7 +99,7 @@ public class SummonSpell extends TargetedSpell implements TargetedEntitySpell, T
 		}
 
 		// Get player
-		LivingEntity target = requireExactName.get(data) ? Bukkit.getPlayerExact(targetName) : Bukkit.getPlayer(targetName);
+		LivingEntity target = requireExactName.get(data) ? Bukkit.getPlayerExact(targetName) : Util.matchSinglePlayer(targetName);
 		if (target == null || !validTargetList.canTarget(caster, target)) return noTarget(data);
 
 		SpellTargetEvent targetEvent = new SpellTargetEvent(this, data, target);
