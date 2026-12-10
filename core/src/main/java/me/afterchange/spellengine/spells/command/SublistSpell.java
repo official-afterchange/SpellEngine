@@ -7,7 +7,6 @@ import java.util.Objects;
 import java.util.Collection;
 import java.util.Collections;
 
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
@@ -64,7 +63,7 @@ public class SublistSpell extends CommandSpell implements BlockingSuggestionProv
 		Spellbook spellbook = SpellEngine.getSpellbook(caster);
 		ComponentLike extra = Component.space();
 		if (data.hasArgs() && spellbook.hasAdvancedPerm("list")) {
-			Player player = Bukkit.getPlayer(data.args()[0]);
+			Player player = Util.matchSinglePlayer(data.args()[0]);
 			if (player != null) {
 				spellbook = SpellEngine.getSpellbook(player);
 

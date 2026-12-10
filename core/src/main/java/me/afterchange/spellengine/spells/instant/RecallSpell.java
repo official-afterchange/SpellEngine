@@ -9,7 +9,6 @@ import org.incendo.cloud.context.CommandInput;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.suggestion.BlockingSuggestionProvider;
 
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Vehicle;
@@ -73,8 +72,9 @@ public class RecallSpell extends InstantSpell implements TargetedEntitySpell, Bl
 
 		boolean hasPerm = data.caster() instanceof Player caster && SpellEngine.getSpellbook(caster).hasAdvancedPerm(internalName);
 		if (data.hasArgs() && data.args().length == 1 && hasPerm) {
-			Player target = Bukkit.getPlayer(data.args()[0]);
-			markLocation = getRecallLocation(target, data);
+			Player target = Util.matchSinglePlayer(data.args()[0]);
+			// An unknown player has no mark: do not fall back to the default mark.
+			markLocation = target == null ? null : getRecallLocation(target, data);
 		} else markLocation = getRecallLocation(data.caster(), data);
 
 		return recall(data, data.caster(), markLocation);

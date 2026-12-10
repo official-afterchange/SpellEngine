@@ -9,7 +9,6 @@ import org.incendo.cloud.context.CommandInput;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.suggestion.BlockingSuggestionProvider;
 
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.command.CommandSender;
 
@@ -33,7 +32,7 @@ public class EnderchestSpell extends InstantSpell implements TargetedEntitySpell
 		if (!(data.caster() instanceof Player caster)) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
 		if (data.hasArgs() && data.args().length == 1 && SpellEngine.getSpellbook(caster).hasAdvancedPerm(internalName)) {
-			Player target = Bukkit.getPlayer(data.args()[0]);
+			Player target = Util.matchSinglePlayer(data.args()[0]);
 			if (target == null) {
 				sendMessage(caster, "Invalid player target.");
 				return new CastResult(PostCastAction.ALREADY_HANDLED, data);
