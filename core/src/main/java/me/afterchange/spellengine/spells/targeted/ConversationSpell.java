@@ -1,29 +1,33 @@
 package me.afterchange.spellengine.spells.targeted;
 
-import java.util.Map;
-
 import org.bukkit.entity.Player;
-import org.bukkit.conversations.Conversation;
-import org.bukkit.conversations.ConversationFactory;
 
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.spells.TargetedSpell;
+import me.afterchange.spellengine.util.prompt.ChatPrompt;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
+import me.afterchange.spellengine.util.prompt.ChatPromptManager;
 
-@SuppressWarnings("removal")
 public class ConversationSpell extends TargetedSpell implements TargetedEntitySpell {
 
-	private final ConversationFactory conversationFactory;
+	// Shared by every spell of this class: created by the first, stopped when the last turns off.
+	private static final SharedResource<ChatPromptManager> PROMPTS = new SharedResource<>(ChatPromptManager::stop);
+
+	private final ChatPrompt prompt;
 
 	public ConversationSpell(MagicConfig config, String spellName) {
 		super(config, spellName);
 
-		conversationFactory = ConfigReaderUtil.readConversationFactory(getConfigSection("conversation"));
+		prompt = ChatPrompt.fromConfig(getConfigSection("conversation"), spellName);
+
+		PROMPTS.acquire(ChatPromptManager::new);
 	}
 
 	@Override
 	public CastResult cast(SpellData data) {
+		if (prompt == null) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
+
 		TargetInfo<Player> info = getTargetedPlayer(data);
 		if (info.noTarget()) return noTarget(info);
 		data = info.spellData();
@@ -34,6 +38,7 @@ public class ConversationSpell extends TargetedSpell implements TargetedEntitySp
 
 	@Override
 	public CastResult castAtEntity(SpellData data) {
+		if (prompt == null) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		if (!(data.target() instanceof Player player)) return noTarget(data);
 
 		conversate(player, data);
@@ -41,13 +46,16 @@ public class ConversationSpell extends TargetedSpell implements TargetedEntitySp
 	}
 
 	private void conversate(Player target, SpellData data) {
-		Conversation conversation = conversationFactory
-			.withInitialSessionData(Map.of("spellengine.spell_data", data))
-			.buildConversation(target);
-
-		conversation.begin();
+		PROMPTS.get().start(target, prompt, data);
 
 		playSpellEffects(data);
+	}
+
+	@Override
+	protected void turnOff() {
+		super.turnOff();
+
+		PROMPTS.release();
 	}
 
 }
