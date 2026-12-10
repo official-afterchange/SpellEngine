@@ -1,8 +1,10 @@
 package me.afterchange.spellengine.spells;
 
-import java.util.List;
+import java.util.Set;
+import java.util.LinkedHashSet;
 import java.util.Iterator;
-import java.util.ArrayList;
+
+import org.jetbrains.annotations.VisibleForTesting;
 
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -17,7 +19,8 @@ import me.afterchange.spellengine.util.magicitems.MagicItems;
 
 public class OffhandCooldownSpell extends InstantSpell {
 
-	private final List<Player> players = new ArrayList<>();
+	// A player is added once, however often they cast the spell.
+	private final Set<Player> players = new LinkedHashSet<>();
 
 	private ItemStack item;
 
@@ -78,6 +81,11 @@ public class OffhandCooldownSpell extends InstantSpell {
 		playSpellEffects(data);
 
 		return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
+	}
+
+	@VisibleForTesting
+	Set<Player> getPlayers() {
+		return players;
 	}
 
 }

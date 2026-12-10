@@ -20,13 +20,9 @@ import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.Spellbook;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.CommandSpell;
-import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.commands.parsers.SpellParser;
-import me.afterchange.spellengine.commands.parsers.OwnedSpellParser;
 
 public class HelpSpell extends CommandSpell implements BlockingSuggestionProvider.Strings<CommandSourceStack> {
-
-	private final ConfigData<Boolean> requireKnownSpell;
 
 	private String strUsage;
 	private String strNoSpell;
@@ -35,8 +31,6 @@ public class HelpSpell extends CommandSpell implements BlockingSuggestionProvide
 
 	public HelpSpell(MagicConfig config, String spellName) {
 		super(config, spellName);
-
-		requireKnownSpell = getConfigDataBoolean("require-known-spell", true);
 
 		strUsage = getConfigString("str-usage", "Usage: /cast " + name + " <spell>");
 		strNoSpell = getConfigString("str-no-spell", "You do not know a spell by that name.");
@@ -56,7 +50,8 @@ public class HelpSpell extends CommandSpell implements BlockingSuggestionProvide
 		Spell spell = SpellEngine.getSpellByName(Util.arrayJoin(data.args(), ' '));
 		Spellbook spellbook = SpellEngine.getSpellbook(caster);
 
-		if (spell == null || requireKnownSpell.get(data) && !spellbook.hasSpell(spell)) {
+		// Only the spells the player knows, never the internal helper spells (ops know every spell).
+		if (spell == null || spell.isHelperSpell() || !spellbook.hasSpell(spell)) {
 			sendMessage(strNoSpell, caster, data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
@@ -82,7 +77,11 @@ public class HelpSpell extends CommandSpell implements BlockingSuggestionProvide
 		CommandSender executor = Objects.requireNonNullElse(stack.getExecutor(), stack.getSender());
 		if (!(executor instanceof Player caster)) return Collections.emptyList();
 
-		return requireKnownSpell.get(new SpellData(caster)) ? OwnedSpellParser.suggest(caster) : SpellParser.suggest();
+		Spellbook spellbook = SpellEngine.getSpellbook(caster);
+		return SpellEngine.spells().stream()
+			.filter(spell -> !spell.isHelperSpell() && spellbook.hasSpell(spell))
+			.map(spell -> SpellParser.escapeIfRequired(Util.getPlainString(Util.getMiniMessage(spell.getName()))))
+			.toList();
 	}
 
 	public String getStrUsage() {

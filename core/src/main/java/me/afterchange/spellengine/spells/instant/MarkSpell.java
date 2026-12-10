@@ -2,8 +2,10 @@ package me.afterchange.spellengine.spells.instant;
 
 import java.io.File;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Scanner;
 import java.io.FileWriter;
 import java.io.BufferedWriter;
@@ -27,6 +29,8 @@ import me.afterchange.spellengine.spells.TargetedLocationSpell;
 public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 
 	private Map<UUID, Location> marks;
+	// Marks of players, offline ones included: only these are saved.
+	private final Set<UUID> playerMarks = new HashSet<>();
 
 	private Location defaultMark;
 
@@ -56,7 +60,7 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 
 	@Override
 	public CastResult cast(SpellData data) {
-		marks.put(getKey(data.caster()), data.caster().getLocation());
+		putMark(data.caster(), data.caster().getLocation());
 		if (permanentMarks) saveMarks();
 		playSpellEffects(data);
 
@@ -67,7 +71,7 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 	public CastResult castAtLocation(SpellData data) {
 		if (!data.hasCaster()) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
-		marks.put(getKey(data.caster()), data.location());
+		putMark(data.caster(), data.location());
 		if (permanentMarks) saveMarks();
 		playSpellEffects(data);
 
@@ -125,6 +129,9 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 
 	public void setMarks(Map<UUID, Location> newMarks) {
 		marks = newMarks;
+		playerMarks.clear();
+		for (UUID uuid : newMarks.keySet())
+			if (Bukkit.getEntity(uuid) instanceof Player || Bukkit.getOfflinePlayer(uuid).hasPlayedBefore()) playerMarks.add(uuid);
 		if (permanentMarks) saveMarks();
 	}
 
@@ -146,6 +153,7 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 						float pitch = Float.parseFloat(data[6]);
 
 						marks.put(uuid, new Location(world, x, y, z, yaw, pitch));
+						playerMarks.add(uuid);
 					} catch (Exception e) {
 						SpellEngine.error("MarkSpell '" + internalName + "' failed to load mark: " + line);
 					}
@@ -157,13 +165,21 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 		}
 	}
 
+	private void putMark(LivingEntity entity, Location location) {
+		UUID key = getKey(entity);
+		marks.put(key, location);
+		if (entity instanceof Player) playerMarks.add(key);
+		else playerMarks.remove(key);
+	}
+
 	private void saveMarks() {
 		try {
 			BufferedWriter writer = new BufferedWriter(new FileWriter(new File(SpellEngine.plugin.getDataFolder(), "marks-" + internalName + ".txt"), false));
 			for (Map.Entry<UUID, Location> entry : marks.entrySet()) {
 				UUID uuid = entry.getKey();
 				Location loc = entry.getValue();
-				if (!(Bukkit.getEntity(uuid) instanceof Player)) continue;
+				// Only players' marks are kept, offline players' included: an offline player is no entity.
+				if (!playerMarks.contains(uuid)) continue;
 
 				writer.append(uuid.toString())
 					.append(":")
