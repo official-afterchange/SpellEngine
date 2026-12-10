@@ -188,6 +188,22 @@ class UnusedOptionsTest extends SpellEngineTestBase {
 	}
 
 	@Test
+	void manaSettingsAreNotReportedWhileTheManaSystemIsTurnedOff() {
+		File file = new File(plugin.getDataFolder(), "mana.yml");
+		try {
+			String yaml = Files.readString(file.toPath());
+			assertTrue(yaml.contains("enable-mana-system: true"));
+			Files.writeString(file.toPath(), yaml.replace("enable-mana-system: true", "enable-mana-system: false"));
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+		reload();
+
+		assertFalse(SpellEngine.isManaSystemEnabled());
+		assertEquals(List.of(), SpellEngine.getUnknownOptions());
+	}
+
+	@Test
 	void settingsOfTheStorageTypeInUseAreChecked() {
 		File file = new File(plugin.getDataFolder(), "general.yml");
 		try {
