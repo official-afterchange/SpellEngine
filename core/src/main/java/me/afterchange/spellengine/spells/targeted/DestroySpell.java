@@ -155,7 +155,9 @@ public class DestroySpell extends TargetedSpell implements TargetedLocationSpell
 						continue;
 					}
 
-					if (b.getType().isSolid()) blocksToThrow.add(b);
+					// Without block-types-to-throw, every solid block is thrown, except the ones to remove.
+					if (blockTypesToRemove != null && blockTypesToRemove.contains(b.getType())) blocksToRemove.add(b);
+					else if (b.getType().isSolid()) blocksToThrow.add(b);
 					else blocksToRemove.add(b);
 				}
 			}
