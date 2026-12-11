@@ -2,7 +2,7 @@ name: SpellEngine
 main: me.afterchange.spellengine.SpellEngine
 version: $version
 authors: [afterchange, nisovin, TheComputerGeek2, Chronoken, tonythemacaroni, JasperLorelai]
-api-version: "26.3"
+api-version: "26.2"
 description: Create spells, mechanics and effects entirely through YAML configuration.
 website: https://github.com/official-afterchange/SpellEngine
 softdepend:

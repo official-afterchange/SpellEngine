@@ -3,6 +3,7 @@ package me.afterchange.spellengine.util;
 import java.util.List;
 import java.util.ArrayList;
 
+import org.bukkit.Effect;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -17,6 +18,27 @@ import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.handlers.DebugHandler;
 
 public class BlockUtils {
+
+	/**
+	 * Level event 2001: block break particles with the break sound. Paper 26.3 renamed it DESTROY_BLOCK_WITH_SOUND
+	 * and gave the name DESTROY_BLOCK to event 2014, which has no sound; STEP_SOUND, the same on both, is to be removed.
+	 */
+	private static final Effect DESTROY_BLOCK_WITH_SOUND = getDestroyBlockWithSound();
+
+	private static Effect getDestroyBlockWithSound() {
+		try {
+			return Effect.valueOf("DESTROY_BLOCK_WITH_SOUND");
+		} catch (IllegalArgumentException e) {
+			return Effect.DESTROY_BLOCK;
+		}
+	}
+
+	/**
+	 * Shows the particles and plays the sound of {@code block} breaking, without breaking it.
+	 */
+	public static void playBreakEffect(Block block) {
+		block.getWorld().playEffect(block.getLocation(), DESTROY_BLOCK_WITH_SOUND, block.getBlockData());
+	}
 
 	public static List<Block> getNearbyBlocks(Location location, int radius, int height) {
 		List<Block> blocks = new ArrayList<>();

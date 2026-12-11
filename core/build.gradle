@@ -21,6 +21,7 @@ dependencies {
 
     implementation(project(path: ":nms:shared"))
     implementation(project(path: ":nms:latest"))
+    implementation(project(path: ":nms:v26_2"))
 
     compileOnly("me.clip:placeholderapi:2.12.3")
     compileOnly("com.sk89q.worldguard:worldguard-core:7.0.21")
@@ -112,7 +113,7 @@ test {
 // Local test server: ./gradlew runServer (files are kept in core/run/).
 tasks.named("runServer") {
     // "26.3.build.273-stable" -> "26.3"
-    minecraftVersion(paperVersion.substring(0, paperVersion.indexOf(".build")))
+    minecraftVersion(latestPaperVersion.substring(0, latestPaperVersion.indexOf(".build")))
     pluginJars(
         project(":teams").tasks.named("jar").flatMap { it.archiveFile },
         project(":worldguard").tasks.named("jar").flatMap { it.archiveFile }

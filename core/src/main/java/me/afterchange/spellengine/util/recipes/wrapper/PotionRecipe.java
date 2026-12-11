@@ -1,28 +1,30 @@
 package me.afterchange.spellengine.util.recipes.wrapper;
 
 import org.bukkit.Bukkit;
-import org.bukkit.inventory.BrewingRecipe;
+
+import io.papermc.paper.potion.PotionMix;
 
 import org.jetbrains.annotations.NotNull;
 
+// PotionMix rather than BrewingRecipe, which Paper 26.2 does not have.
 public class PotionRecipe extends CustomRecipe {
 
 	@NotNull
-	private final BrewingRecipe recipe;
+	private final PotionMix mix;
 
-	public PotionRecipe(@NotNull BrewingRecipe recipe) {
-		super(recipe.getKey());
-		this.recipe = recipe;
+	public PotionRecipe(@NotNull PotionMix mix) {
+		super(mix.getKey());
+		this.mix = mix;
 	}
 
 	@Override
 	public void add() {
-		Bukkit.addRecipe(recipe);
+		Bukkit.getPotionBrewer().addPotionMix(mix);
 	}
 
 	@Override
 	public void remove() {
-		Bukkit.removeRecipe(getKey());
+		Bukkit.getPotionBrewer().removePotionMix(getKey());
 	}
 
 }

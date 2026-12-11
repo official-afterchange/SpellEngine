@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.HashSet;
 import java.util.ArrayList;
 
-import org.bukkit.Effect;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -129,7 +128,7 @@ public class BuildSpell extends TargetedSpell implements TargetedLocationSpell {
 			}
 		}
 
-		if (playBreakEffect.get(data)) block.getWorld().playEffect(block.getLocation(), Effect.DESTROY_BLOCK_WITH_SOUND, block.getBlockData());
+		if (playBreakEffect.get(data)) BlockUtils.playBreakEffect(block);
 
 		if (consumeBlock.get(data)) {
 			int amt = item.getAmount() - 1;

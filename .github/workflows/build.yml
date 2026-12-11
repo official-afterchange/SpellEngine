@@ -36,7 +36,7 @@ jobs:
 
       # Paper 26.4 is not supported yet (commands do not register there), but keep the code compiling on it.
       - name: Compile against Paper 26.4
-        run: ./gradlew -PpaperVersion=26.4.build.57-alpha compileJava
+        run: ./gradlew -PpaperVersion=26.4.build.57-alpha -PlatestPaperVersion=26.4.build.57-alpha compileJava
 
       - name: Upload jars
         uses: actions/upload-artifact@v7
