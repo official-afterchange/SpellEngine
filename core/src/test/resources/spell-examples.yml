@@ -707,6 +707,8 @@ spells:
     spell-class: .command.ListSpell
   .command.ScrollSpell#0:
     spell-class: .command.ScrollSpell
+  .command.SpellBarSpell#0:
+    spell-class: .command.SpellBarSpell
   .command.SpellbookSpell#0:
     spell-class: .command.SpellbookSpell
   .command.SublistSpell#0:

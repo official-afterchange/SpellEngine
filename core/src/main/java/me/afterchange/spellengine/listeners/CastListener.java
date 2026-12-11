@@ -29,6 +29,7 @@ import me.afterchange.spellengine.Spellbook;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.SpellData;
 import me.afterchange.spellengine.spells.BowSpell;
+import me.afterchange.spellengine.spells.command.SpellBarSpell;
 
 public class CastListener implements Listener {
 
@@ -62,6 +63,12 @@ public class CastListener implements Listener {
 		if (action == Action.PHYSICAL) return;
 
 		Player player = event.getPlayer();
+
+		// On a spell bar, a left click casts the held spell; the bar handles the rest.
+		if (SpellBarSpell.isActive(player)) {
+			if (action.isLeftClick() && !SpellEngine.isCastingOnAnimate()) castSpell(player, SpellBarSpell.getHeldSpell(player));
+			return;
+		}
 
 		if (action == Action.RIGHT_CLICK_BLOCK) {
 			Material type = event.getClickedBlock().getType();
@@ -103,6 +110,11 @@ public class CastListener implements Listener {
 		InventoryType inventoryType = player.getOpenInventory().getType();
 		if (inventoryType != InventoryType.CRAFTING && inventoryType != InventoryType.CREATIVE) return;
 
+		if (SpellBarSpell.isActive(player)) {
+			castSpell(player, SpellBarSpell.getHeldSpell(player));
+			return;
+		}
+
 		ItemStack item = player.getInventory().getItemInMainHand();
 		if (SpellEngine.isRespectingItemCooldowns() && player.hasCooldown(item)) return;
 
@@ -122,6 +134,11 @@ public class CastListener implements Listener {
 		if (SpellEngine.isCastingOnAnimate()) return;
 
 		Player player = event.getPlayer();
+		if (SpellBarSpell.isActive(player)) {
+			castSpell(player, SpellBarSpell.getHeldSpell(player));
+			return;
+		}
+
 		ItemStack item = player.getInventory().getItemInMainHand();
 
 		Material type = item.getType();
@@ -155,6 +172,9 @@ public class CastListener implements Listener {
 		if (slot < 0 || slot > 8) return;
 
 		Player player = event.getPlayer();
+		// The spell bar shows its own items.
+		if (SpellBarSpell.isActive(player)) return;
+
 		if (event.getNewSlot() == SpellEngine.getSpellIconSlot()) {
 			showIcon(player, SpellEngine.getSpellIconSlot(), null);
 			return;
