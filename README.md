@@ -50,7 +50,7 @@ Server files are kept in `core/run/`. On the first start, accept the
 ## Releases
 
 Publishing a GitHub release builds every module with the release tag as version
-(e.g. `1.0-Beta-6`) and attaches the jars to the release automatically.
+(e.g. `1.0-Beta-7`) and attaches the jars to the release automatically.
 
 ## Origin and license
 
