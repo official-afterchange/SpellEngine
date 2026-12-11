@@ -25,10 +25,17 @@ public abstract class SpellEngineTestBase {
 
 	@BeforeEach
 	void startServer() {
-		server = MockBukkit.mock();
+		server = MockBukkit.mock(createServer());
 		plugin = MockBukkit.load(SpellEngine.class);
 		server.getScheduler().performOneTick();
 		assertTrue(SpellEngine.isLoaded());
+	}
+
+	/**
+	 * The mocked server to start; tests that need a method MockBukkit does not implement override it.
+	 */
+	protected ServerMock createServer() {
+		return new ServerMock();
 	}
 
 	@AfterEach

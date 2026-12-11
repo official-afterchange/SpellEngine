@@ -1,0 +1,9 @@
+plugins {
+    id "io.papermc.paperweight.userdev"
+}
+
+dependencies {
+    paperweight.paperDevBundle("26.2.build.135-stable")
+    compileOnly project(":nms:shared")
+    compileOnly project(":nms:latest")
+}

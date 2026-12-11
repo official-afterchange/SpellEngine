@@ -1,5 +1,7 @@
 package me.afterchange.spellengine.util.recipes;
 
+import java.util.Collection;
+
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -7,11 +9,16 @@ import org.bukkit.inventory.Recipe;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.BrewingRecipe;
+import org.bukkit.potion.PotionType;
+import org.bukkit.potion.PotionBrewer;
+import org.bukkit.potion.PotionEffect;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.configuration.InvalidConfigurationException;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+
+import org.mockbukkit.mockbukkit.ServerMock;
 
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellEngineTestBase;
@@ -19,6 +26,32 @@ import me.afterchange.spellengine.SpellEngineTestBase;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CustomRecipesTest extends SpellEngineTestBase {
+
+	/**
+	 * Potion recipes go through PotionBrewer (Paper 26.2 has no BrewingRecipe), which MockBukkit does not implement.
+	 * Its default methods turn potion mixes into brewing recipes, as on Paper 26.3.
+	 */
+	@Override
+	protected ServerMock createServer() {
+		PotionBrewer brewer = new PotionBrewer() {
+			@Override
+			public void resetPotionMixes() {
+				throw new UnsupportedOperationException();
+			}
+
+			@Override
+			public Collection<PotionEffect> getEffects(PotionType type, boolean upgraded, boolean extended) {
+				throw new UnsupportedOperationException();
+			}
+		};
+
+		return new ServerMock() {
+			@Override
+			public PotionBrewer getPotionBrewer() {
+				return brewer;
+			}
+		};
+	}
 
 	@AfterEach
 	void clear() {

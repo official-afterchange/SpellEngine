@@ -4,7 +4,6 @@ import java.util.*;
 
 import org.jetbrains.annotations.NotNull;
 
-import org.bukkit.Effect;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -123,7 +122,7 @@ public class ReachSpell extends BuffSpell {
 			if (!evt.callEvent()) return;
 
 			// Remove block
-			targetBlock.getWorld().playEffect(targetBlock.getLocation(), Effect.DESTROY_BLOCK_WITH_SOUND, targetBlock.getBlockData());
+			BlockUtils.playBreakEffect(targetBlock);
 
 			if (!data.dropBlocks) targetBlock.setType(Material.AIR);
 			else {

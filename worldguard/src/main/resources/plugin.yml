@@ -1,7 +1,7 @@
 name: SpellEngineWorldGuard
 main: me.afterchange.spellengine.worldguard.SpellEngineWorldGuard
 version: $version
-api-version: "26.3"
+api-version: "26.2"
 website: https://github.com/official-afterchange/SpellEngine/wiki/WorldGuard-Addon
 authors: [afterchange, nisovin, TheComputerGeek2]
 description: Adds SpellEngine flags to WorldGuard regions.

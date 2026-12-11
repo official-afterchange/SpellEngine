@@ -1,7 +1,7 @@
 name: SpellEngineTeams
 version: $version
 main: me.afterchange.spellengine.teams.SpellEngineTeams
-api-version: "26.3"
+api-version: "26.2"
 description: "SpellEngine addon: teams, with friendly fire and targeting rules between them."
 website: https://github.com/official-afterchange/SpellEngine/wiki/Teams-Addon
 authors: [afterchange, nisovin, TheComputerGeek2]
