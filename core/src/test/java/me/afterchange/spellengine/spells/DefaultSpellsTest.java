@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.BeforeEach;
 
+import org.bukkit.Location;
 import org.bukkit.entity.Zombie;
 import org.bukkit.entity.Skeleton;
 import org.bukkit.entity.EntityType;
@@ -29,6 +30,9 @@ import me.afterchange.spellengine.SpellEngineTestBase;
 import me.afterchange.spellengine.util.SpellData;
 import me.afterchange.spellengine.events.SpellCastEvent;
 import me.afterchange.spellengine.events.SpellTargetEvent;
+import me.afterchange.spellengine.events.SpellPreImpactEvent;
+import me.afterchange.spellengine.events.SpellApplyDamageEvent;
+import me.afterchange.spellengine.events.SpellTargetLocationEvent;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -67,6 +71,9 @@ class DefaultSpellsTest extends SpellEngineTestBase {
 			    shield-breakers: [test-breaker]
 			test-harm:
 			    spell-class: ".targeted.DummySpell"
+			test-help:
+			    spell-class: ".targeted.DummySpell"
+			    beneficial: true
 			test-breaker:
 			    spell-class: ".targeted.DummySpell"
 			test-cleanse:
@@ -175,6 +182,68 @@ class DefaultSpellsTest extends SpellEngineTestBase {
 
 		assertEquals(caster, event.getTarget(), "reflected to the caster");
 		assertEquals(1f, event.getPower(), 0.001, "with the reflected power multiplier");
+	}
+
+	@Test
+	void reflectLeavesBeneficialSpellsAlone() {
+		PlayerMock reflector = server.addPlayer("Reflector");
+		cast("test-reflect", reflector);
+
+		SpellTargetEvent event = new SpellTargetEvent(spell("test-help", Spell.class), new SpellData(caster), reflector);
+		assertTrue(event.callEvent());
+
+		assertEquals(reflector, event.getTarget());
+	}
+
+	@Test
+	void reflectRedirectsProjectilesOnImpact() {
+		PlayerMock reflector = server.addPlayer("Reflector");
+		cast("test-reflect", reflector);
+
+		Spell harm = spell("test-harm", Spell.class);
+		SpellPreImpactEvent event = new SpellPreImpactEvent(harm, harm, new SpellData(caster, reflector, 2f, null));
+		assertTrue(event.callEvent());
+
+		assertTrue(event.getRedirected());
+		assertEquals(1f, event.getPower(), 0.001);
+	}
+
+	@Test
+	void reflectMovesLocationSpellsNextToTheCaster() {
+		PlayerMock reflector = server.addPlayer("Reflector");
+		reflector.teleport(caster.getLocation().add(20, 0, 0));
+		cast("test-reflect", reflector);
+
+		Location aimed = reflector.getLocation().add(1, 0, 0);
+		SpellTargetLocationEvent event = new SpellTargetLocationEvent(spell("test-harm", Spell.class), new SpellData(caster), aimed);
+		assertTrue(event.callEvent());
+
+		assertEquals(caster.getLocation().add(1, 0, 0).toVector(), event.getTargetLocation().toVector());
+	}
+
+	@Test
+	void reflectIgnoresLocationsAtTheCastersFeet() {
+		PlayerMock reflector = server.addPlayer("Reflector");
+		reflector.teleport(caster.getLocation().add(1, 0, 0));
+		cast("test-reflect", reflector);
+
+		Location aimed = caster.getLocation();
+		SpellTargetLocationEvent event = new SpellTargetLocationEvent(spell("test-harm", Spell.class), new SpellData(caster), aimed);
+		assertTrue(event.callEvent());
+
+		assertEquals(aimed.toVector(), event.getTargetLocation().toVector());
+	}
+
+	@Test
+	void reflectSendsSpellDamageBackToTheCaster() {
+		PlayerMock reflector = server.addPlayer("Reflector");
+		cast("test-reflect", reflector);
+
+		SpellApplyDamageEvent event = new SpellApplyDamageEvent(spell("test-harm", Spell.class), caster, reflector, 8, "");
+		event.callEvent();
+
+		assertEquals(0, event.getFinalDamage(), 0.001, "the reflector takes nothing");
+		assertEquals(caster.getMaxHealth() - 4, caster.getHealth(), 0.001, "the caster takes it, with the reflected power multiplier");
 	}
 
 	@Test
