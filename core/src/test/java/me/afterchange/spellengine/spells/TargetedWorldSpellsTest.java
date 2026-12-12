@@ -57,6 +57,12 @@ class TargetedWorldSpellsTest extends SpellEngineTestBase {
 			test-steal-one:
 			    spell-class: ".targeted.StealItemSpell"
 			    amount: 1
+			test-steal-no-cast-items:
+			    spell-class: ".targeted.StealItemSpell"
+			    steal-cast-items: false
+			test-wand:
+			    spell-class: ".instant.DummySpell"
+			    cast-item: blaze_rod
 			test-telekinesis:
 			    spell-class: ".targeted.TelekinesisSpell"
 			    check-plugins: false
@@ -162,6 +168,18 @@ class TargetedWorldSpellsTest extends SpellEngineTestBase {
 
 		assertEquals(4, zombie.getEquipment().getItemInMainHand().getAmount());
 		assertEquals(1, caster.getInventory().all(Material.DIAMOND).values().stream().mapToInt(ItemStack::getAmount).sum());
+	}
+
+	@Test
+	void stealItemCanSpareCastItems() {
+		Zombie zombie = spawn(Zombie.class, EntityType.ZOMBIE);
+		zombie.getEquipment().setItemInMainHand(new ItemStack(Material.BLAZE_ROD));
+
+		castAt("test-steal-no-cast-items", zombie);
+		assertEquals(Material.BLAZE_ROD, zombie.getEquipment().getItemInMainHand().getType());
+
+		castAt("test-steal", zombie);
+		assertTrue(zombie.getEquipment().getItemInMainHand().isEmpty());
 	}
 
 	@Test

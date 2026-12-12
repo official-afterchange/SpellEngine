@@ -11,6 +11,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.EntityEquipment;
 
 import me.afterchange.spellengine.util.*;
+import me.afterchange.spellengine.Spell;
+import me.afterchange.spellengine.Spellbook;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.spells.TargetedSpell;
@@ -27,6 +29,7 @@ public class StealItemSpell extends TargetedSpell implements TargetedEntitySpell
 
 	private final ConfigData<Boolean> offHand;
 	private final ConfigData<Boolean> dropIfFull;
+	private final ConfigData<Boolean> stealCastItems;
 
 	private final String strInvalidItem;
 	private final String strNoRoom;
@@ -49,6 +52,7 @@ public class StealItemSpell extends TargetedSpell implements TargetedEntitySpell
 
 		offHand = getConfigDataBoolean("off-hand", false);
 		dropIfFull = getConfigDataBoolean("drop-if-full", true);
+		stealCastItems = getConfigDataBoolean("steal-cast-items", true);
 
 		strInvalidItem = getConfigString("str-invalid-item", "Your target's item could not be stolen.");
 		strNoRoom = getConfigString("str-no-room", "You have no room for that item.");
@@ -81,6 +85,8 @@ public class StealItemSpell extends TargetedSpell implements TargetedEntitySpell
 			if (itemData == null || !isStealable(itemData)) return noTarget(strInvalidItem, data);
 		}
 
+		if (!stealCastItems.get(data) && isCastItem(target, held)) return noTarget(strInvalidItem, data);
+
 		int amount = this.amount.get(data);
 		if (amount <= 0 || amount > held.getAmount()) amount = held.getAmount();
 
@@ -105,6 +111,35 @@ public class StealItemSpell extends TargetedSpell implements TargetedEntitySpell
 		for (MagicItemData data : stealable) {
 			if (data.matches(itemData)) return true;
 		}
+		return false;
+	}
+
+	private boolean isCastItem(LivingEntity target, ItemStack item) {
+		CastItem castItem = new CastItem(item);
+
+		// A player's spellbook also knows the items they bound themselves.
+		if (target instanceof Player player) {
+			Spellbook spellbook = SpellEngine.getSpellbook(player);
+			if (spellbook != null && spellbook.getItemSpells().containsKey(castItem)) return true;
+		}
+
+		for (Spell spell : SpellEngine.getSpells().values()) {
+			if (contains(spell.getCastItems(), castItem)
+				|| contains(spell.getLeftClickCastItems(), castItem)
+				|| contains(spell.getRightClickCastItems(), castItem)
+				|| contains(spell.getConsumeCastItems(), castItem)) return true;
+		}
+
+		return false;
+	}
+
+	private static boolean contains(CastItem[] castItems, CastItem castItem) {
+		if (castItems == null) return false;
+
+		for (CastItem item : castItems) {
+			if (castItem.equals(item)) return true;
+		}
+
 		return false;
 	}
 

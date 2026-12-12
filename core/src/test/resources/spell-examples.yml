@@ -3772,6 +3772,7 @@ spells:
     spell-class: .targeted.StealItemSpell
     range: 5
     amount: 1
+    steal-cast-items: false
     cooldown: 20
     str-no-target: No target.
     str-invalid-item: Your target is not holding anything you can steal.
