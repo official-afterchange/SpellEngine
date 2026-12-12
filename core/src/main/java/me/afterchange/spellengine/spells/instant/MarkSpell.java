@@ -13,6 +13,7 @@ import java.io.BufferedWriter;
 import org.bukkit.World;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -31,9 +32,12 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 	private Map<UUID, Location> marks;
 	// Marks of players, offline ones included: only these are saved.
 	private final Set<UUID> playerMarks = new HashSet<>();
+	// Marks placed on an entity: they follow it. Owner -> marked entity.
+	private final Map<UUID, UUID> entityMarks = new HashMap<>();
 
 	private Location defaultMark;
 
+	private boolean markEntities;
 	private boolean permanentMarks;
 	private boolean enableDefaultMarks;
 	private boolean useAsRespawnLocation;
@@ -43,6 +47,7 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 
 		marks = new HashMap<>();
 
+		markEntities = getConfigBoolean("mark-entities", false);
 		permanentMarks = getConfigBoolean("permanent-marks", true);
 		enableDefaultMarks = getConfigBoolean("enable-default-marks", false);
 		useAsRespawnLocation = getConfigBoolean("use-as-respawn-location", false);
@@ -60,6 +65,13 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 
 	@Override
 	public CastResult cast(SpellData data) {
+		if (markEntities) {
+			TargetInfo<LivingEntity> info = getTargetedEntity(data);
+			if (info.noTarget()) return noTarget(info);
+
+			return markEntity(info.spellData());
+		}
+
 		putMark(data.caster(), data.caster().getLocation());
 		if (permanentMarks) saveMarks();
 		playSpellEffects(data);
@@ -78,15 +90,35 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 		return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
 	}
 
+	/**
+	 * Puts the caster's mark on the target: it follows the entity.
+	 * <p>
+	 * Not a TargetedEntitySpell: as a sub-spell, the mark keeps going to a location, as it always did.
+	 */
+	public CastResult markEntity(SpellData data) {
+		if (!data.hasCaster() || !data.hasTarget()) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
+
+		putMark(data.caster(), data.target().getLocation());
+		entityMarks.put(getKey(data.caster()), data.target().getUniqueId());
+		if (permanentMarks) saveMarks();
+		playSpellEffects(data);
+
+		return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
+	}
+
 	@EventHandler(priority = EventPriority.MONITOR)
 	public void onPlayerQuit(PlayerQuitEvent event) {
-		if (!permanentMarks) marks.remove(getKey(event.getPlayer()));
+		if (permanentMarks) return;
+
+		UUID key = getKey(event.getPlayer());
+		marks.remove(key);
+		entityMarks.remove(key);
 	}
 
 	@EventHandler
 	public void onPlayerRespawn(PlayerRespawnEvent event) {
 		if (!useAsRespawnLocation) return;
-		Location loc = marks.get(getKey(event.getPlayer()));
+		Location loc = getMark(getKey(event.getPlayer()));
 		if (loc != null) event.setRespawnLocation(loc);
 		else if (enableDefaultMarks && defaultMark != null) event.setRespawnLocation(defaultMark);
 	}
@@ -127,8 +159,24 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 		return marks;
 	}
 
+	/**
+	 * @return the marks placed on an entity: the owner's UUID, then the marked entity's
+	 */
+	public Map<UUID, UUID> getEntityMarks() {
+		return entityMarks;
+	}
+
+	public boolean shouldMarkEntities() {
+		return markEntities;
+	}
+
+	public void setMarkEntities(boolean markEntities) {
+		this.markEntities = markEntities;
+	}
+
 	public void setMarks(Map<UUID, Location> newMarks) {
 		marks = newMarks;
+		entityMarks.keySet().retainAll(newMarks.keySet());
 		playerMarks.clear();
 		for (UUID uuid : newMarks.keySet())
 			if (Bukkit.getEntity(uuid) instanceof Player || Bukkit.getOfflinePlayer(uuid).hasPlayedBefore()) playerMarks.add(uuid);
@@ -153,6 +201,7 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 						float pitch = Float.parseFloat(data[6]);
 
 						marks.put(uuid, new Location(world, x, y, z, yaw, pitch));
+						if (data.length > 7) entityMarks.put(uuid, UUID.fromString(data[7]));
 						playerMarks.add(uuid);
 					} catch (Exception e) {
 						SpellEngine.error("MarkSpell '" + internalName + "' failed to load mark: " + line);
@@ -168,6 +217,7 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 	private void putMark(LivingEntity entity, Location location) {
 		UUID key = getKey(entity);
 		marks.put(key, location);
+		entityMarks.remove(key);
 		if (entity instanceof Player) playerMarks.add(key);
 		else playerMarks.remove(key);
 	}
@@ -177,7 +227,8 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 			BufferedWriter writer = new BufferedWriter(new FileWriter(new File(SpellEngine.plugin.getDataFolder(), "marks-" + internalName + ".txt"), false));
 			for (Map.Entry<UUID, Location> entry : marks.entrySet()) {
 				UUID uuid = entry.getKey();
-				Location loc = entry.getValue();
+				// For a mark on an entity, its last known location, then the entity.
+				Location loc = getMark(uuid);
 				// Only players' marks are kept, offline players' included: an offline player is no entity.
 				if (!playerMarks.contains(uuid)) continue;
 
@@ -194,6 +245,10 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 					.append(String.valueOf(loc.getYaw()))
 					.append(":")
 					.append(String.valueOf(loc.getPitch()));
+
+				UUID marked = entityMarks.get(uuid);
+				if (marked != null) writer.append(":").append(marked.toString());
+
 				writer.newLine();
 			}
 			writer.close();
@@ -211,8 +266,29 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 		return enableDefaultMarks;
 	}
 
+	/**
+	 * The mark of this key. A mark placed on an entity is where the entity is now, or where it was last seen when it is
+	 * not loaded or no longer exists.
+	 */
+	public Location getMark(UUID key) {
+		if (key == null) return null;
+
+		UUID marked = entityMarks.get(key);
+		if (marked != null) {
+			Entity entity = Bukkit.getEntity(marked);
+			if (entity != null && entity.isValid()) {
+				Location location = entity.getLocation();
+				marks.put(key, location);
+				return location.clone();
+			}
+		}
+
+		Location mark = marks.get(key);
+		return mark == null ? null : mark.clone();
+	}
+
 	public Location getEffectiveMark(LivingEntity livingEntity) {
-		Location mark = marks.get(getKey(livingEntity));
+		Location mark = getMark(getKey(livingEntity));
 		if (mark == null) return enableDefaultMarks ? defaultMark : null;
 		return mark;
 	}
@@ -221,7 +297,7 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 		Player pl = Bukkit.getPlayerExact(player);
 		if (pl == null) return null;
 		if (!pl.isOnline()) return null;
-		Location mark = marks.get(pl.getUniqueId());
+		Location mark = getMark(pl.getUniqueId());
 		if (mark == null) return enableDefaultMarks ? defaultMark : null;
 		return mark;
 	}
