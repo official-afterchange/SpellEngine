@@ -3768,6 +3768,15 @@ spells:
     prevent-block-damage: true
   .targeted.SprintSpell#0:
     spell-class: .targeted.SprintSpell
+  .targeted.StealItemSpell#0:
+    spell-class: .targeted.StealItemSpell
+    range: 5
+    amount: 1
+    cooldown: 20
+    str-no-target: No target.
+    str-invalid-item: Your target is not holding anything you can steal.
+    str-cast-self: You stole from %t.
+    str-cast-target: '%a stole your item.'
   .targeted.StructureSpell#0:
     spell-class: .targeted.StructureSpell
   .targeted.StunSpell#0:
