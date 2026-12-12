@@ -104,6 +104,15 @@ class InstantSpellsTest extends SpellEngineTestBase {
 			test-velocity:
 			    spell-class: ".instant.VelocitySpell"
 			    speed: 20
+			test-velocity-no-up:
+			    spell-class: ".instant.VelocitySpell"
+			    speed: 20
+			    blocked-directions: [up]
+			test-velocity-no-up-slow:
+			    spell-class: ".instant.VelocitySpell"
+			    speed: 20
+			    blocked-directions: [up]
+			    keep-speed: false
 			test-steed:
 			    spell-class: ".instant.SteedSpell"
 			    type: horse
@@ -290,6 +299,26 @@ class InstantSpellsTest extends SpellEngineTestBase {
 
 		assertFalse(caster.getInventory().contains(Material.DIAMOND));
 		assertTrue(caster.getInventory().contains(Material.STONE, 3));
+	}
+
+	@Test
+	void velocityBlockedDirectionKeepsTheSpeed() {
+		caster.setRotation(0, -45);
+
+		cast("test-velocity-no-up");
+
+		assertEquals(0, caster.getVelocity().getY(), 1e-6);
+		assertEquals(2, caster.getVelocity().length(), 1e-6);
+	}
+
+	@Test
+	void velocityBlockedDirectionWithoutKeepSpeedSlowsDown() {
+		caster.setRotation(0, -45);
+
+		cast("test-velocity-no-up-slow");
+
+		assertEquals(0, caster.getVelocity().getY(), 1e-6);
+		assertEquals(2 * Math.cos(Math.toRadians(45)), caster.getVelocity().length(), 1e-6);
 	}
 
 	@Test

@@ -3,7 +3,9 @@ package me.afterchange.spellengine.spells.instant;
 import me.afterchange.spellengine.util.SharedResource;
 import java.util.Map;
 import java.util.List;
+import java.util.EnumSet;
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.ArrayList;
 import java.util.Collection;
 
@@ -40,6 +42,9 @@ public class VelocitySpell extends InstantSpell implements TargetedEntitySpell, 
 	private final ConfigData<Boolean> cancelDamage;
 	private final ConfigData<Boolean> powerAffectsSpeed;
 	private final ConfigData<Boolean> addVelocityInstead;
+	private final ConfigData<Boolean> keepSpeed;
+
+	private final EnumSet<Direction> blockedDirections = EnumSet.noneOf(Direction.class);
 
 	public VelocitySpell(MagicConfig config, String spellName) {
 		super(config, spellName);
@@ -51,6 +56,18 @@ public class VelocitySpell extends InstantSpell implements TargetedEntitySpell, 
 		cancelDamage = getConfigDataBoolean("cancel-damage", true);
 		powerAffectsSpeed = getConfigDataBoolean("power-affects-speed", true);
 		addVelocityInstead = getConfigDataBoolean("add-velocity-instead", false);
+		keepSpeed = getConfigDataBoolean("keep-speed", true);
+
+		List<String> blocked = getConfigStringList("blocked-directions", null);
+		if (blocked != null) {
+			for (String name : blocked) {
+				try {
+					blockedDirections.add(Direction.valueOf(name.trim().toUpperCase(Locale.ROOT)));
+				} catch (IllegalArgumentException e) {
+					SpellEngine.error("VelocitySpell '" + internalName + "' has an invalid direction in 'blocked-directions': " + name);
+				}
+			}
+		}
 	}
 
 	@Override
@@ -85,6 +102,8 @@ public class VelocitySpell extends InstantSpell implements TargetedEntitySpell, 
 			velocity = direction.multiply(speed);
 		}
 
+		if (!blockedDirections.isEmpty()) velocity = block(velocity, keepSpeed.get(data));
+
 		if (addVelocityInstead.get(data)) velocity = data.target().getVelocity().add(velocity);
 
 		data.target().setVelocity(velocity);
@@ -93,6 +112,18 @@ public class VelocitySpell extends InstantSpell implements TargetedEntitySpell, 
 
 		playSpellEffects(data);
 		return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
+	}
+
+	private Vector block(Vector velocity, boolean keepSpeed) {
+		double speed = velocity.length();
+		Vector blocked = velocity.clone();
+
+		for (Direction direction : blockedDirections) direction.block(blocked);
+
+		if (keepSpeed && speed > 0 && blocked.lengthSquared() > 1e-8)
+			blocked.normalize().multiply(speed);
+
+		return blocked;
 	}
 
 	@Override
@@ -196,6 +227,23 @@ public class VelocitySpell extends InstantSpell implements TargetedEntitySpell, 
 
 				data.velocitySpell.playSpellEffects(EffectPosition.SPECIAL, target.getLocation(), data.spellData);
 				it.remove();
+			}
+		}
+
+	}
+
+	private enum Direction {
+
+		UP, DOWN, NORTH, SOUTH, EAST, WEST;
+
+		private void block(Vector velocity) {
+			switch (this) {
+				case UP -> velocity.setY(Math.min(velocity.getY(), 0));
+				case DOWN -> velocity.setY(Math.max(velocity.getY(), 0));
+				case NORTH -> velocity.setZ(Math.max(velocity.getZ(), 0));
+				case SOUTH -> velocity.setZ(Math.min(velocity.getZ(), 0));
+				case EAST -> velocity.setX(Math.min(velocity.getX(), 0));
+				case WEST -> velocity.setX(Math.max(velocity.getX(), 0));
 			}
 		}
 
