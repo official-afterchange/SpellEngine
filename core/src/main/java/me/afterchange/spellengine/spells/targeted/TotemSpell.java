@@ -51,6 +51,7 @@ public class TotemSpell extends TargetedSpell implements TargetedLocationSpell {
 	private final ConfigData<Boolean> centerStand;
 	private final ConfigData<Boolean> totemNameVisible;
 	private final ConfigData<Boolean> allowCasterTarget;
+	private final ConfigData<Boolean> independent;
 	private final ConfigData<Boolean> onlyCountOnSuccess;
 
 	private final ConfigData<Component> totemName;
@@ -136,6 +137,7 @@ public class TotemSpell extends TargetedSpell implements TargetedLocationSpell {
 		onlyCountOnSuccess = getConfigDataBoolean("only-count-on-success", false);
 		centerStand = getConfigDataBoolean("center-stand", true);
 		allowCasterTarget = getConfigDataBoolean("allow-caster-target", false);
+		independent = getConfigDataBoolean("independent", false);
 		silenced = getConfigDataBoolean("silenced", false);
 		strAtCap = getConfigString("str-at-cap", "You have too many effects at once.");
 		totemName = getConfigDataComponent("totem-name", null);
@@ -254,7 +256,7 @@ public class TotemSpell extends TargetedSpell implements TargetedLocationSpell {
 			if (!target.equals(totem.armorStand)) continue;
 
 			if (!totem.targetable) e.setCancelled(true);
-			else if (!totem.allowCasterTarget && e.getCaster().equals(totem.data.caster())) e.setCancelled(true);
+			else if (!totem.allowCasterTarget && e.getCaster().equals(totem.owner)) e.setCancelled(true);
 
 			return;
 		}
@@ -276,20 +278,38 @@ public class TotemSpell extends TargetedSpell implements TargetedLocationSpell {
 		return totems;
 	}
 
+	/**
+	 * Whether the caster has a totem still tied to them: independent totems are left out.
+	 */
 	public boolean hasTotem(LivingEntity caster) {
-		return !totems.get(caster.getUniqueId()).isEmpty();
+		for (Totem totem : totems.get(caster.getUniqueId()))
+			if (!totem.independent) return true;
+
+		return false;
 	}
 
+	/**
+	 * Removes the caster's totems, except the independent ones.
+	 */
 	public void removeTotems(LivingEntity caster) {
-		Collection<Totem> removed = totems.removeAll(caster.getUniqueId());
-		removed.forEach(totem -> totem.stop(false));
+		List<Totem> removed = new ArrayList<>();
+		for (Totem totem : totems.get(caster.getUniqueId()))
+			if (!totem.independent) removed.add(totem);
+
+		for (Totem totem : removed) {
+			totems.remove(caster.getUniqueId(), totem);
+			totem.stop(false);
+		}
 	}
 
 	public class Totem implements Runnable {
 
 		private final ArmorStand armorStand;
 		private final Location totemLocation;
+		private final LivingEntity owner;
 		private SpellData data;
+
+		private final boolean independent;
 
 		private final boolean targetable;
 		private final boolean allowCasterTarget;
@@ -309,6 +329,7 @@ public class TotemSpell extends TargetedSpell implements TargetedLocationSpell {
 
 			targetable = TotemSpell.this.targetable.get(data);
 			allowCasterTarget = TotemSpell.this.allowCasterTarget.get(data);
+			independent = TotemSpell.this.independent.get(data);
 			onlyCountOnSuccess = TotemSpell.this.onlyCountOnSuccess.get(data);
 
 			pulseCount = 0;
@@ -342,6 +363,10 @@ public class TotemSpell extends TargetedSpell implements TargetedLocationSpell {
 			this.data = data.location(totemLocation);
 
 			if (spellOnSpawn != null) spellOnSpawn.subcast(this.data.retarget(armorStand, null));
+
+			owner = data.caster();
+			// An independent totem casts as itself: the player's silence, death or distance no longer matter.
+			if (independent) this.data = this.data.caster(armorStand);
 
 			taskId = SpellEngine.scheduleRepeatingTask(this, 0, interval.get(data));
 		}
@@ -387,7 +412,7 @@ public class TotemSpell extends TargetedSpell implements TargetedLocationSpell {
 			SpellEngine.cancelTask(taskId);
 			taskId = -1;
 
-			if (remove) totems.remove(data.hasCaster() ? data.caster().getUniqueId() : null, this);
+			if (remove) totems.remove(owner == null ? null : owner.getUniqueId(), this);
 
 			totemLocation.getWorld().getChunkAtAsync(totemLocation).thenAccept(SpellEngine.whileLoaded(chunk -> breakTotem()));
 		}
