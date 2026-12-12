@@ -25,6 +25,7 @@ import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellEngineTestBase;
 import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.spells.instant.MarkSpell;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -88,6 +89,11 @@ class InstantSpellsTest extends SpellEngineTestBase {
 			test-mark-2:
 			    spell-class: ".instant.MarkSpell"
 			    permanent-marks: false
+			test-mark-entity:
+			    spell-class: ".instant.MarkSpell"
+			    permanent-marks: false
+			    mark-entities: true
+			    range: 10
 			test-variable-cast:
 			    spell-class: ".instant.VariableCastSpell"
 			    variable-name: chosen_spell
@@ -231,6 +237,28 @@ class InstantSpellsTest extends SpellEngineTestBase {
 		cast("test-enchant");
 
 		assertEquals(3, caster.getInventory().getItemInMainHand().getEnchantmentLevel(Enchantment.SHARPNESS));
+	}
+
+	@Test
+	void anEntityMarkFollowsTheEntity() {
+		Zombie zombie = (Zombie) world.spawnEntity(spot.clone().add(0, 0, 3), EntityType.ZOMBIE);
+		MarkSpell mark = spell("test-mark-entity", MarkSpell.class);
+
+		// cast() finds the entity by ray tracing, which MockBukkit does not implement.
+		mark.markEntity(new SpellData(caster, zombie, 1f, null));
+		assertEquals(zombie.getUniqueId(), mark.getEntityMarks().get(caster.getUniqueId()));
+
+		zombie.teleport(spot.clone().add(4, 0, 4));
+		Location followed = mark.getEffectiveMark(caster);
+		assertEquals(4.5, followed.getX(), 0.001);
+		assertEquals(4.5, followed.getZ(), 0.001);
+
+		zombie.remove();
+		Location lastSeen = mark.getEffectiveMark(caster);
+		assertEquals(4.5, lastSeen.getX(), 0.001, "stays where the entity was last seen");
+
+		castAt("test-mark-entity", spot);
+		assertFalse(mark.getEntityMarks().containsKey(caster.getUniqueId()), "a location mark replaces it");
 	}
 
 	@Test

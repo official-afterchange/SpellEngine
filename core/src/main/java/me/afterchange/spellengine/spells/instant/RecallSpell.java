@@ -33,6 +33,7 @@ public class RecallSpell extends InstantSpell implements TargetedEntitySpell, Bl
 
 	private final ConfigData<Boolean> useRespawnLocation;
 	private final ConfigData<Boolean> allowCrossWorld;
+	private final ConfigData<Boolean> recallTarget;
 
 	private String strNoMark;
 	private String strTooFar;
@@ -49,6 +50,7 @@ public class RecallSpell extends InstantSpell implements TargetedEntitySpell, Bl
 
 		useRespawnLocation = getConfigDataBoolean("use-respawn-location", getConfigDataBoolean("use-bed-location", false));
 		allowCrossWorld = getConfigDataBoolean("allow-cross-world", true);
+		recallTarget = getConfigDataBoolean("recall-target", false);
 
 		strNoMark = getConfigString("str-no-mark", "You have no mark to recall to.");
 		strTooFar = getConfigString("str-too-far", "You mark is too far away.");
@@ -68,6 +70,14 @@ public class RecallSpell extends InstantSpell implements TargetedEntitySpell, Bl
 
 	@Override
 	public CastResult cast(SpellData data) {
+		// Bring the entity looked at to the caster's mark.
+		if (recallTarget.get(data)) {
+			TargetInfo<LivingEntity> info = getTargetedEntity(data);
+			if (info.noTarget()) return noTarget(info);
+
+			return castAtEntity(info.spellData());
+		}
+
 		Location markLocation;
 
 		boolean hasPerm = data.caster() instanceof Player caster && SpellEngine.getSpellbook(caster).hasAdvancedPerm(internalName);
