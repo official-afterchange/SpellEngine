@@ -27,7 +27,7 @@ import me.afterchange.spellengine.util.SpellData;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Targeted spells that act on mobs and blocks: shear, regrow, transmute, disarm, telekinesis, levitate.
+ * Targeted spells that act on mobs and blocks: shear, regrow, transmute, disarm, steal item, telekinesis, levitate.
  * <p>
  * Damage, Pain and Drainlife are not covered: MockBukkit implements neither damage with a source nor setLastDamage.
  */
@@ -52,6 +52,17 @@ class TargetedWorldSpellsTest extends SpellEngineTestBase {
 			test-disarm:
 			    spell-class: ".targeted.DisarmSpell"
 			    disarm-duration: 40
+			test-steal:
+			    spell-class: ".targeted.StealItemSpell"
+			test-steal-one:
+			    spell-class: ".targeted.StealItemSpell"
+			    amount: 1
+			test-steal-no-cast-items:
+			    spell-class: ".targeted.StealItemSpell"
+			    steal-cast-items: false
+			test-wand:
+			    spell-class: ".instant.DummySpell"
+			    cast-item: blaze_rod
 			test-telekinesis:
 			    spell-class: ".targeted.TelekinesisSpell"
 			    check-plugins: false
@@ -134,6 +145,41 @@ class TargetedWorldSpellsTest extends SpellEngineTestBase {
 		assertEquals(1, drops.size());
 		assertEquals(Material.IRON_SWORD, drops.getFirst().getItemStack().getType());
 		assertEquals(40, drops.getFirst().getPickupDelay());
+	}
+
+	@Test
+	void stealItemMovesTheHeldItemToTheCaster() {
+		Zombie zombie = spawn(Zombie.class, EntityType.ZOMBIE);
+		zombie.getEquipment().setItemInMainHand(new ItemStack(Material.IRON_SWORD));
+
+		castAt("test-steal", zombie);
+
+		assertTrue(zombie.getEquipment().getItemInMainHand().isEmpty());
+		assertTrue(caster.getInventory().contains(Material.IRON_SWORD));
+		assertTrue(items().isEmpty());
+	}
+
+	@Test
+	void stealItemTakesOnlyTheConfiguredAmount() {
+		Zombie zombie = spawn(Zombie.class, EntityType.ZOMBIE);
+		zombie.getEquipment().setItemInMainHand(new ItemStack(Material.DIAMOND, 5));
+
+		castAt("test-steal-one", zombie);
+
+		assertEquals(4, zombie.getEquipment().getItemInMainHand().getAmount());
+		assertEquals(1, caster.getInventory().all(Material.DIAMOND).values().stream().mapToInt(ItemStack::getAmount).sum());
+	}
+
+	@Test
+	void stealItemCanSpareCastItems() {
+		Zombie zombie = spawn(Zombie.class, EntityType.ZOMBIE);
+		zombie.getEquipment().setItemInMainHand(new ItemStack(Material.BLAZE_ROD));
+
+		castAt("test-steal-no-cast-items", zombie);
+		assertEquals(Material.BLAZE_ROD, zombie.getEquipment().getItemInMainHand().getType());
+
+		castAt("test-steal", zombie);
+		assertTrue(zombie.getEquipment().getItemInMainHand().isEmpty());
 	}
 
 	@Test
