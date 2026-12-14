@@ -70,6 +70,9 @@ public class EntityData {
 	private final List<DelayedEntityData> delayedEntityData = new ArrayList<>();
 	private final List<EntityData> passengers = new ArrayList<>();
 
+	// spin, animate-to and frames of a display entity
+	private final DisplayAnimation animation;
+
 	private ConfigData<EntityType> entityType;
 
 	private final ConfigData<Angle> yaw;
@@ -894,6 +897,8 @@ public class EntityData {
 					options.putAll(entityType, transformers.get(transformerType));
 		}
 
+		animation = DisplayAnimation.load(config, this::getVector, this::getQuaternion);
+
 		// Delayed Entity Data
 		List<?> delayedDataEntries = config.getList("delayed-entity-data");
 		if (delayedDataEntries == null || delayedDataEntries.isEmpty()) return;
@@ -978,9 +983,19 @@ public class EntityData {
 		});
 	}
 
+	/**
+	 * The spin, animate-to and frames of the display, or {@code null} if it has none.
+	 */
+	@Nullable
+	DisplayAnimation getAnimation() {
+		return animation;
+	}
+
 	public void apply(@NotNull Entity entity, @NotNull SpellData data) {
 		for (Transformer<Entity> transformer : options.get(entity.getType()))
 			transformer.apply(entity, data);
+
+		if (animation != null && entity instanceof Display display) animation.start(display, data);
 
 		for (DelayedEntityData delayedData : delayedEntityData) {
 			EntityData entityData = delayedData.data;

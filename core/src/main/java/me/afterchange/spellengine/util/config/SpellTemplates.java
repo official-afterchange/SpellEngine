@@ -30,6 +30,8 @@ import me.afterchange.spellengine.util.config.usage.TrackedYamlConfiguration;
  *     color: FF8000
  *   name: Fire bolt           # any other key is merged over the template's "${id}" spell
  * </pre>
+ * A template may have {@code presets}: named sets of parameters, that a spell picks with {@code preset: <name>}.
+ * Its own {@code params} still win over the preset's.
  * A string that is only {@code ${p}} becomes the parameter's value, whatever its type (a list, a number...); a list
  * element that is only {@code ${p}} with a list value is replaced by the list's elements. Elsewhere {@code ${p}} is
  * replaced by the value as text. Keys are filled in too. The spells a template creates may use templates in turn.
@@ -40,10 +42,11 @@ public final class SpellTemplates {
 
 	private static final String TEMPLATE_KEY = "template";
 	private static final String PARAMS_KEY = "params";
+	private static final String PRESET_KEY = "preset";
 	private static final String MAIN_SPELL = "${id}";
 	private static final Pattern PARAMETER = Pattern.compile("\\$\\{([A-Za-z0-9_.-]+)}");
 
-	private record Template(String name, Map<String, Object> params, Map<String, Object> spells,
+	private record Template(String name, Map<String, Object> params, Map<String, Object> presets, Map<String, Object> spells,
 							TrackedYamlConfiguration file, String fileName) {}
 
 	/**
@@ -91,7 +94,10 @@ public final class SpellTemplates {
 			ConfigurationSection params = template.getConfigurationSection(PARAMS_KEY);
 			Map<String, Object> defaults = params == null ? new LinkedHashMap<>() : toMap(params);
 
-			Template old = templates.put(name, new Template(name, defaults, toMap(spells), file, fileName));
+			ConfigurationSection presets = template.getConfigurationSection("presets");
+			Map<String, Object> presetMap = presets == null ? new LinkedHashMap<>() : toMap(presets);
+
+			Template old = templates.put(name, new Template(name, defaults, presetMap, toMap(spells), file, fileName));
 			if (old != null && !old.fileName().equals(fileName))
 				SpellEngine.error("Template '" + name + "' is defined in " + old.fileName() + " and " + fileName + ": the one in " + fileName + " is used.");
 		}
@@ -115,6 +121,7 @@ public final class SpellTemplates {
 			Map<String, Object> spell = toMap(spells.getConfigurationSection(id));
 			usage.markUsed("spells." + id + "." + TEMPLATE_KEY);
 			usage.markUsed("spells." + id + "." + PARAMS_KEY);
+			usage.markUsed("spells." + id + "." + PRESET_KEY);
 
 			Map<String, Created> created = new LinkedHashMap<>();
 			try {
@@ -157,6 +164,12 @@ public final class SpellTemplates {
 			throw new TemplateException("template '" + templateName + "' uses itself (" + String.join(" -> ", stack) + " -> " + templateName + ").");
 
 		Map<String, Object> params = new LinkedHashMap<>(template.params());
+		Object preset = spell.get(PRESET_KEY);
+		if (preset != null) {
+			if (!(template.presets().get(String.valueOf(preset)) instanceof Map<?, ?> values))
+				throw new TemplateException("template '" + templateName + "' has no preset '" + preset + "'.");
+			values.forEach((key, value) -> params.put(String.valueOf(key), value));
+		}
 		Object given = spell.get(PARAMS_KEY);
 		if (given != null && !(given instanceof Map<?, ?>)) throw new TemplateException("'" + PARAMS_KEY + "' must be a section.");
 		if (given instanceof Map<?, ?> map) map.forEach((key, value) -> params.put(String.valueOf(key), value));
@@ -175,6 +188,7 @@ public final class SpellTemplates {
 					Map<String, Object> overrides = new LinkedHashMap<>(spell);
 					overrides.remove(TEMPLATE_KEY);
 					overrides.remove(PARAMS_KEY);
+					overrides.remove(PRESET_KEY);
 					merge(body, overrides);
 				}
 
