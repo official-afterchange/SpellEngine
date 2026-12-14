@@ -45,6 +45,7 @@ import io.papermc.paper.threadedregions.scheduler.FoliaGlobalRegionScheduler;
 
 import me.afterchange.spellengine.util.glow.GlowManager;
 import me.afterchange.spellengine.volatilecode.ChatInterceptor;
+import me.afterchange.spellengine.volatilecode.HotbarOverride;
 import me.afterchange.spellengine.volatilecode.VolatileCodeHandle;
 import me.afterchange.spellengine.volatilecode.VolatileCodeHelper;
 
@@ -262,6 +263,13 @@ public class VolatileCodeLatest extends VolatileCodeHandle {
 	@Override
 	public ChatInterceptor getChatInterceptor() {
 		return new VolatileChatInterceptorLatest();
+	}
+
+	private final VolatileHotbarOverrideLatest hotbarOverride = new VolatileHotbarOverrideLatest();
+
+	@Override
+	public HotbarOverride getHotbarOverride() {
+		return hotbarOverride;
 	}
 
 	@Override
