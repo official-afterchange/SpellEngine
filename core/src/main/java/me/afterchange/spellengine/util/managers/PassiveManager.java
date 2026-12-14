@@ -81,6 +81,7 @@ public class PassiveManager {
 		addListener(AnvilListener.class);
 		addListener(BlockBreakListener.class);
 		addListener(BlockPlaceListener.class);
+		addListener(BodyHitListener.class);
 		addListener(BuffListener.class);
 		addListener(CraftListener.class);
 		addListener(DamageListener.class);
