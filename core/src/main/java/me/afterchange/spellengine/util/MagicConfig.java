@@ -8,6 +8,7 @@ import java.util.List;
 import java.io.FilenameFilter;
 
 import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.util.config.SpellTemplates;
 import me.afterchange.spellengine.util.config.usage.ConfigUsage;
 import me.afterchange.spellengine.util.config.usage.TrackedYamlConfiguration;
 
@@ -24,6 +25,9 @@ public class MagicConfig {
 
 	// Tracks which options are read, to report the ones nothing reads.
 	private final ConfigUsage usage = new ConfigUsage();
+
+	// Spell templates of every file, filled in once all the spells are loaded.
+	private final SpellTemplates templates = new SpellTemplates();
 
 	public MagicConfig() {
 		try {
@@ -95,6 +99,14 @@ public class MagicConfig {
 			// Load mini configs
 			File spellConfigsFolder = new File(folder, "spellconfigs");
 			if (spellConfigsFolder.exists()) loadSpellConfigs(spellConfigsFolder);
+
+			// Spells that use a template become the spells it creates.
+			usage.pause();
+			try {
+				templates.expand(main, usage);
+			} finally {
+				usage.resume();
+			}
 		} catch (Exception ex) {
 			SpellEngine.handleException(ex);
 		}
@@ -133,6 +145,10 @@ public class MagicConfig {
 			usage.pause();
 			try {
 				for (String key : spellConfig.getKeys(false)) {
+					if (key.equals(SpellTemplates.SECTION)) {
+						templates.add(spellConfig, relativeName(spellConfigFile));
+						continue;
+					}
 					if (initSection("magic-items", key, spellConfig)) continue;
 					if (initSection("variables", key, spellConfig)) continue;
 					if (initSection("recipes", key, spellConfig)) continue;
