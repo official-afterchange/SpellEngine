@@ -33,6 +33,9 @@ import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.SpellData;
 import me.afterchange.spellengine.SpellEngineTestBase;
 import me.afterchange.spellengine.events.SpellBarIconEvent;
+import me.afterchange.spellengine.volatilecode.HotbarOverride;
+import me.afterchange.spellengine.volatilecode.VolatileCodeDisabled;
+import me.afterchange.spellengine.volatilecode.VolatileCodeHandle;
 import me.afterchange.spellengine.events.SpellBarToggleEvent;
 import me.afterchange.spellengine.spells.command.SpellBarSpell;
 
@@ -292,6 +295,49 @@ class SpellBarSpellTest extends SpellEngineTestBase {
 	@Test
 	void theDefaultSpellIconIsReadable() {
 		assertEquals(Material.REDSTONE, bar.getDefaultSpellIcon().getType());
+	}
+
+	@Test
+	void theHotbarOverrideFollowsTheBar() throws Exception {
+		java.util.List<String> calls = new java.util.ArrayList<>();
+		ItemStack[][] lastItems = new ItemStack[1][];
+		HotbarOverride recorder = new HotbarOverride() {
+			@Override
+			public void set(org.bukkit.entity.Player player, ItemStack[] items) {
+				calls.add("set");
+				lastItems[0] = items;
+			}
+
+			@Override
+			public void clear(org.bukkit.entity.Player player) {
+				calls.add("clear");
+			}
+		};
+
+		java.lang.reflect.Field field = SpellEngine.class.getDeclaredField("volatileCodeHandle");
+		field.setAccessible(true);
+		VolatileCodeHandle previous = (VolatileCodeHandle) field.get(plugin);
+		field.set(plugin, new VolatileCodeDisabled() {
+			@Override
+			public HotbarOverride getHotbarOverride() {
+				return recorder;
+			}
+		});
+
+		try {
+			bar.setAssignedSpell(caster, 2, food);
+			assertTrue(bar.open(caster));
+
+			assertEquals("set", calls.getLast());
+			assertEquals(9, lastItems[0].length);
+			assertTrue(bar.isToggleItem(lastItems[0][0]));
+			assertEquals(Material.REDSTONE, lastItems[0][2].getType());
+
+			assertTrue(bar.close(caster));
+			assertEquals("clear", calls.getLast());
+		} finally {
+			field.set(plugin, previous);
+		}
 	}
 
 }

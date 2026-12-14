@@ -55,6 +55,14 @@ public abstract class VolatileCodeHandle {
 		return null;
 	}
 
+	/**
+	 * @return the hotbar override, or null if this server version does not support it
+	 */
+	@Nullable
+	public HotbarOverride getHotbarOverride() {
+		return null;
+	}
+
 	public abstract long countGlobalRegionSchedulerTasks();
 
 	public abstract long countEntitySchedulerTasks();

@@ -67,12 +67,15 @@ import me.afterchange.spellengine.events.SpellBarToggleEvent;
 import me.afterchange.spellengine.events.SpellBarToggleEvent.Cause;
 import me.afterchange.spellengine.util.magicitems.MagicItem;
 import me.afterchange.spellengine.util.magicitems.MagicItems;
+import me.afterchange.spellengine.volatilecode.HotbarOverride;
 
 /**
  * A spell bar: a mode that shows the spells a player assigned, in place of their hotbar.
  * <p>
  * The first hotbar slot shows the toggle item and the 8 others the assigned spells. Nothing is moved in the
  * inventory: the bar is made of fake slot updates, sent again whenever the server may have sent the real items back.
+ * Where the server version supports it, the packets that would send the real hotbar back are also rewritten (see
+ * {@link HotbarOverride}), so the real items never flash on the bar.
  * Casting goes through {@link me.afterchange.spellengine.listeners.CastListener}, like a cast item.
  */
 public class SpellBarSpell extends CommandSpell implements BlockingSuggestionProvider.Strings<CommandSourceStack> {
@@ -349,9 +352,15 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 		ActiveBar bar = ACTIVE_BARS.remove(player.getUniqueId());
 		if (bar == null) return;
 
+		clearOverride(player);
 		player.getInventory().setHeldItemSlot(bar.previousSlot);
 		// Sends the real items back.
 		player.updateInventory();
+	}
+
+	private static void clearOverride(Player player) {
+		HotbarOverride override = SpellEngine.getVolatileCodeHandler().getHotbarOverride();
+		if (override != null) override.clear(player);
 	}
 
 	// Display
@@ -359,20 +368,27 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 	private void sendBar(Player player) {
 		var handler = SpellEngine.getVolatileCodeHandler();
 
-		handler.sendFakeSlotUpdate(player, 0, getFirstSlotItem(player));
+		ItemStack[] items = new ItemStack[BAR_SIZE];
+		items[0] = getFirstSlotItem(player);
 
 		ItemStack held = getOpeningItem(player);
 		for (int slot = 1; slot < BAR_SIZE; slot++) {
 			Spell spell = getAssignedSpell(player, slot);
 			if (spell == null) {
-				handler.sendFakeSlotUpdate(player, slot, emptySlotItem);
+				items[slot] = emptySlotItem;
 				continue;
 			}
 
 			SpellBarIconEvent event = new SpellBarIconEvent(this, player, slot, spell, getIcon(spell), held);
 			event.callEvent();
-			handler.sendFakeSlotUpdate(player, slot, event.getIcon());
+			items[slot] = event.getIcon();
 		}
+
+		// Where supported, every packet that would send the real hotbar back is rewritten: no flashing.
+		HotbarOverride override = handler.getHotbarOverride();
+		if (override != null) override.set(player, items);
+
+		for (int slot = 0; slot < BAR_SIZE; slot++) handler.sendFakeSlotUpdate(player, slot, items[slot]);
 	}
 
 	private ItemStack getFirstSlotItem(Player player) {
@@ -712,7 +728,10 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 		UUID uuid = event.getPlayer().getUniqueId();
 
 		ActiveBar bar = ACTIVE_BARS.get(uuid);
-		if (bar != null && bar.spell == this) ACTIVE_BARS.remove(uuid);
+		if (bar != null && bar.spell == this) {
+			ACTIVE_BARS.remove(uuid);
+			clearOverride(event.getPlayer());
+		}
 
 		RECENT_TOGGLES.remove(uuid);
 		pendingRefreshes.remove(uuid);
