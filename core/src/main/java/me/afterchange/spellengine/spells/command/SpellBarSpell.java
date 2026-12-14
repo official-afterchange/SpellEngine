@@ -62,6 +62,8 @@ import me.afterchange.spellengine.util.CastResult;
 import me.afterchange.spellengine.util.SpellData;
 import me.afterchange.spellengine.util.MagicConfig;
 import me.afterchange.spellengine.spells.CommandSpell;
+import me.afterchange.spellengine.events.SpellBarToggleEvent;
+import me.afterchange.spellengine.events.SpellBarToggleEvent.Cause;
 import me.afterchange.spellengine.util.magicitems.MagicItem;
 import me.afterchange.spellengine.util.magicitems.MagicItems;
 
@@ -99,6 +101,8 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 
 	private final Component menuTitle;
 	private final boolean toggleWithSwapHands;
+	private final boolean showHeldItem;
+	private final boolean menuToggleItem;
 	private final int refreshInterval;
 
 	private final String strMenuSelect;
@@ -130,6 +134,8 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 
 		menuTitle = Util.getMiniMessage(getConfigString("menu-title", "Spell bar"));
 		toggleWithSwapHands = getConfigBoolean("toggle-with-swap-hands", false);
+		showHeldItem = getConfigBoolean("show-held-item", false);
+		menuToggleItem = getConfigBoolean("menu-toggle-item", true);
 		refreshInterval = getConfigInt("refresh-interval", 20);
 
 		strMenuSelect = getConfigString("str-menu-select", "<gray>Click to select this spell.");
@@ -177,8 +183,8 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 
 		String[] args = data.args();
 		if (args != null && args.length > 0 && args[0].equalsIgnoreCase("toggle")) {
-			if (isActiveFor(caster)) disable(caster);
-			else enable(caster);
+			if (isActiveFor(caster)) disable(caster, Cause.CAST);
+			else enable(caster, Cause.CAST);
 		} else openMenu(caster);
 
 		playSpellEffects(data);
@@ -225,6 +231,41 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 	}
 
 	/**
+	 * @return whether the player is using this spell bar
+	 */
+	public boolean isOpenFor(Player player) {
+		return isActiveFor(player);
+	}
+
+	/**
+	 * Opens the bar if it is closed, closes it otherwise, as a click with the toggle item does.
+	 * A second toggle within a few ticks is ignored: a click may reach the server twice.
+	 *
+	 * @return whether the bar changed: false if the player does not know the spell, the toggle was ignored or a
+	 * {@link SpellBarToggleEvent} listener cancelled it
+	 */
+	public boolean toggle(Player player) {
+		if (!isActiveFor(player) && !knowsSpell(player)) return false;
+		return toggle(player, Cause.API);
+	}
+
+	/**
+	 * @return whether the bar was opened: false if it already was, the player does not know the spell or a
+	 * {@link SpellBarToggleEvent} listener cancelled it
+	 */
+	public boolean open(Player player) {
+		if (isActiveFor(player) || !knowsSpell(player)) return false;
+		return enable(player, Cause.API);
+	}
+
+	/**
+	 * @return whether the bar was closed: false if it was not open or a {@link SpellBarToggleEvent} listener cancelled it
+	 */
+	public boolean close(Player player) {
+		return disable(player, Cause.API);
+	}
+
+	/**
 	 * @param slot the hotbar slot, from 1 to 8
 	 * @return the spell assigned to the slot, or null if there is none or the player does not know it
 	 */
@@ -260,29 +301,42 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 
 	// Toggling
 
-	private void toggle(Player player) {
+	private boolean toggle(Player player, Cause cause) {
 		UUID uuid = player.getUniqueId();
-		if (!RECENT_TOGGLES.add(uuid)) return;
+		if (!RECENT_TOGGLES.add(uuid)) return false;
 		SpellEngine.scheduleDelayedTask(() -> RECENT_TOGGLES.remove(uuid), TOGGLE_DEBOUNCE_TICKS);
 
-		if (isActiveFor(player)) disable(player);
-		else enable(player);
+		if (isActiveFor(player)) return disable(player, cause);
+		return enable(player, cause);
 	}
 
-	private void enable(Player player) {
+	private boolean enable(Player player, Cause cause) {
 		ActiveBar current = ACTIVE_BARS.get(player.getUniqueId());
-		if (current != null) {
-			if (current.spell == this) return;
-			current.spell.disable(player);
-		}
+		if (current != null && current.spell == this) return false;
+
+		if (!new SpellBarToggleEvent(this, player, true, cause).callEvent()) return false;
+
+		if (current != null) current.spell.disable(player);
 
 		PlayerInventory inventory = player.getInventory();
 		ACTIVE_BARS.put(player.getUniqueId(), new ActiveBar(this, inventory.getHeldItemSlot()));
 
 		inventory.setHeldItemSlot(0);
 		sendBar(player);
+		return true;
 	}
 
+	private boolean disable(Player player, Cause cause) {
+		if (!isActiveFor(player)) return false;
+		if (!new SpellBarToggleEvent(this, player, false, cause).callEvent()) return false;
+
+		disable(player);
+		return true;
+	}
+
+	/**
+	 * Closes the bar without asking: no {@link SpellBarToggleEvent}.
+	 */
 	private void disable(Player player) {
 		ActiveBar bar = ACTIVE_BARS.remove(player.getUniqueId());
 		if (bar == null) return;
@@ -297,11 +351,21 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 	private void sendBar(Player player) {
 		var handler = SpellEngine.getVolatileCodeHandler();
 
-		handler.sendFakeSlotUpdate(player, 0, toggleItem);
+		handler.sendFakeSlotUpdate(player, 0, getFirstSlotItem(player));
 		for (int slot = 1; slot < BAR_SIZE; slot++) {
 			Spell spell = getAssignedSpell(player, slot);
 			handler.sendFakeSlotUpdate(player, slot, spell == null ? emptySlotItem : getIcon(spell));
 		}
+	}
+
+	private ItemStack getFirstSlotItem(Player player) {
+		if (!showHeldItem) return toggleItem;
+
+		// The item held when the bar was opened: it stays in its slot, hidden by the bar.
+		ActiveBar bar = ACTIVE_BARS.get(player.getUniqueId());
+		ItemStack held = bar == null ? null : player.getInventory().getItem(bar.previousSlot);
+
+		return held == null || held.isEmpty() ? toggleItem : held;
 	}
 
 	private void scheduleRefresh(Player player) {
@@ -468,7 +532,7 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 			event.setUseItemInHand(Event.Result.DENY);
 
 			if (action.isRightClick() && event.getHand() == EquipmentSlot.HAND && player.getInventory().getHeldItemSlot() == 0)
-				toggle(player);
+				toggle(player, Cause.ITEM);
 
 			return;
 		}
@@ -478,7 +542,7 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 		event.setUseInteractedBlock(Event.Result.DENY);
 		event.setUseItemInHand(Event.Result.DENY);
 
-		if (knowsSpell(player)) toggle(player);
+		if (knowsSpell(player)) toggle(player, Cause.ITEM);
 	}
 
 	@EventHandler(priority = EventPriority.LOW)
@@ -486,7 +550,7 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 		Player player = event.getPlayer();
 		// A left click on the toggle item also leaves the bar: a right click on a fake item may reach the server
 		// with an empty hand, which fires no interaction.
-		if (isActiveFor(player) && player.getInventory().getHeldItemSlot() == 0) toggle(player);
+		if (isActiveFor(player) && player.getInventory().getHeldItemSlot() == 0) toggle(player, Cause.ITEM);
 	}
 
 	@EventHandler(priority = EventPriority.LOW)
@@ -498,7 +562,7 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 			if (bar.spell != this) return;
 
 			event.setCancelled(true);
-			if (toggleWithSwapHands) toggle(player);
+			if (toggleWithSwapHands) toggle(player, Cause.SWAP_HANDS);
 			else scheduleRefresh(player);
 
 			return;
@@ -507,7 +571,7 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 		if (!toggleWithSwapHands || !knowsSpell(player)) return;
 
 		event.setCancelled(true);
-		toggle(player);
+		toggle(player, Cause.SWAP_HANDS);
 	}
 
 	// Events that would use the hidden items
@@ -692,7 +756,8 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 			if (page > 0) inventory.setItem(PREVIOUS_PAGE_SLOT, named(Material.ARROW, strMenuPreviousPage));
 			if (page < pages - 1) inventory.setItem(NEXT_PAGE_SLOT, named(Material.ARROW, strMenuNextPage));
 
-			inventory.setItem(BAR_ROW_START, withLore(toggleItem, strMenuGetToggleItem));
+			if (menuToggleItem) inventory.setItem(BAR_ROW_START, withLore(toggleItem, strMenuGetToggleItem));
+			else if (separatorItem != null) inventory.setItem(BAR_ROW_START, separatorItem);
 			for (int slot = 1; slot < BAR_SIZE; slot++) {
 				Spell spell = getAssignedSpell(player, slot);
 				ItemStack item = spell == null ? named(Material.LIGHT_GRAY_STAINED_GLASS_PANE, strMenuEmptySlot) : getIcon(spell);
@@ -712,7 +777,7 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 			} else if (slot == NEXT_PAGE_SLOT) {
 				page++;
 			} else if (slot == BAR_ROW_START) {
-				giveToggleItem();
+				if (menuToggleItem) giveToggleItem();
 				return;
 			} else if (slot > BAR_ROW_START) {
 				int barSlot = slot - BAR_ROW_START;

@@ -8,6 +8,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.bukkit.Material;
 import org.bukkit.block.BlockFace;
 import org.bukkit.event.Event;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.EquipmentSlot;
@@ -30,6 +32,7 @@ import me.afterchange.spellengine.Spellbook;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.SpellData;
 import me.afterchange.spellengine.SpellEngineTestBase;
+import me.afterchange.spellengine.events.SpellBarToggleEvent;
 import me.afterchange.spellengine.spells.command.SpellBarSpell;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -51,6 +54,10 @@ class SpellBarSpellTest extends SpellEngineTestBase {
 			test-swap-bar:
 			    spell-class: ".command.SpellBarSpell"
 			    toggle-with-swap-hands: true
+			test-held-bar:
+			    spell-class: ".command.SpellBarSpell"
+			    show-held-item: true
+			    menu-toggle-item: false
 			""");
 
 		caster = addCaster();
@@ -62,6 +69,7 @@ class SpellBarSpellTest extends SpellEngineTestBase {
 		spellbook.addSpell(bar);
 		spellbook.addSpell(food);
 		spellbook.addSpell(spell("test-swap-bar", Spell.class));
+		spellbook.addSpell(spell("test-held-bar", Spell.class));
 	}
 
 	private void rightClickWith(ItemStack item) {
@@ -165,6 +173,94 @@ class SpellBarSpellTest extends SpellEngineTestBase {
 		click(view, 45 + 4);
 
 		assertEquals(food, bar.getAssignedSpell(caster, 4));
+	}
+
+	@Test
+	void theApiOpensAndClosesTheBar() {
+		caster.getInventory().setHeldItemSlot(5);
+
+		assertTrue(bar.open(caster));
+		assertTrue(bar.isOpenFor(caster));
+		assertFalse(bar.open(caster));
+
+		assertTrue(bar.close(caster));
+		assertFalse(bar.isOpenFor(caster));
+		assertEquals(5, caster.getInventory().getHeldItemSlot());
+	}
+
+	@Test
+	void theApiToggleIsDebounced() {
+		assertTrue(bar.toggle(caster));
+		assertFalse(bar.toggle(caster));
+		assertTrue(SpellBarSpell.isActive(caster));
+
+		server.getScheduler().performTicks(5);
+
+		assertTrue(bar.toggle(caster));
+		assertFalse(SpellBarSpell.isActive(caster));
+	}
+
+	@Test
+	void theApiNeedsTheSpell() {
+		SpellEngine.getSpellbook(caster).removeSpell(bar);
+
+		assertFalse(bar.open(caster));
+		assertFalse(bar.toggle(caster));
+		assertFalse(SpellBarSpell.isActive(caster));
+	}
+
+	@Test
+	void aCancelledToggleEventKeepsTheBarAsItIs() {
+		server.getPluginManager().registerEvents(new Listener() {
+			@EventHandler
+			public void onToggle(SpellBarToggleEvent event) {
+				if (event.isOpening() && event.getCause() != SpellBarToggleEvent.Cause.API) event.setCancelled(true);
+			}
+		}, plugin);
+
+		caster.getInventory().setItemInMainHand(bar.getToggleItem());
+		rightClickWith(bar.getToggleItem());
+		assertFalse(SpellBarSpell.isActive(caster));
+
+		bar.hardCast(new SpellData(caster, 1f, new String[] {"toggle"}));
+		assertFalse(SpellBarSpell.isActive(caster));
+
+		assertTrue(bar.open(caster));
+
+		server.getScheduler().performTicks(5);
+		new PlayerArmSwingEvent(caster, EquipmentSlot.HAND).callEvent();
+		assertFalse(SpellBarSpell.isActive(caster));
+	}
+
+	@Test
+	void theToggleEventTellsTheCause() {
+		SpellBarToggleEvent[] last = new SpellBarToggleEvent[1];
+		server.getPluginManager().registerEvents(new Listener() {
+			@EventHandler
+			public void onToggle(SpellBarToggleEvent event) {
+				last[0] = event;
+			}
+		}, plugin);
+
+		new PlayerSwapHandItemsEvent(caster, new ItemStack(Material.AIR), new ItemStack(Material.AIR)).callEvent();
+
+		assertNotNull(last[0]);
+		assertTrue(last[0].isOpening());
+		assertEquals(SpellBarToggleEvent.Cause.SWAP_HANDS, last[0].getCause());
+		assertEquals("test-swap-bar", last[0].getSpell().getInternalName());
+	}
+
+	@Test
+	void theMenuCanHideTheToggleItem() {
+		SpellBarSpell heldBar = spell("test-held-bar", SpellBarSpell.class);
+		heldBar.hardCast(new SpellData(caster));
+		InventoryView view = caster.getOpenInventory();
+
+		ItemStack slot = view.getTopInventory().getItem(45);
+		assertFalse(heldBar.isToggleItem(slot));
+
+		click(view, 45);
+		for (ItemStack item : caster.getInventory().getContents()) assertFalse(heldBar.isToggleItem(item));
 	}
 
 }
