@@ -62,6 +62,7 @@ import me.afterchange.spellengine.util.CastResult;
 import me.afterchange.spellengine.util.SpellData;
 import me.afterchange.spellengine.util.MagicConfig;
 import me.afterchange.spellengine.spells.CommandSpell;
+import me.afterchange.spellengine.events.SpellBarIconEvent;
 import me.afterchange.spellengine.events.SpellBarToggleEvent;
 import me.afterchange.spellengine.events.SpellBarToggleEvent.Cause;
 import me.afterchange.spellengine.util.magicitems.MagicItem;
@@ -231,6 +232,13 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 	}
 
 	/**
+	 * @return a copy of the icon of the spells that have no {@code spell-icon}, or null if there is none
+	 */
+	public ItemStack getDefaultSpellIcon() {
+		return defaultSpellIcon == null ? null : defaultSpellIcon.clone();
+	}
+
+	/**
 	 * @return whether the player is using this spell bar
 	 */
 	public boolean isOpenFor(Player player) {
@@ -352,20 +360,37 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 		var handler = SpellEngine.getVolatileCodeHandler();
 
 		handler.sendFakeSlotUpdate(player, 0, getFirstSlotItem(player));
+
+		ItemStack held = getOpeningItem(player);
 		for (int slot = 1; slot < BAR_SIZE; slot++) {
 			Spell spell = getAssignedSpell(player, slot);
-			handler.sendFakeSlotUpdate(player, slot, spell == null ? emptySlotItem : getIcon(spell));
+			if (spell == null) {
+				handler.sendFakeSlotUpdate(player, slot, emptySlotItem);
+				continue;
+			}
+
+			SpellBarIconEvent event = new SpellBarIconEvent(this, player, slot, spell, getIcon(spell), held);
+			event.callEvent();
+			handler.sendFakeSlotUpdate(player, slot, event.getIcon());
 		}
 	}
 
 	private ItemStack getFirstSlotItem(Player player) {
 		if (!showHeldItem) return toggleItem;
 
-		// The item held when the bar was opened: it stays in its slot, hidden by the bar.
-		ActiveBar bar = ACTIVE_BARS.get(player.getUniqueId());
-		ItemStack held = bar == null ? null : player.getInventory().getItem(bar.previousSlot);
+		ItemStack held = getOpeningItem(player);
+		return held == null ? toggleItem : held;
+	}
 
-		return held == null || held.isEmpty() ? toggleItem : held;
+	/**
+	 * @return the item held when the bar was opened (it stays in its slot, hidden by the bar), or null if none
+	 */
+	private ItemStack getOpeningItem(Player player) {
+		ActiveBar bar = ACTIVE_BARS.get(player.getUniqueId());
+		if (bar == null) return null;
+
+		ItemStack held = player.getInventory().getItem(bar.previousSlot);
+		return held == null || held.isEmpty() ? null : held;
 	}
 
 	private void scheduleRefresh(Player player) {

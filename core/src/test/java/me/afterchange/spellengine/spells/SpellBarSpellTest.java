@@ -32,6 +32,7 @@ import me.afterchange.spellengine.Spellbook;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.SpellData;
 import me.afterchange.spellengine.SpellEngineTestBase;
+import me.afterchange.spellengine.events.SpellBarIconEvent;
 import me.afterchange.spellengine.events.SpellBarToggleEvent;
 import me.afterchange.spellengine.spells.command.SpellBarSpell;
 
@@ -261,6 +262,36 @@ class SpellBarSpellTest extends SpellEngineTestBase {
 
 		click(view, 45);
 		for (ItemStack item : caster.getInventory().getContents()) assertFalse(heldBar.isToggleItem(item));
+	}
+
+	@Test
+	void theIconEventTellsTheSlotTheSpellAndTheHeldItem() {
+		bar.setAssignedSpell(caster, 3, food);
+		java.util.List<SpellBarIconEvent> events = new java.util.ArrayList<>();
+		server.getPluginManager().registerEvents(new Listener() {
+			@EventHandler
+			public void onIcon(SpellBarIconEvent event) {
+				events.add(event);
+				event.setIcon(new ItemStack(Material.STICK));
+			}
+		}, plugin);
+
+		caster.getInventory().setHeldItemSlot(5);
+		caster.getInventory().setItem(5, new ItemStack(Material.BLAZE_ROD));
+		assertTrue(bar.open(caster));
+
+		assertEquals(1, events.size());
+		SpellBarIconEvent event = events.getFirst();
+		assertEquals(3, event.getSlot());
+		assertEquals(food, event.getSlotSpell());
+		assertEquals(bar, event.getSpell());
+		assertEquals(Material.BLAZE_ROD, event.getHeldItem().getType());
+		assertEquals(Material.STICK, event.getIcon().getType());
+	}
+
+	@Test
+	void theDefaultSpellIconIsReadable() {
+		assertEquals(Material.REDSTONE, bar.getDefaultSpellIcon().getType());
 	}
 
 }
