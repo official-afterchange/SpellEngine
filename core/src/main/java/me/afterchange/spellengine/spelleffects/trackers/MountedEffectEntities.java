@@ -1,5 +1,7 @@
 package me.afterchange.spellengine.spelleffects.trackers;
 
+import me.afterchange.spellengine.util.DisplayAnimation;
+
 import java.util.Set;
 import java.util.List;
 import java.util.Random;
@@ -197,6 +199,8 @@ public class MountedEffectEntities {
 
 			if (!(passenger instanceof Display display)) return;
 
+			// The mount moves the display itself: its own spin or animate-to would fight it (frames go on).
+			DisplayAnimation.stopMotion(display);
 			slot.base = display.getTransformation();
 			slot.baseBrightness = display.getBrightness();
 			if (display instanceof TextDisplay text) slot.baseOpacity = text.getTextOpacity() & 0xFF;

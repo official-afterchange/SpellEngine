@@ -219,6 +219,43 @@ class SpellTemplatesTest extends SpellEngineTestBase {
 	}
 
 	@Test
+	void aPresetGivesItsParametersAndTheSpellsParamsWin() {
+		String presets = "        presets:\n            fire:\n                color: FF8000\n                blocks: [magma_block]\n";
+		loadSpells(BOLT.replace("            on-hit: []\n", "            on-hit: []\n" + presets) + """
+			fire-bolt:
+			    template: bolt
+			    preset: fire
+			blue-fire-bolt:
+			    template: bolt
+			    preset: fire
+			    params:
+			        color: 0080FF
+			""");
+
+		assertEquals("fire-bolt in FF8000", spell("fire-bolt", Spell.class).getDescription());
+		assertEquals(List.of("magma_block"), config().getList("spells.fire-bolt_hit.description", null));
+		assertEquals("blue-fire-bolt in 0080FF", spell("blue-fire-bolt", Spell.class).getDescription());
+		assertEquals(List.of("magma_block"), config().getList("spells.blue-fire-bolt_hit.description", null));
+		assertFalse(config().contains("spells.fire-bolt.preset"));
+		assertEquals(List.of(), SpellEngine.getUnknownOptions());
+	}
+
+	@Test
+	void anUnknownPresetSkipsTheSpell() {
+		List<String> logged = logged(() -> {
+			loadSpells(BOLT + """
+				odd-bolt:
+				    template: bolt
+				    preset: nothing
+				""");
+			return null;
+		});
+
+		assertNull(SpellEngine.getSpellByInternalName("odd-bolt"));
+		assertTrue(logged.stream().anyMatch(line -> line.contains("'odd-bolt'") && line.contains("no preset 'nothing'")), "logged: " + logged);
+	}
+
+	@Test
 	void unusedOptionsInATemplateAreReported() {
 		loadSpells(BOLT.replace("cooldown: 4", "cooldwn: 4") + """
 			typo-bolt:
