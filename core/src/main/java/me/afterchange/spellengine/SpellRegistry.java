@@ -31,6 +31,11 @@ public final class SpellRegistry {
 
 	private static final int LONG_LOAD_THRESHOLD = 50;
 
+	// Spell classes removed in 2.0.0, with their replacement.
+	private static final Map<String, String> REMOVED_CLASSES = Map.of(
+		"me.afterchange.spellengine.spells.instant.WallSpell", ".targeted.WallSpell"
+	);
+
 	// Kept across reloads, to compare each load with the previous one.
 	private static long lastLoadTime = 0;
 
@@ -93,6 +98,12 @@ public final class SpellRegistry {
 					continue;
 				}
 
+				String replacement = getReplacement(className);
+				if (replacement != null) {
+					SpellEngine.error("Unable to load spell " + spellName + ": " + className + " was removed in 2.0.0, use '" + replacement + "' (same options)");
+					continue;
+				}
+
 				SpellEngine.error("Unable to load spell " + spellName + " (missing/malformed class " + className + ')');
 				continue;
 			}
@@ -123,6 +134,15 @@ public final class SpellRegistry {
 	}
 
 	// When several class loaders have the class, the last one wins, as before 2.0.0.
+	/**
+	 * @param className a spell class name, in full
+	 * @return the spell-class to use instead of a class removed in 2.0.0, or null
+	 */
+	@Nullable
+	static String getReplacement(String className) {
+		return REMOVED_CLASSES.get(className);
+	}
+
 	@Nullable
 	private Constructor<? extends Spell> findConstructor(String className, Map<String, String> missingClasses) {
 		Constructor<? extends Spell> found = null;

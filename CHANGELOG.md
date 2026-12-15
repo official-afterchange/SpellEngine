@@ -54,6 +54,11 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
 - Tasks that some spells, effects and storage ran directly through Bukkit now also go through `MagicScheduler`: their
   errors are saved in the errors folder, like those of the other tasks.
 
+### Removed
+- `.instant.WallSpell` (deprecated in 1.1.0): use `.targeted.WallSpell`, same options. The error names the replacement.
+- `mark-entities` of `.instant.MarkSpell` and `recall-target` of `.instant.RecallSpell` (deprecated in 1.1.0): use
+  `.targeted.MarkSpell` and `.targeted.RecallSpell`. A spell that still sets them gets an error saying so.
+
 ### Added
 - For addons: `NoMagicZonesLoadingEvent`, fired on each load before zones.yml is read, to add zone types.
 
