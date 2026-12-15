@@ -1,11 +1,19 @@
 name: Build SpellEngine
-# Builds and tests every module on pushes to "main" and on pull requests, then uploads the jars.
+# Builds and tests every module on pull requests, then uploads the jars.
+# Not on pushes to "main": what is merged there was already tested in its pull request.
+# Not for pull requests that only change documentation. A new push to a pull request cancels its previous run.
 
 on:
-  push:
-    branches:
-      - main
   pull_request:
+    paths-ignore:
+      - "**.md"
+      - ".github/ISSUE_TEMPLATE/**"
+      - "LICENSE"
+      - "3rd_party_licenses/**"
+
+concurrency:
+  group: build-${{github.event.pull_request.number}}
+  cancel-in-progress: true
 
 jobs:
   build:

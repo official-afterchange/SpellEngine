@@ -1,6 +1,7 @@
 name: Release SpellEngine
 # When a release is published, builds every module with the release tag as version
-# and attaches the jars to the release.
+# and attaches the jars to the release. Tests are not run again: they passed in the pull request
+# that brought the code to "main".
 
 on:
   release:
@@ -30,8 +31,8 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Build and test
-        run: ./gradlew "-Pversion=${{github.event.release.tag_name}}" build
+      - name: Build jars
+        run: ./gradlew "-Pversion=${{github.event.release.tag_name}}" assemble
 
       - name: Upload jars to the release
         env:
