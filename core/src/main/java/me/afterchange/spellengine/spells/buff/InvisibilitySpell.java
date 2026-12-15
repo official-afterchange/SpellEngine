@@ -16,7 +16,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.entity.EntityTargetLivingEntityEvent;
 
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.spells.BuffSpell;
@@ -24,6 +23,7 @@ import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.config.ConfigData;
 
 import io.papermc.paper.event.player.PlayerTrackEntityEvent;
+import me.afterchange.spellengine.util.entity.PlayerUtil;
 
 public class InvisibilitySpell extends BuffSpell {
 
@@ -89,7 +89,7 @@ public class InvisibilitySpell extends BuffSpell {
 
 		public void castBuff(InvisibilitySpell spell, LivingEntity caster, double radius, boolean preventPickups) {
 			InvisibilityData data = entities.computeIfAbsent(caster.getUniqueId(), uuid -> {
-				Util.forEachPlayerOnline(player -> player.hideEntity(SpellEngine.getInstance(), caster));
+				PlayerUtil.forEachPlayerOnline(player -> player.hideEntity(SpellEngine.getInstance(), caster));
 				return new InvisibilityData();
 			});
 
@@ -126,7 +126,7 @@ public class InvisibilitySpell extends BuffSpell {
 			boolean preventPickups = data.spells.removeBoolean(spell.internalName);
 			if (data.spells.isEmpty()) {
 				entities.remove(uuid);
-				Util.forEachPlayerOnline(player -> player.showEntity(SpellEngine.getInstance(), entity));
+				PlayerUtil.forEachPlayerOnline(player -> player.showEntity(SpellEngine.getInstance(), entity));
 				return;
 			}
 

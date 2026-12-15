@@ -15,7 +15,7 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.afterchange.spellengine.Perm;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.runtime.Profiler;
-import me.afterchange.spellengine.util.Util;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 /**
  * {@code /se profile <start|stop|report>}: measures how long spells, event handlers and passive triggers take.
@@ -65,7 +65,7 @@ public class ProfileReportCommand {
 
 		Profiler.Report report = SpellEngine.profilingReport();
 		if (report == null) {
-			sender.sendMessage(Util.getMessageText(Component.text("Could not save the profiling report: see the console.", NamedTextColor.RED)));
+			sender.sendMessage(ComponentUtil.getMessageText(Component.text("Could not save the profiling report: see the console.", NamedTextColor.RED)));
 			return;
 		}
 		if (report.entries().isEmpty()) {
@@ -82,7 +82,7 @@ public class ProfileReportCommand {
 	}
 
 	private static void send(CommandSender sender, String message) {
-		sender.sendMessage(Util.getMessageText(Component.text(message)));
+		sender.sendMessage(ComponentUtil.getMessageText(Component.text(message)));
 	}
 
 }

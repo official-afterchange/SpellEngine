@@ -41,4 +41,25 @@ public class ColorUtil {
 		}
 	}
 
+	public static Color[] getColorsFromString(String str) {
+		int[] colors = new int[] { 0xFF0000 };
+		String[] args = str.replace(" ", "").split(",");
+		if (args.length > 0) {
+			colors = new int[args.length];
+			for (int i = 0; i < colors.length; i++) {
+				try {
+					colors[i] = Integer.parseInt(args[i], 16);
+				} catch (NumberFormatException e) {
+					colors[i] = 0;
+				}
+			}
+		}
+
+		Color[] c = new Color[colors.length];
+		for (int i = 0; i < colors.length; i++) {
+			c[i] = Color.fromRGB(colors[i]);
+		}
+		return c;
+	}
+
 }

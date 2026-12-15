@@ -24,9 +24,9 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.afterchange.spellengine.Perm;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.Spellbook;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.commands.exceptions.GenericCommandException;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class OwnedSpellParser extends SpellParser<CommandSourceStack> {
 
@@ -94,7 +94,7 @@ public class OwnedSpellParser extends SpellParser<CommandSourceStack> {
 		if (predicate != null) stream = stream.filter(predicate);
 
 		return stream
-			.map(spell -> Util.getPlainString(Util.getMiniMessage(spell.getName())))
+			.map(spell -> ComponentUtil.getPlainString(ComponentUtil.getMiniMessage(spell.getName())))
 			.map(SpellParser::escapeIfRequired)
 			.toList();
 	}

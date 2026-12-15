@@ -28,9 +28,10 @@ import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.commands.parsers.SpellParser;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.item.CastItem;
+import me.afterchange.spellengine.util.text.ComponentUtil;
+import me.afterchange.spellengine.util.text.TxtUtil;
 
 public class UnbindSpell extends CommandSpell implements BlockingSuggestionProvider.Strings<CommandSourceStack> {
 
@@ -93,7 +94,7 @@ public class UnbindSpell extends CommandSpell implements BlockingSuggestionProvi
 			return new CastResult(PostCastAction.NO_MESSAGES, data);
 		}
 
-		Spell spell = SpellEngine.getSpellByName(Util.arrayJoin(data.args(), ' '));
+		Spell spell = SpellEngine.getSpellByName(TxtUtil.arrayJoin(data.args(), ' '));
 		if (spell == null) {
 			sendMessage(strNoSpell, caster, data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
@@ -143,7 +144,7 @@ public class UnbindSpell extends CommandSpell implements BlockingSuggestionProvi
 		List<String> suggestions = new ArrayList<>();
 		for (Spell spell : spells) {
 			if (allowedSpells != null && !allowedSpells.contains(spell)) continue;
-			suggestions.add(SpellParser.escapeIfRequired(Util.getPlainString(spell.getName())));
+			suggestions.add(SpellParser.escapeIfRequired(ComponentUtil.getPlainString(spell.getName())));
 		}
 		if (!suggestions.isEmpty()) suggestions.add("*");
 

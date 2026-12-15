@@ -1,16 +1,21 @@
 package me.afterchange.spellengine.util.item;
 
-import java.util.Map;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.Map;
 
 import org.bukkit.Bukkit;
-import org.bukkit.inventory.*;
 import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.inventory.EntityEquipment;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryView;
+import org.bukkit.inventory.ItemStack;
 
-import me.afterchange.spellengine.util.magicitems.MagicItems;
-import me.afterchange.spellengine.util.magicitems.MagicItemData;
 import me.afterchange.spellengine.SpellReagents;
-import me.afterchange.spellengine.util.Util;
+import me.afterchange.spellengine.util.magicitems.MagicItemData;
+import me.afterchange.spellengine.util.magicitems.MagicItems;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class InventoryUtil {
 
@@ -32,7 +37,7 @@ public class InventoryUtil {
 		ItemStack[] contents = inv.getContents();
 		String inventoryType = inv.getType().name();
 		int size = inv.getSize();
-		String title = Util.getStringFromComponent(view.title());
+		String title = ComponentUtil.getStringFromComponent(view.title());
 		
 		// A map of slot to itemstack
 		Map<Object, Object> serializedContents = createContentsMap(contents);
@@ -61,8 +66,8 @@ public class InventoryUtil {
 		int inventorySize = (Integer) serialized.get(SERIALIZATION_KEY_SIZE);
 		String title = (String) serialized.get(SERIALIZATION_KEY_TITLE);
 		Inventory ret;
-		if (strInventoryType.equals(InventoryType.CHEST.name())) ret = Bukkit.createInventory(null, inventorySize, Util.getMiniMessage(title));
-		else ret = Bukkit.createInventory(null, InventoryType.valueOf(strInventoryType), Util.getMiniMessage(title));
+		if (strInventoryType.equals(InventoryType.CHEST.name())) ret = Bukkit.createInventory(null, inventorySize, ComponentUtil.getMiniMessage(title));
+		else ret = Bukkit.createInventory(null, InventoryType.valueOf(strInventoryType), ComponentUtil.getMiniMessage(title));
 
 		// Handle the item contents
 		Map<?, ?> serializedItems = (Map<?, ?>) serialized.get(SERIALIZATION_KEY_CONTENTS);
@@ -132,5 +137,133 @@ public class InventoryUtil {
 		}
 		return items;
 	}
-	
+
+	public static boolean removeFromInventory(Inventory inventory, SpellReagents.ReagentItem item) {
+		MagicItemData itemData = item.getMagicItemData();
+		if (itemData == null) return false;
+
+		int amt = item.getAmount();
+		MagicItemData magicData;
+		ItemStack[] items = inventory.getContents();
+		for (int i = 0; i < items.length; i++) {
+			if (items[i] == null) continue;
+
+			magicData = MagicItems.getMagicItemDataFromItemStack(items[i]);
+			if (magicData == null || !itemData.matches(magicData)) continue;
+
+			if (items[i].getAmount() > amt) {
+				items[i].setAmount(items[i].getAmount() - amt);
+				amt = 0;
+				break;
+			}
+
+			if (items[i].getAmount() == amt) {
+				items[i] = null;
+				amt = 0;
+				break;
+			}
+
+			amt -= items[i].getAmount();
+			items[i] = null;
+		}
+
+		if (amt == 0) {
+			inventory.setContents(items);
+			return true;
+		}
+
+		return false;
+	}
+
+	public static boolean removeFromInventory(EntityEquipment entityEquipment, SpellReagents.ReagentItem item) {
+		MagicItemData itemData = item.getMagicItemData();
+		if (itemData == null) return false;
+
+		int amt = item.getAmount();
+		MagicItemData magicData;
+		ItemStack[] armorContents = entityEquipment.getArmorContents();
+		ItemStack[] items = new ItemStack[6];
+		System.arraycopy(armorContents, 0, items, 0, 4);
+		items[4] = entityEquipment.getItemInMainHand();
+		items[5] = entityEquipment.getItemInOffHand();
+
+		for (int i = 0; i < items.length; i++) {
+			if (items[i] == null) continue;
+
+			magicData = MagicItems.getMagicItemDataFromItemStack(items[i]);
+			if (magicData == null || !itemData.matches(magicData)) continue;
+
+			if (items[i].getAmount() > amt) {
+				items[i].setAmount(items[i].getAmount() - amt);
+				amt = 0;
+				break;
+			}
+
+			if (items[i].getAmount() == amt) {
+				items[i] = null;
+				amt = 0;
+				break;
+			}
+
+			amt -= items[i].getAmount();
+			items[i] = null;
+		}
+
+		if (amt == 0) {
+			ItemStack[] updatedArmorContents = new ItemStack[4];
+			System.arraycopy(items, 0, updatedArmorContents, 0, 4);
+			entityEquipment.setArmorContents(updatedArmorContents);
+			entityEquipment.setItemInMainHand(items[4]);
+			entityEquipment.setItemInOffHand(items[5]);
+			return true;
+		}
+		return false;
+	}
+
+	public static boolean addToInventory(Inventory inventory, ItemStack item, boolean stackExisting, boolean ignoreMaxStack) {
+		int amt = item.getAmount();
+		ItemStack[] items = inventory.getStorageContents();
+		items = Arrays.copyOf(items, items.length);
+
+		if (stackExisting) {
+			for (ItemStack itemStack : items) {
+				if (itemStack == null || !itemStack.isSimilar(item)) continue;
+
+				if (itemStack.getAmount() + amt <= itemStack.getMaxStackSize()) {
+					itemStack.setAmount(itemStack.getAmount() + amt);
+					amt = 0;
+					break;
+				}
+
+				int diff = itemStack.getMaxStackSize() - itemStack.getAmount();
+				itemStack.setAmount(itemStack.getMaxStackSize());
+				amt -= diff;
+			}
+		}
+
+		if (amt > 0) {
+			for (int i = 0; i < items.length; i++) {
+				if (items[i] != null) continue;
+				if (amt > item.getMaxStackSize() && !ignoreMaxStack) {
+					items[i] = item.clone();
+					items[i].setAmount(item.getMaxStackSize());
+					amt -= item.getMaxStackSize();
+					continue;
+				}
+
+				items[i] = item.clone();
+				items[i].setAmount(amt);
+				amt = 0;
+				break;
+			}
+		}
+
+		if (amt == 0) {
+			inventory.setStorageContents(items);
+			return true;
+		}
+
+		return false;
+	}
+
 }

@@ -15,8 +15,8 @@ import org.incendo.cloud.parser.standard.IntegerParser;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 
 import me.afterchange.spellengine.Perm;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class DebugCommand {
 
@@ -62,7 +62,7 @@ public class DebugCommand {
 		}
 
 		CommandSender sender = context.sender().getSender();
-		sender.sendMessage(Util.getMessageText(
+		sender.sendMessage(ComponentUtil.getMessageText(
 			Component.text()
 				.append(Component.text("Debug is now "))
 				.append(status)

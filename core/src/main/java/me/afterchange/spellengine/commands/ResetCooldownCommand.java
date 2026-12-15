@@ -26,10 +26,10 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 
 import me.afterchange.spellengine.Perm;
 import me.afterchange.spellengine.Spell;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.commands.parsers.SpellParser;
 import me.afterchange.spellengine.commands.exceptions.InvalidCommandArgumentException;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class ResetCooldownCommand {
 
@@ -109,7 +109,7 @@ public class ResetCooldownCommand {
 		if (spells.size() == 1) {
 			cooldown = Component.text()
 				.append(Component.text("Reset cooldown on spell '"))
-				.append(Util.getMiniMessage(spells.getFirst().getName()))
+				.append(ComponentUtil.getMiniMessage(spells.getFirst().getName()))
 				.append(Component.text("'"));
 		} else {
 			cooldown = Component.text("Reset cooldowns on all spells");
@@ -129,7 +129,7 @@ public class ResetCooldownCommand {
 			target = Component.text(" for the selected entities.");
 		}
 
-		context.sender().getSender().sendMessage(Util.getMessageText(
+		context.sender().getSender().sendMessage(ComponentUtil.getMessageText(
 			Component.text()
 				.append(cooldown)
 				.append(target)

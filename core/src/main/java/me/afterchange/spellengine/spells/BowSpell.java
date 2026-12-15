@@ -41,9 +41,9 @@ import me.afterchange.spellengine.util.magicitems.MagicItemData;
 import me.afterchange.spellengine.events.SpellTargetLocationEvent;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.ValidTargetList;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class BowSpell extends Spell {
 
@@ -92,12 +92,12 @@ public class BowSpell extends Spell {
 		List<String> names = getConfigStringList("bow-names", null);
 		if (names != null) {
 			bowNames = new ArrayList<>();
-			names.forEach(str -> bowNames.add(Util.getItemMiniMessage(str)));
+			names.forEach(str -> bowNames.add(ComponentUtil.getItemMiniMessage(str)));
 
 			bowName = null;
 		} else {
 			String bowNameString = getConfigString("bow-name", null);
-			bowName = Util.getItemMiniMessage(bowNameString);
+			bowName = ComponentUtil.getItemMiniMessage(bowNameString);
 
 			bowNames = null;
 		}
@@ -105,7 +105,7 @@ public class BowSpell extends Spell {
 		List<String> disallowedNames = getConfigStringList("disallowed-bow-names", null);
 		if (disallowedNames != null) {
 			disallowedBowNames = new ArrayList<>();
-			disallowedNames.forEach(str -> disallowedBowNames.add(Util.getItemMiniMessage(str)));
+			disallowedNames.forEach(str -> disallowedBowNames.add(ComponentUtil.getItemMiniMessage(str)));
 		} else disallowedBowNames = null;
 
 		if (config.isList(internalKey + "can-trigger")) {

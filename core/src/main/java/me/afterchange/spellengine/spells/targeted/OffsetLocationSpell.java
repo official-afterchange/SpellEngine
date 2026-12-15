@@ -12,10 +12,10 @@ import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedLocationSpell;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 import me.afterchange.spellengine.util.world.Angle;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class OffsetLocationSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -73,7 +73,7 @@ public class OffsetLocationSpell extends TargetedSpell implements TargetedLocati
 		Angle pitch = this.pitch.get(data);
 		Angle yaw = this.yaw.get(data);
 
-		Util.applyRelativeOffset(location, relativeOffset);
+		LocationUtil.applyRelativeOffset(location, relativeOffset);
 		location.add(absoluteOffset);
 		location.setYaw(yaw.apply(location.getYaw()));
 		location.setPitch(pitch.apply(location.getPitch()));

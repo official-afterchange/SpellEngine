@@ -3,9 +3,9 @@ package me.afterchange.spellengine.variables.meta;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.SpellUtil;
 import me.afterchange.spellengine.variables.variabletypes.MetaVariable;
+import me.afterchange.spellengine.util.entity.MobUtil;
 
 public class CurrentHealthVariable extends MetaVariable {
 
@@ -21,7 +21,7 @@ public class CurrentHealthVariable extends MetaVariable {
 		Player p = Bukkit.getPlayerExact(player);
 		if (p == null) return;
 
-		double max = Util.getMaxHealth(p);
+		double max = MobUtil.getMaxHealth(p);
 		if (amount < 0) amount = 0;
 		if (amount > max) amount = max;
 

@@ -6,8 +6,8 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.castmodifiers.Condition;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 @Name("name")
 public class NameCondition extends Condition {
@@ -17,7 +17,7 @@ public class NameCondition extends Condition {
 	@Override
 	public boolean initialize(@NotNull String var) {
 		if (var.isEmpty()) return false;
-		name = Util.getPlainString(Util.getMiniMessage(var));
+		name = ComponentUtil.getPlainString(ComponentUtil.getMiniMessage(var));
 		return true;
 	}
 
@@ -37,7 +37,7 @@ public class NameCondition extends Condition {
 	}
 
 	private boolean checkName(LivingEntity target) {
-		return Util.getPlainString(target.name()).equals(name);
+		return ComponentUtil.getPlainString(target.name()).equals(name);
 	}
 
 }

@@ -36,10 +36,11 @@ import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.ModifierResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.TimeUtil;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 import me.afterchange.spellengine.util.world.BoundingBox;
+import me.afterchange.spellengine.util.text.ComponentUtil;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class HomingProjectileSpell extends TargetedSpell implements TargetedEntitySpell, TargetedEntityFromLocationSpell {
 
@@ -270,7 +271,7 @@ public class HomingProjectileSpell extends TargetedSpell implements TargetedEnti
 
 			Vector relativeOffset = HomingProjectileSpell.this.relativeOffset.get(data);
 			currentLocation.add(0, relativeOffset.getY(), 0);
-			Util.applyRelativeOffset(currentLocation, relativeOffset.setY(0));
+			LocationUtil.applyRelativeOffset(currentLocation, relativeOffset.setY(0));
 
 			data = data.location(currentLocation);
 			this.data = data;
@@ -282,7 +283,7 @@ public class HomingProjectileSpell extends TargetedSpell implements TargetedEnti
 				proj.setVisibleByDefault(visible.get(finalData));
 
 				Component projectileName = HomingProjectileSpell.this.projectileName.get(finalData);
-				if (projectileName != null && !Util.getPlainString(projectileName).isEmpty()) {
+				if (projectileName != null && !ComponentUtil.getPlainString(projectileName).isEmpty()) {
 					proj.customName(projectileName);
 					proj.setCustomNameVisible(true);
 				}
@@ -375,7 +376,7 @@ public class HomingProjectileSpell extends TargetedSpell implements TargetedEnti
 			Vector oldVelocity = new Vector(currentVelocity.getX(), currentVelocity.getY(), currentVelocity.getZ());
 
 			Location targetLoc = data.target().getLocation();
-			Util.applyRelativeOffset(targetLoc, targetRelativeOffset);
+			LocationUtil.applyRelativeOffset(targetLoc, targetRelativeOffset);
 			targetLoc.add(0, targetYOffset, 0);
 
 			currentVelocity = targetLoc.toVector().subtract(projectile.getLocation().toVector()).normalize();

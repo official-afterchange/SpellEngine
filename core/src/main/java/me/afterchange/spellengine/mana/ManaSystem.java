@@ -10,11 +10,12 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.TimeUtil;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.castmodifiers.ModifierSet;
+import me.afterchange.spellengine.util.entity.MobUtil;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class ManaSystem extends ManaHandler {
 
@@ -36,9 +37,9 @@ public class ManaSystem extends ManaHandler {
 	public ManaSystem(MagicConfig config) {
 		String path = "mana.";
 
-		String legacyDefaultBarPrefix = Util.getStrictString(config.getString(path + "default-prefix", "Mana:"));
-		NamedTextColor legacyDefaultColorFull = Util.getLegacyColor(config.getString(path + "default-color-full", null), NamedTextColor.GREEN);
-		NamedTextColor legacyDefaultColorEmpty = Util.getLegacyColor(config.getString(path + "default-color-empty", null), NamedTextColor.BLACK);
+		String legacyDefaultBarPrefix = ComponentUtil.getStrictString(config.getString(path + "default-prefix", "Mana:"));
+		NamedTextColor legacyDefaultColorFull = ComponentUtil.getLegacyColor(config.getString(path + "default-color-full", null), NamedTextColor.GREEN);
+		NamedTextColor legacyDefaultColorEmpty = ComponentUtil.getLegacyColor(config.getString(path + "default-color-empty", null), NamedTextColor.BLACK);
 
 		String defaultBarFormat = config.getString(path + "default-bar-format", null);
 		boolean legacyFormat = defaultBarFormat == null;
@@ -78,11 +79,11 @@ public class ManaSystem extends ManaHandler {
 
 				String barFormat = config.getString(keyPath + "bar-format", legacyFormat ? null : defaultBarFormat);
 				if (barFormat == null) {
-					String legacyBarPrefix = Util.getStrictString(config.getString(keyPath + "prefix", null));
+					String legacyBarPrefix = ComponentUtil.getStrictString(config.getString(keyPath + "prefix", null));
 					if (legacyBarPrefix == null) legacyBarPrefix = legacyDefaultBarPrefix;
 
-					NamedTextColor legacyColorFull = Util.getLegacyColor(config.getString(keyPath + "color-full", null), legacyDefaultColorFull);
-					NamedTextColor legacyColorEmpty = Util.getLegacyColor(config.getString(keyPath + "color-empty", null), legacyDefaultColorEmpty);
+					NamedTextColor legacyColorFull = ComponentUtil.getLegacyColor(config.getString(keyPath + "color-full", null), legacyDefaultColorFull);
+					NamedTextColor legacyColorEmpty = ComponentUtil.getLegacyColor(config.getString(keyPath + "color-empty", null), legacyDefaultColorEmpty);
 
 					barFormat = "<" + SpellEngine.getSettings().getLegacyTextColor() + ">"
 						+ legacyBarPrefix
@@ -279,7 +280,7 @@ public class ManaSystem extends ManaHandler {
 		int food = Math.round(((float) bar.getMana() / (float) bar.getMaxMana()) * 20);
 
 		double health = player.isHealthScaled() ?
-				player.getHealth() / Util.getMaxHealth(player) * player.getHealthScale() :
+				player.getHealth() / MobUtil.getMaxHealth(player) * player.getHealthScale() :
 				player.getHealth();
 
 		player.sendHealthUpdate(health, food, player.getSaturation());

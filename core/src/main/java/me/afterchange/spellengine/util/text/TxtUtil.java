@@ -1,19 +1,18 @@
 package me.afterchange.spellengine.util.text;
 
-import java.util.List;
-import java.util.ArrayList;
 import java.math.BigDecimal;
-import java.util.Collections;
 import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import org.bukkit.Bukkit;
+import org.bukkit.command.CommandSender;
+import org.bukkit.command.ConsoleCommandSender;
+import org.bukkit.entity.Player;
 
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.SpellEngine;
-
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
-import org.bukkit.command.CommandSender;
-import org.bukkit.command.ConsoleCommandSender;
-import me.afterchange.spellengine.util.Util;
 
 public class TxtUtil {
 
@@ -55,7 +54,7 @@ public class TxtUtil {
 			// Add spell name
 			String name = spell.getName();
 			if (!name.equals(spell.getInternalName())) {
-				options.add('"' + Util.getPlainString(Util.getMiniMessage(spell.getName())) + '"');
+				options.add('"' + ComponentUtil.getPlainString(ComponentUtil.getMiniMessage(spell.getName())) + '"');
 				added = true;
 			}
 
@@ -82,6 +81,78 @@ public class TxtUtil {
 		}
 
 		return matches;
+	}
+
+	public static String arrayJoin(String[] array, char with) {
+		if (array == null || array.length == 0) return "";
+		int len = array.length;
+		StringBuilder sb = new StringBuilder(16 + len << 3);
+		sb.append(array[0]);
+		for (int i = 1; i < len; i++) {
+			sb.append(with);
+			sb.append(array[i]);
+		}
+		return sb.toString();
+	}
+
+	public static String[] splitParams(String string, int max) {
+		String[] words = string.trim().split(" ");
+		if (words.length <= 1) return words;
+
+		char quote = ' ';
+		List<String> list = new ArrayList<>();
+		StringBuilder building = new StringBuilder();
+
+		for (String word : words) {
+			if (word.isEmpty()) continue;
+			if (max > 0 && list.size() == max - 1) {
+				if (!building.isEmpty()) building.append(" ");
+				building.append(word);
+				continue;
+			}
+
+			if (quote == ' ') {
+				if (word.length() == 1 || (word.charAt(0) != '"' && word.charAt(0) != '\'')) {
+					list.add(word);
+					continue;
+				}
+
+				quote = word.charAt(0);
+
+				if (quote == word.charAt(word.length() - 1)) {
+					quote = ' ';
+					list.add(word.substring(1, word.length() - 1));
+					continue;
+				}
+
+				building = new StringBuilder(word.substring(1));
+				continue;
+			}
+
+			if (word.charAt(word.length() - 1) == quote) {
+				list.add(building.toString() + ' ' + word.substring(0, word.length() - 1));
+				building = new StringBuilder();
+				quote = ' ';
+				continue;
+			}
+			building.append(' ').append(word);
+		}
+
+		if (!building.isEmpty()) list.add(building.toString());
+
+		return list.toArray(new String[0]);
+	}
+
+	public static String[] splitParams(String string) {
+		return splitParams(string, 0);
+	}
+
+	public static String[] splitParams(String[] split, int max) {
+		return splitParams(arrayJoin(split, ' '), max);
+	}
+
+	public static String[] splitParams(String[] split) {
+		return splitParams(arrayJoin(split, ' '), 0);
 	}
 
 }

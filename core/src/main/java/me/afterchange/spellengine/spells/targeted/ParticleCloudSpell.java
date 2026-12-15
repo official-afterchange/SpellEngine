@@ -37,9 +37,10 @@ import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.ParticleUtil;
 import me.afterchange.spellengine.util.TimeUtil;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.entity.PotionUtil;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class ParticleCloudSpell extends TargetedSpell implements TargetedLocationSpell, TargetedEntitySpell {
 
@@ -154,7 +155,7 @@ public class ParticleCloudSpell extends TargetedSpell implements TargetedLocatio
 		canTargetEntities = getConfigDataBoolean("can-target-entities", true);
 		canTargetLocation = getConfigDataBoolean("can-target-location", true);
 
-		potionEffects = Util.getPotionEffects(getConfigList("potion-effects", null), internalName);
+		potionEffects = PotionUtil.getPotionEffects(getConfigList("potion-effects", null), internalName);
 	}
 
 	@Override
@@ -206,7 +207,7 @@ public class ParticleCloudSpell extends TargetedSpell implements TargetedLocatio
 		//apply relative offset
 		Vector relativeOffset = this.relativeOffset.get(data);
 		location.add(0, relativeOffset.getY(), 0);
-		Util.applyRelativeOffset(location, relativeOffset.setY(0));
+		LocationUtil.applyRelativeOffset(location, relativeOffset.setY(0));
 
 		data = data.location(location);
 
@@ -292,7 +293,7 @@ public class ParticleCloudSpell extends TargetedSpell implements TargetedLocatio
 			Vector offset = trailTargetOffset.get(data);
 
 			Location loc = data.location().add(offset);
-			if (!relativeOffset.isZero()) Util.applyRelativeOffset(loc, relativeOffset);
+			if (!relativeOffset.isZero()) LocationUtil.applyRelativeOffset(loc, relativeOffset);
 
 			return new Particle.Trail(loc, color, duration);
 		}

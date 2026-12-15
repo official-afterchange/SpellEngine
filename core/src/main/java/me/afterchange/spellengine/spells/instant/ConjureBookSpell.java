@@ -16,16 +16,16 @@ import net.kyori.adventure.text.Component;
 
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.InstantSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.spells.TargetedLocationSpell;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.text.MessageUtil;
+import me.afterchange.spellengine.util.item.InventoryUtil;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class ConjureBookSpell extends InstantSpell implements TargetedLocationSpell {
 
@@ -81,7 +81,7 @@ public class ConjureBookSpell extends InstantSpell implements TargetedLocationSp
 				eq.setItemInMainHand(book);
 				added = true;
 			} else if (player != null) {
-				added = Util.addToInventory(player.getInventory(), book, false, false);
+				added = InventoryUtil.addToInventory(player.getInventory(), book, false, false);
 			}
 		}
 
@@ -121,12 +121,12 @@ public class ConjureBookSpell extends InstantSpell implements TargetedLocationSp
 			if (displayName != null) raw = DISPLAY_NAME_VARIABLE_PATTERN.matcher(raw).replaceAll(displayName);
 			raw = MessageUtil.doReplacements(raw, player, data);
 		}
-		return Util.getItemMiniMessage(raw);
+		return ComponentUtil.getItemMiniMessage(raw);
 	}
 
 	private ItemStack createBook(Player player, SpellData data) {
 		String playerDisplayName = null;
-		if (player != null) playerDisplayName = Util.getStringFromComponent(player.displayName());
+		if (player != null) playerDisplayName = ComponentUtil.getStringFromComponent(player.displayName());
 
 		String title = this.title;
 		String author = this.author;

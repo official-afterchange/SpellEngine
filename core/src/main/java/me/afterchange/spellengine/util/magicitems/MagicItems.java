@@ -14,13 +14,13 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.itemreader.*;
 import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.handlers.EnchantmentHandler;
 import me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute;
 import me.afterchange.spellengine.util.itemreader.alternative.AlternativeReaderManager;
+import me.afterchange.spellengine.util.item.ItemUtil;
 import static me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.*;
 
 public class MagicItems {
@@ -338,7 +338,7 @@ public class MagicItems {
 			MagicItemData itemData = new MagicItemData();
 
 			String typeString = section.getString("type");
-			Material type = Util.getMaterial(typeString);
+			Material type = ItemUtil.getMaterial(typeString);
 			if (type == null) {
 				DebugHandler.debugBadEnumValue(Material.class, typeString);
 				return null;

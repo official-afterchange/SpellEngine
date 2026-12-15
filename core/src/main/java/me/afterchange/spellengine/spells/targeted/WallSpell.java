@@ -30,10 +30,10 @@ import me.afterchange.spellengine.events.SpellTargetLocationEvent;
 import me.afterchange.spellengine.events.SpellEngineBlockPlaceEvent;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.world.BlockUtils;
 import me.afterchange.spellengine.util.world.TemporaryBlockSet;
+import me.afterchange.spellengine.util.item.ItemUtil;
 
 public class WallSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -80,7 +80,7 @@ public class WallSpell extends TargetedSpell implements TargetedLocationSpell {
 		List<String> blocks = getConfigStringList("wall-types", null);
 		if (blocks != null && !blocks.isEmpty()) {
 			for (String s : blocks) {
-				Material material = Util.getMaterial(s);
+				Material material = ItemUtil.getMaterial(s);
 				if (material == null) continue;
 				if (!material.isBlock()) continue;
 				materials.add(material);

@@ -11,9 +11,9 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.block.BlockBreakEvent;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
+import me.afterchange.spellengine.util.item.ItemUtil;
 
 // Optional trigger variable of a comma separated list of blocks to accept
 @Name("blockbreak")
@@ -26,7 +26,7 @@ public class BlockBreakListener extends PassiveListener {
 		if (var.isEmpty()) return;
 		for (String s : var.split(",")) {
 			s = s.trim();
-			Material m = Util.getMaterial(s);
+			Material m = ItemUtil.getMaterial(s);
 			if (m == null) continue;
 			materials.add(m);
 		}

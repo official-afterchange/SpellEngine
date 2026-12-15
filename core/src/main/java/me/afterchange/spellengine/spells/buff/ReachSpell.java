@@ -24,9 +24,9 @@ import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.events.SpellEngineBlockBreakEvent;
 import me.afterchange.spellengine.events.SpellEngineBlockPlaceEvent;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.world.BlockUtils;
+import me.afterchange.spellengine.util.item.ItemUtil;
 
 public class ReachSpell extends BuffSpell {
 
@@ -51,7 +51,7 @@ public class ReachSpell extends BuffSpell {
 		List<String> list = getConfigStringList("disallowed-break-blocks", null);
 		if (list != null) {
 			for (String s : list) {
-				Material material = Util.getMaterial(s);
+				Material material = ItemUtil.getMaterial(s);
 				if (material == null) continue;
 				disallowedBreakBlocks.add(material);
 			}
@@ -60,7 +60,7 @@ public class ReachSpell extends BuffSpell {
 		list = getConfigStringList("disallowed-place-blocks", null);
 		if (list != null) {
 			for (String s : list) {
-				Material material = Util.getMaterial(s);
+				Material material = ItemUtil.getMaterial(s);
 				if (material == null) continue;
 				disallowedBreakBlocks.add(material);
 			}

@@ -23,8 +23,8 @@ import org.bukkit.plugin.IllegalPluginAccessException;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.Spellbook;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.util.entity.PlayerUtil;
 
 /**
  * Storage that reads and writes on its own thread, so the main thread does no I/O.
@@ -58,7 +58,7 @@ public abstract class AsyncStorageHandler extends StorageHandler {
 		public static StorageKey of(Spellbook spellbook) {
 			Player player = spellbook.getPlayer();
 			String world = SpellEngine.getSettings().arePlayerSpellsSeparatedPerWorld() ? player.getWorld().getName() : "";
-			return new StorageKey(Util.getUniqueId(player), world, player.getName());
+			return new StorageKey(PlayerUtil.getUniqueId(player), world, player.getName());
 		}
 
 		public static StorageKey of(UUID uuid, String playerName) {

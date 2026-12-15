@@ -36,11 +36,11 @@ import org.bukkit.command.CommandSender;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.MessageComponentSerializer;
 
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.commands.parsers.*;
 import me.afterchange.spellengine.commands.exceptions.GenericCommandException;
 import me.afterchange.spellengine.commands.exceptions.InvalidCommandArgumentException;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class MagicCommands {
 
@@ -105,7 +105,7 @@ public class MagicCommands {
 			.defaultHandlers()
 			.handler(GenericCommandException.class, (formatter, context) -> {
 				GenericCommandException exception = context.exception();
-				return Util.getMessageText(Component.text(exception.getMessage()));
+				return ComponentUtil.getMessageText(Component.text(exception.getMessage()));
 			})
 			.handler(InvalidCommandArgumentException.class, (formatter, context) -> {
 				InvalidCommandArgumentException exception = context.exception();

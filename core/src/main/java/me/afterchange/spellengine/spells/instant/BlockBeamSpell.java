@@ -35,8 +35,9 @@ import me.afterchange.spellengine.spells.TargetedLocationSpell;
 import me.afterchange.spellengine.spells.TargetedEntityFromLocationSpell;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.entity.MobUtil;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class BlockBeamSpell extends InstantSpell implements TargetedLocationSpell, TargetedEntitySpell, TargetedEntityFromLocationSpell {
 
@@ -210,7 +211,7 @@ public class BlockBeamSpell extends InstantSpell implements TargetedLocationSpel
 		double yOffset = this.yOffset.get(data);
 		if (yOffset == 0) yOffset = relativeOffset.getY();
 
-		Util.applyRelativeOffset(loc, relativeOffset.setY(0));
+		LocationUtil.applyRelativeOffset(loc, relativeOffset.setY(0));
 		loc.add(0, yOffset, 0);
 
 		float interval = this.interval.get(data);
@@ -221,7 +222,7 @@ public class BlockBeamSpell extends InstantSpell implements TargetedLocationSpel
 			double targetYOffset = targetRelativeOffset.getY();
 			Location targetLoc = data.target().getLocation();
 
-			Util.applyRelativeOffset(targetLoc, targetRelativeOffset.setY(0));
+			LocationUtil.applyRelativeOffset(targetLoc, targetRelativeOffset.setY(0));
 			targetLoc.add(0, targetYOffset, 0);
 
 			direction = targetLoc.subtract(loc).toVector();
@@ -272,7 +273,7 @@ public class BlockBeamSpell extends InstantSpell implements TargetedLocationSpel
 			loc.add(step);
 
 			if (rotation != 0 || gravity != 0) {
-				if (rotation != 0) Util.rotateVector(step, rotation);
+				if (rotation != 0) LocationUtil.rotateVector(step, rotation);
 				if (gravity != 0) step.add(new Vector(0, gravity, 0));
 
 				loc.setDirection(step);
@@ -303,7 +304,7 @@ public class BlockBeamSpell extends InstantSpell implements TargetedLocationSpel
 				stand.getPersistentDataContainer().set(MS_BLOCK_BEAM, PersistentDataType.BOOLEAN, true);
 
 				if (hpFix) {
-					Util.setMaxHealth(stand, health);
+					MobUtil.setMaxHealth(stand, health);
 					stand.setHealth(health);
 				}
 

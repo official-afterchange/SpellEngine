@@ -19,8 +19,8 @@ import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.item.ItemUtil;
 
 public class StonevisionSpell extends BuffSpell {
 
@@ -47,7 +47,7 @@ public class StonevisionSpell extends BuffSpell {
 		List<String> types = getConfigStringList("transparent-types", null);
 		if (types != null) {
 			for (String str : types) {
-				Material material = Util.getMaterial(str);
+				Material material = ItemUtil.getMaterial(str);
 				if (material != null && material.isBlock()) transparentTypes.add(material);
 			}
 		}

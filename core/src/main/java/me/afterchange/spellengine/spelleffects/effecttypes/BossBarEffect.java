@@ -13,7 +13,6 @@ import org.bukkit.configuration.ConfigurationSection;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.variables.Variable;
@@ -21,6 +20,8 @@ import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;
 import me.afterchange.spellengine.util.managers.BossBarManager.Bar;
+import me.afterchange.spellengine.util.entity.PlayerUtil;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 @Name("bossbar")
 public class BossBarEffect extends SpellEffect {
@@ -83,7 +84,7 @@ public class BossBarEffect extends SpellEffect {
 		boolean useViewerAsDefault = this.useViewerAsDefault.get(data);
 
 		if (broadcast.get(data)) {
-			Util.forEachPlayerOnline(player -> {
+			PlayerUtil.forEachPlayerOnline(player -> {
 				SpellData subData = data;
 				if (useViewerAsTarget) subData = subData.target(player);
 				if (useViewerAsDefault) subData = subData.recipient(player);
@@ -143,7 +144,7 @@ public class BossBarEffect extends SpellEffect {
 
 		progress = Math.min(Math.max(progress, 0), 1);
 
-		String title = Util.getLegacyFromComponent(Util.getMiniMessage(this.title, player, data));
+		String title = ComponentUtil.getLegacyFromComponent(ComponentUtil.getMiniMessage(this.title, player, data));
 		bar.set(title, progress, barStyle.get(data), barColor.get(data), visible.get(data));
 
 		int duration = this.duration.get(data);

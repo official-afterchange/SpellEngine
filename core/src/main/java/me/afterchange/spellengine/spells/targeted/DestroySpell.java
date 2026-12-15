@@ -27,9 +27,9 @@ import me.afterchange.spellengine.events.SpellEngineBlockBreakEvent;
 import me.afterchange.spellengine.spells.TargetedEntityFromLocationSpell;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.item.ItemUtil;
 
 public class DestroySpell extends TargetedSpell implements TargetedLocationSpell, TargetedEntityFromLocationSpell {
 
@@ -80,7 +80,7 @@ public class DestroySpell extends TargetedSpell implements TargetedLocationSpell
 		if (toThrow != null && !toThrow.isEmpty()) {
 			blockTypesToThrow = EnumSet.noneOf(Material.class);
 			for (String s : toThrow) {
-				Material m = Util.getMaterial(s);
+				Material m = ItemUtil.getMaterial(s);
 				if (m == null) continue;
 				blockTypesToThrow.add(m);
 			}
@@ -90,7 +90,7 @@ public class DestroySpell extends TargetedSpell implements TargetedLocationSpell
 		if (toRemove != null && !toRemove.isEmpty()) {
 			blockTypesToRemove = EnumSet.noneOf(Material.class);
 			for (String s : toRemove) {
-				Material m = Util.getMaterial(s);
+				Material m = ItemUtil.getMaterial(s);
 				if (m == null) continue;
 				blockTypesToRemove.add(m);
 			}

@@ -28,11 +28,11 @@ import me.afterchange.spellengine.spells.TargetedEntitySpell;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.DeprecationNotice;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 import me.afterchange.spellengine.util.text.TxtUtil;
+import me.afterchange.spellengine.util.entity.PlayerUtil;
 
 /**
  * Teleports the caster to their mark. {@code .targeted.RecallSpell} brings the entity the caster looks at to the mark instead.
@@ -99,7 +99,7 @@ public class RecallSpell extends InstantSpell implements TargetedEntitySpell, Bl
 
 		boolean hasPerm = data.caster() instanceof Player caster && SpellEngine.getSpellbook(caster).hasAdvancedPerm(internalName);
 		if (data.hasArgs() && data.args().length == 1 && hasPerm) {
-			Player target = Util.matchSinglePlayer(data.args()[0]);
+			Player target = PlayerUtil.matchSinglePlayer(data.args()[0]);
 			// An unknown player has no mark: do not fall back to the default mark.
 			markLocation = target == null ? null : getRecallLocation(target, data);
 		} else markLocation = getRecallLocation(data.caster(), data);

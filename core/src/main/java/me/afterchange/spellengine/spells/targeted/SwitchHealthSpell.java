@@ -9,9 +9,9 @@ import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.entity.MobUtil;
 
 public class SwitchHealthSpell extends TargetedSpell implements TargetedEntitySpell {
 
@@ -37,8 +37,8 @@ public class SwitchHealthSpell extends TargetedSpell implements TargetedEntitySp
 	public CastResult castAtEntity(SpellData data) {
 		if (!data.hasCaster()) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
-		double casterMax = Util.getMaxHealth(data.caster());
-		double targetMax = Util.getMaxHealth(data.target());
+		double casterMax = MobUtil.getMaxHealth(data.caster());
+		double targetMax = MobUtil.getMaxHealth(data.target());
 
 		double casterPct = data.caster().getHealth() / casterMax;
 		double targetPct = data.target().getHealth() / targetMax;

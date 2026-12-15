@@ -13,9 +13,9 @@ import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class ShadowstepSpell extends TargetedSpell implements TargetedEntitySpell {
 
@@ -61,7 +61,7 @@ public class ShadowstepSpell extends TargetedSpell implements TargetedEntitySpel
 		double distance = this.distance.get(data);
 		if (distance != -1) relativeOffset = relativeOffset.setX(distance);
 
-		Util.applyRelativeOffset(targetLoc, relativeOffset);
+		LocationUtil.applyRelativeOffset(targetLoc, relativeOffset);
 
 		targetLoc.setPitch(pitch.get(data));
 		targetLoc.setYaw(targetLoc.getYaw() + yaw.get(data));

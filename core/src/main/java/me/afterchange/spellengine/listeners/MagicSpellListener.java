@@ -14,13 +14,13 @@ import org.bukkit.event.inventory.InventoryPickupItemEvent;
 
 import me.afterchange.spellengine.Perm;
 import me.afterchange.spellengine.Spell;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.entity.EntityData;
 import me.afterchange.spellengine.events.SpellTargetEvent;
 import me.afterchange.spellengine.zones.NoMagicZoneManager;
 import me.afterchange.spellengine.spelleffects.effecttypes.*;
 import me.afterchange.spellengine.events.ParticleProjectileHitEvent;
+import me.afterchange.spellengine.util.entity.MobUtil;
 
 public class MagicSpellListener implements Listener {
 
@@ -77,7 +77,7 @@ public class MagicSpellListener implements Listener {
 
 	@EventHandler
 	public void onEntityRemove(EntityRemoveEvent event) {
-		Util.forEachPassenger(event.getEntity(), passenger -> {
+		MobUtil.forEachPassenger(event.getEntity(), passenger -> {
 			PersistentDataContainer container = passenger.getPersistentDataContainer();
 			if (!container.has(EntityData.MS_PASSENGER)) return;
 

@@ -25,9 +25,9 @@ import me.afterchange.spellengine.spells.TargetedLocationSpell;
 import me.afterchange.spellengine.events.SpellTargetLocationEvent;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class NovaSpell extends TargetedSpell implements TargetedLocationSpell, TargetedEntitySpell {
 
@@ -163,7 +163,7 @@ public class NovaSpell extends TargetedSpell implements TargetedLocationSpell, T
 
 			Vector relativeOffset = NovaSpell.this.relativeOffset.get(data);
 			center.add(0, relativeOffset.getY(), 0);
-			Util.applyRelativeOffset(center, relativeOffset.setY(0));
+			LocationUtil.applyRelativeOffset(center, relativeOffset.setY(0));
 
 			data = data.location(center);
 

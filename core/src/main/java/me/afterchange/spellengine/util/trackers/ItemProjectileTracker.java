@@ -11,7 +11,6 @@ import net.kyori.adventure.text.Component;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.Subspell;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.entity.ValidTargetList;
@@ -21,6 +20,7 @@ import me.afterchange.spellengine.zones.NoMagicZoneManager;
 import me.afterchange.spellengine.events.SpellPreImpactEvent;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.spells.instant.ItemProjectileSpell;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class ItemProjectileTracker implements Runnable, Tracker {
 
@@ -97,14 +97,14 @@ public class ItemProjectileTracker implements Runnable, Tracker {
 
 		//relativeOffset
 		startLocation.add(0, relativeOffset.getY(), 0);
-		Util.applyRelativeOffset(startLocation, relativeOffset.setY(0));
+		LocationUtil.applyRelativeOffset(startLocation, relativeOffset.setY(0));
 
 		previousLocation = startLocation.clone();
 		currentLocation = startLocation.clone();
 
 		if (vertSpeedUsed) velocity = startLocation.clone().getDirection().setY(0).multiply(speed).setY(vertSpeed);
 		else velocity = startLocation.clone().getDirection().multiply(speed);
-		Util.rotateVector(velocity, rotationOffset);
+		LocationUtil.rotateVector(velocity, rotationOffset);
 		entity = startLocation.getWorld().dropItem(startLocation, item.clone());
 		entity.setGravity(projectileHasGravity);
 		entity.setPickupDelay(pickupDelay);

@@ -4,7 +4,6 @@ import java.util.Map;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.Spell;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 
@@ -16,13 +15,14 @@ import org.bukkit.plugin.IllegalPluginAccessException;
 import org.bukkit.event.Listener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class MagicChatListener implements Listener {
 
 	@EventHandler(ignoreCancelled = true)
 	public void onPlayerChat(final AsyncChatEvent event) {
 		Player player = event.getPlayer();
-		String message = Util.getStringFromComponent(event.message());
+		String message = ComponentUtil.getStringFromComponent(event.message());
 
 		// Chat runs off the main thread: look the incantation up on the main thread, where spells and spellbooks live.
 		if (Bukkit.isPrimaryThread()) {

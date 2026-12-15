@@ -5,8 +5,8 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.configuration.ConfigurationSection;
 
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 import static me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.NAME;
 
 public class NameHandler {
@@ -15,7 +15,7 @@ public class NameHandler {
 
 	public static void process(ConfigurationSection config, ItemMeta meta, MagicItemData data) {
 		if (!config.isString(CONFIG_NAME)) return;
-		meta.displayName(Util.getItemMiniMessage(config.getString(CONFIG_NAME)));
+		meta.displayName(ComponentUtil.getItemMiniMessage(config.getString(CONFIG_NAME)));
 		data.setAttribute(NAME, meta.displayName());
 	}
 

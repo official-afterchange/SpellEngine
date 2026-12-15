@@ -58,7 +58,6 @@ import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.Spellbook;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
@@ -69,6 +68,7 @@ import me.afterchange.spellengine.events.SpellBarToggleEvent.Cause;
 import me.afterchange.spellengine.util.magicitems.MagicItem;
 import me.afterchange.spellengine.util.magicitems.MagicItems;
 import me.afterchange.spellengine.volatilecode.HotbarOverride;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 /**
  * A spell bar: a mode that shows the spells a player assigned, in place of their hotbar.
@@ -137,7 +137,7 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 		separatorItem = createItem("menu-separator-item", "gray_stained_glass_pane");
 		if (separatorItem != null) separatorItem.editMeta(meta -> meta.setHideTooltip(true));
 
-		menuTitle = Util.getMiniMessage(getConfigString("menu-title", "Spell bar"));
+		menuTitle = ComponentUtil.getMiniMessage(getConfigString("menu-title", "Spell bar"));
 		toggleWithSwapHands = getConfigBoolean("toggle-with-swap-hands", false);
 		showHeldItem = getConfigBoolean("show-held-item", false);
 		menuToggleItem = getConfigBoolean("menu-toggle-item", true);
@@ -435,7 +435,7 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 
 		icon = icon.clone();
 		icon.editMeta(meta -> {
-			if (!meta.hasCustomName()) meta.itemName(Util.getMiniMessage(spell.getName()));
+			if (!meta.hasCustomName()) meta.itemName(ComponentUtil.getMiniMessage(spell.getName()));
 		});
 
 		return icon;
@@ -526,7 +526,7 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 		copy.editMeta(meta -> {
 			List<Component> lore = new ArrayList<>();
 			for (String line : lines) {
-				if (line != null && !line.isEmpty()) lore.add(Util.getItemMiniMessage(line));
+				if (line != null && !line.isEmpty()) lore.add(ComponentUtil.getItemMiniMessage(line));
 			}
 			meta.lore(lore);
 		});
@@ -535,7 +535,7 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 
 	private static ItemStack named(Material material, String name) {
 		ItemStack item = new ItemStack(material);
-		item.editMeta(meta -> meta.itemName(Util.getMiniMessage(name)));
+		item.editMeta(meta -> meta.itemName(ComponentUtil.getMiniMessage(name)));
 		return item;
 	}
 

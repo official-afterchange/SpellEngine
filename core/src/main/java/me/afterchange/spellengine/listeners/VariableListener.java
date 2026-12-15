@@ -12,7 +12,6 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.SpellCastState;
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.variables.VariableMod;
 import me.afterchange.spellengine.events.SpellCastEvent;
@@ -21,6 +20,7 @@ import me.afterchange.spellengine.events.SpellTargetEvent;
 import me.afterchange.spellengine.util.managers.VariableManager;
 
 import com.google.common.collect.Multimap;
+import me.afterchange.spellengine.util.entity.PlayerUtil;
 
 public class VariableListener implements Listener {
 
@@ -33,7 +33,7 @@ public class VariableListener implements Listener {
 	@EventHandler
 	public void onJoin(PlayerJoinEvent event) {
 		final Player player = event.getPlayer();
-		variableManager.loadPlayerVariables(player.getName(), Util.getUniqueId(player));
+		variableManager.loadPlayerVariables(player.getName(), PlayerUtil.getUniqueId(player));
 		variableManager.loadBossBars(player);
 		MagicScheduler.runLater(() -> variableManager.loadExpBar(player), 10);
 	}
@@ -42,7 +42,7 @@ public class VariableListener implements Listener {
 	public void onQuit(PlayerQuitEvent event) {
 		Player player = event.getPlayer();
 		if (!variableManager.getDirtyPlayerVariables().contains(player.getName())) return;
-		variableManager.savePlayerVariables(player.getName(), Util.getUniqueId(player));
+		variableManager.savePlayerVariables(player.getName(), PlayerUtil.getUniqueId(player));
 	}
 
 	// DEBUG INFO: Debug log level 3, variable was modified for player by amount because of spell cast

@@ -34,6 +34,20 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
   - `util.config`: `MagicConfig`, `ConfigReaderUtil`, `Name`, `DependsOn`, `OverridePriority`, `DeprecationNotice`.
   - `runtime`: `Profiler`, `UpdateChecker`. `variables`: `VariableMod`.
 
+- For addons (breaking): the methods of `Util` moved to the class of their topic; `Util` keeps `enumValueSafe` and
+  `checkPluginsEnabled`.
+  - `util.text.ComponentUtil` (new): MiniMessage, legacy and plain text (`getMiniMessage`, `getItemMiniMessage`,
+    `getMessageText`, `getPlainString`, `getStringFromComponent`, `getStrictString`, `getLegacyColor`, `colorize`...).
+  - `TxtUtil`: `arrayJoin`, `splitParams`. `ColorUtil`: `getColorsFromString`.
+  - `ItemUtil`: `getMaterial`, `getMaterialList`. `InventoryUtil`: `removeFromInventory`, `addToInventory`.
+  - `util.entity.PotionUtil` (new): `buildPotionEffect`, `buildSuspiciousStewPotionEffect`, `getPotionEffects`.
+  - `util.entity.PlayerUtil` (new): `getUniqueId`, `forgetUniqueId`, `matchSinglePlayer`, `forEachPlayerOnline`,
+    `addExperience`, `setSkin`.
+  - `MobUtil`: `getMaxHealth`, `setMaxHealth`, `playHurtEffect`, `forEachPassenger`, `getNearestEntity`.
+  - `LocationUtil`: `rotateVector`, `applyRelativeOffset`, `applyAbsoluteOffset`, `applyOffsets`, `getDirection`,
+    `getYawOfVector`, `faceTarget`, `getVectorToTarget`, `makeFinite`.
+  - `BlockUtils`: `hasCollisionsIn`, `getCollidingBoxes`.
+
   Spell classes of addons need the new `MagicConfig` import in their `(MagicConfig, String)` constructor.
 
 ### Fixed

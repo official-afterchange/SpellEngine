@@ -19,10 +19,11 @@ import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 import me.afterchange.spellengine.util.entity.ValidTargetChecker;
+import me.afterchange.spellengine.util.item.InventoryUtil;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class CaptureSpell extends TargetedSpell implements TargetedEntitySpell {
 
@@ -72,11 +73,11 @@ public class CaptureSpell extends TargetedSpell implements TargetedEntitySpell {
 			String[] replacements = {"%name%", getTargetName(target)};
 
 			item.editMeta(meta -> {
-				if (itemName != null) meta.displayName(Util.getItemMiniMessage(itemName, data, replacements));
+				if (itemName != null) meta.displayName(ComponentUtil.getItemMiniMessage(itemName, data, replacements));
 
 				if (itemLore != null) {
 					List<Component> lore = new ArrayList<>();
-					for (String line : itemLore) lore.add(Util.getItemMiniMessage(line, data, replacements));
+					for (String line : itemLore) lore.add(ComponentUtil.getItemMiniMessage(line, data, replacements));
 					meta.lore(lore);
 				}
 			});
@@ -86,7 +87,7 @@ public class CaptureSpell extends TargetedSpell implements TargetedEntitySpell {
 		boolean added = false;
 
 		if (addToInventory.get(data) && data.caster() instanceof Player player)
-			added = Util.addToInventory(player.getInventory(), item, true, false);
+			added = InventoryUtil.addToInventory(player.getInventory(), item, true, false);
 
 		if (!added) {
 			Item dropped = target.getWorld().dropItem(target.getLocation().add(0, 1, 0), item);

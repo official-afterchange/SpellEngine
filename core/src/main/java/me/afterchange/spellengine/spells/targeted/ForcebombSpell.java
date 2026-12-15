@@ -15,9 +15,9 @@ import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.spells.TargetedLocationSpell;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class ForcebombSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -114,7 +114,7 @@ public class ForcebombSpell extends TargetedSpell implements TargetedLocationSpe
 		if (addYForceInstead.get(data)) v.setY(Math.min(v.getY() + yForce, maxYForce));
 		else v.setY(Math.min(force == 0 ? yForce : v.getY() * yForce, maxYForce));
 
-		v = Util.makeFinite(v);
+		v = LocationUtil.makeFinite(v);
 
 		if (addVelocityInstead.get(data)) target.setVelocity(target.getVelocity().add(v));
 		else target.setVelocity(v);

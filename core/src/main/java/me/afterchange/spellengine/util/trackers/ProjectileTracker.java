@@ -31,9 +31,10 @@ import me.afterchange.spellengine.spells.instant.ProjectileSpell;
 import me.afterchange.spellengine.spelleffects.util.EffectlibSpellEffect;
 import me.afterchange.spellengine.ModifierResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.entity.DelayableEntity;
 import me.afterchange.spellengine.util.entity.ValidTargetList;
+import me.afterchange.spellengine.util.text.ComponentUtil;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class ProjectileTracker implements Runnable, Tracker {
 
@@ -118,12 +119,12 @@ public class ProjectileTracker implements Runnable, Tracker {
 		taskId = MagicScheduler.runRepeating(this, 0, tickInterval);
 
 		startLocation.add(0, relativeOffset.getY(), 0);
-		Util.applyRelativeOffset(startLocation, relativeOffset.setY(0));
+		LocationUtil.applyRelativeOffset(startLocation, relativeOffset.setY(0));
 
 		currentLocation = startLocation.clone();
 		currentVelocity = startLocation.getDirection();
 		currentVelocity.multiply(velocity * data.power());
-		if (rotation != 0) Util.rotateVector(currentVelocity, rotation);
+		if (rotation != 0) LocationUtil.rotateVector(currentVelocity, rotation);
 		if (horizSpread > 0 || vertSpread > 0) {
 			float rx = -1 + rand.nextFloat() * 2;
 			float ry = -1 + rand.nextFloat() * 2;
@@ -136,7 +137,7 @@ public class ProjectileTracker implements Runnable, Tracker {
 			proj.setVelocity(currentVelocity);
 			proj.setShooter(data.caster());
 			proj.setGravity(gravity);
-			if (projectileName != null && !Util.getPlainString(projectileName).isEmpty()) {
+			if (projectileName != null && !ComponentUtil.getPlainString(projectileName).isEmpty()) {
 				proj.customName(projectileName);
 				proj.setCustomNameVisible(true);
 			}
@@ -228,7 +229,7 @@ public class ProjectileTracker implements Runnable, Tracker {
 		if (entityMap != null) {
 			// Changing the effect location
 			Location effectLoc = currentLocation.clone();
-			Util.applyRelativeOffset(effectLoc, effectOffset.clone().setY(0));
+			LocationUtil.applyRelativeOffset(effectLoc, effectOffset.clone().setY(0));
 			effectLoc.add(0, effectOffset.getY(), 0);
 
 			for (var entry : entityMap.entrySet()) {

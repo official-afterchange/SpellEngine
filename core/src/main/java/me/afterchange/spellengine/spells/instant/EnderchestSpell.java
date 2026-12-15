@@ -22,9 +22,9 @@ import me.afterchange.spellengine.spells.TargetedEntitySpell;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.text.TxtUtil;
+import me.afterchange.spellengine.util.entity.PlayerUtil;
 
 public class EnderchestSpell extends InstantSpell implements TargetedEntitySpell, BlockingSuggestionProvider.Strings<CommandSourceStack> {
 
@@ -37,7 +37,7 @@ public class EnderchestSpell extends InstantSpell implements TargetedEntitySpell
 		if (!(data.caster() instanceof Player caster)) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
 		if (data.hasArgs() && data.args().length == 1 && SpellEngine.getSpellbook(caster).hasAdvancedPerm(internalName)) {
-			Player target = Util.matchSinglePlayer(data.args()[0]);
+			Player target = PlayerUtil.matchSinglePlayer(data.args()[0]);
 			if (target == null) {
 				sendMessage(caster, "Invalid player target.");
 				return new CastResult(PostCastAction.ALREADY_HANDLED, data);

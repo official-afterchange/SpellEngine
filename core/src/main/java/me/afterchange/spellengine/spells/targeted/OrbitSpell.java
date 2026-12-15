@@ -32,11 +32,11 @@ import me.afterchange.spellengine.spelleffects.util.EffectlibSpellEffect;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.TimeUtil;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.DelayableEntity;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 import me.afterchange.spellengine.util.entity.ValidTargetList;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class OrbitSpell extends TargetedSpell implements TargetedEntitySpell, TargetedLocationSpell {
 
@@ -289,9 +289,9 @@ public class OrbitSpell extends TargetedSpell implements TargetedEntitySpell, Ta
 			double yaw = (lockStartYaw ? 0 : startYaw) + yawOffset;
 			double pitch = (lockStartPitch ? 0 : startPitch) + pitchOffset;
 
-			axis = Util.getDirection(yaw, pitch + (counterClockwise ? -90 : 90));
+			axis = LocationUtil.getDirection(yaw, pitch + (counterClockwise ? -90 : 90));
 			offset = new Vector();
-			direction = Util.getDirection(yaw, pitch);
+			direction = LocationUtil.getDirection(yaw, pitch);
 			perpendicular = axis.clone().crossProduct(direction);
 
 			followYaw = OrbitSpell.this.followYaw.get(data);
@@ -482,8 +482,8 @@ public class OrbitSpell extends TargetedSpell implements TargetedEntitySpell, Ta
 					float yaw = (lockStartYaw ? currentYaw - startYaw : currentYaw) + yawOffset;
 					float pitch = (lockStartPitch ? currentPitch - startPitch : currentPitch) + pitchOffset;
 
-					Util.getDirection(axis, yaw, pitch + (counterClockwise ? -90 : 90));
-					Util.getDirection(direction, yaw, pitch);
+					LocationUtil.getDirection(axis, yaw, pitch + (counterClockwise ? -90 : 90));
+					LocationUtil.getDirection(direction, yaw, pitch);
 					perpendicular.copy(axis).crossProduct(direction);
 
 					previousYaw = currentYaw;

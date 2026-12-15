@@ -15,8 +15,8 @@ import me.afterchange.spellengine.spells.InstantSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.item.ItemUtil;
 
 public class PhaseSpell extends InstantSpell {
 
@@ -45,7 +45,7 @@ public class PhaseSpell extends InstantSpell {
 		List<String> matList = getConfigStringList(path, null);
 		if (matList == null || matList.isEmpty()) return;
 		for (String mat : matList) {
-			Material material = Util.getMaterial(mat);
+			Material material = ItemUtil.getMaterial(mat);
 			if (material == null) {
 				SpellEngine.error("PhaseSpell has an invalid material specified on '" + path + "': " + mat);
 				continue;

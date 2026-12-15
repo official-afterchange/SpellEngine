@@ -13,9 +13,9 @@ import me.afterchange.spellengine.spells.TargetedEntitySpell;
 import me.afterchange.spellengine.events.SpellApplyDamageEvent;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.entity.MobUtil;
 
 public class PainSpell extends TargetedSpell implements TargetedEntitySpell {
 
@@ -77,7 +77,7 @@ public class PainSpell extends TargetedSpell implements TargetedEntitySpell {
 		damage = event.getFinalDamage();
 
 		if (ignoreArmor) {
-			double maxHealth = Util.getMaxHealth(data.target());
+			double maxHealth = MobUtil.getMaxHealth(data.target());
 
 			double health = Math.min(data.target().getHealth(), maxHealth);
 			health = Math.max(Math.min(health - damage, maxHealth), 0);
@@ -85,7 +85,7 @@ public class PainSpell extends TargetedSpell implements TargetedEntitySpell {
 			if (health == 0 && data.caster() instanceof Player player) data.target().setKiller(player);
 			data.target().setHealth(health);
 			data.target().setLastDamage(damage);
-			Util.playHurtEffect(data.target(), data.caster());
+			MobUtil.playHurtEffect(data.target(), data.caster());
 		}
 		else {
 			if (tryAvoidingAntiCheatPlugins.get(data)) data.target().damage(damage);

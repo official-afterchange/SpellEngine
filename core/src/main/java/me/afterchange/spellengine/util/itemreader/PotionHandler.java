@@ -10,10 +10,10 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.configuration.ConfigurationSection;
 
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;
+import me.afterchange.spellengine.util.entity.PotionUtil;
 import static me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.*;
 
 public class PotionHandler {
@@ -31,7 +31,7 @@ public class PotionHandler {
 			List<PotionEffect> potionEffects = new ArrayList<>();
 
 			for (String potionEffect : potionEffectStrings) {
-				PotionEffect eff = Util.buildPotionEffect(potionEffect);
+				PotionEffect eff = PotionUtil.buildPotionEffect(potionEffect);
 				if (eff == null) continue;
 
 				potionMeta.addCustomEffect(eff, true);

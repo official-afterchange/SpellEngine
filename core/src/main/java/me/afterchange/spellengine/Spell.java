@@ -66,7 +66,6 @@ import me.afterchange.spellengine.spelleffects.util.EffectlibSpellEffect;
 import me.afterchange.spellengine.spelleffects.trackers.AsyncEffectTracker;
 import me.afterchange.spellengine.util.RegistryEntryPredicate;
 import me.afterchange.spellengine.util.SpellUtil;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.ConfigReaderUtil;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.DelayableEntity;
@@ -80,6 +79,9 @@ import me.afterchange.spellengine.util.world.Angle;
 import me.afterchange.spellengine.util.world.BlockUtils;
 import me.afterchange.spellengine.util.world.LocationUtil;
 import me.afterchange.spellengine.variables.VariableMod;
+import me.afterchange.spellengine.util.item.ItemUtil;
+import me.afterchange.spellengine.util.text.ComponentUtil;
+import me.afterchange.spellengine.util.text.TxtUtil;
 
 /**
  * Annotate this class with {@link DependsOn} if you require certain plugins to be enabled before this spell is.
@@ -359,7 +361,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		ItemStack icon = magicItem.getItemStack();
 		if (icon != null && !icon.getType().isAir() && !magicItem.getMagicItemData().hasAttribute(MagicItemData.MagicItemAttribute.NAME)) {
 			ItemMeta iconMeta = icon.getItemMeta();
-			iconMeta.itemName(Util.getMiniMessage(name).applyFallbackStyle(SpellEngine.getSettings().getLegacyTextColor()));
+			iconMeta.itemName(ComponentUtil.getMiniMessage(name).applyFallbackStyle(SpellEngine.getSettings().getLegacyTextColor()));
 			icon.setItemMeta(iconMeta);
 		}
 		return icon;
@@ -408,7 +410,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		targetDamageAmount = config.getDouble(internalKey + "target-damage-amount", 0);
 		losTransparentBlocks = SpellEngine.getSettings().getTransparentBlocks();
 		if (config.contains(internalKey + "los-transparent-blocks")) {
-			losTransparentBlocks = Util.getMaterialList(config.getStringList(internalKey + "los-transparent-blocks", Collections.emptyList()), HashSet::new);
+			losTransparentBlocks = ItemUtil.getMaterialList(config.getStringList(internalKey + "los-transparent-blocks", Collections.emptyList()), HashSet::new);
 			losTransparentBlocks.add(Material.AIR);
 			losTransparentBlocks.add(Material.CAVE_AIR);
 			losTransparentBlocks.add(Material.VOID_AIR);
@@ -1123,7 +1125,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 
 		debug(3, "    Power: " + data.power());
 		debug(3, "    Cooldown: " + castEvent.getCooldown());
-		if (SpellEngine.isDebug() && data.hasArgs()) debug(3, "    Args: {" + Util.arrayJoin(data.args(), ',') + '}');
+		if (SpellEngine.isDebug() && data.hasArgs()) debug(3, "    Args: {" + TxtUtil.arrayJoin(data.args(), ',') + '}');
 
 		CastResult result = cast(castEvent.getSpellCastState(), data);
 		SpellEngine.addProfile(profilingKey, System.nanoTime() - start);

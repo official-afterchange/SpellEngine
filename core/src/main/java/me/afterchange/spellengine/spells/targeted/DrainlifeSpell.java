@@ -23,9 +23,9 @@ import io.papermc.paper.registry.RegistryKey;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.SpellAnimation;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.entity.PlayerUtil;
 
 @SuppressWarnings("UnstableApiUsage")
 public class DrainlifeSpell extends TargetedSpell implements TargetedEntitySpell {
@@ -137,7 +137,7 @@ public class DrainlifeSpell extends TargetedSpell implements TargetedEntitySpell
 			case EXPERIENCE -> {
 				if (!(target instanceof Player playerTarget)) break;
 
-				Util.addExperience(playerTarget, (int) Math.round(-take));
+				PlayerUtil.addExperience(playerTarget, (int) Math.round(-take));
 			}
 		}
 
@@ -170,7 +170,7 @@ public class DrainlifeSpell extends TargetedSpell implements TargetedEntitySpell
 			}
 			case EXPERIENCE -> {
 				if (caster instanceof Player player)
-					Util.addExperience(player, (int) give);
+					PlayerUtil.addExperience(player, (int) give);
 			}
 		}
 	}

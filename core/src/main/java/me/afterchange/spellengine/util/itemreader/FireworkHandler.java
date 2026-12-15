@@ -9,9 +9,9 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.configuration.ConfigurationSection;
 
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;
+import me.afterchange.spellengine.util.text.ColorUtil;
 import static me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.POWER;
 import static me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.FIREWORK_EFFECTS;
 
@@ -49,10 +49,10 @@ public class FireworkHandler {
 				boolean trail = Boolean.parseBoolean(args[1]);
 				boolean flicker = Boolean.parseBoolean(args[2]);
 
-				Color[] colors = Util.getColorsFromString(args[3]);
+				Color[] colors = ColorUtil.getColorsFromString(args[3]);
 
 				Color[] fadeColors;
-				if (args.length == 5) fadeColors = Util.getColorsFromString(args[4]);
+				if (args.length == 5) fadeColors = ColorUtil.getColorsFromString(args[4]);
 				else fadeColors = new Color[0];
 
 				FireworkEffect effect = FireworkEffect.builder()

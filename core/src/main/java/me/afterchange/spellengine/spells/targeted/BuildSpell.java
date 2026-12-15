@@ -23,9 +23,9 @@ import me.afterchange.spellengine.spells.TargetedLocationSpell;
 import me.afterchange.spellengine.events.SpellEngineBlockPlaceEvent;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.world.BlockUtils;
+import me.afterchange.spellengine.util.item.ItemUtil;
 
 public class BuildSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -62,7 +62,7 @@ public class BuildSpell extends TargetedSpell implements TargetedLocationSpell {
 
 		allowedTypes = new HashSet<>();
 		for (String str : materials) {
-			Material material = Util.getMaterial(str);
+			Material material = ItemUtil.getMaterial(str);
 			if (material == null) {
 				SpellEngine.error("BuildSpell '" + internalName + "' has an invalid material '" + str + "' defined!");
 				continue;

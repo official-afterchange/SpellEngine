@@ -21,9 +21,9 @@ import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.events.SpellApplyDamageEvent;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.entity.MobUtil;
 
 public class DotSpell extends TargetedSpell implements TargetedEntitySpell {
 
@@ -174,7 +174,7 @@ public class DotSpell extends TargetedSpell implements TargetedEntitySpell {
 			localDamage = event.getFinalDamage();
 
 			if (ignoreArmor) {
-				double maxHealth = Util.getMaxHealth(data.target());
+				double maxHealth = MobUtil.getMaxHealth(data.target());
 				double health = data.target().getHealth();
 
 				if (health > maxHealth) health = maxHealth;
@@ -189,7 +189,7 @@ public class DotSpell extends TargetedSpell implements TargetedEntitySpell {
 
 				data.target().setHealth(health);
 				data.target().setLastDamage(localDamage);
-				Util.playHurtEffect(data.target(), data.caster());
+				MobUtil.playHurtEffect(data.target(), data.caster());
 			} else {
 				if (tryAvoidingAntiCheatPlugins || !data.hasCaster()) data.target().damage(localDamage);
 				else data.target().damage(localDamage, data.caster());

@@ -6,9 +6,9 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.FireworkEffectMeta;
 import org.bukkit.configuration.ConfigurationSection;
 
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;
+import me.afterchange.spellengine.util.text.ColorUtil;
 import static me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.FIREWORK_EFFECT;
 
 public class FireworkEffectHandler {
@@ -43,11 +43,11 @@ public class FireworkEffectHandler {
 		}
 
 		if (config.isString(COLORS_CONFIG_NAME)) {
-			colors = Util.getColorsFromString(config.getString(COLORS_CONFIG_NAME, "FF0000"));
+			colors = ColorUtil.getColorsFromString(config.getString(COLORS_CONFIG_NAME, "FF0000"));
 		}
 
 		if (config.isString(FADE_COLORS_CONFIG_NAME)) {
-			fadeColors = Util.getColorsFromString(config.getString(FADE_COLORS_CONFIG_NAME, "FF0000"));
+			fadeColors = ColorUtil.getColorsFromString(config.getString(FADE_COLORS_CONFIG_NAME, "FF0000"));
 		}
 
 		// colors cant be null

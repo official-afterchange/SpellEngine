@@ -40,8 +40,8 @@ import me.afterchange.spellengine.util.magicitems.MagicItems;
 import me.afterchange.spellengine.commands.parsers.OwnedSpellParser;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.entity.PlayerUtil;
 
 public class KeybindSpell extends CommandSpell implements BlockingSuggestionProvider.Strings<CommandSourceStack> {
 
@@ -66,7 +66,7 @@ public class KeybindSpell extends CommandSpell implements BlockingSuggestionProv
 	protected void initialize() {
 		super.initialize();
 
-		Util.forEachPlayerOnline(this::loadKeybinds);
+		PlayerUtil.forEachPlayerOnline(this::loadKeybinds);
 	}
 
 	private void loadKeybinds(Player player) {

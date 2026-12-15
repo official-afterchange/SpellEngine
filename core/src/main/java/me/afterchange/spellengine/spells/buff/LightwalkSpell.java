@@ -18,12 +18,12 @@ import org.bukkit.util.RayTraceResult;
 import org.bukkit.event.player.PlayerMoveEvent;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.config.ConfigData;
+import me.afterchange.spellengine.util.item.ItemUtil;
 
 /**
  * Lights up the player's path with a fake block (a light block by default), sent to the clients only: nothing is
@@ -70,7 +70,7 @@ public class LightwalkSpell extends BuffSpell {
 		List<String> blockList = getConfigStringList("allowed-types", Collections.singletonList("air"));
 		if (blockList == null) return;
 		for (String str : blockList) {
-			Material material = Util.getMaterial(str);
+			Material material = ItemUtil.getMaterial(str);
 			if (material == null)
 				SpellEngine.error("LightwalkSpell " + internalName + " has an invalid block defined: " + str);
 			else allowedTypes.add(material);

@@ -42,7 +42,6 @@ import me.afterchange.spellengine.CastResult;
 
 import org.incendo.cloud.component.CommandComponent;
 
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
 import me.afterchange.spellengine.commands.parsers.SpellParser;
 import me.afterchange.spellengine.spells.TargetedLocationSpell;
@@ -51,6 +50,7 @@ import me.afterchange.spellengine.commands.parsers.OwnedSpellParser;
 import me.afterchange.spellengine.commands.parsers.SpellCastArgumentsParser;
 import me.afterchange.spellengine.commands.exceptions.GenericCommandException;
 import me.afterchange.spellengine.commands.exceptions.InvalidCommandArgumentException;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class CastCommands {
 
@@ -224,7 +224,7 @@ public class CastCommands {
 
 		CastResult result = targetedEntitySpell.castAtEntity(new SpellData(caster, target, power, arguments));
 		if (result.action() == PostCastAction.ALREADY_HANDLED)
-			sender.sendMessage(Util.getMessageText(Component.text("Spell cast failed.")));
+			sender.sendMessage(ComponentUtil.getMessageText(Component.text("Spell cast failed.")));
 	}
 
 	private static void onCastAt(CommandContext<CommandSourceStack> context) {
@@ -250,7 +250,7 @@ public class CastCommands {
 
 		CastResult result = targetedLocationSpell.castAtLocation(new SpellData(caster, location, power, arguments));
 		if (result.action() == PostCastAction.ALREADY_HANDLED)
-			sender.sendMessage(Util.getMessageText(Component.text("Spell cast failed.")));
+			sender.sendMessage(ComponentUtil.getMessageText(Component.text("Spell cast failed.")));
 	}
 
 }

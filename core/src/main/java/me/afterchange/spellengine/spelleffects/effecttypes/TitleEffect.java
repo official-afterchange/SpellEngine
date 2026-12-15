@@ -10,12 +10,13 @@ import org.bukkit.entity.Player;
 import org.bukkit.configuration.ConfigurationSection;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.TimeUtil;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;
+import me.afterchange.spellengine.util.entity.PlayerUtil;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 @Name("title")
 public class TitleEffect extends SpellEffect {
@@ -62,7 +63,7 @@ public class TitleEffect extends SpellEffect {
 
 	@Override
 	protected Runnable playEffectEntity(Entity entity, SpellData data) {
-		if (broadcast.get(data)) Util.forEachPlayerOnline(player -> send(player, data));
+		if (broadcast.get(data)) PlayerUtil.forEachPlayerOnline(player -> send(player, data));
 		else if (entity instanceof Player player) send(player, data);
 		return null;
 	}
@@ -71,8 +72,8 @@ public class TitleEffect extends SpellEffect {
 		if (useViewerAsTarget.get(data)) data = data.target(player);
 		if (useViewerAsDefault.get(data)) data = data.recipient(player);
 
-		Component titleComponent = Util.getMiniMessage(title, data.recipient(), data);
-		Component subtitleComponent = Util.getMiniMessage(subtitle, data.recipient(), data);
+		Component titleComponent = ComponentUtil.getMiniMessage(title, data.recipient(), data);
+		Component subtitleComponent = ComponentUtil.getMiniMessage(subtitle, data.recipient(), data);
 		player.showTitle(Title.title(titleComponent, subtitleComponent, times.get(data)));
 	}
 

@@ -83,7 +83,7 @@ public final class MessageUtil {
 
 		message = doReplacements(message, recipient, data, replacements);
 
-		recipient.sendMessage(Util.getMessageText(message));
+		recipient.sendMessage(ComponentUtil.getMessageText(message));
 	}
 
 	private static final Pattern chatVarMatchPattern = Pattern.compile("%var:(\\w+)(?::(\\d+))?%", Pattern.CASE_INSENSITIVE | Pattern.MULTILINE);
@@ -399,13 +399,13 @@ public final class MessageUtil {
 	public static String getTargetName(Entity target) {
 		if (target instanceof Player) return target.getName();
 
-		if (target.customName() != null) return Util.getStrictString(target.customName());
+		if (target.customName() != null) return ComponentUtil.getStrictString(target.customName());
 
 		EntityType type = target.getType();
 		String name = SpellEngine.getSettings().getEntityNames().get(type);
 		if (name != null) return name;
 
-		return Util.getStrictString(target.name());
+		return ComponentUtil.getStrictString(target.name());
 	}
 
 }

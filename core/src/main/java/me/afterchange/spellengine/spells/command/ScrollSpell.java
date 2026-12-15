@@ -42,10 +42,11 @@ import me.afterchange.spellengine.commands.parsers.OwnedSpellParser;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.SpellReagents;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.item.ItemUtil;
 import me.afterchange.spellengine.util.text.TxtUtil;
+import me.afterchange.spellengine.util.entity.PlayerUtil;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class ScrollSpell extends CommandSpell implements BlockingSuggestionProvider.Strings<CommandSourceStack> {
 
@@ -88,7 +89,7 @@ public class ScrollSpell extends CommandSpell implements BlockingSuggestionProvi
 
 		predefinedScrolls = getConfigStringList("predefined-scrolls", null);
 
-		itemType = Util.getMaterial(getConfigString("item-id", "paper"));
+		itemType = ItemUtil.getMaterial(getConfigString("item-id", "paper"));
 
 		strUsage = getConfigString("str-usage", "You must hold a single blank paper \nand type /cast scroll <spell> <uses>.");
 		strOnUse = getConfigString("str-on-use", "Spell Scroll: %s used. %u uses remaining.");
@@ -194,7 +195,7 @@ public class ScrollSpell extends CommandSpell implements BlockingSuggestionProvi
 			return false;
 		}
 
-		Player target = Util.matchSinglePlayer(args[0]);
+		Player target = PlayerUtil.matchSinglePlayer(args[0]);
 		if (target == null) {
 			sender.sendMessage("Invalid player defined!");
 			return false;
@@ -234,10 +235,10 @@ public class ScrollSpell extends CommandSpell implements BlockingSuggestionProvi
 
 		String usageCount = uses >= 0 ? String.valueOf(uses) : "many";
 		String displayName = strScrollName.replace("%s", spell.getName()).replace("%u", usageCount);
-		meta.displayName(Util.getItemMiniMessage(displayName));
+		meta.displayName(ComponentUtil.getItemMiniMessage(displayName));
 
 		if (strScrollSubtext != null && !strScrollSubtext.isEmpty()) {
-			Component lore = Util.getItemMiniMessage(strScrollSubtext.replace("%s", spell.getName()).replace("%u", usageCount));
+			Component lore = ComponentUtil.getItemMiniMessage(strScrollSubtext.replace("%s", spell.getName()).replace("%u", usageCount));
 			meta.lore(Collections.singletonList(lore));
 		}
 
@@ -261,7 +262,7 @@ public class ScrollSpell extends CommandSpell implements BlockingSuggestionProvi
 		CommandInput original = input.copy();
 
 		String playerName = input.readString();
-		if (playerName.isEmpty() || input.isEmpty() || Util.matchSinglePlayer(playerName) == null)
+		if (playerName.isEmpty() || input.isEmpty() || PlayerUtil.matchSinglePlayer(playerName) == null)
 			return TxtUtil.tabCompletePlayerName(executor);
 
 		String diff = original.difference(input.skipWhitespace(), true);

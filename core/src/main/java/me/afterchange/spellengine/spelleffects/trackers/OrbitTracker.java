@@ -7,13 +7,13 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.LivingEntity;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.ModifierResult;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
 import me.afterchange.spellengine.spelleffects.SpellEffect.SpellEffectActiveChecker;
 
 import de.slikey.effectlib.util.VectorUtils;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class OrbitTracker extends EffectTracker implements Runnable {
 
@@ -41,7 +41,7 @@ public class OrbitTracker extends EffectTracker implements Runnable {
 		super(entity, checker, effect, data);
 
 		currentPosition = entity.getLocation().getDirection().setY(0);
-		Util.rotateVector(currentPosition, effect.getHorizOffset().get(data));
+		LocationUtil.rotateVector(currentPosition, effect.getHorizOffset().get(data));
 
 		orbRadius = effect.getOrbitRadius().get(data);
 		orbHeight = effect.getOrbitYOffset().get(data);

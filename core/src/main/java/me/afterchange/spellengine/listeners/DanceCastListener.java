@@ -23,10 +23,10 @@ import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.SpellCastState;
 import me.afterchange.spellengine.SpellCastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.item.CastItem;
 import me.afterchange.spellengine.util.text.MessageUtil;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class DanceCastListener implements Listener {
 	
@@ -222,7 +222,7 @@ public class DanceCastListener implements Listener {
 
 		float facing = firstLoc.getYaw();
 		if (facing < 0) facing += 360;
-		float dir = (float) Util.getYawOfVector(player.getLocation().toVector().subtract(firstLoc.toVector()));
+		float dir = (float) LocationUtil.getYawOfVector(player.getLocation().toVector().subtract(firstLoc.toVector()));
 		if (dir < 0) dir += 360;
 		float diff = facing - dir;
 		if (diff < 0) diff += 360;

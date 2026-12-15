@@ -40,6 +40,8 @@ import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 import me.afterchange.spellengine.util.text.MessageUtil;
+import me.afterchange.spellengine.util.entity.PlayerUtil;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class MenuSpell extends TargetedSpell implements TargetedEntitySpell, TargetedLocationSpell {
 
@@ -251,7 +253,7 @@ public class MenuSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 	public boolean castFromConsole(CommandSender sender, String[] args) {
 		if (args.length < 1) return false;
 
-		Player player = Util.matchSinglePlayer(args[0]);
+		Player player = PlayerUtil.matchSinglePlayer(args[0]);
 		if (player == null) return false;
 
 		String[] spellArgs = args.length > 1 ? Arrays.copyOfRange(args, 1, args.length) : null;
@@ -344,9 +346,9 @@ public class MenuSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 	}
 
 	private Component translateRawComponent(Component component, Player player, SpellData data) {
-		String text = Util.getStringFromComponent(component);
+		String text = ComponentUtil.getStringFromComponent(component);
 		text = MessageUtil.doReplacements(text, player, data);
-		return Util.getItemMiniMessage(text);
+		return ComponentUtil.getItemMiniMessage(text);
 	}
 
 	private ItemStack translateItem(Player opener, ItemStack item, SpellData data) {

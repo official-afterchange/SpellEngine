@@ -25,9 +25,9 @@ import me.afterchange.spellengine.events.SpellEngineBlockPlaceEvent;
 import me.afterchange.spellengine.events.SpellEngineBlockBreakEvent;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.world.BlockUtils;
+import me.afterchange.spellengine.util.item.ItemUtil;
 
 public class MaterializeSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -71,7 +71,7 @@ public class MaterializeSpell extends TargetedSpell implements TargetedLocationS
 		super(config, spellName);
 
 		String blockType = getConfigString("block-type", "stone");
-		material = Util.getMaterial(blockType);
+		material = ItemUtil.getMaterial(blockType);
 		if (material == null || !material.isBlock()) SpellEngine.error("MaterializeSpell '" + internalName + "' has an invalid block-type defined!");
 
 		resetDelay = getConfigInt("reset-delay", 0);
@@ -302,7 +302,7 @@ public class MaterializeSpell extends TargetedSpell implements TargetedLocationS
 			rowPatterns[iteration] = new Material[arraySize];
 
 			for (String block : split) {
-				Material mat = Util.getMaterial(block);
+				Material mat = ItemUtil.getMaterial(block);
 				if (mat == null) mat = Material.STONE;
 
 				materials.add(mat);

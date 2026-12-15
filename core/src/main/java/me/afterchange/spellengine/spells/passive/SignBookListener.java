@@ -13,9 +13,9 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerEditBookEvent;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 // Trigger variable is optional
 // If not specified, it will trigger on any book
@@ -47,7 +47,7 @@ public class SignBookListener extends PassiveListener {
 		}
 
 		for (Component page : event.getNewBookMeta().pages()) {
-			if (!text.contains(Util.getStringFromComponent(page))) continue;
+			if (!text.contains(ComponentUtil.getStringFromComponent(page))) continue;
 			boolean casted = passiveSpell.activate(player);
 			if (cancelDefaultAction(casted)) event.setCancelled(true);
 			return;

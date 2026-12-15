@@ -28,9 +28,10 @@ import me.afterchange.spellengine.events.SpellForgetEvent;
 import me.afterchange.spellengine.commands.parsers.OwnedSpellParser;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.text.TxtUtil;
+import me.afterchange.spellengine.util.entity.PlayerUtil;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 // Advanced perm allows you to make others forget a spell
 // Put * for the spell to forget all of them
@@ -77,7 +78,7 @@ public class ForgetSpell extends CommandSpell implements BlockingSuggestionProvi
 		Player target;
 		if (data.args().length == 1 && allowSelfForget.get(data)) target = caster;
 		else if (data.args().length == 2 && casterSpellbook.hasAdvancedPerm("forget")) {
-			target = Util.matchSinglePlayer(data.args()[0]);
+			target = PlayerUtil.matchSinglePlayer(data.args()[0]);
 			if (target == null) {
 				sendMessage(strNoTarget, caster, data);
 				return new CastResult(PostCastAction.ALREADY_HANDLED, data);
@@ -145,7 +146,7 @@ public class ForgetSpell extends CommandSpell implements BlockingSuggestionProvi
 			sender.sendMessage(strUsage);
 			return false;
 		}
-		Player target = Util.matchSinglePlayer(args[0]);
+		Player target = PlayerUtil.matchSinglePlayer(args[0]);
 		if (target == null) {
 			sender.sendMessage(strNoTarget);
 			return false;
@@ -170,19 +171,19 @@ public class ForgetSpell extends CommandSpell implements BlockingSuggestionProvi
 		if (!forgetEvent.callEvent()) return false;
 
 		String consoleName = SpellEngine.getSettings().getConsoleName();
-		String targetDisplayName = Util.getStrictString(target.displayName());
+		String targetDisplayName = ComponentUtil.getStrictString(target.displayName());
 		if (!all) {
 			targetSpellbook.removeSpell(spell);
 			targetSpellbook.save();
 
-			String spellName = Util.getStrictString(spell.getName());
+			String spellName = ComponentUtil.getStrictString(spell.getName());
 			sendMessage(strCastTarget, target, args, "%a", consoleName, "%s", spellName, "%t", targetDisplayName);
-			sender.sendMessage(Util.getMiniMessage(formatMessage(strCastSelf, "%a", consoleName, "%s", spellName, "%t", targetDisplayName)));
+			sender.sendMessage(ComponentUtil.getMiniMessage(formatMessage(strCastSelf, "%a", consoleName, "%s", spellName, "%t", targetDisplayName)));
 		} else {
 			targetSpellbook.forgetAllSpells();
 			targetSpellbook.save();
 
-			sender.sendMessage(Util.getMiniMessage(formatMessage(strResetTarget, "%a", consoleName, "%t", targetDisplayName)));
+			sender.sendMessage(ComponentUtil.getMiniMessage(formatMessage(strResetTarget, "%a", consoleName, "%t", targetDisplayName)));
 		}
 		return true;
 	}
@@ -203,7 +204,7 @@ public class ForgetSpell extends CommandSpell implements BlockingSuggestionProvi
 
 		String playerName = input.readString();
 		if (!input.isEmpty() || input.input().endsWith(" ")) {
-			Player target = Util.matchSinglePlayer(playerName);
+			Player target = PlayerUtil.matchSinglePlayer(playerName);
 
 			if (target != null) {
 				String prefix = original.difference(input.skipWhitespace(), true);

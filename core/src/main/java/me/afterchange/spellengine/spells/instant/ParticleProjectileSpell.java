@@ -29,10 +29,10 @@ import me.afterchange.spellengine.util.trackers.ParticleProjectileTracker;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.TimeUtil;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.DelayableEntity;
 import me.afterchange.spellengine.util.entity.ValidTargetList;
+import me.afterchange.spellengine.util.item.ItemUtil;
 
 public class ParticleProjectileSpell extends InstantSpell implements TargetedLocationSpell, TargetedEntitySpell, TargetedEntityFromLocationSpell {
 
@@ -173,7 +173,7 @@ public class ParticleProjectileSpell extends InstantSpell implements TargetedLoc
 		List<String> groundMaterialNames = getConfigStringList("ground-materials", null);
 		if (groundMaterialNames != null) {
 			for (String str : groundMaterialNames) {
-				Material material = Util.getMaterial(str);
+				Material material = ItemUtil.getMaterial(str);
 				if (material == null || !material.isBlock()) continue;
 
 				groundMaterials.add(material);
@@ -184,7 +184,7 @@ public class ParticleProjectileSpell extends InstantSpell implements TargetedLoc
 		List<String> disallowedGroundMaterialNames = getConfigStringList("disallowed-ground-materials", null);
 		if (disallowedGroundMaterialNames != null) {
 			for (String str : disallowedGroundMaterialNames) {
-				Material material = Util.getMaterial(str);
+				Material material = ItemUtil.getMaterial(str);
 				if (material == null || !material.isBlock()) continue;
 
 				disallowedGroundMaterials.add(material);

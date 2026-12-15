@@ -8,12 +8,12 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.inventory.ItemStack;
 
 import me.afterchange.spellengine.util.text.MessageUtil;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.item.CastItem;
 import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.util.compat.EventUtil;
 import me.afterchange.spellengine.events.SpellSelectionChangeEvent;
 import me.afterchange.spellengine.events.SpellSelectionChangedEvent;
+import me.afterchange.spellengine.util.entity.PlayerUtil;
 
 public class Spellbook {
 
@@ -66,7 +66,7 @@ public class Spellbook {
 	public Spellbook(Player player) {
 		this.player = player;
 		playerName = player.getName();
-		uniqueId = Util.getUniqueId(player);
+		uniqueId = PlayerUtil.getUniqueId(player);
 
 		SpellEngine.debug(1, "Loading player spell list: " + playerName);
 		load();

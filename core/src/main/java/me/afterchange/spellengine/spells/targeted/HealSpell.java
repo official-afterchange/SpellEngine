@@ -11,10 +11,10 @@ import me.afterchange.spellengine.spells.TargetedEntitySpell;
 import me.afterchange.spellengine.events.SpellEngineEntityRegainHealthEvent;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 import me.afterchange.spellengine.util.entity.ValidTargetChecker;
+import me.afterchange.spellengine.util.entity.MobUtil;
 
 public class HealSpell extends TargetedSpell implements TargetedEntitySpell {
 
@@ -44,7 +44,7 @@ public class HealSpell extends TargetedSpell implements TargetedEntitySpell {
 
 	@Override
 	public CastResult cast(SpellData data) {
-		ValidTargetChecker checker = ignoreIfFull.get(data) ? e -> e.getHealth() < Util.getMaxHealth(e) : null;
+		ValidTargetChecker checker = ignoreIfFull.get(data) ? e -> e.getHealth() < MobUtil.getMaxHealth(e) : null;
 		TargetInfo<LivingEntity> info = getTargetedEntity(data, checker);
 		if (info.noTarget()) return noTarget(info);
 
@@ -53,7 +53,7 @@ public class HealSpell extends TargetedSpell implements TargetedEntitySpell {
 
 	@Override
 	public CastResult castAtEntity(SpellData data) {
-		double maxHealth = Util.getMaxHealth(data.target());
+		double maxHealth = MobUtil.getMaxHealth(data.target());
 		double health = data.target().getHealth();
 
 		if (cancelIfFull.get(data) && health >= maxHealth)

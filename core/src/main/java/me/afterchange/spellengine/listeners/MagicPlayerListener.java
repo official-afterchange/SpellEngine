@@ -1,6 +1,5 @@
 package me.afterchange.spellengine.listeners;
 
-import me.afterchange.spellengine.util.Util;
 import java.util.UUID;
 
 import org.bukkit.entity.Player;
@@ -22,6 +21,7 @@ import me.afterchange.spellengine.util.managers.VariableManager;
 import me.afterchange.spellengine.util.managers.ExperienceBarManager;
 import me.afterchange.spellengine.util.SpellUtil;
 import me.afterchange.spellengine.util.recipes.CustomRecipes;
+import me.afterchange.spellengine.util.entity.PlayerUtil;
 
 public class MagicPlayerListener implements Listener {
 
@@ -68,7 +68,7 @@ public class MagicPlayerListener implements Listener {
 
 		player.undiscoverRecipes(CustomRecipes.getAutoDiscover());
 		// Last: other quit handlers (variable saves) may still look the player up by name.
-		Util.forgetUniqueId(player.getName());
+		PlayerUtil.forgetUniqueId(player.getName());
 	}
 	
 	// First, so the spellbook is the new world's before other plugins teach or save spells on this event.

@@ -12,9 +12,9 @@ import org.incendo.cloud.paper.PaperCommandManager;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 
 import me.afterchange.spellengine.Perm;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.volatilecode.VolatileCodeHandle;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class TaskInfoCommand {
 
@@ -35,7 +35,7 @@ public class TaskInfoCommand {
 		int effectLibTasks = SpellEngine.getEffectManager().getEffects().size();
 		VolatileCodeHandle handler = SpellEngine.getVolatileCodeHandler();
 
-		context.sender().getSender().sendMessage(Util.getMessageText(
+		context.sender().getSender().sendMessage(ComponentUtil.getMessageText(
 			Component.text()
 				.content("Tasks:")
 				.appendNewline()

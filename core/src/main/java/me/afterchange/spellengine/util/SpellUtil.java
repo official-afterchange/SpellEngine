@@ -24,6 +24,8 @@ import me.afterchange.spellengine.mana.ManaChangeReason;
 import me.afterchange.spellengine.util.managers.VariableManager;
 import me.afterchange.spellengine.SpellReagents;
 import me.afterchange.spellengine.util.item.InventoryUtil;
+import me.afterchange.spellengine.util.entity.MobUtil;
+import me.afterchange.spellengine.util.entity.PlayerUtil;
 
 public class SpellUtil {
 	
@@ -147,8 +149,8 @@ public class SpellUtil {
 		if (reagents != null) {
 			for (SpellReagents.ReagentItem item : reagents) {
 				if (item == null) continue;
-				if (livingEntity instanceof Player player) Util.removeFromInventory(player.getInventory(), item);
-				else if (livingEntity.getEquipment() != null) Util.removeFromInventory(livingEntity.getEquipment(), item);
+				if (livingEntity instanceof Player player) InventoryUtil.removeFromInventory(player.getInventory(), item);
+				else if (livingEntity.getEquipment() != null) InventoryUtil.removeFromInventory(livingEntity.getEquipment(), item);
 			}
 		}
 
@@ -162,7 +164,7 @@ public class SpellUtil {
 				player.setFoodLevel(f);
 			}
 
-			if (experienceCost != 0) Util.addExperience(player, -experienceCost);
+			if (experienceCost != 0) PlayerUtil.addExperience(player, -experienceCost);
 
 			if (levelsCost != 0) {
 				int lvl = player.getLevel() - levelsCost;
@@ -183,7 +185,7 @@ public class SpellUtil {
 		if (healthCost != 0) {
 			double h = livingEntity.getHealth() - healthCost;
 			if (h < 0) h = 0;
-			if (h > Util.getMaxHealth(livingEntity)) h = Util.getMaxHealth(livingEntity);
+			if (h > MobUtil.getMaxHealth(livingEntity)) h = MobUtil.getMaxHealth(livingEntity);
 			livingEntity.setHealth(h);
 		}
 

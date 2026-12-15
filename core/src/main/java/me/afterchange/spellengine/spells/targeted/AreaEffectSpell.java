@@ -20,9 +20,9 @@ import me.afterchange.spellengine.spells.TargetedLocationSpell;
 import me.afterchange.spellengine.events.SpellTargetLocationEvent;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class AreaEffectSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -125,7 +125,7 @@ public class AreaEffectSpell extends TargetedSpell implements TargetedLocationSp
 
 		LivingEntity caster = data.caster();
 
-		Location location = Util.makeFinite(data.location());
+		Location location = LocationUtil.makeFinite(data.location());
 		data = data.location(location);
 
 		boolean spellSourceInCenter = this.spellSourceInCenter.get(data);

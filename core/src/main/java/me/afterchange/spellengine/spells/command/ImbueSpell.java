@@ -35,8 +35,9 @@ import me.afterchange.spellengine.commands.parsers.OwnedSpellParser;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.SpellReagents;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.item.ItemUtil;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 // Advanced perm is for specifying the number of uses if it isn't normally allowed
 
@@ -74,7 +75,7 @@ public class ImbueSpell extends CommandSpell implements BlockingSuggestionProvid
 		List<String> allowed = getConfigStringList("allowed-items", null);
 		if (allowed != null) {
 			for (String s : allowed) {
-				Material m = Util.getMaterial(s);
+				Material m = ItemUtil.getMaterial(s);
 				if (m == null) continue;
 				allowedItemTypes.add(m);
 				allowedItemMaterials.add(m);
@@ -231,11 +232,11 @@ public class ImbueSpell extends CommandSpell implements BlockingSuggestionProvid
 		ItemMeta meta = item.getItemMeta();
 		if (!strItemName.isEmpty()) {
 			String displayName = strItemName.replace("%s", spell.getName()).replace("%u", uses + "");
-			meta.displayName(Util.getItemMiniMessage(displayName));
+			meta.displayName(ComponentUtil.getItemMiniMessage(displayName));
 		}
 		if (!strItemLore.isEmpty()) {
 			String lore = strItemLore.replace("%s", spell.getName()).replace("%u", uses + "");
-			meta.lore(Collections.singletonList(Util.getItemMiniMessage(lore)));
+			meta.lore(Collections.singletonList(ComponentUtil.getItemMiniMessage(lore)));
 		}
 		item.setItemMeta(meta);
 	}

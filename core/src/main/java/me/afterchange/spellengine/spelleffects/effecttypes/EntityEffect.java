@@ -9,7 +9,6 @@ import org.bukkit.configuration.ConfigurationSection;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.entity.EntityData;
 import me.afterchange.spellengine.util.config.ConfigData;
@@ -17,6 +16,7 @@ import me.afterchange.spellengine.spelleffects.SpellEffect;
 import me.afterchange.spellengine.spelleffects.trackers.TimedMount;
 import me.afterchange.spellengine.spelleffects.trackers.MountedEffectEntities;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;
+import me.afterchange.spellengine.util.entity.MobUtil;
 
 @Name("entity")
 public class EntityEffect extends SpellEffect {
@@ -49,7 +49,7 @@ public class EntityEffect extends SpellEffect {
 			entity.setGravity(gravity.get(data));
 		}, entity -> {
 			postSpawn(entity);
-			Util.forEachPassenger(entity, this::postSpawn);
+			MobUtil.forEachPassenger(entity, this::postSpawn);
 		});
 	}
 

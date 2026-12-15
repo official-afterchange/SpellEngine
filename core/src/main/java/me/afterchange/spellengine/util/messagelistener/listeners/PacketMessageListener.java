@@ -7,10 +7,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.bukkit.entity.Player;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.volatilecode.ChatInterceptor;
 import me.afterchange.spellengine.util.messagelistener.MessageListener;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 /**
  * Blocks and records chat output by intercepting chat packets with SpellEngine's internal network handler.
@@ -30,7 +30,7 @@ public class PacketMessageListener implements MessageListener {
 		recordings.put(player.getUniqueId(), recording);
 
 		interceptor.start(player, message -> {
-			if (data.storeChatOutput() != null) recording.record(Util.getPlainString(message));
+			if (data.storeChatOutput() != null) recording.record(ComponentUtil.getPlainString(message));
 			return data.blockChatOutput();
 		});
 	}
@@ -52,7 +52,7 @@ public class PacketMessageListener implements MessageListener {
 		// Sent after stopping, so it is not blocked itself.
 		ListenerData data = recording.data;
 		if (data.blockChatOutput() && data.strBlockedOutput() != null && !data.strBlockedOutput().isEmpty())
-			player.sendMessage(Util.getMiniMessage(data.strBlockedOutput()));
+			player.sendMessage(ComponentUtil.getMiniMessage(data.strBlockedOutput()));
 	}
 
 	@Override

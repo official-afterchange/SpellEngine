@@ -8,13 +8,13 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.configuration.ConfigurationSection;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.entity.EntityData;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.util.magicitems.MagicItem;
 import me.afterchange.spellengine.util.magicitems.MagicItems;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;
+import me.afterchange.spellengine.util.entity.MobUtil;
 
 @Name("armorstand")
 public class ArmorStandEffect extends EntityEffect {
@@ -65,7 +65,7 @@ public class ArmorStandEffect extends EntityEffect {
 			stand.setItem(EquipmentSlot.OFF_HAND, offhandItem);
 		}, stand -> {
 			postSpawn(stand);
-			Util.forEachPassenger(stand, this::postSpawn);
+			MobUtil.forEachPassenger(stand, this::postSpawn);
 		});
 	}
 

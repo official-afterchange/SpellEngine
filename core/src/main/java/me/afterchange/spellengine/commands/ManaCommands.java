@@ -28,11 +28,11 @@ import org.bukkit.command.CommandSender;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 
 import me.afterchange.spellengine.Perm;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.mana.ManaHandler;
 import me.afterchange.spellengine.mana.ManaChangeReason;
 import me.afterchange.spellengine.commands.exceptions.InvalidCommandArgumentException;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class ManaCommands {
 
@@ -167,7 +167,7 @@ public class ManaCommands {
 		ManaHandler handler = SpellEngine.getManaHandler();
 		players.forEach(player -> handler.addMana(player, amount, ManaChangeReason.OTHER));
 
-		context.sender().getSender().sendMessage(Util.getMessageText(
+		context.sender().getSender().sendMessage(ComponentUtil.getMessageText(
 			Component.text(getName(players) + "mana was modified by " + amount + ".")
 		));
 	}
@@ -179,7 +179,7 @@ public class ManaCommands {
 		ManaHandler handler = SpellEngine.getManaHandler();
 		players.forEach(player -> handler.setMana(player, amount, ManaChangeReason.OTHER));
 
-		context.sender().getSender().sendMessage(Util.getMessageText(
+		context.sender().getSender().sendMessage(ComponentUtil.getMessageText(
 			Component.text(getName(players) + "mana was set to " + amount + ".")
 		));
 	}
@@ -191,7 +191,7 @@ public class ManaCommands {
 		ManaHandler handler = SpellEngine.getManaHandler();
 		players.forEach(player -> handler.setMaxMana(player, amount));
 
-		context.sender().getSender().sendMessage(Util.getMessageText(
+		context.sender().getSender().sendMessage(ComponentUtil.getMessageText(
 			Component.text(getName(players) + "max mana was set to " + amount + ".")
 		));
 	}
@@ -202,7 +202,7 @@ public class ManaCommands {
 		ManaHandler handler = SpellEngine.getManaHandler();
 		players.forEach(handler::createManaBar);
 
-		context.sender().getSender().sendMessage(Util.getMessageText(
+		context.sender().getSender().sendMessage(ComponentUtil.getMessageText(
 			Component.text(getName(players) + "mana was reset.")
 		));
 	}
@@ -214,7 +214,7 @@ public class ManaCommands {
 		boolean updated = players.stream().anyMatch(handler::updateManaRankIfNecessary);
 
 		if (!updated) {
-			context.sender().getSender().sendMessage(Util.getMessageText(
+			context.sender().getSender().sendMessage(ComponentUtil.getMessageText(
 				Component.text(players.size() == 1 ?
 					players.iterator().next().getName() + "'s mana rank was not updated." :
 					"No players' mana ranks were updated."
@@ -224,7 +224,7 @@ public class ManaCommands {
 			return;
 		}
 
-		context.sender().getSender().sendMessage(Util.getMessageText(
+		context.sender().getSender().sendMessage(ComponentUtil.getMessageText(
 			Component.text(getName(players) + "mana rank was updated.")
 		));
 	}
