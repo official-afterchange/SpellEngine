@@ -34,8 +34,8 @@ public class InventoryClickListener extends PassiveListener {
 
 	@Override
 	public void initialize(@NotNull String var) {
-		if (var.isEmpty()) return;
-		String[] splits = var.split(" ");
+		if (var.isBlank()) return;
+		String[] splits = var.trim().split(" ");
 
 		if (!splits[0].equals("null")) {
 			try {
