@@ -17,6 +17,7 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.event.player.PlayerMoveEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.SpellData;
@@ -96,7 +97,7 @@ public class LightwalkSpell extends BuffSpell {
 		update(target, walkData, target.getLocation(), false);
 
 		if ((everyone || look) && taskId == -1)
-			taskId = SpellEngine.scheduleRepeatingTask(this::tick, updateInterval, updateInterval);
+			taskId = MagicScheduler.runRepeating(this::tick, updateInterval, updateInterval);
 
 		return true;
 	}
@@ -168,7 +169,7 @@ public class LightwalkSpell extends BuffSpell {
 
 	private void stopTask() {
 		if (taskId == -1) return;
-		SpellEngine.cancelTask(taskId);
+		MagicScheduler.cancel(taskId);
 		taskId = -1;
 	}
 

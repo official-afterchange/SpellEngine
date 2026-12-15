@@ -13,6 +13,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.PlayerMoveEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.*;
@@ -292,7 +293,7 @@ public class PortalSpell extends InstantSpell {
 
 			int interval = effectInterval.get(data);
 			if (interval > 0) {
-				taskPortal = SpellEngine.scheduleRepeatingTask(() -> {
+				taskPortal = MagicScheduler.runRepeating(() -> {
 					if (data.caster().isValid()) {
 						playSpellEffects(EffectPosition.SPECIAL, startPortal.portalLocation(), data);
 						playSpellEffects(EffectPosition.SPECIAL, endPortal.portalLocation(), data);
@@ -304,7 +305,7 @@ public class PortalSpell extends InstantSpell {
 				}, interval, interval);
 			}
 
-			taskStop = SpellEngine.scheduleDelayedTask(this::stop, duration.get(data));
+			taskStop = MagicScheduler.runLater(this::stop, duration.get(data));
 		}
 
 		@EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
@@ -405,8 +406,8 @@ public class PortalSpell extends InstantSpell {
 			playSpellEffects(EffectPosition.DELAYED, startPortal.portalLocation(), data);
 			playSpellEffects(EffectPosition.DELAYED, endPortal.portalLocation(), data);
 
-			if (taskPortal > 0) SpellEngine.cancelTask(taskPortal);
-			if (taskStop > 0) SpellEngine.cancelTask(taskStop);
+			if (taskPortal > 0) MagicScheduler.cancel(taskPortal);
+			if (taskStop > 0) MagicScheduler.cancel(taskStop);
 
 			tpCooldowns.clear();
 		}

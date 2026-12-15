@@ -1,6 +1,7 @@
 package me.afterchange.spellengine.spells.targeted;
 
 import org.bukkit.event.HandlerList;
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.SharedResource;
 import java.util.Map;
 import java.util.Set;
@@ -112,7 +113,7 @@ public class DisarmSpell extends TargetedSpell implements TargetedEntitySpell {
 		}
 
 		setItemInHand(target, null);
-		SpellEngine.scheduleDelayedTask(() -> {
+		MagicScheduler.runLater(() -> {
 			ItemStack inHand2 = getItemInHand(target);
 			if (inHand2 == null || inHand2.getType() == Material.AIR) {
 				setItemInHand(target, inHand);

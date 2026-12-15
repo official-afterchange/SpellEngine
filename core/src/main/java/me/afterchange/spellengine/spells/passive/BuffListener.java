@@ -20,10 +20,10 @@ import org.bukkit.event.entity.EntitySpawnEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerGameModeChangeEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.Subspell;
 import me.afterchange.spellengine.util.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.SpellData;
 import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.util.OverridePriority;
@@ -86,7 +86,7 @@ public class BuffListener extends PassiveListener {
 	@EventHandler
 	public void onGameModeChange(PlayerGameModeChangeEvent event) {
 		if (invalidGameModes.contains(event.getNewGameMode())) off(event.getPlayer());
-		else SpellEngine.scheduleDelayedTask(() -> on(event.getPlayer()), 1);
+		else MagicScheduler.runLater(() -> on(event.getPlayer()), 1);
 	}
 
 	@OverridePriority
@@ -110,14 +110,14 @@ public class BuffListener extends PassiveListener {
 	@OverridePriority
 	@EventHandler
 	public void onPlayerRespawn(final PlayerRespawnEvent event) {
-		SpellEngine.scheduleDelayedTask(() -> on(event.getPlayer()), 1);
+		MagicScheduler.runLater(() -> on(event.getPlayer()), 1);
 	}
 
 	@OverridePriority
 	@EventHandler
 	public void onSpellLearn(final SpellLearnEvent event) {
 		if (!passiveSpell.equals(event.getSpell())) return;
-		SpellEngine.scheduleDelayedTask(() -> on(event.getLearner()), 1);
+		MagicScheduler.runLater(() -> on(event.getLearner()), 1);
 	}
 
 	@OverridePriority

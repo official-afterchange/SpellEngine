@@ -31,6 +31,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.PlayerJoinEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.Perm;
 import me.afterchange.spellengine.SpellEngine;
 
@@ -75,7 +76,7 @@ public class UpdateChecker implements Listener {
 	 */
 	public void start() {
 		SpellEngine.registerEvents(this);
-		SpellEngine.scheduleRepeatingTask(this::checkIfDue, FIRST_CHECK_DELAY_TICKS, CHECK_INTERVAL_TICKS);
+		MagicScheduler.runRepeating(this::checkIfDue, FIRST_CHECK_DELAY_TICKS, CHECK_INTERVAL_TICKS);
 	}
 
 	private void checkIfDue() {
@@ -99,7 +100,7 @@ public class UpdateChecker implements Listener {
 			SpellEngine plugin = SpellEngine.getInstance();
 			if (plugin == null || !plugin.isEnabled()) return;
 
-			Bukkit.getScheduler().runTask(plugin, () -> found(tag));
+			MagicScheduler.run(() -> found(tag));
 		});
 	}
 

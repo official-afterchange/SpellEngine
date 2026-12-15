@@ -11,9 +11,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonElement;
 
-import org.bukkit.Location;
-import org.bukkit.entity.LivingEntity;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.SpellData;
 import me.afterchange.spellengine.util.CastResult;
 import me.afterchange.spellengine.util.ValidTargetList;
@@ -348,7 +347,7 @@ public class Subspell {
 		if (delay < 0) return castReal(data.noTargeting());
 
 		SpellData finalData = data.noTargeting();
-		SpellEngine.scheduleDelayedTask(() -> castReal(finalData), delay);
+		MagicScheduler.runLater(() -> castReal(finalData), delay);
 
 		return new SpellCastResult(SpellCastState.NORMAL, PostCastAction.DELAYED, data);
 	}
@@ -393,7 +392,7 @@ public class Subspell {
 		if (delay < 0) return castAtEntityReal(data.noLocation());
 
 		SpellData finalData = data.noLocation();
-		SpellEngine.scheduleDelayedTask(() -> castAtEntityReal(finalData), delay);
+		MagicScheduler.runLater(() -> castAtEntityReal(finalData), delay);
 
 		return new SpellCastResult(SpellCastState.NORMAL, PostCastAction.DELAYED, data);
 	}
@@ -464,7 +463,7 @@ public class Subspell {
 		if (delay < 0) return castAtLocationReal(data.noTarget());
 
 		SpellData finalData = data.noTarget();
-		SpellEngine.scheduleDelayedTask(() -> castAtLocationReal(finalData), delay);
+		MagicScheduler.runLater(() -> castAtLocationReal(finalData), delay);
 
 		return new SpellCastResult(SpellCastState.NORMAL, PostCastAction.DELAYED, data);
 	}
@@ -540,7 +539,7 @@ public class Subspell {
 		if (delay < 0) return castAtEntityFromLocationReal(data);
 
 		SpellData finalData = data;
-		SpellEngine.scheduleDelayedTask(() -> castAtEntityFromLocationReal(finalData), delay);
+		MagicScheduler.runLater(() -> castAtEntityFromLocationReal(finalData), delay);
 
 		return new SpellCastResult(SpellCastState.NORMAL, PostCastAction.DELAYED, data);
 	}

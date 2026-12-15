@@ -17,6 +17,13 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
 - For addons (breaking): the loaded spells are in a `SpellRegistry`, from `SpellEngine.getSpellRegistry()`.
   `SpellEngine.getSpells()` is removed (use `SpellEngine.spells()`), as are `getSpellsByTag()`, `getSpellNames()`,
   `getIncantations()`, `getClassLoaders()` and `createSpellClassLoader(...)`, now on the registry.
+- For addons (breaking): tasks and errors moved out of `SpellEngine` into `me.afterchange.spellengine.runtime`.
+  `SpellEngine.scheduleDelayedTask`, `scheduleRepeatingTask` and `cancelTask` become `MagicScheduler.runLater`,
+  `runRepeating` and `cancel`, and `SpellEngine.handleException` becomes `ErrorReporter.report`.
+
+### Fixed
+- Tasks that some spells, effects and storage ran directly through Bukkit now also go through `MagicScheduler`: their
+  errors are saved in the errors folder, like those of the other tasks.
 
 ### Added
 - For addons: `NoMagicZonesLoadingEvent`, fired on each load before zones.yml is read, to add zone types.

@@ -13,9 +13,9 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.event.block.BlockBreakEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
@@ -111,7 +111,7 @@ public class EntombSpell extends TargetedSpell implements TargetedEntitySpell {
 		if (powerAffectsDuration.get(data)) duration = Math.round(duration * data.power());
 
 		if (duration > 0 && !tombBlocks.isEmpty())
-			SpellEngine.scheduleDelayedTask(() -> removeTomb(tombBlocks, data), duration);
+			MagicScheduler.runLater(() -> removeTomb(tombBlocks, data), duration);
 
 		playSpellEffects(data);
 

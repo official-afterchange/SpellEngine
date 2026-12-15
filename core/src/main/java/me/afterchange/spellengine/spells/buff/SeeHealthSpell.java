@@ -11,8 +11,8 @@ import org.bukkit.entity.LivingEntity;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 
@@ -140,7 +140,7 @@ public class SeeHealthSpell extends BuffSpell {
 		private final int taskId;
 
 		private Updater() {
-			taskId = SpellEngine.scheduleRepeatingTask(this, 0, interval);
+			taskId = MagicScheduler.runRepeating(this, 0, interval);
 		}
 
 		@Override
@@ -156,7 +156,7 @@ public class SeeHealthSpell extends BuffSpell {
 		}
 
 		public void stop() {
-			SpellEngine.cancelTask(taskId);
+			MagicScheduler.cancel(taskId);
 		}
 
 	}

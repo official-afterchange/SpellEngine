@@ -14,6 +14,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
@@ -93,7 +94,7 @@ public class FlightPathSpell extends InstantSpell {
 		private void addFlight(ActiveFlight flight) {
 			flights.put(flight.caster.getUniqueId(), flight);
 			flight.start();
-			if (task < 0) task = SpellEngine.scheduleRepeatingTask(this, 0, interval);
+			if (task < 0) task = MagicScheduler.runRepeating(this, 0, interval);
 		}
 
 		private void init() {
@@ -111,7 +112,7 @@ public class FlightPathSpell extends InstantSpell {
 			for (ActiveFlight flight : flights.values()) {
 				flight.cancel();
 			}
-			SpellEngine.cancelTask(task);
+			MagicScheduler.cancel(task);
 			flights.clear();
 		}
 
@@ -139,7 +140,7 @@ public class FlightPathSpell extends InstantSpell {
 				else flight.fly();
 			}
 			if (flights.isEmpty()) {
-				SpellEngine.cancelTask(task);
+				MagicScheduler.cancel(task);
 				task = -1;
 			}
 		}

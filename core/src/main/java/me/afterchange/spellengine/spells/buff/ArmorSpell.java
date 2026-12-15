@@ -4,7 +4,6 @@ import java.util.*;
 
 import org.jetbrains.annotations.NotNull;
 
-import org.bukkit.Bukkit;
 import org.bukkit.event.Event;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -31,6 +30,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.event.inventory.InventoryType.SlotType;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.SpellData;
 import me.afterchange.spellengine.spells.BuffSpell;
@@ -233,7 +233,7 @@ public class ArmorSpell extends BuffSpell {
 			if (!isActive(player) || isExpired(player)) return;
 
 			EntityEquipment eq = player.getEquipment();
-			Bukkit.getScheduler().scheduleSyncDelayedTask(SpellEngine.plugin, () -> setArmor(eq));
+			MagicScheduler.run(() -> setArmor(eq));
 		}
 
 		@EventHandler

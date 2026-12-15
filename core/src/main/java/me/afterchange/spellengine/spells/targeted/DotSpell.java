@@ -11,9 +11,9 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
@@ -124,7 +124,7 @@ public class DotSpell extends TargetedSpell implements TargetedEntitySpell {
 		}
 
 		private void init() {
-			if (taskId != -1) SpellEngine.cancelTask(taskId);
+			if (taskId != -1) MagicScheduler.cancel(taskId);
 
 			interval = DotSpell.this.interval.get(data);
 			duration = DotSpell.this.duration.get(data);
@@ -138,7 +138,7 @@ public class DotSpell extends TargetedSpell implements TargetedEntitySpell {
 
 			spellDamageType = DotSpell.this.spellDamageType.get(data);
 
-			taskId = SpellEngine.scheduleRepeatingTask(this, delay.get(data), interval);
+			taskId = MagicScheduler.runRepeating(this, delay.get(data), interval);
 		}
 
 		@Override
@@ -195,7 +195,7 @@ public class DotSpell extends TargetedSpell implements TargetedEntitySpell {
 		}
 
 		private void cancel() {
-			SpellEngine.cancelTask(taskId);
+			MagicScheduler.cancel(taskId);
 			activeDots.remove(data.target().getUniqueId());
 		}
 

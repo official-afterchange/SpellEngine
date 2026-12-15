@@ -11,6 +11,7 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.SpellData;
 import me.afterchange.spellengine.mana.ManaHandler;
 import me.afterchange.spellengine.spells.PassiveSpell;
@@ -58,8 +59,8 @@ public class DelayedSpellCast implements Runnable, Listener {
 
 		if (showBar) {
 			if (caster instanceof Player player) SpellEngine.getExpBarManager().lock(player, this);
-			taskId = SpellEngine.scheduleRepeatingTask(this, BAR_UPDATE_INTERVAL, BAR_UPDATE_INTERVAL);
-		} else taskId = SpellEngine.scheduleDelayedTask(this, castTime);
+			taskId = MagicScheduler.runRepeating(this, BAR_UPDATE_INTERVAL, BAR_UPDATE_INTERVAL);
+		} else taskId = MagicScheduler.runLater(this, castTime);
 
 		SpellEngine.registerEvents(this);
 	}
@@ -145,7 +146,7 @@ public class DelayedSpellCast implements Runnable, Listener {
 	}
 
 	private void end() {
-		SpellEngine.cancelTask(taskId);
+		MagicScheduler.cancel(taskId);
 		HandlerList.unregisterAll(this);
 
 		if (!showBar || !(caster instanceof Player player)) return;

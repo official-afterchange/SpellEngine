@@ -48,6 +48,7 @@ import io.papermc.paper.block.fluid.FluidData;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.events.*;
 import me.afterchange.spellengine.util.config.*;
@@ -2074,11 +2075,11 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 	}
 
 	protected int scheduleDelayedTask(Runnable task, int delay) {
-		return SpellEngine.scheduleDelayedTask(task, delay);
+		return MagicScheduler.runLater(task, delay);
 	}
 
 	protected int scheduleRepeatingTask(Runnable task, int delay, int interval) {
-		return SpellEngine.scheduleRepeatingTask(task, delay, interval);
+		return MagicScheduler.runRepeating(task, delay, interval);
 	}
 
 	protected CastItem[] setupCastItems(String stringKey, String listKey, String errorOptionName) {
@@ -2521,7 +2522,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 			long rechargeTime = System.currentTimeMillis() + (long) (rechargeDelay * TimeUtil.MILLISECONDS_PER_SECOND);
 			rechargeTimes.add(rechargeTime);
 
-			SpellEngine.scheduleDelayedTask(() -> {
+			MagicScheduler.runLater(() -> {
 				if (!rechargeTimes.remove(rechargeTime)) return;
 
 				playSpellEffects(EffectPosition.CHARGE_USE, entity, new SpellData(entity));

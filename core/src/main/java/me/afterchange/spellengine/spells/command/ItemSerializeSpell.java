@@ -7,7 +7,6 @@ import java.util.function.Consumer;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.command.CommandSender;
@@ -16,6 +15,7 @@ import org.bukkit.plugin.IllegalPluginAccessException;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.PostCastAction;
@@ -111,7 +111,7 @@ public class ItemSerializeSpell extends CommandSpell {
 		});
 
 		SpellEngine plugin = SpellEngine.getInstance();
-		Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+		MagicScheduler.runAsync(() -> {
 			boolean saved;
 			try {
 				config.save(file);
@@ -123,7 +123,7 @@ public class ItemSerializeSpell extends CommandSpell {
 
 			boolean success = saved;
 			try {
-				Bukkit.getScheduler().runTask(plugin, () -> report.accept(success));
+				MagicScheduler.run(() -> report.accept(success));
 			} catch (IllegalPluginAccessException ignored) {
 				// The plugin was disabled in the meantime.
 			}

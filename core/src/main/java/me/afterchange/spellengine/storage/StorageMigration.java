@@ -5,10 +5,10 @@ import java.util.HashMap;
 import java.util.concurrent.Executor;
 import java.util.concurrent.CompletableFuture;
 
-import org.bukkit.Bukkit;
 
 import org.jetbrains.annotations.ApiStatus;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.Spellbook;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.storage.AsyncStorageHandler.StorageKey;
@@ -57,7 +57,7 @@ public final class StorageMigration {
 		}
 
 		SpellEngine plugin = SpellEngine.getInstance();
-		Executor mainThread = task -> Bukkit.getScheduler().runTask(plugin, task);
+		Executor mainThread = MagicScheduler::run;
 
 		return target.importFrom(source, online.keySet()).thenApplyAsync(result -> {
 			result.online().forEach((key, data) -> {

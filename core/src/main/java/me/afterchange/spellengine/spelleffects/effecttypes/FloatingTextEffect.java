@@ -20,6 +20,7 @@ import org.bukkit.entity.TextDisplay;
 import org.bukkit.util.Transformation;
 import org.bukkit.configuration.ConfigurationSection;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.Name;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.SpellData;
@@ -177,7 +178,7 @@ public class FloatingTextEffect extends SpellEffect {
 
 			keyTicks = keyTicks();
 
-			taskId = SpellEngine.scheduleRepeatingTask(this, 1, 1);
+			taskId = MagicScheduler.runRepeating(this, 1, 1);
 		}
 
 		@Override
@@ -248,7 +249,7 @@ public class FloatingTextEffect extends SpellEffect {
 		}
 
 		private void stop() {
-			SpellEngine.cancelTask(taskId);
+			MagicScheduler.cancel(taskId);
 			display.remove();
 		}
 

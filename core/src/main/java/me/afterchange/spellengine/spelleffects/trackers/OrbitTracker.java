@@ -6,8 +6,8 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.LivingEntity;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.Util;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.SpellData;
 import me.afterchange.spellengine.util.ModifierResult;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
@@ -57,12 +57,12 @@ public class OrbitTracker extends EffectTracker implements Runnable {
 		float horizRadius = effect.getHorizExpandRadius().get(data);
 		int horizDelay = effect.getHorizExpandDelay().get(data);
 		if (horizDelay > 0 && horizRadius != 0)
-			horizontalTaskId = SpellEngine.scheduleRepeatingTask(() -> orbRadius += horizRadius, horizDelay, horizDelay);
+			horizontalTaskId = MagicScheduler.runRepeating(() -> orbRadius += horizRadius, horizDelay, horizDelay);
 
 		float vertRadius = effect.getVertExpandRadius().get(data);
 		int vertDelay = effect.getVertExpandDelay().get(data);
 		if (vertDelay > 0 && vertRadius != 0)
-			verticalTaskId = SpellEngine.scheduleRepeatingTask(() -> orbHeight += vertRadius, vertDelay, vertDelay);
+			verticalTaskId = MagicScheduler.runRepeating(() -> orbHeight += vertRadius, vertDelay, vertDelay);
 	}
 
 	@Override
@@ -124,8 +124,8 @@ public class OrbitTracker extends EffectTracker implements Runnable {
 	@Override
 	public void stop() {
 		super.stop();
-		SpellEngine.cancelTask(horizontalTaskId);
-		SpellEngine.cancelTask(verticalTaskId);
+		MagicScheduler.cancel(horizontalTaskId);
+		MagicScheduler.cancel(verticalTaskId);
 		currentPosition = null;
 	}
 

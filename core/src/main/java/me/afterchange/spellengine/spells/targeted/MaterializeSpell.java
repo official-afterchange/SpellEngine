@@ -11,6 +11,7 @@ import org.bukkit.block.BlockState;
 import org.bukkit.entity.FallingBlock;
 import org.bukkit.util.RayTraceResult;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.SpellEngine;
@@ -346,7 +347,7 @@ public class MaterializeSpell extends TargetedSpell implements TargetedLocationS
 		if (removeBlocks) blocks.add(block);
 
 		if (resetDelay > 0 && !falling) {
-			SpellEngine.scheduleDelayedTask(() -> {
+			MagicScheduler.runLater(() -> {
 				if (materials.contains(block.getType())) {
 					blocks.remove(block);
 					playSpellEffects(EffectPosition.DELAYED, block.getLocation(), data);

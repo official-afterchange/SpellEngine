@@ -1,6 +1,7 @@
 package me.afterchange.spellengine.spells.instant;
 
 import org.bukkit.event.HandlerList;
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.SharedResource;
 import java.util.Map;
 import java.util.HashMap;
@@ -140,7 +141,7 @@ public class ThrowBlockSpell extends InstantSpell implements TargetedLocationSpe
 	 * Removes the blocks still falling, and the landed blocks of spells set to remove them.
 	 */
 	private static void cleanUp() {
-		SpellEngine.cancelTask(cleanTask);
+		MagicScheduler.cancel(cleanTask);
 		cleanTask = -1;
 
 		for (Map.Entry<Entity, FallingBlockInfo> entry : fallingBlocks.entrySet()) {
@@ -262,7 +263,7 @@ public class ThrowBlockSpell extends InstantSpell implements TargetedLocationSpe
 	private static void startCleanTask() {
 		if (cleanTask > -1) return;
 
-		cleanTask = SpellEngine.scheduleDelayedTask(() -> {
+		cleanTask = MagicScheduler.runLater(() -> {
 			Iterator<Map.Entry<Entity, FallingBlockInfo>> iter = fallingBlocks.entrySet().iterator();
 			while (iter.hasNext()) {
 				Map.Entry<Entity, FallingBlockInfo> entry = iter.next();
@@ -307,7 +308,7 @@ public class ThrowBlockSpell extends InstantSpell implements TargetedLocationSpe
 			this.stickyBlocks = stickyBlocks;
 			this.ensureSpellCast = ensureSpellCast;
 
-			task = SpellEngine.scheduleRepeatingTask(this, TimeUtil.TICKS_PER_SECOND, 1);
+			task = MagicScheduler.runRepeating(this, TimeUtil.TICKS_PER_SECOND, 1);
 		}
 
 		@Override
@@ -334,10 +335,10 @@ public class ThrowBlockSpell extends InstantSpell implements TargetedLocationSpe
 					info.spellActivated = true;
 				}
 
-				SpellEngine.cancelTask(task);
+				MagicScheduler.cancel(task);
 			}
 
-			if (counter++ > 1500) SpellEngine.cancelTask(task);
+			if (counter++ > 1500) MagicScheduler.cancel(task);
 		}
 
 	}

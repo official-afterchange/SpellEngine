@@ -18,6 +18,7 @@ import org.bukkit.event.player.PlayerArmorStandManipulateEvent;
 
 import net.kyori.adventure.text.Component;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
@@ -236,7 +237,7 @@ public class TotemSpell extends TargetedSpell implements TargetedLocationSpell {
 		totems.put(data.hasCaster() ? data.caster().getUniqueId() : null, totem);
 
 		int maxDuration = this.maxDuration.get(data);
-		if (maxDuration > 0) SpellEngine.scheduleDelayedTask(totem::stop, maxDuration);
+		if (maxDuration > 0) MagicScheduler.runLater(totem::stop, maxDuration);
 
 		playSpellEffects(data);
 	}
@@ -368,7 +369,7 @@ public class TotemSpell extends TargetedSpell implements TargetedLocationSpell {
 			// An independent totem casts as itself: the player's silence, death or distance no longer matter.
 			if (independent) this.data = this.data.caster(armorStand);
 
-			taskId = SpellEngine.scheduleRepeatingTask(this, 0, interval.get(data));
+			taskId = MagicScheduler.runRepeating(this, 0, interval.get(data));
 		}
 
 		@Override
@@ -409,7 +410,7 @@ public class TotemSpell extends TargetedSpell implements TargetedLocationSpell {
 		private void stop(boolean remove) {
 			if (taskId < 0) return;
 
-			SpellEngine.cancelTask(taskId);
+			MagicScheduler.cancel(taskId);
 			taskId = -1;
 
 			if (remove) totems.remove(owner == null ? null : owner.getUniqueId(), this);
@@ -423,7 +424,7 @@ public class TotemSpell extends TargetedSpell implements TargetedLocationSpell {
 		private void stopNow() {
 			if (taskId < 0) return;
 
-			SpellEngine.cancelTask(taskId);
+			MagicScheduler.cancel(taskId);
 			taskId = -1;
 
 			totemLocation.getChunk();

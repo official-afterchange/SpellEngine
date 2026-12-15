@@ -11,6 +11,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.LivingEntity;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.BuffSpell;
@@ -116,11 +117,11 @@ public class LifewalkSpell extends BuffSpell {
 		private final int taskId;
 
 		private Grower() {
-			taskId = SpellEngine.scheduleRepeatingTask(this, tickInterval, tickInterval);
+			taskId = MagicScheduler.runRepeating(this, tickInterval, tickInterval);
 		}
 		
 		public void stop() {
-			SpellEngine.cancelTask(taskId);
+			MagicScheduler.cancel(taskId);
 		}
 		
 		@Override

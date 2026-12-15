@@ -1,10 +1,9 @@
 package me.afterchange.spellengine.spelleffects.trackers;
 
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.scheduler.BukkitTask;
 
-import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.SpellData;
 import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
@@ -34,7 +33,7 @@ public class AsyncEffectTracker implements Runnable {
 		this.data = data;
 
 		int interval = effect.getEffectInterval().get(data);
-		effectTask = Bukkit.getScheduler().runTaskTimer(SpellEngine.getInstance(), this, 0, interval);
+		effectTask = MagicScheduler.runTimer(this, 0, interval);
 	}
 
 	public Entity getEntity() {

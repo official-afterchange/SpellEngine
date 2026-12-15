@@ -2,7 +2,6 @@ package me.afterchange.spellengine.util;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.jetbrains.annotations.ApiStatus;
 
 import io.papermc.paper.math.Rotations;
 
@@ -16,7 +15,8 @@ import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ArmorStand;
 
-import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.runtime.MagicScheduler;
+import me.afterchange.spellengine.runtime.ErrorReporter;
 
 /**
  * A wrapper class, which holds an {@link Entity} which may be immediately available, or delayed.
@@ -102,13 +102,13 @@ public class DelayableEntity<E extends Entity> {
 
 		int taskId = -1;
 		if (delay <= 0) spawnEntity.run();
-		else taskId = SpellEngine.scheduleDelayedTask(spawnEntity, delay);
+		else taskId = MagicScheduler.runLater(spawnEntity, delay);
 
 		int id = taskId;
 		future.whenComplete((_, throwable) -> {
-			if (future.isCancelled() && id != -1) SpellEngine.cancelTask(id);
+			if (future.isCancelled() && id != -1) MagicScheduler.cancel(id);
 			if (throwable == null) return;
-			SpellEngine.handleException(new Exception("Delayed entity failed to spawn", throwable));
+			ErrorReporter.report(new Exception("Delayed entity failed to spawn", throwable));
 		});
 	}
 

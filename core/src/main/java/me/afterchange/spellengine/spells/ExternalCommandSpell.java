@@ -20,6 +20,8 @@ import me.afterchange.spellengine.util.messagelistener.MessageListener;
 import me.afterchange.spellengine.util.messagelistener.MessageListenerFactory;
 import me.afterchange.spellengine.util.messagelistener.MessageListener.ListenerData;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
+
 public class ExternalCommandSpell extends TargetedSpell implements TargetedEntitySpell {
 
 	// Shared by every spell of this class: created by the first, disposed of when the last turns off.
@@ -87,7 +89,7 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 	 */
 	private static void stopListening(Player player) {
 		MessageListener listener = MESSAGE_LISTENER.get();
-		SpellEngine.scheduleDelayedTask(() -> listener.removePlayer(player), 1);
+		MagicScheduler.runLater(() -> listener.removePlayer(player), 1);
 	}
 
 	private static boolean hasTargetSelector(SpellData data) {
@@ -196,7 +198,7 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 					} else if (delay > 0) {
 						final CommandSender s = actualSender;
 						final String c = comm;
-						SpellEngine.scheduleDelayedTask(() -> Bukkit.dispatchCommand(s, c), delay);
+						MagicScheduler.runLater(() -> Bukkit.dispatchCommand(s, c), delay);
 					} else {
 						Bukkit.dispatchCommand(actualSender, comm);
 					}
@@ -214,7 +216,7 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 
 		// Add delayed command
 		if (commandToExecuteLater != null && !commandToExecuteLater.isEmpty() && !commandToExecuteLater.get(0).isEmpty()) {
-			SpellEngine.scheduleDelayedTask(new DelayedCommand(sender, target, data, executeAsTargetInstead, executeOnConsoleInstead), commandDelay.get(data));
+			MagicScheduler.runLater(new DelayedCommand(sender, target, data, executeAsTargetInstead, executeOnConsoleInstead), commandDelay.get(data));
 		}
 	}
 

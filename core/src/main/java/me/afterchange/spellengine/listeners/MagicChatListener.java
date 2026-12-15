@@ -2,6 +2,7 @@ package me.afterchange.spellengine.listeners;
 
 import java.util.Map;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
@@ -32,7 +33,7 @@ public class MagicChatListener implements Listener {
 		SpellEngine plugin = SpellEngine.getInstance();
 		if (plugin == null || !plugin.isEnabled()) return;
 		try {
-			Bukkit.getScheduler().runTask(plugin, () -> castIncantation(player, message));
+			MagicScheduler.run(() -> castIncantation(player, message));
 		} catch (IllegalPluginAccessException ignored) {
 			// The plugin was disabled in the meantime.
 		}
@@ -44,7 +45,7 @@ public class MagicChatListener implements Listener {
 		if (cast == null) return;
 
 		event.setCancelled(true);
-		SpellEngine.scheduleDelayedTask(cast, 0);
+		MagicScheduler.runLater(cast, 0);
 	}
 
 	private static void castIncantation(Player player, String message) {

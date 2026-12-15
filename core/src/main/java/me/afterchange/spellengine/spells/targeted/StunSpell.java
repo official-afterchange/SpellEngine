@@ -2,7 +2,6 @@ package me.afterchange.spellengine.spells.targeted;
 
 import java.util.*;
 
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.event.Listener;
@@ -15,6 +14,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 
 import io.papermc.paper.event.entity.EntityMoveEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.SpellEngine;
@@ -86,7 +86,7 @@ public class StunSpell extends TargetedSpell implements TargetedEntitySpell {
 		// Only remove this stun: a newer stun on the same target has its own timer.
 		UUID uuid = data.target().getUniqueId();
 		long ticks = Math.ceilDiv(duration, TimeUtil.MILLISECONDS_PER_SECOND / 20);
-		Bukkit.getScheduler().runTaskLater(SpellEngine.getInstance(), () -> stunned.remove(uuid, info), ticks);
+		MagicScheduler.runTaskLater(() -> stunned.remove(uuid, info), ticks);
 
 		playSpellEffects(data);
 		playSpellEffectsBuff(data.target(), this::isStunned, data);

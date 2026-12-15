@@ -16,9 +16,9 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.entity.FallingBlock;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
@@ -93,7 +93,7 @@ public class DestroySpell extends TargetedSpell implements TargetedLocationSpell
 
 		if (preventLandingBlocks) {
 			registerEvents(new FallingBlockListener());
-			SpellEngine.scheduleRepeatingTask(() -> {
+			MagicScheduler.runRepeating(() -> {
 				if (fallingBlocks.isEmpty()) return;
 				fallingBlocks.removeIf(fallingBlock -> !fallingBlock.isValid());
 			}, 600, 600);

@@ -19,6 +19,7 @@ import org.bukkit.util.Transformation;
 import org.bukkit.configuration.MemoryConfiguration;
 import org.bukkit.configuration.ConfigurationSection;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.Name;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.SpellData;
@@ -224,7 +225,7 @@ public class BeamEffect extends SpellEffect {
 			if (strands.isEmpty()) return false;
 
 			update(true);
-			taskId = SpellEngine.scheduleRepeatingTask(this, 1, 1);
+			taskId = MagicScheduler.runRepeating(this, 1, 1);
 			return true;
 		}
 
@@ -300,7 +301,7 @@ public class BeamEffect extends SpellEffect {
 		}
 
 		private void stop() {
-			if (taskId != -1) SpellEngine.cancelTask(taskId);
+			if (taskId != -1) MagicScheduler.cancel(taskId);
 			strands.forEach(Entity::remove);
 			strands.clear();
 		}

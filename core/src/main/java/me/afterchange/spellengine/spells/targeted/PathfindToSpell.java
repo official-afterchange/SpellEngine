@@ -30,6 +30,8 @@ import me.afterchange.spellengine.spells.TargetedLocationSpell;
 import com.destroystokyo.paper.entity.Pathfinder;
 import com.destroystokyo.paper.event.entity.EntityPathfindEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
+
 public class PathfindToSpell extends TargetedSpell implements TargetedEntitySpell, TargetedLocationSpell {
 
 	// Shared by every spell of this class: created by the first, disposed of when the last turns off.
@@ -164,14 +166,14 @@ public class PathfindToSpell extends TargetedSpell implements TargetedEntitySpel
 			if (taskId != -1) return;
 
 			SpellEngine.registerEvents(this);
-			taskId = SpellEngine.scheduleRepeatingTask(this, 0, 1);
+			taskId = MagicScheduler.runRepeating(this, 0, 1);
 		}
 
 		public void stop() {
 			if (taskId == -1) return;
 
 			EntityPathfindEvent.getHandlerList().unregister(this);
-			SpellEngine.cancelTask(taskId);
+			MagicScheduler.cancel(taskId);
 			taskId = -1;
 		}
 

@@ -35,6 +35,7 @@ import net.kyori.adventure.text.Component;
 
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
@@ -477,7 +478,7 @@ public class SpawnEntitySpell extends TargetedSpell implements TargetedLocationS
 				AttackMonitor monitor = new AttackMonitor(mob, data);
 				SpellEngine.registerEvents(monitor);
 
-				if (duration > 0) SpellEngine.scheduleDelayedTask(() -> HandlerList.unregisterAll(monitor), duration);
+				if (duration > 0) MagicScheduler.runLater(() -> HandlerList.unregisterAll(monitor), duration);
 			}
 		}
 
@@ -678,13 +679,13 @@ public class SpawnEntitySpell extends TargetedSpell implements TargetedLocationS
 			this.data = data.noTargeting();
 			this.mob = mob;
 
-			this.taskId = SpellEngine.scheduleRepeatingTask(this, 1, interval);
+			this.taskId = MagicScheduler.runRepeating(this, 1, interval);
 		}
 
 		@Override
 		public void run() {
 			if (!mob.isValid()) {
-				SpellEngine.cancelTask(taskId);
+				MagicScheduler.cancel(taskId);
 				return;
 			}
 

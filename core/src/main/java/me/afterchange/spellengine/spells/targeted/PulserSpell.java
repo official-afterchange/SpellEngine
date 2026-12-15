@@ -19,6 +19,7 @@ import org.bukkit.event.block.BlockPistonExtendEvent;
 
 import com.destroystokyo.paper.event.block.BlockDestroyEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
@@ -292,7 +293,7 @@ public class PulserSpell extends TargetedSpell implements TargetedLocationSpell 
 
 			pulseCount = 0;
 
-			taskId = SpellEngine.scheduleRepeatingTask(this, 0, interval.get(data));
+			taskId = MagicScheduler.runRepeating(this, 0, interval.get(data));
 		}
 
 		public LivingEntity getCaster() {
@@ -334,7 +335,7 @@ public class PulserSpell extends TargetedSpell implements TargetedLocationSpell 
 		private void stop(boolean remove) {
 			if (taskId < 0) return;
 
-			SpellEngine.cancelTask(taskId);
+			MagicScheduler.cancel(taskId);
 			taskId = -1;
 
 			if (remove) pulsers.remove(block);
@@ -348,7 +349,7 @@ public class PulserSpell extends TargetedSpell implements TargetedLocationSpell 
 		private void stopNow() {
 			if (taskId < 0) return;
 
-			SpellEngine.cancelTask(taskId);
+			MagicScheduler.cancel(taskId);
 			taskId = -1;
 
 			breakBlock();

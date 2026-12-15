@@ -6,7 +6,6 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.ArrayList;
 
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -16,6 +15,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.SpellCastState;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
@@ -187,7 +187,7 @@ public class RitualSpell extends InstantSpell {
 			ritualDuration = RitualSpell.this.ritualDuration.get(data);
 			reqParticipants = RitualSpell.this.reqParticipants.get(data);
 
-			taskId = Bukkit.getScheduler().scheduleSyncRepeatingTask(SpellEngine.plugin, this, tickInterval, tickInterval);
+			taskId = MagicScheduler.runRepeating(this, tickInterval, tickInterval);
 
 			if (showProgressOnExpBar) SpellEngine.getExpBarManager().lock(caster, this);
 			playSpellEffects(EffectPosition.CASTER, caster, data);
@@ -275,7 +275,7 @@ public class RitualSpell extends InstantSpell {
 				resetManaBar(player);
 			}
 			channelers.clear();
-			Bukkit.getScheduler().cancelTask(taskId);
+			MagicScheduler.cancel(taskId);
 			activeRituals.remove(caster);
 		}
 

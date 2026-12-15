@@ -14,6 +14,7 @@ import org.bukkit.scheduler.BukkitTask;
 
 import com.destroystokyo.paper.event.entity.EntityAddToWorldEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.events.BuffEndEvent;
@@ -66,7 +67,7 @@ public class BuffManager {
 		private final BukkitTask task;
 
 		private BuffMonitor() {
-			task = Bukkit.getScheduler().runTaskTimer(SpellEngine.getInstance(), this, interval, interval);
+			task = MagicScheduler.runTimer(this, interval, interval);
 			SpellEngine.registerEvents(this);
 		}
 

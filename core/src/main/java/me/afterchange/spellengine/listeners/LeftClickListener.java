@@ -10,6 +10,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.event.player.PlayerInteractEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.Spellbook;
 import me.afterchange.spellengine.SpellEngine;
@@ -60,7 +61,7 @@ public class LeftClickListener implements Listener {
 			lastCast.put(player.getName(), System.currentTimeMillis());
 		}
 
-		SpellEngine.scheduleDelayedTask(() -> spell.hardCast(new SpellData(player)), 0);
+		MagicScheduler.runLater(() -> spell.hardCast(new SpellData(player)), 0);
 	}
 
 }

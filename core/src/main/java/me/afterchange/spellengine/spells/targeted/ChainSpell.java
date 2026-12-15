@@ -7,6 +7,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
@@ -145,7 +146,7 @@ public class ChainSpell extends TargetedSpell implements TargetedEntitySpell, Ta
 			this.targetPowers = targetPowers;
 			this.targets = targets;
 
-			taskId = SpellEngine.scheduleRepeatingTask(this, 0, interval);
+			taskId = MagicScheduler.runRepeating(this, 0, interval);
 		}
 
 		@Override
@@ -161,7 +162,7 @@ public class ChainSpell extends TargetedSpell implements TargetedEntitySpell, Ta
 			playSpellEffects(EffectPosition.TARGET, target, subData);
 
 			current++;
-			if (current >= targets.size()) SpellEngine.cancelTask(taskId);
+			if (current >= targets.size()) MagicScheduler.cancel(taskId);
 		}
 
 	}

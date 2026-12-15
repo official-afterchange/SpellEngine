@@ -22,6 +22,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 
 import net.kyori.adventure.text.Component;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
@@ -264,7 +265,7 @@ public class MenuSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 	private void open(Player opener, SpellData data, boolean targetOpensMenuInstead) {
 		int delay = this.delay.get(data);
 		if (delay < 0) openMenu(opener, data, targetOpensMenuInstead);
-		else SpellEngine.scheduleDelayedTask(() -> openMenu(opener, data, targetOpensMenuInstead), delay);
+		else MagicScheduler.runLater(() -> openMenu(opener, data, targetOpensMenuInstead), delay);
 	}
 
 	private void openMenu(Player opener, SpellData data, boolean targetOpensMenuInstead) {
