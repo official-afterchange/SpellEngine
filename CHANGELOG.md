@@ -10,6 +10,21 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
 - `tag-modifiers` section: modifiers written once for a spell tag (`modifiers`, `target-modifiers`,
   `location-modifiers`) and added to every spell that has the tag, after its own modifiers. A tag no spell has is
   reported as an unused option.
+- `.targeted.MarkSpell`: marks the entity the caster looks at (the mark follows it). It is a mark spell for
+  `RecallSpell`, `CastAtMarkSpell`, `RemoveMarksSpell` and the `hasmark` condition.
+- `.targeted.RecallSpell`: brings the entity the caster looks at to the caster's mark.
+
+### Changed
+- `WallSpell` is a targeted spell: `.targeted.WallSpell`.
+- `CreatureTargetSpell` extends `TargetedSpell`, like the other spells of its package (no configuration change).
+
+### Deprecated
+- `mark-entities` of `.instant.MarkSpell` and `recall-target` of `.instant.RecallSpell`: an instant spell does not
+  aim. Use `.targeted.MarkSpell` and `.targeted.RecallSpell`. They still work, with a deprecation warning, until 2.0.0.
+- `.instant.WallSpell`: use `.targeted.WallSpell`. It still works, with a deprecation warning, until 2.0.0.
+
+### Fixed
+- Magic items: `block-data` was also read as a `durability`, which failed on every item that set it.
 
 ## [1.0.0] - 2026-12-15
 

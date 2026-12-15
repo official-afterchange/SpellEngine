@@ -123,7 +123,7 @@ class InstantSpellsTest extends SpellEngineTestBase {
 			    spell-class: ".instant.SteedSpell"
 			    type: horse
 			test-wall:
-			    spell-class: ".instant.WallSpell"
+			    spell-class: ".targeted.WallSpell"
 			    wall-types: [stone]
 			    wall-width: 3
 			    wall-height: 2

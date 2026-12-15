@@ -147,17 +147,54 @@ spells:
   .PassiveSpell#1:
     spell-class: .PassiveSpell
     triggers:
+    - trigger: bodyhit
+      mode: take
+      directions:
+      - back
+      sources:
+      - melee
+      - spell
+    spells:
+    - backstab_pain
+  .PassiveSpell#2:
+    spell-class: .PassiveSpell
+    triggers:
+    - trigger: bodyhit
+      mode: take
+      parts:
+      - left-arm
+      directions:
+      - front
+      - left
+      sources:
+      - projectile
+      - spell
+    cancel-default-action: true
+    spells:
+    - shield_spark
+  .PassiveSpell#3:
+    spell-class: .PassiveSpell
+    triggers:
+    - trigger: bodyhit
+      mode: give
+      parts:
+      - head
+    spells:
+    - headshot_title
+  .PassiveSpell#4:
+    spell-class: .PassiveSpell
+    triggers:
     - ticks 20
     spells:
     - darkcloak_invis
     modifiers:
     - lightlevel <7 required
-  .PassiveSpell#2:
+  .PassiveSpell#5:
     spell-class: .PassiveSpell
     triggers:
     - trigger: <trigger name>
       priority: normal
-  .PassiveSpell#3:
+  .PassiveSpell#6:
     spell-class: .PassiveSpell
     always-granted: true
     spells: . . .
@@ -167,7 +204,7 @@ spells:
     - trigger: input
       on-press:
       - forward
-  .PassiveSpell#4:
+  .PassiveSpell#7:
     spell-class: .PassiveSpell
     always-granted: true
     spells:
@@ -180,7 +217,7 @@ spells:
     - trigger: input
       on-press:
       - forward
-  .PassiveSpell#5:
+  .PassiveSpell#8:
     spell-class: .PassiveSpell
     always-granted: true
     spells:
@@ -193,7 +230,7 @@ spells:
     - trigger: input
       on-press:
       - backward
-  .PassiveSpell#6:
+  .PassiveSpell#9:
     spell-class: .PassiveSpell
     always-granted: true
     spells:
@@ -206,7 +243,7 @@ spells:
     - trigger: input
       on-press:
       - left
-  .PassiveSpell#7:
+  .PassiveSpell#10:
     spell-class: .PassiveSpell
     always-granted: true
     spells:
@@ -219,7 +256,7 @@ spells:
     - trigger: input
       on-press:
       - right
-  .PassiveSpell#8:
+  .PassiveSpell#11:
     spell-class: .PassiveSpell
     always-granted: true
     spells:
@@ -232,7 +269,7 @@ spells:
     - trigger: input
       on-press:
       - jump
-  .PassiveSpell#9:
+  .PassiveSpell#12:
     spell-class: .PassiveSpell
     always-granted: true
     spells:
@@ -499,6 +536,24 @@ spells:
     y-offset: 0
     allowed-types:
     - air
+  .buff.LightwalkSpell#2:
+    spell-class: .buff.LightwalkSpell
+    block-type: light[level=11]
+    y-offset: 1
+    allowed-types:
+    - air
+    - cave_air
+    visible-to: everyone
+  .buff.LightwalkSpell#3:
+    spell-class: .buff.LightwalkSpell
+    block-type: light[level=15]
+    allowed-types:
+    - air
+    - cave_air
+    follow: look
+    max-distance: 24
+    visible-to: everyone
+    update-interval: 3
   .buff.LilywalkSpell#0:
     spell-class: .buff.LilywalkSpell
     description: Lets you walk on water on lily pads.
@@ -573,11 +628,15 @@ spells:
     str-fade: You can no longer manipulate the world around you.
   .buff.ReflectSpell#0:
     spell-class: .buff.ReflectSpell
+    duration: 10
     num-uses: 5
+    reflected-spell-power-multiplier: 0.75
     shield-breakers:
     - shield_breaker
-    delayed-reflection-spells:
-    - missile
+    spell-on-reflect: reflect_sound
+    reflectable-spells:
+      denied-spells:
+      - ultimate
   .buff.ResistSpell#0:
     spell-class: .buff.ResistSpell
     duration: 6
@@ -663,11 +722,11 @@ spells:
     cancel-on-logout: true
     cost:
     - mana 25
-    - boat 1
+    - oak_boat 1
     use-cost:
-    - water_lily 1
+    - lily_pad 1
     use-cost-interval: 50
-    str-cost: 25 mana and 1 boat, plus 1 water lily every 50 blocks moved
+    str-cost: 25 mana and 1 boat, plus 1 lily pad every 50 seconds on water
     str-cast-self: You can now walk on water!
     str-fade: You can no longer walk on water.
   .buff.WindglideSpell#0:
@@ -709,6 +768,9 @@ spells:
     spell-class: .command.ScrollSpell
   .command.SpellBarSpell#0:
     spell-class: .command.SpellBarSpell
+    toggle-item: nether_star{name:"<gold>Spell bar"}
+    toggle-with-swap-hands: true
+    menu-title: <dark_purple>Spell bar
   .command.SpellbookSpell#0:
     spell-class: .command.SpellbookSpell
   .command.SublistSpell#0:
@@ -1490,7 +1552,7 @@ spells:
           cloudParticles: 50
           cloudSpeed: 0
           cloudSize: 0.7
-          mainParticle: DRIPPING_WATER
+          mainParticle: WATER_DRIP
           mainParticles: 15
           particleRadius: 0.6
           yOffset: 0.8
@@ -2000,6 +2062,18 @@ spells:
         count: 5
   .instant.ParticleProjectileSpell#1:
     spell-class: .instant.ParticleProjectileSpell
+    projectile-velocity: 14
+    max-distance: 40
+    tick-interval: 1
+    special-effect-interval: 1
+    effects:
+      path:
+        position: special
+        effect: light
+        level: 15
+        duration: 30
+  .instant.ParticleProjectileSpell#2:
+    spell-class: .instant.ParticleProjectileSpell
     change-pitch: true
     controllable: false
     projectile-velocity: 10
@@ -2106,6 +2180,9 @@ spells:
     str-other-world: You cannot recall to another world.
     str-too-far: Your marked location is too far away.
     str-cast-others: '%a disappears!'
+  .instant.RecallSpell#1:
+    spell-class: .instant.RecallSpell
+    mark-spell: mark-target
   .instant.RepairSpell#0:
     spell-class: .instant.RepairSpell
     cast-item: book
@@ -2207,23 +2284,13 @@ spells:
     spell-class: .instant.VelocitySpell
     speed: 40
     cancel-damage: false
+  .instant.VelocitySpell#1:
+    spell-class: .instant.VelocitySpell
+    speed: 30
+    blocked-directions:
+    - up
   .instant.WallSpell#0:
     spell-class: .instant.WallSpell
-    description: Creates a temporary wall to block your enemies.
-    cast-item: stick
-    cooldown: 15
-    range: 3
-    wall-width: 5
-    wall-height: 3
-    wall-types:
-    - stone
-    - cobblestone
-    wall-duration: 100
-    cost:
-    - mana 12
-    - stone 2
-    str-cost: 12 mana and 2 stone
-    str-no-target: Unable to create a wall.
   .instant.WeatherSpell#0:
     spell-class: .instant.WeatherSpell
     always-granted: true
@@ -2466,6 +2533,10 @@ spells:
     prevent-immunity: true
     check-plugins: true
     can-target: players,nonplayers
+  .targeted.CombustSpell#4:
+    spell-class: .targeted.CombustSpell
+    helper-spell: true
+    fire-ticks: 60
   .targeted.ConversationSpell#0:
     spell-class: .targeted.ConversationSpell
     target-self: true
@@ -3170,6 +3241,14 @@ spells:
         vert-spread: 0.1
         speed: 0.04
         count: 2
+  .targeted.MarkSpell#0:
+    spell-class: .targeted.MarkSpell
+    range: 20
+    can-target:
+    - players
+    - nonplayers
+    permanent-marks: false
+    str-cast-self: You marked your target.
   .targeted.MaterializeSpell#0:
     spell-class: .targeted.MaterializeSpell
     description: Summons a water spring into existence.
@@ -3598,6 +3677,13 @@ spells:
     - pitch >70 required
     spells:
     - trapAoe
+  .targeted.RecallSpell#0:
+    spell-class: .targeted.RecallSpell
+    mark-spell: mark
+    range: 15
+    can-target:
+    - nonplayers
+    max-range: 100
   .targeted.RegrowSpell#0:
     spell-class: .targeted.RegrowSpell
     force-wool-color: true
@@ -3784,6 +3870,11 @@ spells:
     spell-class: .targeted.StructureSpell
   .targeted.StunSpell#0:
     spell-class: .targeted.StunSpell
+    tags:
+    - control
+    - duel
+  .targeted.StunSpell#1:
+    spell-class: .targeted.StunSpell
     cast-item: stick
     duration: 120
     str-cast-target: '%a has stunned you.'
@@ -3837,6 +3928,39 @@ spells:
     cost:
     - mana 50
     str-cant-teleport: You can't teleport there!
+  .targeted.TeleportSpell#1:
+    spell-class: .targeted.TeleportSpell
+    target-location: true
+    distance: 15
+    str-cant-teleport: You can't teleport there!
+  .targeted.TempoSpell#0:
+    spell-class: .targeted.TempoSpell
+    range: 20
+    can-target:
+    - players
+    - nonplayers
+    duration: 100
+    speed-multiplier: 0.35
+    jump-multiplier: 0.5
+    effects:
+      cloud:
+        position: buff
+        effect: particles
+        particle-name: dust
+        color: 6A7DB0
+        count: 4
+        horiz-spread: 0.4
+        vert-spread: 0.6
+        height-offset: 1
+        effect-interval: 4
+  .targeted.TempoSpell#1:
+    spell-class: .targeted.TempoSpell
+    range: 20
+    can-target:
+    - players
+    duration: 200
+    speed-multiplier: 1.8
+    jump-multiplier: 1.5
   .targeted.TotemSpell#0:
     spell-class: .targeted.TotemSpell
     range: 3
@@ -3883,6 +4007,23 @@ spells:
     str-cast-self: You fire a volley of magic arrows.
     str-cast-others: '%a fires a volley of arrows.'
     str-no-target: No target found.
+  .targeted.WallSpell#0:
+    spell-class: .targeted.WallSpell
+    description: Creates a temporary wall to block your enemies.
+    cast-item: stick
+    cooldown: 15
+    range: 3
+    wall-width: 5
+    wall-height: 3
+    wall-types:
+    - stone
+    - cobblestone
+    wall-duration: 100
+    cost:
+    - mana 12
+    - stone 2
+    str-cost: 12 mana and 2 stone
+    str-no-target: Unable to create a wall.
   .targeted.ZapSpell#0:
     spell-class: .targeted.ZapSpell
     cast-item: stick
@@ -3914,6 +4055,14 @@ passives:
   anvil: anvil
   blockbreak: blockbreak
   blockplace: blockplace
+  bodyhit:
+    trigger: bodyhit
+    mode: take
+    directions:
+    - back
+    sources:
+    - melee
+    - spell
   buff: buff
   craft: craft
   damage: damage

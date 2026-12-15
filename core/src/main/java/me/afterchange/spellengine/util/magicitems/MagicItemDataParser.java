@@ -113,6 +113,7 @@ public class MagicItemDataParser {
 							}
 
 							data.setAttribute(BLOCK_DATA, blockData);
+							break;
 						case "durability":
 							data.setAttribute(DURABILITY, value.getAsInt());
 							break;

@@ -27,7 +27,16 @@ import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.InstantSpell;
 import me.afterchange.spellengine.spells.TargetedLocationSpell;
 
+/**
+ * Marks where the caster is. {@code .targeted.MarkSpell} marks the entity the caster looks at instead.
+ */
 public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
+
+	private static final DeprecationNotice MARK_ENTITIES_DEPRECATION = new DeprecationNotice(
+		"The 'mark-entities' option of '.instant.MarkSpell' does not belong to an instant spell.",
+		"Use '.targeted.MarkSpell', which marks the entity the caster looks at, and remove 'mark-entities'.",
+		"It will be removed in 2.0.0."
+	);
 
 	private Map<UUID, Location> marks;
 	// Marks of players, offline ones included: only these are saved.
@@ -48,6 +57,7 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 		marks = new HashMap<>();
 
 		markEntities = getConfigBoolean("mark-entities", false);
+		SpellEngine.getDeprecationManager().addDeprecation(this, MARK_ENTITIES_DEPRECATION, markEntities && getClass() == MarkSpell.class);
 		permanentMarks = getConfigBoolean("permanent-marks", true);
 		enableDefaultMarks = getConfigBoolean("enable-default-marks", false);
 		useAsRespawnLocation = getConfigBoolean("use-as-respawn-location", false);
@@ -65,6 +75,7 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 
 	@Override
 	public CastResult cast(SpellData data) {
+		// Deprecated, see MARK_ENTITIES_DEPRECATION: .targeted.MarkSpell does this.
 		if (markEntities) {
 			TargetInfo<LivingEntity> info = getTargetedEntity(data);
 			if (info.noTarget()) return noTarget(info);

@@ -27,7 +27,16 @@ import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
 
+/**
+ * Teleports the caster to their mark. {@code .targeted.RecallSpell} brings the entity the caster looks at to the mark instead.
+ */
 public class RecallSpell extends InstantSpell implements TargetedEntitySpell, BlockingSuggestionProvider.Strings<CommandSourceStack> {
+
+	private static final DeprecationNotice RECALL_TARGET_DEPRECATION = new DeprecationNotice(
+		"The 'recall-target' option of '.instant.RecallSpell' does not belong to an instant spell.",
+		"Use '.targeted.RecallSpell', which brings the entity the caster looks at to the mark, and remove 'recall-target'.",
+		"It will be removed in 2.0.0."
+	);
 
 	private final ConfigData<Double> maxRange;
 
@@ -51,6 +60,7 @@ public class RecallSpell extends InstantSpell implements TargetedEntitySpell, Bl
 		useRespawnLocation = getConfigDataBoolean("use-respawn-location", getConfigDataBoolean("use-bed-location", false));
 		allowCrossWorld = getConfigDataBoolean("allow-cross-world", true);
 		recallTarget = getConfigDataBoolean("recall-target", false);
+		SpellEngine.getDeprecationManager().addDeprecation(this, RECALL_TARGET_DEPRECATION, configKeyExists("recall-target") && getClass() == RecallSpell.class);
 
 		strNoMark = getConfigString("str-no-mark", "You have no mark to recall to.");
 		strTooFar = getConfigString("str-too-far", "You mark is too far away.");
@@ -70,7 +80,7 @@ public class RecallSpell extends InstantSpell implements TargetedEntitySpell, Bl
 
 	@Override
 	public CastResult cast(SpellData data) {
-		// Bring the entity looked at to the caster's mark.
+		// Deprecated, see RECALL_TARGET_DEPRECATION: .targeted.RecallSpell does this.
 		if (recallTarget.get(data)) {
 			TargetInfo<LivingEntity> info = getTargetedEntity(data);
 			if (info.noTarget()) return noTarget(info);
