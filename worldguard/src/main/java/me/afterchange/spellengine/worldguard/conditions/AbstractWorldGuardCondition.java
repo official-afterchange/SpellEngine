@@ -1,4 +1,4 @@
-package me.afterchange.spellengine.castmodifiers.conditions.util;
+package me.afterchange.spellengine.worldguard.conditions;
 
 import org.bukkit.World;
 import org.bukkit.Location;

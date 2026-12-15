@@ -1,4 +1,4 @@
-package me.afterchange.spellengine.castmodifiers.conditions;
+package me.afterchange.spellengine.worldguard.conditions;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -8,7 +8,6 @@ import com.sk89q.worldguard.protection.regions.ProtectedRegion;
 import me.afterchange.spellengine.util.Name;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.DependsOn;
-import me.afterchange.spellengine.castmodifiers.conditions.util.AbstractWorldGuardCondition;
 
 @DependsOn("WorldGuard")
 @Name("worldguardmembership")

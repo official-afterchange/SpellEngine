@@ -31,6 +31,26 @@ public class ConditionManager {
 		conditions.put(name.value(), condition);
 	}
 
+	// Conditions that moved to an addon in 2.0.0, with the addon's jar.
+	private static final Map<String, String> ADDON_CONDITIONS = Map.of(
+		"inregion", "SpellEngineWorldGuard",
+		"worldguardmembership", "SpellEngineWorldGuard",
+		"worldguardbooleanflag", "SpellEngineWorldGuard",
+		"worldguardstateflag", "SpellEngineWorldGuard"
+	);
+
+	/**
+	 * Tells which addon provides a condition that is not loaded.
+	 * @param name the condition name
+	 * @return a hint to add to an error message, or an empty string
+	 */
+	public String getMissingAddonHint(String name) {
+		name = name.toLowerCase();
+		if (conditions.containsKey(name)) return "";
+		String addon = ADDON_CONDITIONS.get(name);
+		return addon == null ? "" : " (the '" + name + "' condition needs the " + addon + " addon)";
+	}
+
 	public Condition getConditionByName(String name) {
 		Class<? extends Condition> clazz = conditions.get(name.toLowerCase());
 		if (clazz == null) return null;
@@ -64,7 +84,6 @@ public class ConditionManager {
 		addCondition(OverGroundCondition.class);
 		addCondition(UnderBlockCondition.class);
 		addCondition(OverBlockCondition.class);
-		addCondition(InRegionCondition.class);
 		addCondition(InCuboidCondition.class);
 		addCondition(InNoMagicZoneCondition.class);
 		addCondition(OutsideCondition.class);
@@ -128,9 +147,6 @@ public class ConditionManager {
 		addCondition(HasTargetCondition.class);
 		addCondition(PlayerCountCondition.class);
 		addCondition(TargetMaxHealthCondition.class);
-		addCondition(WorldGuardRegionMembershipCondition.class);
-		addCondition(WorldGuardBooleanFlagCondition.class);
-		addCondition(WorldGuardStateFlagCondition.class);
 		addCondition(OxygenCondition.class);
 		addCondition(YawCondition.class);
 		addCondition(SaturationCondition.class);

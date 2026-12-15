@@ -11,6 +11,12 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
   `me.afterchange.spellengine.config.GeneralSettings`. Replace `SpellEngine.getGlobalRadius()` with
   `SpellEngine.getSettings().getGlobalRadius()`, and so on for each option. `SpellEngine.profilingEnabled()`, a
   duplicate of `hasProfilingEnabled()`, is removed.
+- WorldGuard support is all in the SpellEngineWorldGuard addon (breaking): the `inregion`,
+  `worldguardmembership`, `worldguardbooleanflag` and `worldguardstateflag` conditions and the `worldguard`
+  no-magic zone type now need `SpellEngineWorldGuard-<version>.jar`. Without it, their error says which addon to install.
+
+### Added
+- For addons: `NoMagicZonesLoadingEvent`, fired on each load before zones.yml is read, to add zone types.
 
 ## [1.1.0] - 2026-12-15
 

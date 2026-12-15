@@ -524,6 +524,7 @@ public class SpellEngine extends JavaPlugin {
 
 		spells.values().forEach(Spell::initialize);
 
+		Bukkit.getPluginManager().callEvent(new NoMagicZonesLoadingEvent(this, zoneManager));
 		zoneManager.load(config);
 		if (!incantations.isEmpty()) registerEvents(new MagicChatListener());
 

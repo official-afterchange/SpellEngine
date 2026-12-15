@@ -30,7 +30,6 @@ public class NoMagicZoneManager {
 		// Create zone types
 		zoneTypes = new HashMap<>();
 		addZoneType(NoMagicZoneCuboid.class);
-		addZoneType(NoMagicZoneWorldGuard.class);
 	}
 
 	// DEBUG INFO: level 3, loaded no magic zone, zoneName
@@ -63,7 +62,9 @@ public class NoMagicZoneManager {
 
 				clazz = zoneTypes.get(type);
 				if (clazz == null) {
-					SpellEngine.error("Invalid no-magic zone type '" + type + "' on zone '" + node + "'");
+					// Moved to the addon in 2.0.0.
+					String hint = type.equalsIgnoreCase("worldguard") ? " (needs the SpellEngineWorldGuard addon)" : "";
+					SpellEngine.error("Invalid no-magic zone type '" + type + "' on zone '" + node + "'" + hint);
 					continue;
 				}
 
