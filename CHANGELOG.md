@@ -20,6 +20,10 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
 - For addons (breaking): tasks and errors moved out of `SpellEngine` into `me.afterchange.spellengine.runtime`.
   `SpellEngine.scheduleDelayedTask`, `scheduleRepeatingTask` and `cancelTask` become `MagicScheduler.runLater`,
   `runRepeating` and `cancel`, and `SpellEngine.handleException` becomes `ErrorReporter.report`.
+- For addons (breaking): the cooldown state of a spell is in `SpellCooldowns` (the `cooldowns` field of `Spell`). The
+  protected fields `nextCast`, `sharedCooldowns`, `charges`, `serverCooldown`, `chargeStates`, `nextCastServer` and
+  `rechargeSound` of `Spell` are removed, and `Spell.SharedCooldown` becomes `SpellCooldowns.SharedCooldown`. The
+  public methods (`onCooldown`, `getCooldown`, `setCooldown`, `getCharges`, `getCooldowns`) do not change.
 
 ### Fixed
 - Tasks that some spells, effects and storage ran directly through Bukkit now also go through `MagicScheduler`: their
