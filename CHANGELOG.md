@@ -1,0 +1,177 @@
+# Changelog
+
+Every SpellEngine version, newest first. The format follows [Keep a Changelog](https://keepachangelog.com), and
+versions follow [Semantic Versioning](https://semver.org) since `1.0.0` (see [Versions](README.md#versions)).
+Full notes, with links to the wiki, are on each [release](https://github.com/official-afterchange/SpellEngine/releases).
+
+## [1.0.0] - 2026-12-15
+
+First stable version: the end of the `1.0-Beta` series. It has everything from `1.0-Beta-9.1`.
+
+### Changed
+- Versions follow Semantic Versioning: `1.0.1` for fixes, `1.1.0` for new features, `2.0.0` for changes that break
+  configurations. Test builds are pre-releases (`1.1.0-rc.1`), pull request builds carry their commit (`1.0.0+abc1234`).
+- The update checker reads semantic versions only. It used to read `1.0-Beta-9.1` as beta 91, so a later beta looked
+  older.
+- The CI tests pull requests only, and releases build their jars without running the tests again.
+
+## [1.0-Beta-9.1] - 2026-12-15
+
+### Added
+- `TempoSpell`: slows a target down or speeds it up for a while (movement speed, and jumps that keep their height in
+  slow or fast motion).
+- `light` spell effect: a fake light block shown to nearby players, never placed in the world. On a projectile's
+  `special` position, it lights up its path.
+- `LightwalkSpell`: `visible-to: everyone` with `view-distance`, `follow: look` with `max-distance`, `update-interval`.
+
+### Fixed
+- With `frames`, an `item` or `block` holding `%frame%` no longer logs `Invalid item model key`.
+
+## [1.0-Beta-9] - 2026-12-14
+
+Everything from `1.0-Beta-8.1` to `1.0-Beta-8.5` as a stable release, plus:
+
+### Added
+- `bodyhit` passive trigger: which body part was hit (`head`, `torso`, arms, legs) and from which side, for melee,
+  projectiles and spells.
+
+## [1.0-Beta-8.5] - 2026-12-14
+
+### Added
+- Display animations on display entities: `spin`, `animate-to` and `frames` (flipbooks), with a `pivot`.
+- Template `presets`: named sets of parameters a spell picks with `preset`.
+
+## [1.0-Beta-8.4] - 2026-12-14
+
+### Added
+- Spell templates: a group of spells written once in a `templates` section with `${parameter}` holes, used with
+  `template` and `params`.
+
+## [1.0-Beta-8.3] - 2026-12-14
+
+### Fixed
+- `SpellBarSpell`: the real hotbar items no longer flash on an open spell bar.
+
+## [1.0-Beta-8.2] - 2026-12-14
+
+### Added
+- `SpellBarSpell`: other plugins can change the spell icons of an open bar (`SpellBarIconEvent`).
+
+## [1.0-Beta-8.1] - 2026-12-14
+
+### Added
+- `SpellBarSpell`: other plugins can decide who opens a spell bar (`SpellBarToggleEvent`, `toggle`, `open`, `close`,
+  `isOpenFor`), `show-held-item`, `menu-toggle-item`.
+
+## [1.0-Beta-8] - 2026-12-12
+
+### Added
+- `SpellBarSpell`: a hotbar of spells, assigned in a menu and cast like items.
+- `StealItemSpell`: steals the item a player or mob holds.
+- `TeleportSpell`: `target-location`. `TotemSpell`: `independent`. `VelocitySpell`: `blocked-directions`,
+  `keep-speed`. `MarkSpell`: `mark-entities`. `RecallSpell`: `recall-target`.
+
+### Changed
+- `ReflectSpell` reflects every kind of spell, including spells aimed at a location next to the entity.
+
+### Fixed
+- `ReflectSpell` no longer floods the console with "Spell preimpact event had a null target", and no longer reflects
+  spells an entity casts on itself.
+
+## [1.0-Beta-7] - 2026-12-11
+
+### Added
+- Paper 26.2 support, with the same jar as 26.3.
+
+### Fixed
+- Spell files are read in name order, so the same spell defined twice always resolves the same way.
+
+## [1.0-Beta-6] - 2026-12-10
+
+### Added
+- Update checker: tells operators when a newer release is out.
+- Anonymous usage statistics with bStats (can be turned off).
+
+### Changed
+- `HelpSpell` only describes the spells the player knows, never helper spells.
+
+### Fixed
+- `MarkSpell` with `permanent-marks` lost the marks of offline players; partial player names could pick the wrong
+  player; `%playerpapi%` with an unknown name froze the server; `RandomSpell`, `RepairSpell`, `CastAtMarkSpell`,
+  `SwitchSpell`, `DestroySpell`, `DiscoverRecipeSpell`, `PathfindToSpell`, `OffhandCooldownSpell` and the Teams addon
+  commands.
+
+## [1.0-Beta-5] - 2026-12-10
+
+### Added
+- `mount-entity` on `entity` effects: display entities ride the entity, with mount animations.
+- `beam` and `floatingtext` spell effects.
+- `WaterwalkSpell` walks on a solid surface. `MinionSpell` teleports to its owner when too far.
+- Storage `type: none` and `remove-ungranted-spells`. EffectLib update.
+
+### Changed
+- `ConversationSpell` no longer uses Bukkit's Conversation API; `prompt-text` supports MiniMessage and variables.
+
+### Fixed
+- Teams addon with `target-self`, `ConversationSpell`, `ExternalCommandSpell` `str-blocked-output`, `RitualSpell`,
+  partial display entity `transformation`, `SilenceSpell` `spell-on-denied-chat` thread.
+
+## [1.0-Beta-4] - 2026-12-06
+
+### Changed
+- With `ops-have-all-spells`, ops' spells are lent, not saved to their spellbook.
+- `/c forget <player> *` keeps `always-granted` spells.
+
+### Fixed
+- `block-chat-output` and `store-chat-output` with `/c`; `/se profile report` before any profiling.
+
+## [1.0-Beta-3] - 2026-12-06
+
+### Added
+- Spellbook storage in SQLite or MySQL, and `/se storage migrate`.
+- Unknown option warnings after loading, with the closest valid option.
+- `/se profile start|stop|report`.
+- Addon API on JitPack.
+
+### Removed
+- Paper 26.1.2 and 26.2 support (26.3 only).
+- `temporary-op` in `ExternalCommandSpell`; target selectors in its player arguments unless `allow-target-selectors`.
+- Vault and GriefPrevention support; ProtocolLib, PacketEvents and LibsDisguises dependencies.
+
+## [1.0-Beta-2] - 2026-12-03
+
+### Changed
+- Java package `me.afterchange.spellengine`, API classes and events renamed `SpellEngine*`, `spellengine:` namespaces,
+  `spellengineloaded` passive trigger. Builds and releases are automated.
+
+### Added
+- New options for the `ender`, `spawn`, `explosion` and `lightning` effects, `ItemSerializeSpell`, `AdminTeachSpell`
+  messages, `TomeSpell` `tome-items`.
+
+### Removed
+- NoCheatPlus support and the anticheat exemption system.
+
+## [1.0-Beta-1] - 2026-12-03
+
+First release of SpellEngine, an independent fork of MagicSpells: `SpellEngine` name and data folder, `/se`
+commands, `spellengine.` permissions.
+
+### Removed
+- MagicXP, `ConjureFireworkSpell`, the Factions, Shop, Memory and Towny addons, deprecated options and Java API.
+
+[1.0.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.0.0
+[1.0-Beta-9.1]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.0-Beta-9.1
+[1.0-Beta-9]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.0-Beta-9
+[1.0-Beta-8.5]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.0-Beta-8.5
+[1.0-Beta-8.4]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.0-Beta-8.4
+[1.0-Beta-8.3]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.0-Beta-8.3
+[1.0-Beta-8.2]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.0-Beta-8.2
+[1.0-Beta-8.1]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.0-Beta-8.1
+[1.0-Beta-8]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.0-Beta-8
+[1.0-Beta-7]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.0-Beta-7
+[1.0-Beta-6]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.0-Beta-6
+[1.0-Beta-5]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.0-Beta-5
+[1.0-Beta-4]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.0-Beta-4
+[1.0-Beta-3]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.0-Beta-3
+[1.0-Beta-2]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.0-Beta-2
+[1.0-Beta-1]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.0-Beta-1

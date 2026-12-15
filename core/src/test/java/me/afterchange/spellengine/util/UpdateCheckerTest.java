@@ -21,16 +21,39 @@ import static org.junit.jupiter.api.Assertions.*;
 class UpdateCheckerTest extends SpellEngineTestBase {
 
 	@Test
-	void versionsAreComparedByNumberThenStage() {
-		assertTrue(UpdateChecker.compareVersions("1.0-Beta-6", "1.0-Beta-5") > 0);
-		assertTrue(UpdateChecker.compareVersions("1.0-Beta-10", "1.0-Beta-9") > 0, "numbers, not text");
-		assertTrue(UpdateChecker.compareVersions("1.0-RC-1", "1.0-Beta-10") > 0);
-		assertTrue(UpdateChecker.compareVersions("1.0", "1.0-RC-3") > 0, "a release comes after its pre-releases");
-		assertTrue(UpdateChecker.compareVersions("1.1-Alpha-1", "1.0") > 0);
-		assertTrue(UpdateChecker.compareVersions("1.0-Beta-4", "1.0-Beta-5") < 0);
-		assertEquals(0, UpdateChecker.compareVersions("1.0-beta-5", "1.0-Beta-5"), "case is ignored");
-		assertEquals(0, UpdateChecker.compareVersions("1.0.0", "1.0"));
-		assertEquals(0, UpdateChecker.compareVersions("nightly", "1.0-Beta-5"), "an unreadable version is never newer");
+	void semanticVersionsAreComparedByNumberThenPreRelease() {
+		assertTrue(UpdateChecker.compareVersions("1.0.1", "1.0.0") > 0);
+		assertTrue(UpdateChecker.compareVersions("1.1.0", "1.0.9") > 0);
+		assertTrue(UpdateChecker.compareVersions("1.10.0", "1.9.0") > 0, "numbers, not text");
+		assertTrue(UpdateChecker.compareVersions("2.0.0", "1.12.3") > 0);
+		assertTrue(UpdateChecker.compareVersions("1.0.0", "1.0.1") < 0);
+		assertEquals(0, UpdateChecker.compareVersions("1.2.3", "1.2.3"));
+	}
+
+	@Test
+	void aReleaseComesAfterItsPreReleases() {
+		assertTrue(UpdateChecker.compareVersions("1.1.0", "1.1.0-rc.2") > 0);
+		assertTrue(UpdateChecker.compareVersions("1.1.0-rc.2", "1.1.0-rc.1") > 0);
+		assertTrue(UpdateChecker.compareVersions("1.1.0-rc.10", "1.1.0-rc.9") > 0, "numbers, not text");
+		assertTrue(UpdateChecker.compareVersions("1.1.0-rc.1", "1.1.0-beta.3") > 0);
+		assertTrue(UpdateChecker.compareVersions("1.1.0-beta", "1.1.0-alpha.5") > 0);
+		assertTrue(UpdateChecker.compareVersions("1.1.0-rc.1.1", "1.1.0-rc.1") > 0, "more identifiers come after");
+		assertTrue(UpdateChecker.compareVersions("1.1.0-rc.1", "1.0.0") > 0);
+	}
+
+	@Test
+	void buildMetadataPrefixAndCaseAreIgnored() {
+		assertEquals(0, UpdateChecker.compareVersions("1.0.0+abc1234", "1.0.0"));
+		assertEquals(0, UpdateChecker.compareVersions("v1.0.0", "1.0.0"));
+		assertEquals(0, UpdateChecker.compareVersions("1.1.0-RC.1", "1.1.0-rc.1"));
+	}
+
+	@Test
+	void anUnreadableVersionIsNeverNewer() {
+		assertEquals(0, UpdateChecker.compareVersions("nightly", "1.0.0"));
+		assertEquals(0, UpdateChecker.compareVersions("1.0-Beta-9", "1.0.0"), "versions from before 1.0.0 are not read");
+		assertEquals(0, UpdateChecker.compareVersions("1.0", "1.0.0"));
+		assertEquals(0, UpdateChecker.compareVersions("01.0.0", "1.0.0"), "no leading zeros");
 	}
 
 	@Test
@@ -40,16 +63,16 @@ class UpdateCheckerTest extends SpellEngineTestBase {
 		drain(admin);
 		drain(player);
 
-		UpdateChecker checker = started("v1.0-Beta-99");
-		assertEquals("1.0-Beta-99", checker.getNewerVersion());
-		assertTrue(drain(admin).stream().anyMatch(message -> message.contains("1.0-Beta-99")), "an op has every permission");
+		UpdateChecker checker = started("v99.0.0");
+		assertEquals("99.0.0", checker.getNewerVersion());
+		assertTrue(drain(admin).stream().anyMatch(message -> message.contains("99.0.0")), "an op has every permission");
 		assertTrue(drain(player).isEmpty());
 
 		PlayerMock joining = server.addPlayer();
 		joining.setOp(true);
 		joining.disconnect();
 		joining.reconnect();
-		assertTrue(drain(joining).stream().anyMatch(message -> message.contains("1.0-Beta-99")), "told when joining");
+		assertTrue(drain(joining).stream().anyMatch(message -> message.contains("99.0.0")), "told when joining");
 	}
 
 	@Test
@@ -57,14 +80,14 @@ class UpdateCheckerTest extends SpellEngineTestBase {
 		PlayerMock admin = addCaster();
 		drain(admin);
 
-		assertNull(started("1.0-Beta-5").getNewerVersion());
-		assertNull(started("1.0-Beta-4").getNewerVersion());
+		assertNull(started("1.5.0").getNewerVersion());
+		assertNull(started("1.4.2").getNewerVersion());
 		assertTrue(drain(admin).isEmpty());
 	}
 
 	@Test
 	void aFailedCheckShowsNothing() {
-		UpdateChecker checker = new UpdateChecker("1.0-Beta-5", () -> CompletableFuture.failedFuture(new RuntimeException("offline")));
+		UpdateChecker checker = new UpdateChecker("1.5.0", () -> CompletableFuture.failedFuture(new RuntimeException("offline")));
 		checker.check();
 		server.getScheduler().performOneTick();
 
@@ -72,10 +95,10 @@ class UpdateCheckerTest extends SpellEngineTestBase {
 	}
 
 	/**
-	 * A checker for version 1.0-Beta-5 whose check found this release.
+	 * A checker for version 1.5.0 whose check found this release.
 	 */
 	private UpdateChecker started(String latestTag) {
-		UpdateChecker checker = new UpdateChecker("1.0-Beta-5", () -> CompletableFuture.completedFuture(latestTag));
+		UpdateChecker checker = new UpdateChecker("1.5.0", () -> CompletableFuture.completedFuture(latestTag));
 		checker.start();
 		checker.check();
 		server.getScheduler().performOneTick();

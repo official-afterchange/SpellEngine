@@ -47,10 +47,22 @@ Starts a local Paper 26.3 server with SpellEngine, both addons, WorldEdit and Wo
 Server files are kept in `core/run/`. On the first start, accept the
 [Minecraft EULA](https://aka.ms/MinecraftEULA) by setting `eula=true` in `core/run/eula.txt`, then run it again.
 
+## Versions
+
+SpellEngine follows [Semantic Versioning](https://semver.org) since `1.0.0`:
+
+- `PATCH` (`1.0.1`): bug fixes only.
+- `MINOR` (`1.1.0`): new spells, options or features; existing configurations keep working.
+- `MAJOR` (`2.0.0`): a change that breaks existing configurations or the Java API.
+- Test builds of an upcoming version are pre-releases: `1.1.0-rc.1`, `1.1.0-rc.2`... Builds of pull requests
+  carry the commit as build metadata: `1.0.0+abc1234`.
+
+Every version is listed in the [changelog](CHANGELOG.md). The `1.0-Beta-1` to `1.0-Beta-9.1` versions came before.
+
 ## Releases
 
 Publishing a GitHub release builds every module with the release tag as version
-(e.g. `1.0-Beta-9.1`) and attaches the jars to the release automatically.
+(e.g. `1.1.0`, or `1.1.0-rc.1` for a pre-release) and attaches the jars to the release automatically.
 
 ## Origin and license
 
