@@ -1739,7 +1739,7 @@ public class SpellEngine extends JavaPlugin {
 					try {
 						if (!eventClass.isAssignableFrom(event.getClass())) return;
 						long start = System.nanoTime();
-						methodHandle.invokeExact((Event) event);
+						methodHandle.invokeExact(event);
 						plugin.profiler.add(eventKey, System.nanoTime() - start);
 					} catch (Throwable ex) {
 						if (ex instanceof Error e) throw e;

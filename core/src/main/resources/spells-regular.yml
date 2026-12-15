@@ -1406,7 +1406,7 @@ walkway:
     str-fade: Your magical walkway disappears.
 
 wall:
-    spell-class: ".instant.WallSpell"
+    spell-class: ".targeted.WallSpell"
     description: Creates a temporary wall to block your enemies.
     cast-item: stick
     cooldown: 15

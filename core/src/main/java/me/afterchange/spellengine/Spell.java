@@ -472,6 +472,28 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		if (helperSpell) tags.add("spellengine:helper-spell");
 	}
 
+	/**
+	 * The spell's own modifiers of a kind ({@code modifiers}, {@code target-modifiers} or {@code location-modifiers}),
+	 * followed by the ones the {@code tag-modifiers} section gives to the tags of this spell, in the order the tags are
+	 * written there. A tag's modifiers are written once and apply to every spell that has the tag.
+	 */
+	private List<String> withTagModifiers(List<String> own, String kind) {
+		Set<String> tagged = config.getKeys("general.tag-modifiers");
+		if (tagged == null || tagged.isEmpty()) return own;
+
+		List<String> all = own == null ? new ArrayList<>() : new ArrayList<>(own);
+		for (String tag : tagged) {
+			if (!hasTag(tag)) continue;
+
+			List<String> added = config.getStringList("general.tag-modifiers." + tag + "." + kind, null);
+			if (added == null || added.isEmpty()) continue;
+
+			debug(2, "Adding the " + kind + " of tag '" + tag + "' to " + internalName + " spell");
+			all.addAll(added);
+		}
+		return all;
+	}
+
 	public Set<String> getTags() {
 		return Collections.unmodifiableSet(tags);
 	}
@@ -670,6 +692,10 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 	// DEBUG INFO: level 2, adding target modifiers to internalname
 	@MustBeInvokedByOverriders
 	protected void initializeModifiers() {
+		modifierStrings = withTagModifiers(modifierStrings, "modifiers");
+		targetModifierStrings = withTagModifiers(targetModifierStrings, "target-modifiers");
+		locationModifierStrings = withTagModifiers(locationModifierStrings, "location-modifiers");
+
 		// Modifiers
 		if (modifierStrings != null && !modifierStrings.isEmpty()) {
 			debug(2, "Adding modifiers to " + internalName + " spell");

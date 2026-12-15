@@ -8,10 +8,10 @@ import me.afterchange.spellengine.Subspell;
 import me.afterchange.spellengine.util.SpellData;
 import me.afterchange.spellengine.util.CastResult;
 import me.afterchange.spellengine.util.MagicConfig;
-import me.afterchange.spellengine.spells.InstantSpell;
+import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.events.SpellTargetEvent;
 
-public class CreatureTargetSpell extends InstantSpell {
+public class CreatureTargetSpell extends TargetedSpell {
 
 	private final String targetSpellName;
 	private Subspell targetSpell;
