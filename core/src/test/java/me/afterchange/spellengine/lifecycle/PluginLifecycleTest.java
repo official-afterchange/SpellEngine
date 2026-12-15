@@ -72,12 +72,12 @@ class PluginLifecycleTest {
 	@Test
 	void reloadKeepsTheSameSpells() {
 		server.getScheduler().performOneTick();
-		int spellCount = SpellEngine.getSpells().size();
+		int spellCount = SpellEngine.spells().size();
 
 		reload();
 
 		assertTrue(SpellEngine.isLoaded());
-		assertEquals(spellCount, SpellEngine.getSpells().size());
+		assertEquals(spellCount, SpellEngine.spells().size());
 	}
 
 	@Test
@@ -97,7 +97,7 @@ class PluginLifecycleTest {
 	@Test
 	void reloadWithAnInvalidConfigFileKeepsWorking() throws IOException {
 		server.getScheduler().performOneTick();
-		int spellCount = SpellEngine.getSpells().size();
+		int spellCount = SpellEngine.spells().size();
 
 		File general = new File(plugin.getDataFolder(), "general.yml");
 		byte[] validConfig = Files.readAllBytes(general.toPath());
@@ -106,7 +106,7 @@ class PluginLifecycleTest {
 		Files.writeString(general.toPath(), "debug: [unclosed\n");
 		assertDoesNotThrow(this::reload);
 		assertTrue(SpellEngine.isLoaded());
-		assertEquals(spellCount, SpellEngine.getSpells().size());
+		assertEquals(spellCount, SpellEngine.spells().size());
 
 		Files.write(general.toPath(), validConfig);
 		assertDoesNotThrow(this::reload);

@@ -37,7 +37,7 @@ public class SpellFilter {
 		}
 
 		Set<Spell> spells = hasAllowedSpells || hasAllowedTags ? new HashSet<>() : new HashSet<>(SpellEngine.getSpellsOrdered());
-		SetMultimap<String, Spell> spellsByTag = SpellEngine.getSpellsByTag();
+		SetMultimap<String, Spell> spellsByTag = SpellEngine.getSpellRegistry().getSpellsByTag();
 
 		if (hasAllowedTags) {
 			for (String tag : allowedTags) {

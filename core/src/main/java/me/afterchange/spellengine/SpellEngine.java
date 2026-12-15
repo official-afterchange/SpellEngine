@@ -13,22 +13,13 @@ import java.util.stream.Stream;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.lang.invoke.MethodType;
-import java.lang.reflect.Constructor;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
-
-import java.net.URL;
-import java.net.URLClassLoader;
-import java.net.MalformedURLException;
 
 import java.nio.file.Path;
 import java.nio.file.Files;
 
 import com.google.common.collect.Sets;
-import com.google.common.collect.SetMultimap;
-import com.google.common.collect.LinkedHashMultimap;
-
-import net.kyori.adventure.text.format.NamedTextColor;
 
 import de.slikey.effectlib.EffectManager;
 
@@ -38,7 +29,6 @@ import org.bukkit.*;
 import org.bukkit.event.Event;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
-import org.bukkit.entity.EntityType;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -98,10 +88,6 @@ public class SpellEngine extends JavaPlugin {
 	// Increased by each unload, so a callback started before it can tell (see whileLoaded).
 	private static volatile int loadGeneration;
 
-	private static final FilenameFilter CLASS_DIRECTORY_FILTER = (File dir, String name) -> name.startsWith("classes");
-
-	private static final List<ClassLoader> classLoaders = new ArrayList<>();
-
 	// Change this when you want to start tweaking the source and fixing bugs
 	public static Level DEVELOPER_DEBUG_LEVEL = Level.OFF;
 
@@ -111,13 +97,9 @@ public class SpellEngine extends JavaPlugin {
 	// Profiling
 	private final Profiler profiler = new Profiler();
 
-	private Map<String, Spell> spells; // Map internal names to spells
-	private Map<String, Spell> spellNames; // Map configured names to spells
-	private Map<String, Spell> incantations; // Map incantation strings to spells
+	// The spells of the current load.
+	private SpellRegistry spellRegistry = new SpellRegistry();
 	private Map<UUID, Spellbook> spellbooks; // Player spellbooks
-	private SetMultimap<String, Spell> spellsByTag; // Map of tag -> spell
-
-	private List<Spell> spellsOrdered; // Spells ordered
 
 	// Container vars
 	private ManaHandler manaHandler;
@@ -158,8 +140,6 @@ public class SpellEngine extends JavaPlugin {
 
 	private int debugLevel;
 
-	private long lastReloadTime = 0;
-
 	// Strings
 
 	private volatile boolean loaded = false;
@@ -196,12 +176,8 @@ public class SpellEngine extends JavaPlugin {
 		effectManager.enableDebug(debug);
 
 		// Create storage stuff
-		spells = new HashMap<>();
-		spellNames = new HashMap<>();
-		spellsOrdered = new ArrayList<>();
+		spellRegistry = new SpellRegistry();
 		spellbooks = new HashMap<>();
-		spellsByTag = LinkedHashMultimap.create();
-		incantations = new HashMap<>();
 
 		// Make sure directories are created
 		getDataFolder().mkdir();
@@ -234,8 +210,8 @@ public class SpellEngine extends JavaPlugin {
 		}
 
 		// Load spells
-		loadSpells();
-		if (spells.isEmpty()) {
+		spellRegistry.load(this, config);
+		if (spellRegistry.isEmpty()) {
 			SpellEngine.error("No spells loaded!");
 			return;
 		}
@@ -389,7 +365,7 @@ public class SpellEngine extends JavaPlugin {
 	 * Turns off every spell and its spell effects.
 	 */
 	private void turnOffSpells() {
-		for (Spell spell : spells.values()) {
+		for (Spell spell : spellRegistry.getSpells()) {
 			EffectPosition position;
 			List<SpellEffect> spellEffects;
 			Iterator<SpellEffect> iterator;
@@ -419,18 +395,9 @@ public class SpellEngine extends JavaPlugin {
 	 * Clears the loaded spells, options and managers, so nothing outlives the unload.
 	 */
 	private void clearLoadedState() {
-		spells.clear();
-		spells = null;
-		spellNames.clear();
-		spellNames = null;
-		spellsOrdered.clear();
-		spellsOrdered = null;
+		spellRegistry.clear();
 		spellbooks.clear();
 		spellbooks = null;
-		spellsByTag.clear();
-		spellsByTag = null;
-		incantations.clear();
-		incantations = null;
 		profiler.stop();
 
 		if (manaHandler != null) {
@@ -489,44 +456,11 @@ public class SpellEngine extends JavaPlugin {
 	private void initializeSpells() {
 		log("Initializing spells...");
 
-		Iterator<Map.Entry<String, Spell>> it = spells.entrySet().iterator();
-		while (it.hasNext()) {
-			Spell spell = it.next().getValue();
-
-			DependsOn dependsOn = spell.getClass().getAnnotation(DependsOn.class);
-			if (dependsOn != null && !Util.checkPluginsEnabled(dependsOn.value())) {
-				spellsOrdered.remove(spell);
-				it.remove();
-
-				SpellEngine.error(spell.getClass().getSimpleName() + " '" + spell.internalName + "' could not be loaded.");
-				continue;
-			}
-
-			spellNames.put(Util.getPlainString(Util.getMiniMessage(spell.getName().toLowerCase())), spell);
-
-			for (String tag : spell.getTags())
-				spellsByTag.put(tag, spell);
-
-			String[] aliases = spell.getAliases();
-			if (aliases != null) {
-				for (String alias : aliases) {
-					if (!spellNames.containsKey(alias.toLowerCase())) spellNames.put(alias.toLowerCase(), spell);
-				}
-			}
-
-			List<String> incs = spell.getIncantations();
-			if (incs != null && !incs.isEmpty()) {
-				for (String s : incs) {
-					incantations.put(s.toLowerCase(), spell);
-				}
-			}
-		}
-
-		spells.values().forEach(Spell::initialize);
+		spellRegistry.initialize();
 
 		Bukkit.getPluginManager().callEvent(new NoMagicZonesLoadingEvent(this, zoneManager));
 		zoneManager.load(config);
-		if (!incantations.isEmpty()) registerEvents(new MagicChatListener());
+		if (!spellRegistry.getIncantations().isEmpty()) registerEvents(new MagicChatListener());
 
 		log("...done");
 	}
@@ -557,7 +491,7 @@ public class SpellEngine extends JavaPlugin {
 	 */
 	private void reportUnknownOptions() {
 		// Only read when a spell needs them.
-		if (spells.values().stream().noneMatch(GlowSpell.class::isInstance)) config.markUsed("general.glow-spell-scoreboard-teams");
+		if (spellRegistry.getSpells().stream().noneMatch(GlowSpell.class::isInstance)) config.markUsed("general.glow-spell-scoreboard-teams");
 
 		boolean warn = config.getBoolean("general.warn-unknown-options", true);
 		config.getUsage().stop();
@@ -601,7 +535,7 @@ public class SpellEngine extends JavaPlugin {
 
 		variableManager.loadVariables(varSec);
 
-		spells.values().forEach(Spell::initializeVariables);
+		spellRegistry.getSpells().forEach(Spell::initializeVariables);
 
 		if (!variableManager.getVariables().isEmpty()) registerEvents(new VariableListener());
 
@@ -618,7 +552,7 @@ public class SpellEngine extends JavaPlugin {
 		// Call spell effect event
 		Bukkit.getPluginManager().callEvent(new SpellEffectsLoadingEvent(plugin, spellEffectManager));
 
-		spells.values().forEach(Spell::initializeSpellEffects);
+		spellRegistry.getSpells().forEach(Spell::initializeSpellEffects);
 
 		log("...spell effect types loaded: " + spellEffectManager.getSpellEffects().size());
 	}
@@ -631,7 +565,7 @@ public class SpellEngine extends JavaPlugin {
 		// Call condition event
 		Bukkit.getPluginManager().callEvent(new ConditionsLoadingEvent(plugin, conditionManager));
 
-		for (Spell spell : spells.values()) {
+		for (Spell spell : spellRegistry.getSpells()) {
 			spell.initializeModifiers();
 		}
 
@@ -655,7 +589,7 @@ public class SpellEngine extends JavaPlugin {
 		// Call passive event
 		Bukkit.getPluginManager().callEvent(new PassiveListenersLoadingEvent(plugin, passiveManager));
 
-		for (Spell spell : spells.values()) {
+		for (Spell spell : spellRegistry.getSpells()) {
 			if (!(spell instanceof PassiveSpell)) continue;
 			((PassiveSpell) spell).initializeListeners();
 		}
@@ -663,152 +597,10 @@ public class SpellEngine extends JavaPlugin {
 		log("...passive listeners loaded: " + passiveManager.getListeners().size());
 	}
 
-	private static final int LONG_LOAD_THRESHOLD = 50;
-	// DEBUG INFO: level 2, loaded spell spellName
-	private void loadSpells() {
-		log("Loading spells...");
-
-		long startTimePre = System.currentTimeMillis();
-
-		// Load classes from folders inside the plugin
-		for (File directoryFile : getDataFolder().listFiles(CLASS_DIRECTORY_FILTER)) {
-			if (!directoryFile.isDirectory()) continue;
-
-			classLoaders.add(createSpellClassLoader(directoryFile));
-		}
-
-		// Load classes from the plugin folder
-		classLoaders.add(createSpellClassLoader(getDataFolder()));
-
-		// Get spells from config
-		Set<String> spellKeys = config.getSpellKeys();
-		if (spellKeys == null) return;
-
-		Map<String, Constructor<? extends Spell>> constructors = new HashMap<>();
-		// Spell classes that use a plugin that is not installed, with the class that was missing.
-		Map<String, String> missingClasses = new HashMap<>();
-
-		long startTime;
-		long elapsed;
-		long finalElapsed;
-
-		String className;
-		String permName;
-
-		Constructor<? extends Spell> constructor;
-		Class<? extends Spell> spellClass;
-		Spell spell;
-
-		for (String spellName : spellKeys) {
-			if (!config.getBoolean("spells." + spellName + ".enabled", true)) continue;
-			startTime = System.currentTimeMillis();
-			className = "";
-			if (config.contains("spells." + spellName + ".spell-class")) className = config.getString("spells." + spellName + ".spell-class", "");
-
-			if (className == null || className.isEmpty()) {
-				error("Spell '" + spellName + "' does not have a spell-class property");
-				continue;
-			}
-
-			if (className.startsWith(".")) className = "me.afterchange.spellengine.spells" + className;
-
-			constructor = constructors.get(className);
-
-			// Load spell class
-			if (constructor == null) {
-				for (ClassLoader cl : classLoaders) {
-					try {
-						spellClass = cl.loadClass(className).asSubclass(Spell.class);
-					} catch (ClassNotFoundException e) {
-						continue;
-					}
-
-					try {
-						constructor = spellClass.getConstructor(MagicConfig.class, String.class);
-					} catch (NoSuchMethodException e) {
-						continue;
-					} catch (LinkageError e) {
-						// The class uses another plugin (WorldEdit...) that is not installed.
-						missingClasses.put(className, e.getMessage());
-						continue;
-					}
-
-					constructor.setAccessible(true);
-					constructors.put(className, constructor);
-				}
-			}
-
-			constructor = constructors.get(className);
-			if (constructor == null) {
-				String missing = missingClasses.get(className);
-				if (missing != null) {
-					error("Unable to load spell " + spellName + ": " + className + " needs a plugin that is not installed (missing class " + missing.replace('/', '.') + ")");
-					continue;
-				}
-
-				error("Unable to load spell " + spellName + " (missing/malformed class " + className + ')');
-				continue;
-			}
-
-			try {
-				spell = constructor.newInstance(config, spellName);
-			} catch (Exception | LinkageError e) {
-				error("Unable to load spell " + spellName + " (general error)", e);
-				continue;
-			}
-
-			spells.put(spellName.toLowerCase(), spell);
-			spellsOrdered.add(spell);
-
-			// Done
-			debug(2, "Loaded spell: " + spellName);
-
-			elapsed = System.currentTimeMillis() - startTime;
-			// The first load also pays for loading the classes, so only reloads are timed per spell.
-			if (lastReloadTime != 0 && elapsed > LONG_LOAD_THRESHOLD) getLogger().warning("Spell '" + spellName + "' took " + elapsed + "ms to load");
-		}
-
-		finalElapsed = System.currentTimeMillis() - startTimePre;
-		if (lastReloadTime != 0) log("Spells loaded in " + finalElapsed + "ms (previous load: " + lastReloadTime + "ms)");
-		lastReloadTime = finalElapsed;
-
-		log("...spells loaded: " + spells.size());
-	}
-
 	private void initPermissions() {
 		log("Initializing permissions...");
-		SpellPermissions.register(spellsOrdered, config, settings.defaultAllPermsFalse(), settings.areTempGrantPermsEnabled());
+		SpellPermissions.register(spellRegistry.getSpellsOrdered(), config, settings.defaultAllPermsFalse(), settings.areTempGrantPermsEnabled());
 		log("...permissions initialized.");
-	}
-
-	public static List<ClassLoader> getClassLoaders() {
-		return classLoaders;
-	}
-
-	// Create class loader with jar files within the directory
-	public ClassLoader createSpellClassLoader(File dataFolder) {
-		final List<File> jarList = new ArrayList<>();
-		for (File file : dataFolder.listFiles()) {
-			if (file.getName().endsWith(".jar")) jarList.add(file);
-		}
-		return createSpellClassLoader(jarList, dataFolder);
-	}
-
-	// Create class loader
-	public ClassLoader createSpellClassLoader(List<File> jarList, File dataFolder) {
-		URL[] urls = new URL[jarList.size() + 1];
-		ClassLoader cl = null;
-		try {
-			urls[0] = dataFolder.toURI().toURL();
-			for (int i = 1; i <= jarList.size(); i++) {
-				urls[i] = jarList.get(i - 1).toURI().toURL();
-			}
-			cl = new URLClassLoader(urls, getClassLoader());
-		} catch (MalformedURLException e) {
-			error("Failed to create the spell class loader.", e);
-		}
-
-		return cl;
 	}
 
 	public static void setupEffectlib() {
@@ -825,7 +617,7 @@ public class SpellEngine extends JavaPlugin {
 	}
 
 	public static void resetEffectlib() {
-		for (Spell s : SpellEngine.getSpells().values()) {
+		for (Spell s : spells()) {
 			Set<EffectTracker> effectTrackers = s.getEffectTrackers();
 			for (EffectTracker tracker : effectTrackers) {
 				if (!(tracker.getEffect() instanceof EffectLibEffect)) continue;
@@ -901,7 +693,7 @@ public class SpellEngine extends JavaPlugin {
 	 * @return a Collection of Spell objects
 	 */
 	public static Collection<Spell> spells() {
-		return plugin.spells.values();
+		return plugin.spellRegistry.getSpells();
 	}
 
 	/**
@@ -910,7 +702,7 @@ public class SpellEngine extends JavaPlugin {
 	 * @return {@link Spell} found, or null if no spell with that name was found
 	 */
 	public static Spell getSpellByInternalName(String spellName) {
-		return plugin.spells.get(spellName.toLowerCase());
+		return plugin.spellRegistry.getByInternalName(spellName);
 	}
 
 	/**
@@ -920,7 +712,7 @@ public class SpellEngine extends JavaPlugin {
 	 * @return {@link Spell} found, or null if no spell with that name was found
 	 */
 	public static Spell getSpellByInGameName(String spellName) {
-		return plugin.spellNames.get(spellName.toLowerCase());
+		return plugin.spellRegistry.getByInGameName(spellName);
 	}
 
 	/**
@@ -1120,24 +912,16 @@ public class SpellEngine extends JavaPlugin {
 		return plugin.spellbooks;
 	}
 
-	public static Map<String, Spell> getSpells() {
-		return plugin.spells;
+	/**
+	 * Gets the spells of the current load, to find them by name, tag or incantation.
+	 * @return the spell registry
+	 */
+	public static SpellRegistry getSpellRegistry() {
+		return plugin.spellRegistry;
 	}
 
 	public static List<Spell> getSpellsOrdered() {
-		return plugin.spellsOrdered;
-	}
-
-	public static SetMultimap<String, Spell> getSpellsByTag() {
-		return plugin.spellsByTag;
-	}
-
-	public static Map<String, Spell> getSpellNames() {
-		return plugin.spellNames;
-	}
-
-	public static Map<String, Spell> getIncantations() {
-		return plugin.incantations;
+		return plugin.spellRegistry.getSpellsOrdered();
 	}
 
 	public static Map<String, Long> getProfilingTotalTime() {
@@ -1452,11 +1236,9 @@ public class SpellEngine extends JavaPlugin {
 	 * @return whether the spell was taught to the player
 	 */
 	public static boolean teachSpell(Player player, String spellName) {
-		Spell spell = plugin.spellNames.get(spellName.toLowerCase());
-		if (spell == null) {
-			spell = plugin.spells.get(spellName.toLowerCase());
-			if (spell == null) return false;
-		}
+		Spell spell = plugin.spellRegistry.getByInGameName(spellName);
+		if (spell == null) spell = plugin.spellRegistry.getByInternalName(spellName);
+		if (spell == null) return false;
 
 		Spellbook spellbook = getSpellbook(player);
 
@@ -1501,7 +1283,7 @@ public class SpellEngine extends JavaPlugin {
 		}
 		SpellAnimation.getAnimations().clear();
 
-		if (settings.cooldownsPersistThroughReload()) SavedCooldowns.save(new File(getDataFolder(), SavedCooldowns.FILE_NAME), spells.values());
+		if (settings.cooldownsPersistThroughReload()) SavedCooldowns.save(new File(getDataFolder(), SavedCooldowns.FILE_NAME), spellRegistry.getSpells());
 
 		// Turn off buff manager
 		if (buffManager != null) {
@@ -1520,7 +1302,6 @@ public class SpellEngine extends JavaPlugin {
 		ModifierSet.unload();
 		CustomRecipes.clearRecipes();
 
-		classLoaders.clear();
 		effectManager.dispose();
 		effectManager = null;
 		plugin = null;

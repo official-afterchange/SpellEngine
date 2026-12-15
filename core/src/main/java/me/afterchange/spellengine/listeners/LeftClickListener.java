@@ -22,7 +22,7 @@ public class LeftClickListener implements Listener {
 	private final Map<String, Long> lastCast = new HashMap<>();
 
 	public LeftClickListener() {
-		for (Spell spell : SpellEngine.getSpells().values()) {
+		for (Spell spell : SpellEngine.spells()) {
 			for (CastItem item : spell.getLeftClickCastItems()) {
 				if (item == null) continue;
 

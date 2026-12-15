@@ -22,7 +22,7 @@ public class RightClickListener implements Listener {
 	private final Map<String, Long> lastCast = new HashMap<>();
 	
 	public RightClickListener() {
-		for (Spell spell : SpellEngine.getSpells().values()) {
+		for (Spell spell : SpellEngine.spells()) {
 			for (CastItem item : spell.getRightClickCastItems()) {
 				if (item == null) continue;
 

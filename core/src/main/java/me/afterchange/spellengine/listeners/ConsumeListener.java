@@ -21,7 +21,7 @@ public class ConsumeListener implements Listener {
 	private Map<String, Long> lastCast = new HashMap<>();
 	
 	public ConsumeListener() {
-		for (Spell spell : SpellEngine.getSpells().values()) {
+		for (Spell spell : SpellEngine.spells()) {
 			for (CastItem item : spell.getConsumeCastItems()) {
 				Spell old = consumeCastItems.put(item, spell);
 				if (old == null) continue;

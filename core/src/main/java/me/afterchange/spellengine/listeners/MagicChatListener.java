@@ -61,7 +61,7 @@ public class MagicChatListener implements Listener {
 	 */
 	private static Runnable findIncantation(Player player, String message) {
 		// Unloaded during a reload.
-		Map<String, Spell> incantations = SpellEngine.getIncantations();
+		Map<String, Spell> incantations = SpellEngine.getSpellRegistry().getIncantations();
 		if (incantations == null || !SpellEngine.isLoaded()) return null;
 
 		if (message.contains(" ")) {

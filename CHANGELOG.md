@@ -14,6 +14,9 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
 - WorldGuard support is all in the SpellEngineWorldGuard addon (breaking): the `inregion`,
   `worldguardmembership`, `worldguardbooleanflag` and `worldguardstateflag` conditions and the `worldguard`
   no-magic zone type now need `SpellEngineWorldGuard-<version>.jar`. Without it, their error says which addon to install.
+- For addons (breaking): the loaded spells are in a `SpellRegistry`, from `SpellEngine.getSpellRegistry()`.
+  `SpellEngine.getSpells()` is removed (use `SpellEngine.spells()`), as are `getSpellsByTag()`, `getSpellNames()`,
+  `getIncantations()`, `getClassLoaders()` and `createSpellClassLoader(...)`, now on the registry.
 
 ### Added
 - For addons: `NoMagicZonesLoadingEvent`, fired on each load before zones.yml is read, to add zone types.
