@@ -123,7 +123,7 @@ public class StealItemSpell extends TargetedSpell implements TargetedEntitySpell
 			if (spellbook != null && spellbook.getItemSpells().containsKey(castItem)) return true;
 		}
 
-		for (Spell spell : SpellEngine.getSpells().values()) {
+		for (Spell spell : SpellEngine.spells()) {
 			if (contains(spell.getCastItems(), castItem)
 				|| contains(spell.getLeftClickCastItems(), castItem)
 				|| contains(spell.getRightClickCastItems(), castItem)

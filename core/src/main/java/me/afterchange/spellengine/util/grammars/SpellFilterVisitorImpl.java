@@ -51,7 +51,7 @@ public class SpellFilterVisitorImpl extends SpellFilterBaseVisitor<Predicate<Spe
 	public Predicate<Spell> visitTag(TagContext ctx) {
 		String tag = ctx.tag.getText();
 
-		Set<Spell> spells = SpellEngine.getSpellsByTag().get(tag);
+		Set<Spell> spells = SpellEngine.getSpellRegistry().getSpellsByTag().get(tag);
 		if (spells.isEmpty()) {
 			SpellEngine.error("Unused tag '" + tag + "' at line " + ctx.start.getLine() + " position " + ctx.start.getCharPositionInLine() + " of spell filter '" + originalText + "'.");
 			return spell -> false;
