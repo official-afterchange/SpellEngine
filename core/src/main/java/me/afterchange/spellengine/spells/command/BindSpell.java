@@ -26,6 +26,11 @@ import me.afterchange.spellengine.spells.CommandSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.commands.parsers.OwnedSpellParser;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.Util;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.item.CastItem;
 
 public class BindSpell extends CommandSpell implements BlockingSuggestionProvider.Strings<CommandSourceStack> {
 

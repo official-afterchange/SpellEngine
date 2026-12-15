@@ -14,7 +14,6 @@ import org.bukkit.block.BlockState;
 import org.bukkit.block.data.BlockData;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
-import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
@@ -25,6 +24,10 @@ import me.afterchange.spellengine.spells.TargetedLocationSpell;
 import me.afterchange.spellengine.events.SpellTargetLocationEvent;
 import me.afterchange.spellengine.events.SpellEngineBlockBreakEvent;
 import me.afterchange.spellengine.events.SpellEngineBlockPlaceEvent;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.entity.TargetInfo;
 
 public class ReplaceSpell extends TargetedSpell implements TargetedLocationSpell {
 

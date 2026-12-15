@@ -8,7 +8,7 @@ import org.bukkit.entity.LivingEntity;
 
 import org.jetbrains.annotations.NotNull;
 
-import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.castmodifiers.Condition;
 

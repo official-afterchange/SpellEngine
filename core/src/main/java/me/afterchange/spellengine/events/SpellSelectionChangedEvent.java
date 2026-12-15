@@ -4,7 +4,7 @@ import org.bukkit.entity.Player;
 
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.Spellbook;
-import me.afterchange.spellengine.util.CastItem;
+import me.afterchange.spellengine.util.item.CastItem;
 
 public class SpellSelectionChangedEvent extends SpellEvent {
 

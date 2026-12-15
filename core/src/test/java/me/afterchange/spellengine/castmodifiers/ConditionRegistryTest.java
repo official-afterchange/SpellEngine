@@ -17,7 +17,7 @@ import org.mockbukkit.mockbukkit.exception.UnimplementedOperationException;
 
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellEngineTestBase;
-import me.afterchange.spellengine.util.DependsOn;
+import me.afterchange.spellengine.util.config.DependsOn;
 import me.afterchange.spellengine.util.managers.ConditionManager;
 
 import static org.junit.jupiter.api.Assertions.*;

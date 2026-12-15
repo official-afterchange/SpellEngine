@@ -23,6 +23,11 @@ import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
 
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.TimeUtil;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.entity.TargetInfo;
 
 public class StunSpell extends TargetedSpell implements TargetedEntitySpell {
 

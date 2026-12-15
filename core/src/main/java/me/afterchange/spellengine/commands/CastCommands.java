@@ -36,9 +36,9 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Perm;
 import me.afterchange.spellengine.Spell;
-import me.afterchange.spellengine.util.Rotation;
-import me.afterchange.spellengine.util.SpellData;
-import me.afterchange.spellengine.util.CastResult;
+import me.afterchange.spellengine.util.world.Rotation;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.CastResult;
 
 import org.incendo.cloud.component.CommandComponent;
 

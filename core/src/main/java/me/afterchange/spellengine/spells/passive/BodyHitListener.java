@@ -18,12 +18,12 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 
 import me.afterchange.spellengine.Spell;
-import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.SpellData;
-import me.afterchange.spellengine.util.SpellFilter;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.SpellFilter;
 import me.afterchange.spellengine.spells.PassiveSpell;
-import me.afterchange.spellengine.util.OverridePriority;
+import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.events.SpellTargetEvent;
 import me.afterchange.spellengine.events.SpellApplyDamageEvent;
 import me.afterchange.spellengine.spells.passive.util.BodyHit;

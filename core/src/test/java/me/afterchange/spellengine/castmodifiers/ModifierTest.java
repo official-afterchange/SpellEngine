@@ -17,8 +17,8 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.SpellCastState;
 import me.afterchange.spellengine.SpellEngineTestBase;
-import me.afterchange.spellengine.util.SpellData;
-import me.afterchange.spellengine.util.ModifierResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.ModifierResult;
 
 import static org.junit.jupiter.api.Assertions.*;
 

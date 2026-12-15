@@ -1,8 +1,8 @@
 package me.afterchange.spellengine.spells.instant;
 
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.MagicConfig;
-import me.afterchange.spellengine.util.DeprecationNotice;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.config.DeprecationNotice;
 
 /**
  * {@code WallSpell} builds on the block the caster looks at: it is a targeted spell, {@code .targeted.WallSpell}. This

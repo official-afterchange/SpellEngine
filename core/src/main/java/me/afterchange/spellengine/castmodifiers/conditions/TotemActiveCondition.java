@@ -9,7 +9,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 
 import me.afterchange.spellengine.Spell;
-import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.targeted.TotemSpell;
 import me.afterchange.spellengine.castmodifiers.conditions.util.OperatorCondition;

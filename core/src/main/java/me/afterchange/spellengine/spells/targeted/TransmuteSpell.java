@@ -9,12 +9,15 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
 
-import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedLocationSpell;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.entity.TargetInfo;
 
 public class TransmuteSpell extends TargetedSpell implements TargetedLocationSpell {
 

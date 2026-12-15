@@ -3,7 +3,7 @@ package me.afterchange.spellengine.variables.variabletypes;
 import java.util.Map;
 import java.util.HashMap;
 
-import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.variables.Variable;
 
 @Name("player")

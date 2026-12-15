@@ -33,7 +33,6 @@ import com.sk89q.worldedit.extent.clipboard.io.ClipboardReader;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormats;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
-import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
@@ -41,6 +40,11 @@ import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;
 import me.afterchange.spellengine.spells.TargetedLocationSpell;
 import me.afterchange.spellengine.events.SpellTargetLocationEvent;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.config.ConfigReaderUtil;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.entity.TargetInfo;
 
 public class PasteSpell extends TargetedSpell implements TargetedLocationSpell {
 

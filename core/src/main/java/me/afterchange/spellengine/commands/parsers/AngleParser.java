@@ -15,7 +15,7 @@ import org.incendo.cloud.parser.standard.FloatParser;
 import org.incendo.cloud.parser.standard.IntegerParser;
 import org.incendo.cloud.suggestion.BlockingSuggestionProvider;
 
-import me.afterchange.spellengine.util.Angle;
+import me.afterchange.spellengine.util.world.Angle;
 
 /**
  * Parser that parses an {@link Angle} from a float.

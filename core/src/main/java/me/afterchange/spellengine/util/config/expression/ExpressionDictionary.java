@@ -11,7 +11,7 @@ import com.ezylang.evalex.operators.AbstractOperator;
 import com.ezylang.evalex.config.ExpressionConfiguration;
 import com.ezylang.evalex.functions.basic.CeilingFunction;
 
-import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.util.config.expression.functions.*;
 

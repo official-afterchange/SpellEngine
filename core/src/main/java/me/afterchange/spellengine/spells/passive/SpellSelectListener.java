@@ -5,9 +5,9 @@ import org.bukkit.event.EventHandler;
 
 import org.jetbrains.annotations.NotNull;
 
-import me.afterchange.spellengine.util.Name;
-import me.afterchange.spellengine.util.SpellFilter;
-import me.afterchange.spellengine.util.OverridePriority;
+import me.afterchange.spellengine.util.config.Name;
+import me.afterchange.spellengine.SpellFilter;
+import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.events.SpellSelectionChangedEvent;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
 

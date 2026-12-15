@@ -32,6 +32,11 @@ import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.CommandSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.commands.parsers.OwnedSpellParser;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.SpellReagents;
+import me.afterchange.spellengine.util.Util;
+import me.afterchange.spellengine.util.config.MagicConfig;
 
 // Advanced perm is for specifying the number of uses if it isn't normally allowed
 

@@ -18,6 +18,9 @@ import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.Util;
+import me.afterchange.spellengine.util.config.MagicConfig;
 
 public class StonevisionSpell extends BuffSpell {
 

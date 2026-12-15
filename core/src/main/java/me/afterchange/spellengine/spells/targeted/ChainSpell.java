@@ -8,7 +8,6 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
-import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
 import me.afterchange.spellengine.SpellEngine;
@@ -18,6 +17,10 @@ import me.afterchange.spellengine.events.SpellTargetEvent;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.spells.TargetedEntityFromLocationSpell;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.entity.TargetInfo;
 
 public class ChainSpell extends TargetedSpell implements TargetedEntitySpell, TargetedEntityFromLocationSpell {
 

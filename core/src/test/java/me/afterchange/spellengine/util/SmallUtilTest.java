@@ -5,6 +5,8 @@ import org.bukkit.Color;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import me.afterchange.spellengine.util.text.ColorUtil;
+import me.afterchange.spellengine.util.world.Angle;
 
 import static org.junit.jupiter.api.Assertions.*;
 

@@ -26,10 +26,10 @@ import com.sk89q.worldguard.protection.regions.RegionQuery;
 import com.sk89q.worldguard.protection.flags.registry.FlagRegistry;
 import com.sk89q.worldguard.protection.flags.registry.FlagConflictException;
 
-import me.afterchange.spellengine.util.MessageUtil;
+import me.afterchange.spellengine.util.text.MessageUtil;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.SpellCastState;
 import me.afterchange.spellengine.events.SpellCastEvent;
 import me.afterchange.spellengine.events.SpellTargetEvent;

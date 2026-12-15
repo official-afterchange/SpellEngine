@@ -26,6 +26,11 @@ import me.afterchange.spellengine.spells.CommandSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.events.SpellForgetEvent;
 import me.afterchange.spellengine.commands.parsers.OwnedSpellParser;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.Util;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.text.TxtUtil;
 
 // Advanced perm allows you to make others forget a spell
 // Put * for the spell to forget all of them

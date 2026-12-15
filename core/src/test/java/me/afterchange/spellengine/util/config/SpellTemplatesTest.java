@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellEngineTestBase;
-import me.afterchange.spellengine.util.MagicConfig;
 import me.afterchange.spellengine.util.config.usage.ConfigUsage.UnknownOption;
 
 import static org.junit.jupiter.api.Assertions.*;

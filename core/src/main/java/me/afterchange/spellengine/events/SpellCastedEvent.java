@@ -3,9 +3,9 @@ package me.afterchange.spellengine.events;
 import org.bukkit.entity.LivingEntity;
 
 import me.afterchange.spellengine.Spell;
-import me.afterchange.spellengine.util.SpellData;
-import me.afterchange.spellengine.util.CastResult;
-import me.afterchange.spellengine.util.SpellReagents;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellReagents;
 import me.afterchange.spellengine.SpellCastState;
 import me.afterchange.spellengine.PostCastAction;
 

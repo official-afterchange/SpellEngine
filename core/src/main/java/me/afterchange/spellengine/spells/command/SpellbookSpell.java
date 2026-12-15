@@ -45,6 +45,11 @@ import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.commands.parsers.OwnedSpellParser;
 import me.afterchange.spellengine.events.SpellLearnEvent.LearnSource;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.Util;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.text.RegexUtil;
 
 // Advanced perm is for being able to destroy spellbooks
 // Op is currently required for using the reload

@@ -13,9 +13,9 @@ import org.jetbrains.annotations.NotNull;
 
 import io.papermc.paper.event.entity.EntityInsideBlockEvent;
 
-import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.OverridePriority;
+import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
 
 @Name("insideblock")

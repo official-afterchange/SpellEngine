@@ -5,9 +5,9 @@ import java.util.HashMap;
 
 import org.bukkit.event.EventPriority;
 
-import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.util.Util;
-import me.afterchange.spellengine.util.DependsOn;
+import me.afterchange.spellengine.util.config.DependsOn;
 import me.afterchange.spellengine.spells.passive.*;
 import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;

@@ -6,8 +6,8 @@ import org.jetbrains.annotations.NotNull;
 
 import org.bukkit.entity.LivingEntity;
 
-import me.afterchange.spellengine.util.SpellData;
-import me.afterchange.spellengine.util.MagicConfig;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.spells.BuffSpell;
 
 public class DummySpell extends BuffSpell {

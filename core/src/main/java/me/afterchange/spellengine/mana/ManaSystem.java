@@ -13,7 +13,7 @@ import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.TimeUtil;
-import me.afterchange.spellengine.util.MagicConfig;
+import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.castmodifiers.ModifierSet;
 
 public class ManaSystem extends ManaHandler {

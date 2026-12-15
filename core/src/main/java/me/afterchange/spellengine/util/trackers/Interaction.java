@@ -10,9 +10,9 @@ import org.jetbrains.annotations.Nullable;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.Subspell;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.SpellFilter;
-import me.afterchange.spellengine.util.ValidTargetList;
-import me.afterchange.spellengine.util.ConfigReaderUtil;
+import me.afterchange.spellengine.SpellFilter;
+import me.afterchange.spellengine.util.entity.ValidTargetList;
+import me.afterchange.spellengine.util.config.ConfigReaderUtil;
 
 import org.bukkit.configuration.ConfigurationSection;
 

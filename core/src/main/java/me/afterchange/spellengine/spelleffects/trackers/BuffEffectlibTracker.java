@@ -7,7 +7,7 @@ import org.bukkit.entity.Player;
 import de.slikey.effectlib.Effect;
 import de.slikey.effectlib.effect.ModifiedEffect;
 
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
 import me.afterchange.spellengine.spelleffects.SpellEffect.SpellEffectActiveChecker;
 

@@ -29,6 +29,12 @@ import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.PassiveSpell;
 import me.afterchange.spellengine.spells.CommandSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.SpellFilter;
+import me.afterchange.spellengine.util.Util;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.text.TxtUtil;
 
 // Advanced perm is for listing other player's spells
 

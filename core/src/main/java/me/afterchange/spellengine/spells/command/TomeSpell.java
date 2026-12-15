@@ -28,7 +28,6 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
-import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.Spellbook;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.CommandSpell;
@@ -38,6 +37,9 @@ import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.commands.parsers.OwnedSpellParser;
 import me.afterchange.spellengine.events.SpellLearnEvent.LearnSource;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.config.MagicConfig;
 
 public class TomeSpell extends CommandSpell implements BlockingSuggestionProvider.Strings<CommandSourceStack> {
 

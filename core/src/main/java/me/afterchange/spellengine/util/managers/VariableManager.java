@@ -22,6 +22,13 @@ import me.afterchange.spellengine.variables.*;
 import me.afterchange.spellengine.variables.meta.*;
 import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.variables.variabletypes.*;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.TimeUtil;
+import me.afterchange.spellengine.util.Util;
+import me.afterchange.spellengine.util.config.DependsOn;
+import me.afterchange.spellengine.util.config.Name;
+import me.afterchange.spellengine.util.entity.AttributeUtil;
+import me.afterchange.spellengine.variables.VariableMod;
 
 public class VariableManager {
 

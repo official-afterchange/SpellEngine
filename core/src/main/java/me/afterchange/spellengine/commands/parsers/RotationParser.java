@@ -14,8 +14,8 @@ import org.incendo.cloud.parser.ArgumentParseResult;
 import org.incendo.cloud.parser.standard.IntegerParser;
 import org.incendo.cloud.suggestion.BlockingSuggestionProvider;
 
-import me.afterchange.spellengine.util.Angle;
-import me.afterchange.spellengine.util.Rotation;
+import me.afterchange.spellengine.util.world.Angle;
+import me.afterchange.spellengine.util.world.Rotation;
 import me.afterchange.spellengine.commands.exceptions.InvalidCommandArgumentException;
 
 /**

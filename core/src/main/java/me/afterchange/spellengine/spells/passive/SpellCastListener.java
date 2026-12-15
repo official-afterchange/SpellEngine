@@ -6,11 +6,11 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.Spell;
-import me.afterchange.spellengine.util.Name;
-import me.afterchange.spellengine.util.SpellFilter;
+import me.afterchange.spellengine.util.config.Name;
+import me.afterchange.spellengine.SpellFilter;
 import me.afterchange.spellengine.SpellCastState;
 import me.afterchange.spellengine.events.SpellCastEvent;
-import me.afterchange.spellengine.util.OverridePriority;
+import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
 
 // Optional trigger variable of comma separated list of internal spell names to accept

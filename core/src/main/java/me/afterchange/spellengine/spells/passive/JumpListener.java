@@ -9,8 +9,8 @@ import org.jetbrains.annotations.NotNull;
 import com.destroystokyo.paper.event.entity.EntityJumpEvent;
 import com.destroystokyo.paper.event.player.PlayerJumpEvent;
 
-import me.afterchange.spellengine.util.Name;
-import me.afterchange.spellengine.util.OverridePriority;
+import me.afterchange.spellengine.util.config.Name;
+import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
 
 // Cancelling this event causes the entity to be teleported back

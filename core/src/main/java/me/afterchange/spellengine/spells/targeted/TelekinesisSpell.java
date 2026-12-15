@@ -12,13 +12,16 @@ import org.bukkit.event.Event.Result;
 import org.bukkit.event.block.Action;
 import org.bukkit.util.RayTraceResult;
 
-import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedLocationSpell;
 import me.afterchange.spellengine.events.SpellTargetLocationEvent;
 import me.afterchange.spellengine.events.SpellEnginePlayerInteractEvent;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.world.BlockUtils;
 
 public class TelekinesisSpell extends TargetedSpell implements TargetedLocationSpell {
 

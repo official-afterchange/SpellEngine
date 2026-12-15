@@ -6,9 +6,9 @@ import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.Subspell;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.SpellData;
-import me.afterchange.spellengine.util.CastResult;
-import me.afterchange.spellengine.util.MagicConfig;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.spells.InstantSpell;
 
 public class CastAtMarkSpell extends InstantSpell {

@@ -7,9 +7,9 @@ import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.SpellCastResult;
 import me.afterchange.spellengine.Subspell;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.SpellData;
-import me.afterchange.spellengine.util.CastResult;
-import me.afterchange.spellengine.util.MagicConfig;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.castmodifiers.ModifierSet;
 

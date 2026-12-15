@@ -17,12 +17,15 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
-import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.entity.TargetInfo;
 
 /**
  * Changes the target's tempo for a while: below 1 it is slowed down, above 1 sped up. Its movement

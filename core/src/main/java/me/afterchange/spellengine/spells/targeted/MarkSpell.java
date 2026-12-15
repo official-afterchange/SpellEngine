@@ -2,8 +2,11 @@ package me.afterchange.spellengine.spells.targeted;
 
 import org.bukkit.entity.LivingEntity;
 
-import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.entity.TargetInfo;
 
 /**
  * Marks the entity the caster looks at: the mark follows it. As a sub-spell, it marks the entity it is cast at, or the

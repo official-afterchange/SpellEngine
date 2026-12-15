@@ -12,9 +12,9 @@ import com.sk89q.worldguard.protection.regions.RegionType;
 import com.sk89q.worldguard.protection.managers.RegionManager;
 import com.sk89q.worldguard.protection.regions.ProtectedRegion;
 
-import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.DependsOn;
+import me.afterchange.spellengine.util.config.DependsOn;
 
 @Name("worldguard")
 @DependsOn("WorldGuard")

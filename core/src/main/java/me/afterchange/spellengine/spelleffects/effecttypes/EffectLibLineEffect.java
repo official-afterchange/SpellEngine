@@ -6,8 +6,8 @@ import org.bukkit.configuration.ConfigurationSection;
 
 import de.slikey.effectlib.util.DynamicLocation;
 
-import me.afterchange.spellengine.util.Name;
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.util.config.Name;
+import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;
 

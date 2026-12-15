@@ -26,7 +26,6 @@ import org.bukkit.event.entity.EntityDismountEvent;
 
 import org.bukkit.event.inventory.InventoryClickEvent;
 
-import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
 import me.afterchange.spellengine.SpellEngine;
@@ -35,6 +34,9 @@ import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.util.magicitems.MagicItem;
 import me.afterchange.spellengine.util.magicitems.MagicItems;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.config.MagicConfig;
 
 public class SteedSpell extends InstantSpell {
 

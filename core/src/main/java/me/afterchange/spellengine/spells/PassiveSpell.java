@@ -24,6 +24,13 @@ import me.afterchange.spellengine.events.SpellCastedEvent;
 import me.afterchange.spellengine.events.SpellTargetEvent;
 import me.afterchange.spellengine.events.SpellTargetLocationEvent;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.Util;
+import me.afterchange.spellengine.util.config.ConfigReaderUtil;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.entity.ValidTargetList;
+import me.afterchange.spellengine.util.item.CastItem;
 
 public class PassiveSpell extends Spell {
 

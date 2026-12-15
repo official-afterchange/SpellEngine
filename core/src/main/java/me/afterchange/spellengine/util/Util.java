@@ -47,6 +47,11 @@ import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import me.afterchange.spellengine.util.config.ConfigReaderUtil;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.SpellReagents;
+import me.afterchange.spellengine.util.text.ColorUtil;
+import me.afterchange.spellengine.util.text.MessageUtil;
 
 public class Util {
 

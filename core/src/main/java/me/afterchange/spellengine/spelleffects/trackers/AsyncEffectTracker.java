@@ -4,7 +4,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.scheduler.BukkitTask;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
 import me.afterchange.spellengine.spelleffects.SpellEffect.SpellEffectActiveChecker;

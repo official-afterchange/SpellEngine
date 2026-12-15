@@ -1,7 +1,7 @@
 package me.afterchange.spellengine.spells;
 
 import me.afterchange.spellengine.Spell;
-import me.afterchange.spellengine.util.MagicConfig;
+import me.afterchange.spellengine.util.config.MagicConfig;
 
 public abstract class InstantSpell extends Spell {
 	

@@ -32,6 +32,14 @@ import me.afterchange.spellengine.util.projectile.ProjectileManager;
 import me.afterchange.spellengine.util.projectile.ProjectileManagers;
 import me.afterchange.spellengine.spells.TargetedEntityFromLocationSpell;
 import me.afterchange.spellengine.util.projectile.ProjectileManagerThrownPotion;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.ModifierResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.TimeUtil;
+import me.afterchange.spellengine.util.Util;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.world.BoundingBox;
 
 public class HomingProjectileSpell extends TargetedSpell implements TargetedEntitySpell, TargetedEntityFromLocationSpell {
 

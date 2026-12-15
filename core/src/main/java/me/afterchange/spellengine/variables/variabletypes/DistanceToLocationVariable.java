@@ -5,8 +5,8 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.configuration.ConfigurationSection;
 
-import me.afterchange.spellengine.util.Name;
-import me.afterchange.spellengine.util.LocationUtil;
+import me.afterchange.spellengine.util.config.Name;
+import me.afterchange.spellengine.util.world.LocationUtil;
 import me.afterchange.spellengine.variables.Variable;
 
 @Name("distancetolocation")

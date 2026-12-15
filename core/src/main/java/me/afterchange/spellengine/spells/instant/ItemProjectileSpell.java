@@ -13,7 +13,6 @@ import org.bukkit.inventory.ItemStack;
 
 import net.kyori.adventure.text.Component;
 
-import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
 import me.afterchange.spellengine.spells.InstantSpell;
@@ -23,6 +22,9 @@ import me.afterchange.spellengine.util.magicitems.MagicItems;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.spells.TargetedLocationSpell;
 import me.afterchange.spellengine.util.trackers.ItemProjectileTracker;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.config.MagicConfig;
 
 public class ItemProjectileSpell extends InstantSpell implements TargetedLocationSpell {
 

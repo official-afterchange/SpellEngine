@@ -6,10 +6,10 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerMoveEvent;
 
-import me.afterchange.spellengine.util.Name;
-import me.afterchange.spellengine.util.LocationUtil;
+import me.afterchange.spellengine.util.config.Name;
+import me.afterchange.spellengine.util.world.LocationUtil;
 import me.afterchange.spellengine.handlers.DebugHandler;
-import me.afterchange.spellengine.util.OverridePriority;
+import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
 
 @Name("playermove")

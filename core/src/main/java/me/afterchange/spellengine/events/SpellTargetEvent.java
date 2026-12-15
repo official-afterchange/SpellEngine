@@ -4,7 +4,7 @@ import org.bukkit.event.Cancellable;
 import org.bukkit.entity.LivingEntity;
 
 import me.afterchange.spellengine.Spell;
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.SpellData;
 
 /**
  * This event is fired whenever a TargetedSpell is trying to target an entity.

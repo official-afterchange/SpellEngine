@@ -13,12 +13,7 @@ import com.google.gson.JsonElement;
 
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
-import me.afterchange.spellengine.util.SpellData;
-import me.afterchange.spellengine.util.CastResult;
-import me.afterchange.spellengine.util.ValidTargetList;
-import me.afterchange.spellengine.SpellCastState;
-import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellCastResult;
+import me.afterchange.spellengine.util.entity.ValidTargetList;
 import me.afterchange.spellengine.events.SpellCastEvent;
 import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.util.config.ConfigData;

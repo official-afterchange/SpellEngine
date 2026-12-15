@@ -20,9 +20,9 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.spells.BuffSpell;
-import me.afterchange.spellengine.util.MagicConfig;
+import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.config.ConfigData;
 
 /**

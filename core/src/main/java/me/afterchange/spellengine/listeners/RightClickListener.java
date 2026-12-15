@@ -14,8 +14,8 @@ import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.Spellbook;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.CastItem;
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.util.item.CastItem;
+import me.afterchange.spellengine.SpellData;
 
 public class RightClickListener implements Listener {
 

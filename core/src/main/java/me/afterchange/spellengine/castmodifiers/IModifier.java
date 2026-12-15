@@ -3,8 +3,8 @@ package me.afterchange.spellengine.castmodifiers;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 
-import me.afterchange.spellengine.util.SpellData;
-import me.afterchange.spellengine.util.ModifierResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.ModifierResult;
 import me.afterchange.spellengine.events.SpellCastEvent;
 import me.afterchange.spellengine.events.ManaChangeEvent;
 import me.afterchange.spellengine.events.SpellTargetEvent;

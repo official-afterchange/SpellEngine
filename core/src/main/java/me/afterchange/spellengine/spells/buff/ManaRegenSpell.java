@@ -9,8 +9,8 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.entity.LivingEntity;
 
-import me.afterchange.spellengine.util.SpellData;
-import me.afterchange.spellengine.util.MagicConfig;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.mana.ManaChangeReason;
 import me.afterchange.spellengine.events.ManaChangeEvent;

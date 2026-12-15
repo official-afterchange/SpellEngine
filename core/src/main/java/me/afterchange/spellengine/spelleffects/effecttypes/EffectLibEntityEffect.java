@@ -2,8 +2,8 @@ package me.afterchange.spellengine.spelleffects.effecttypes;
 
 import org.bukkit.entity.Entity;
 
-import me.afterchange.spellengine.util.Name;
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.util.config.Name;
+import me.afterchange.spellengine.SpellData;
 
 @Name("effectlibentity")
 public class EffectLibEntityEffect extends EffectLibEffect {

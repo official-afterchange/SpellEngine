@@ -64,6 +64,22 @@ import me.afterchange.spellengine.spelleffects.trackers.EffectTracker;
 import me.afterchange.spellengine.spelleffects.effecttypes.EntityEffect;
 import me.afterchange.spellengine.spelleffects.util.EffectlibSpellEffect;
 import me.afterchange.spellengine.spelleffects.trackers.AsyncEffectTracker;
+import me.afterchange.spellengine.util.RegistryEntryPredicate;
+import me.afterchange.spellengine.util.SpellUtil;
+import me.afterchange.spellengine.util.Util;
+import me.afterchange.spellengine.util.config.ConfigReaderUtil;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.entity.DelayableEntity;
+import me.afterchange.spellengine.util.entity.TargetBooleanState;
+import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.entity.ValidTargetChecker;
+import me.afterchange.spellengine.util.entity.ValidTargetList;
+import me.afterchange.spellengine.util.item.CastItem;
+import me.afterchange.spellengine.util.text.MessageUtil;
+import me.afterchange.spellengine.util.world.Angle;
+import me.afterchange.spellengine.util.world.BlockUtils;
+import me.afterchange.spellengine.util.world.LocationUtil;
+import me.afterchange.spellengine.variables.VariableMod;
 
 /**
  * Annotate this class with {@link DependsOn} if you require certain plugins to be enabled before this spell is.

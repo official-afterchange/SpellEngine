@@ -14,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>
  * Every file is loaded into a {@link TrackedYamlConfiguration}, whose sections record each path read
  * ({@code get}, {@code contains}, {@code getString}...) and each section whose keys are listed
- * ({@code getKeys}, {@code getValues}). {@link me.afterchange.spellengine.util.MagicConfig} copies parts of the files
+ * ({@code getKeys}, {@code getValues}). {@link me.afterchange.spellengine.util.config.MagicConfig} copies parts of the files
  * into one main configuration: {@link #map} records where each part came from, so reads made through the main
  * configuration count for the file too.
  */

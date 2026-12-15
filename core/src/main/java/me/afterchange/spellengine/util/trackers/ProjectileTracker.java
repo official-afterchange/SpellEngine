@@ -29,6 +29,11 @@ import me.afterchange.spellengine.events.SpellPreImpactEvent;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.spells.instant.ProjectileSpell;
 import me.afterchange.spellengine.spelleffects.util.EffectlibSpellEffect;
+import me.afterchange.spellengine.ModifierResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.Util;
+import me.afterchange.spellengine.util.entity.DelayableEntity;
+import me.afterchange.spellengine.util.entity.ValidTargetList;
 
 public class ProjectileTracker implements Runnable, Tracker {
 

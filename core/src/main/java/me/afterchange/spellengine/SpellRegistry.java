@@ -17,8 +17,8 @@ import com.google.common.collect.SetMultimap;
 import com.google.common.collect.LinkedHashMultimap;
 
 import me.afterchange.spellengine.util.Util;
-import me.afterchange.spellengine.util.DependsOn;
-import me.afterchange.spellengine.util.MagicConfig;
+import me.afterchange.spellengine.util.config.DependsOn;
+import me.afterchange.spellengine.util.config.MagicConfig;
 
 /**
  * The spells of one load: created from the configuration, then found by internal name, in-game name, tag or

@@ -22,7 +22,7 @@ import org.bukkit.event.world.EntitiesUnloadEvent;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.Spell;
-import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.PassiveSpell;
 import me.afterchange.spellengine.events.SpellLearnEvent;

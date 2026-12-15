@@ -19,7 +19,7 @@ import io.papermc.paper.registry.data.dialog.action.DialogAction;
 
 import me.afterchange.spellengine.Subspell;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.variables.Variable;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;

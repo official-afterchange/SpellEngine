@@ -8,6 +8,11 @@ import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.prompt.ChatPrompt;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
 import me.afterchange.spellengine.util.prompt.ChatPromptManager;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.SharedResource;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.entity.TargetInfo;
 
 public class ConversationSpell extends TargetedSpell implements TargetedEntitySpell {
 

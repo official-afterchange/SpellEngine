@@ -12,7 +12,7 @@ import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.SpellFilter;
+import me.afterchange.spellengine.SpellFilter;
 
 public abstract class SpellCleanser<T extends Spell> implements Cleanser {
 

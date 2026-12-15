@@ -1,6 +1,6 @@
 package me.afterchange.spellengine.castmodifiers.customdata;
 
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.events.SpellCastEvent;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.events.ManaChangeEvent;

@@ -1,6 +1,6 @@
 package me.afterchange.spellengine.spelleffects.trackers;
 
-import me.afterchange.spellengine.util.DisplayAnimation;
+import me.afterchange.spellengine.util.entity.DisplayAnimation;
 
 import java.util.Set;
 import java.util.List;
@@ -21,8 +21,8 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.util.Transformation;
 
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.SpellData;
-import me.afterchange.spellengine.util.DelayableEntity;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.entity.DelayableEntity;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
 import me.afterchange.spellengine.spelleffects.trackers.MountAnimation.Frame;
 import me.afterchange.spellengine.spelleffects.trackers.MountAnimation.Motion;

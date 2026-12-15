@@ -7,9 +7,9 @@ import org.bukkit.entity.LivingEntity;
 
 import me.afterchange.spellengine.events.*;
 import me.afterchange.spellengine.Subspell;
-import me.afterchange.spellengine.util.Name;
-import me.afterchange.spellengine.util.SpellData;
-import me.afterchange.spellengine.util.ModifierResult;
+import me.afterchange.spellengine.util.config.Name;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.ModifierResult;
 import me.afterchange.spellengine.SpellCastResult;
 import me.afterchange.spellengine.castmodifiers.Condition;
 import me.afterchange.spellengine.castmodifiers.IModifier;

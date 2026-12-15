@@ -21,7 +21,7 @@ import io.papermc.paper.event.player.AsyncChatEvent;
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.SpellData;
 
 /**
  * Asks players {@link ChatPrompt}s and reads their answers from chat. While a player has a prompt, their chat

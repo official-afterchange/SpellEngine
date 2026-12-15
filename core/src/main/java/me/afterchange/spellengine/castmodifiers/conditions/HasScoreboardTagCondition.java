@@ -5,10 +5,10 @@ import org.bukkit.entity.LivingEntity;
 
 import org.jetbrains.annotations.NotNull;
 
-import me.afterchange.spellengine.util.MessageUtil;
-import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.text.MessageUtil;
+import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.castmodifiers.Condition;
 
 @Name("hasscoreboardtag")
