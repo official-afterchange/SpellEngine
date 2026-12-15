@@ -153,6 +153,7 @@ public class MagicConfig {
 					if (initSection("variables", key, spellConfig)) continue;
 					if (initSection("recipes", key, spellConfig)) continue;
 					if (initSection("modifiers", key, spellConfig)) continue;
+					if (initSection("tag-modifiers", key, spellConfig)) continue;
 					mainConfig.set("spells." + key, spellConfig.get(key));
 					usage.map("spells." + key, spellConfig, key);
 				}

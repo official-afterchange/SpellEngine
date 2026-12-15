@@ -4,6 +4,13 @@ Every SpellEngine version, newest first. The format follows [Keep a Changelog](h
 versions follow [Semantic Versioning](https://semver.org) since `1.0.0` (see [Versions](README.md#versions)).
 Full notes, with links to the wiki, are on each [release](https://github.com/official-afterchange/SpellEngine/releases).
 
+## [1.1.0] - 2026-12-15
+
+### Added
+- `tag-modifiers` section: modifiers written once for a spell tag (`modifiers`, `target-modifiers`,
+  `location-modifiers`) and added to every spell that has the tag, after its own modifiers. A tag no spell has is
+  reported as an unused option.
+
 ## [1.0.0] - 2026-12-15
 
 First stable version: the end of the `1.0-Beta` series. It has everything from `1.0-Beta-9.1`.
@@ -159,6 +166,7 @@ commands, `spellengine.` permissions.
 ### Removed
 - MagicXP, `ConjureFireworkSpell`, the Factions, Shop, Memory and Towny addons, deprecated options and Java API.
 
+[1.1.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.1.0
 [1.0.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.0.0
 [1.0-Beta-9.1]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.0-Beta-9.1
 [1.0-Beta-9]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.0-Beta-9
