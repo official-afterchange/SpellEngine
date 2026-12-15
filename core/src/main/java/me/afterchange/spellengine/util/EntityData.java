@@ -793,11 +793,17 @@ public class EntityData {
 		}
 		transformers.put(Display.class, new TransformerImpl<>(brightness, Display::setBrightness, true));
 
+		// With 'frames', an item or block holding %frame% is not a valid item or block by itself: the frames give it,
+		// from the first one at spawn (DisplayAnimation). Parsing it here would only log an error.
+		boolean framed = config.isConfigurationSection("frames");
+
 		// BlockDisplay
-		addOptBlockData(transformers, config, "block", BlockDisplay.class, BlockDisplay::setBlock);
+		if (!framed || !config.getString("block", "").contains(DisplayAnimation.FRAME_PLACEHOLDER))
+			addOptBlockData(transformers, config, "block", BlockDisplay.class, BlockDisplay::setBlock);
 
 		// ItemDisplay
-		addOptItemStack(transformers, config, "item", ItemDisplay.class, ItemDisplay::setItemStack);
+		if (!framed || !config.getString("item", "").contains(DisplayAnimation.FRAME_PLACEHOLDER))
+			addOptItemStack(transformers, config, "item", ItemDisplay.class, ItemDisplay::setItemStack);
 
 		addOptEnum(transformers, config, "item-display-transform", ItemDisplay.class, ItemDisplay.ItemDisplayTransform.class, ItemDisplay::setItemDisplayTransform);
 

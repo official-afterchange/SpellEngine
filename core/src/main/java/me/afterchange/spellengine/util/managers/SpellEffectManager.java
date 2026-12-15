@@ -71,6 +71,7 @@ public class SpellEffectManager {
 		addSpellEffect(FloatingTextEffect.class);
 		addSpellEffect(ItemCooldownEffect.class);
 		addSpellEffect(ItemSprayEffect.class);
+		addSpellEffect(LightEffect.class);
 		addSpellEffect(LightningEffect.class);
 		addSpellEffect(MobSpawnerEffect.class);
 		addSpellEffect(NovaEffect.class);
