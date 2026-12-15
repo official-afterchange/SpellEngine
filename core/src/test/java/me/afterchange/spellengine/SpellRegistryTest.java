@@ -58,4 +58,10 @@ class SpellRegistryTest extends SpellEngineTestBase {
 		assertNotNull(SpellEngine.getSpellByInternalName("test-first"));
 	}
 
+	@Test
+	void aRemovedSpellClassNamesItsReplacement() {
+		assertEquals(".targeted.WallSpell", SpellRegistry.getReplacement("me.afterchange.spellengine.spells.instant.WallSpell"));
+		assertNull(SpellRegistry.getReplacement("me.afterchange.spellengine.spells.targeted.WallSpell"));
+	}
+
 }

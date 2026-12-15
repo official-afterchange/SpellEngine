@@ -55,8 +55,6 @@ class TargetedVariantsTest extends SpellEngineTestBase {
 			test-targeted-recall:
 			    spell-class: ".targeted.RecallSpell"
 			    mark-spell: mark
-			test-old-wall:
-			    spell-class: ".instant.WallSpell"
 			test-wall:
 			    spell-class: ".targeted.WallSpell"
 			""");
@@ -119,9 +117,7 @@ class TargetedVariantsTest extends SpellEngineTestBase {
 	}
 
 	@Test
-	void theOldInstantWallStillWorksAsTheTargetedOne() {
-		assertInstanceOf(me.afterchange.spellengine.spells.targeted.WallSpell.class,
-			spell("test-old-wall", me.afterchange.spellengine.spells.targeted.WallSpell.class));
+	void theTargetedWallIsLoaded() {
 		assertNotNull(spell("test-wall", me.afterchange.spellengine.spells.targeted.WallSpell.class));
 	}
 

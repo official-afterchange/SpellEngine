@@ -2289,8 +2289,6 @@ spells:
     speed: 30
     blocked-directions:
     - up
-  .instant.WallSpell#0:
-    spell-class: .instant.WallSpell
   .instant.WeatherSpell#0:
     spell-class: .instant.WeatherSpell
     always-granted: true
