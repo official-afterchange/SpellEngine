@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test;
 
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-import me.afterchange.spellengine.util.SpellData;
 
 import static org.junit.jupiter.api.Assertions.*;
 

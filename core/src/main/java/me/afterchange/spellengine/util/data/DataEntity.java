@@ -10,7 +10,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 
-import me.afterchange.spellengine.util.MessageUtil;
+import me.afterchange.spellengine.util.text.MessageUtil;
 import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 

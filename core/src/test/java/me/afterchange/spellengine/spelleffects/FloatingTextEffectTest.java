@@ -13,7 +13,7 @@ import org.bukkit.entity.TextDisplay;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.configuration.InvalidConfigurationException;
 
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.SpellEngineTestBase;
 import me.afterchange.spellengine.spelleffects.effecttypes.FloatingTextEffect;
 

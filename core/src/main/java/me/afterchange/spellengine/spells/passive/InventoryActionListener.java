@@ -9,9 +9,9 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 
-import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.OverridePriority;
+import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
 
 @Name("inventoryaction")

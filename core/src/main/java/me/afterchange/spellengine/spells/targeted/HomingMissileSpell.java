@@ -29,6 +29,16 @@ import me.afterchange.spellengine.events.SpellPreImpactEvent;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.spelleffects.util.EffectlibSpellEffect;
 import me.afterchange.spellengine.spells.TargetedEntityFromLocationSpell;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.ModifierResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.TimeUtil;
+import me.afterchange.spellengine.util.Util;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.entity.DelayableEntity;
+import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.entity.ValidTargetChecker;
+import me.afterchange.spellengine.util.world.BoundingBox;
 
 public class HomingMissileSpell extends TargetedSpell implements TargetedEntitySpell, TargetedEntityFromLocationSpell {
 

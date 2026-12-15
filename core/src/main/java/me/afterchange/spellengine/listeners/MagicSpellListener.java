@@ -16,7 +16,7 @@ import me.afterchange.spellengine.Perm;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.EntityData;
+import me.afterchange.spellengine.util.entity.EntityData;
 import me.afterchange.spellengine.events.SpellTargetEvent;
 import me.afterchange.spellengine.zones.NoMagicZoneManager;
 import me.afterchange.spellengine.spelleffects.effecttypes.*;

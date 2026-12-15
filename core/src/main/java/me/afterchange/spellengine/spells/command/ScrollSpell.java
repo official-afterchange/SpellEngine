@@ -39,6 +39,13 @@ import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.CommandSpell;
 import me.afterchange.spellengine.commands.parsers.SpellParser;
 import me.afterchange.spellengine.commands.parsers.OwnedSpellParser;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.SpellReagents;
+import me.afterchange.spellengine.util.Util;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.item.ItemUtil;
+import me.afterchange.spellengine.util.text.TxtUtil;
 
 public class ScrollSpell extends CommandSpell implements BlockingSuggestionProvider.Strings<CommandSourceStack> {
 

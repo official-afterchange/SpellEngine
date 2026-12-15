@@ -9,8 +9,8 @@ import org.bukkit.entity.Mob;
 import com.destroystokyo.paper.entity.ai.GoalKey;
 import com.destroystokyo.paper.entity.ai.VanillaGoal;
 
-import me.afterchange.spellengine.util.Name;
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.util.config.Name;
+import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.ai.goals.*;
 import me.afterchange.spellengine.handlers.DebugHandler;
 

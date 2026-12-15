@@ -2,11 +2,15 @@ package me.afterchange.spellengine.spells.targeted;
 
 import org.bukkit.entity.LivingEntity;
 
-import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.entity.TargetBooleanState;
+import me.afterchange.spellengine.util.entity.TargetInfo;
 
 public class CustomNameVisibilitySpell extends TargetedSpell implements TargetedEntitySpell {
 

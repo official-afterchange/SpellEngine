@@ -8,8 +8,8 @@ import org.bukkit.entity.LivingEntity;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.Util;
-import me.afterchange.spellengine.util.SpellData;
-import me.afterchange.spellengine.util.ModifierResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.ModifierResult;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
 import me.afterchange.spellengine.spelleffects.SpellEffect.SpellEffectActiveChecker;
 

@@ -4,9 +4,9 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.configuration.ConfigurationSection;
 
-import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.SpellEffect;

@@ -9,7 +9,7 @@ import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.mockbukkit.mockbukkit.attribute.AttributeInstanceMock;
 
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.SpellEngineTestBase;
 import me.afterchange.spellengine.spells.targeted.TempoSpell;
 

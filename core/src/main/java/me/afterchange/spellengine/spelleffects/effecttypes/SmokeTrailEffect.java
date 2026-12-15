@@ -9,8 +9,8 @@ import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
-import me.afterchange.spellengine.util.Name;
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.util.config.Name;
+import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;

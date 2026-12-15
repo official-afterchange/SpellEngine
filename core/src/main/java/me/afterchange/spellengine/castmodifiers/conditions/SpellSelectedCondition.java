@@ -7,10 +7,10 @@ import org.bukkit.inventory.ItemStack;
 
 import org.jetbrains.annotations.NotNull;
 
-import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.Spellbook;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.SpellFilter;
+import me.afterchange.spellengine.SpellFilter;
 import me.afterchange.spellengine.castmodifiers.Condition;
 
 @Name("spellselected")

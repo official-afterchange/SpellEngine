@@ -4,7 +4,7 @@ import java.util.Collection;
 
 import org.bukkit.entity.LivingEntity;
 
-import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.spells.targeted.LoopSpell.Loop;
 
 @Name("ownedloopactive")

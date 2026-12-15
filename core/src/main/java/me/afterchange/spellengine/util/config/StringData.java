@@ -13,10 +13,10 @@ import org.bukkit.entity.Player;
 
 import me.clip.placeholderapi.PlaceholderAPI;
 
-import me.afterchange.spellengine.util.MessageUtil;
+import me.afterchange.spellengine.util.text.MessageUtil;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.TxtUtil;
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.util.text.TxtUtil;
+import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.variables.Variable;
 import me.afterchange.spellengine.variables.variabletypes.GlobalVariable;
 import me.afterchange.spellengine.variables.variabletypes.GlobalStringVariable;

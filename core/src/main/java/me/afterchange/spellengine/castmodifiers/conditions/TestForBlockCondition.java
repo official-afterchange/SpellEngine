@@ -7,8 +7,8 @@ import org.bukkit.block.data.BlockData;
 
 import org.jetbrains.annotations.NotNull;
 
-import me.afterchange.spellengine.util.Name;
-import me.afterchange.spellengine.util.LocationUtil;
+import me.afterchange.spellengine.util.config.Name;
+import me.afterchange.spellengine.util.world.LocationUtil;
 import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.castmodifiers.Condition;
 

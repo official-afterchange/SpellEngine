@@ -10,7 +10,6 @@ import org.bukkit.util.Vector;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.LivingEntity;
 
-import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.InstantSpell;
@@ -20,6 +19,9 @@ import me.afterchange.spellengine.spells.TargetedLocationSpell;
 import me.afterchange.spellengine.spelleffects.effecttypes.ItemSprayEffect;
 
 import net.kyori.adventure.util.TriState;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.config.MagicConfig;
 
 public class MagnetSpell extends InstantSpell implements TargetedLocationSpell {
 

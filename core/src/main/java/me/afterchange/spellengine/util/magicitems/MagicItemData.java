@@ -32,7 +32,7 @@ import io.papermc.paper.registry.RegistryKey;
 import io.papermc.paper.registry.RegistryAccess;
 
 import me.afterchange.spellengine.util.Util;
-import me.afterchange.spellengine.util.AttributeUtil;
+import me.afterchange.spellengine.util.entity.AttributeUtil;
 
 public class MagicItemData {
 

@@ -10,7 +10,7 @@ import org.bukkit.potion.PotionEffectType;
 
 import org.jetbrains.annotations.NotNull;
 
-import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.handlers.PotionEffectHandler;
 import me.afterchange.spellengine.castmodifiers.conditions.util.OperatorCondition;
 

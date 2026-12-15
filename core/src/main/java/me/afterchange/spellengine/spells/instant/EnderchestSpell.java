@@ -20,6 +20,11 @@ import me.afterchange.spellengine.spells.InstantSpell;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
 
 import io.papermc.paper.command.brigadier.CommandSourceStack;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.Util;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.text.TxtUtil;
 
 public class EnderchestSpell extends InstantSpell implements TargetedEntitySpell, BlockingSuggestionProvider.Strings<CommandSourceStack> {
 

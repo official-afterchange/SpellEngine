@@ -6,12 +6,12 @@ import java.util.ArrayList;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 
-import me.afterchange.spellengine.util.MessageUtil;
+import me.afterchange.spellengine.util.text.MessageUtil;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.events.*;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.SpellData;
-import me.afterchange.spellengine.util.ModifierResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.ModifierResult;
 
 public class ModifierSet {
 

@@ -9,7 +9,7 @@ import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.DeprecationNotice;
+import me.afterchange.spellengine.util.config.DeprecationNotice;
 
 import com.google.common.collect.Multimap;
 import com.google.common.collect.HashMultimap;

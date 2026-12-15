@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.Spellbook;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.CastItem;
+import me.afterchange.spellengine.util.item.CastItem;
 import me.afterchange.spellengine.util.magicitems.MagicItemDataParser;
 
 /**

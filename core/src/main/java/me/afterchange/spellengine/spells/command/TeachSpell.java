@@ -25,6 +25,11 @@ import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.commands.parsers.SpellParser;
 import me.afterchange.spellengine.commands.parsers.OwnedSpellParser;
 import me.afterchange.spellengine.events.SpellLearnEvent.LearnSource;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.Util;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.text.TxtUtil;
 
 public class TeachSpell extends CommandSpell implements BlockingSuggestionProvider.Strings<CommandSourceStack> {
 

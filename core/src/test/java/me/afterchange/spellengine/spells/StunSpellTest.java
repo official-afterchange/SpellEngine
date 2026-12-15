@@ -13,7 +13,7 @@ import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.spells.targeted.StunSpell;
 
 import static org.junit.jupiter.api.Assertions.*;

@@ -10,8 +10,8 @@ import org.bukkit.event.player.PlayerItemConsumeEvent;
 
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.CastItem;
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.util.item.CastItem;
+import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.SpellCastState;
 import me.afterchange.spellengine.SpellCastResult;
 

@@ -24,6 +24,10 @@ import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.InstantSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.TimeUtil;
+import me.afterchange.spellengine.util.config.MagicConfig;
 
 public class RitualSpell extends InstantSpell {
 

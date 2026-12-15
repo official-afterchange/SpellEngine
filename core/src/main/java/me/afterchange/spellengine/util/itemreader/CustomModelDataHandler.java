@@ -3,7 +3,7 @@ package me.afterchange.spellengine.util.itemreader;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.configuration.ConfigurationSection;
 
-import me.afterchange.spellengine.util.ItemUtil;
+import me.afterchange.spellengine.util.item.ItemUtil;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;
 import static me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.CUSTOM_MODEL_DATA;
 

@@ -7,9 +7,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.inventory.ItemStack;
 
-import me.afterchange.spellengine.util.MessageUtil;
+import me.afterchange.spellengine.util.text.MessageUtil;
 import me.afterchange.spellengine.util.Util;
-import me.afterchange.spellengine.util.CastItem;
+import me.afterchange.spellengine.util.item.CastItem;
 import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.util.compat.EventUtil;
 import me.afterchange.spellengine.events.SpellSelectionChangeEvent;

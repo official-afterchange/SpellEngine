@@ -35,6 +35,13 @@ import me.afterchange.spellengine.util.magicitems.MagicItem;
 import me.afterchange.spellengine.util.magicitems.MagicItems;
 import me.afterchange.spellengine.handlers.PotionEffectHandler;
 import me.afterchange.spellengine.util.itemreader.AttributeHandler;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.Util;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.entity.EntityData;
+import me.afterchange.spellengine.util.entity.MobUtil;
+import me.afterchange.spellengine.util.entity.ValidTargetList;
+import me.afterchange.spellengine.util.text.MessageUtil;
 
 public class MinionSpell extends BuffSpell {
 

@@ -19,8 +19,8 @@ import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.configuration.ConfigurationSection;
 
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.AttributeUtil;
-import me.afterchange.spellengine.util.ConfigReaderUtil;
+import me.afterchange.spellengine.util.entity.AttributeUtil;
+import me.afterchange.spellengine.util.config.ConfigReaderUtil;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;
 import static me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.ATTRIBUTES;
 

@@ -4,8 +4,8 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.configuration.ConfigurationSection;
 
-import me.afterchange.spellengine.util.Name;
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.util.config.Name;
+import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
 
 @Name("completeusingitem")

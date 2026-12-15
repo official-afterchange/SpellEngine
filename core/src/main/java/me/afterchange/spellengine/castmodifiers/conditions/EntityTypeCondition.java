@@ -12,8 +12,8 @@ import org.bukkit.entity.LivingEntity;
 
 import org.jetbrains.annotations.NotNull;
 
-import me.afterchange.spellengine.util.Name;
-import me.afterchange.spellengine.util.MobUtil;
+import me.afterchange.spellengine.util.config.Name;
+import me.afterchange.spellengine.util.entity.MobUtil;
 import me.afterchange.spellengine.castmodifiers.Condition;
 
 @Name("entitytype")

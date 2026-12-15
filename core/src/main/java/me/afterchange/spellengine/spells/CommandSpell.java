@@ -3,8 +3,8 @@ package me.afterchange.spellengine.spells;
 import org.bukkit.command.CommandSender;
 
 import me.afterchange.spellengine.Spell;
-import me.afterchange.spellengine.util.CastItem;
-import me.afterchange.spellengine.util.MagicConfig;
+import me.afterchange.spellengine.util.item.CastItem;
+import me.afterchange.spellengine.util.config.MagicConfig;
 
 public abstract class CommandSpell extends Spell {
 

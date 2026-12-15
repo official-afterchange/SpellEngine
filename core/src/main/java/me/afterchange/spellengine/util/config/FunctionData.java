@@ -20,8 +20,8 @@ import com.ezylang.evalex.Expression;
 import com.ezylang.evalex.parser.ParseException;
 
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.RegexUtil;
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.util.text.RegexUtil;
+import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.variables.Variable;
 import me.afterchange.spellengine.variables.variabletypes.GlobalVariable;
 import me.afterchange.spellengine.util.config.expression.ExpressionDictionary;

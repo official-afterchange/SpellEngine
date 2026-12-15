@@ -27,7 +27,7 @@ import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellCastState;
 import me.afterchange.spellengine.SpellEngineTestBase;
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.events.SpellCastEvent;
 import me.afterchange.spellengine.events.SpellTargetEvent;
 import me.afterchange.spellengine.events.SpellPreImpactEvent;

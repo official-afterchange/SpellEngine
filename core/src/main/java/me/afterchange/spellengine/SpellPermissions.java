@@ -12,7 +12,7 @@ import org.bukkit.permissions.Permission;
 import org.bukkit.plugin.PluginManager;
 import org.bukkit.permissions.PermissionDefault;
 
-import me.afterchange.spellengine.util.MagicConfig;
+import me.afterchange.spellengine.util.config.MagicConfig;
 
 /**
  * Registers the permissions of every spell (grant, tempgrant, learn, cast, teach), their {@code *} parents,

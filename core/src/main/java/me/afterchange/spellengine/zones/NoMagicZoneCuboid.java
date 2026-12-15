@@ -1,6 +1,6 @@
 package me.afterchange.spellengine.zones;
 
-import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.config.Name;
 
 import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;

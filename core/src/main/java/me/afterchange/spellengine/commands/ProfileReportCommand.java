@@ -14,7 +14,7 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 
 import me.afterchange.spellengine.Perm;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.Profiler;
+import me.afterchange.spellengine.runtime.Profiler;
 import me.afterchange.spellengine.util.Util;
 
 /**

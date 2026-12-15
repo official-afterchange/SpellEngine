@@ -13,7 +13,6 @@ import org.bukkit.event.EventPriority;
 
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.Subspell;
-import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.events.SpellTargetEvent;
@@ -22,6 +21,9 @@ import me.afterchange.spellengine.events.SpellApplyDamageEvent;
 import me.afterchange.spellengine.events.SpellTargetLocationEvent;
 import me.afterchange.spellengine.spells.targeted.HomingMissileSpell;
 import me.afterchange.spellengine.spells.targeted.HomingProjectileSpell;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.SpellFilter;
+import me.afterchange.spellengine.util.config.MagicConfig;
 
 /**
  * Sends spells aimed at the buffed entity back to their caster, whatever their kind:

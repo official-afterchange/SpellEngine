@@ -9,11 +9,11 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.Spellbook;
-import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.DependsOn;
+import me.afterchange.spellengine.util.config.DependsOn;
 import me.afterchange.spellengine.spells.PassiveSpell;
-import me.afterchange.spellengine.util.ValidTargetList;
+import me.afterchange.spellengine.util.entity.ValidTargetList;
 
 /**
  * Annotations:

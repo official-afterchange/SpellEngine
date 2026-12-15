@@ -15,9 +15,11 @@ import org.bukkit.event.player.PlayerMoveEvent;
 
 import io.papermc.paper.event.entity.EntityMoveEvent;
 
-import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.world.BlockPlatform;
 
 public class FrostwalkSpell extends BuffSpell {
 

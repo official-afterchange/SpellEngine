@@ -14,7 +14,7 @@ import me.afterchange.spellengine.SpellCastState;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.VariableMod;
+import me.afterchange.spellengine.variables.VariableMod;
 import me.afterchange.spellengine.events.SpellCastEvent;
 import me.afterchange.spellengine.events.SpellCastedEvent;
 import me.afterchange.spellengine.events.SpellTargetEvent;

@@ -24,7 +24,7 @@ import net.kyori.adventure.text.format.TextDecoration;
 
 import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.ConfigReaderUtil;
+import me.afterchange.spellengine.util.config.ConfigReaderUtil;
 import me.afterchange.spellengine.util.magicitems.MagicItem;
 import me.afterchange.spellengine.util.magicitems.MagicItems;
 import me.afterchange.spellengine.util.recipes.wrapper.CustomRecipe;

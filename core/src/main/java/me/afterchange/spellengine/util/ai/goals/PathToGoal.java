@@ -13,8 +13,8 @@ import org.jetbrains.annotations.Nullable;
 
 import com.destroystokyo.paper.entity.ai.GoalType;
 
-import me.afterchange.spellengine.util.Name;
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.util.config.Name;
+import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.ai.CustomGoal;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;

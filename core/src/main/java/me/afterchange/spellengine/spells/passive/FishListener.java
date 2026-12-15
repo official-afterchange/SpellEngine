@@ -11,10 +11,10 @@ import org.bukkit.event.player.PlayerFishEvent;
 
 import org.jetbrains.annotations.NotNull;
 
-import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.MobUtil;
-import me.afterchange.spellengine.util.OverridePriority;
+import me.afterchange.spellengine.util.entity.MobUtil;
+import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
 
 // Trigger variable can optionally include a comma-separated list of fish event states and entity types

@@ -11,7 +11,7 @@ import org.apache.commons.lang3.function.TriFunction;
 
 import org.bukkit.configuration.ConfigurationSection;
 
-import me.afterchange.spellengine.util.ConfigReaderUtil;
+import me.afterchange.spellengine.util.config.ConfigReaderUtil;
 import me.afterchange.spellengine.util.config.ConfigData;
 
 public abstract class BuildContext<T> {

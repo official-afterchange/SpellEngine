@@ -3,7 +3,7 @@ package me.afterchange.spellengine.util.config;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.SpellData;
 
 public interface ConfigData<T> {
 

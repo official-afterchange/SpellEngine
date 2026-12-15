@@ -30,6 +30,12 @@ import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.spells.TargetedLocationSpell;
 import me.afterchange.spellengine.util.managers.VariableManager;
 import me.afterchange.spellengine.events.SpellTargetLocationEvent;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.ModifierResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.variables.VariableMod;
 
 public class LoopSpell extends TargetedSpell implements TargetedEntitySpell, TargetedLocationSpell {
 

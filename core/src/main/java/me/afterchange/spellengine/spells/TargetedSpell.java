@@ -3,7 +3,7 @@ package me.afterchange.spellengine.spells;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 
-import me.afterchange.spellengine.util.*;
+import me.afterchange.spellengine.util.config.MagicConfig;
 
 public abstract class TargetedSpell extends InstantSpell {
 

@@ -20,6 +20,12 @@ import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.events.SpellApplyDamageEvent;
 
 import io.papermc.paper.registry.RegistryKey;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.SpellAnimation;
+import me.afterchange.spellengine.util.Util;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.entity.TargetInfo;
 
 @SuppressWarnings("UnstableApiUsage")
 public class DrainlifeSpell extends TargetedSpell implements TargetedEntitySpell {

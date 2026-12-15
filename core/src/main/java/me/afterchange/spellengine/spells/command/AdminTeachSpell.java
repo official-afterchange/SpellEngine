@@ -23,6 +23,11 @@ import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.CommandSpell;
 import me.afterchange.spellengine.commands.parsers.SpellParser;
 import me.afterchange.spellengine.commands.parsers.VarargsParser;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.SpellUtil;
+import me.afterchange.spellengine.util.Util;
+import me.afterchange.spellengine.util.config.MagicConfig;
 
 // NOTE: THIS DOES NOT PERFORM MANY SAFETY CHECKS, IT IS MEANT TO BE FAST FOR ADMINS
 // NOTE: THIS CURRENTLY ONLY CASTS FROM CONSOLE

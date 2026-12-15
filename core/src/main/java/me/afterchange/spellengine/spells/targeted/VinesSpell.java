@@ -14,6 +14,10 @@ import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.SpellAnimation;
+import me.afterchange.spellengine.util.config.MagicConfig;
 
 public class VinesSpell extends TargetedSpell {
 

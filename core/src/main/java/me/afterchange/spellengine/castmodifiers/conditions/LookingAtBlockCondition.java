@@ -11,7 +11,7 @@ import org.bukkit.block.data.BlockData;
 
 import org.jetbrains.annotations.NotNull;
 
-import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.castmodifiers.Condition;
 

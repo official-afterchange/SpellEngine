@@ -10,8 +10,8 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.attribute.AttributeInstance;
 
-import me.afterchange.spellengine.util.Name;
-import me.afterchange.spellengine.util.AttributeUtil;
+import me.afterchange.spellengine.util.config.Name;
+import me.afterchange.spellengine.util.entity.AttributeUtil;
 import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.castmodifiers.conditions.util.OperatorCondition;
 

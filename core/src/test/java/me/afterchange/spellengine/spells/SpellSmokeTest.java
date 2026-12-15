@@ -34,7 +34,7 @@ import org.mockbukkit.mockbukkit.exception.UnimplementedOperationException;
 import me.afterchange.spellengine.runtime.ErrorReporter;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.SpellData;
 
 import static org.junit.jupiter.api.Assertions.*;
 

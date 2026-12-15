@@ -12,11 +12,9 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
-import me.afterchange.spellengine.util.SpellData;
 import me.afterchange.spellengine.mana.ManaHandler;
 import me.afterchange.spellengine.spells.PassiveSpell;
 import me.afterchange.spellengine.events.SpellCastEvent;
-import me.afterchange.spellengine.util.SpellFilter;
 
 /**
  * A spell cast that completes after its cast time, unless it gets interrupted.

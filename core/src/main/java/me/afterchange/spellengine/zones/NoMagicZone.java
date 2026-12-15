@@ -5,9 +5,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.configuration.ConfigurationSection;
 
 import me.afterchange.spellengine.Spell;
-import me.afterchange.spellengine.util.Name;
-import me.afterchange.spellengine.util.DependsOn;
-import me.afterchange.spellengine.util.SpellFilter;
+import me.afterchange.spellengine.util.config.Name;
+import me.afterchange.spellengine.util.config.DependsOn;
+import me.afterchange.spellengine.SpellFilter;
 
 /**
  * Annotations:

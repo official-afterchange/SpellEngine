@@ -4,7 +4,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 import org.junit.jupiter.api.Test;
 
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.SpellData;
 
 import static org.junit.jupiter.api.Assertions.*;
 

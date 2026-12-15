@@ -2,7 +2,10 @@ package me.afterchange.spellengine.spells.targeted;
 
 import org.bukkit.entity.LivingEntity;
 
-import me.afterchange.spellengine.util.*;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.entity.TargetInfo;
 
 /**
  * Brings the entity the caster looks at to the caster's mark. The options are those of {@code .instant.RecallSpell}

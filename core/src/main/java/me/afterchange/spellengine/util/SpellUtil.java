@@ -22,6 +22,8 @@ import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.mana.ManaSystem;
 import me.afterchange.spellengine.mana.ManaChangeReason;
 import me.afterchange.spellengine.util.managers.VariableManager;
+import me.afterchange.spellengine.SpellReagents;
+import me.afterchange.spellengine.util.item.InventoryUtil;
 
 public class SpellUtil {
 	

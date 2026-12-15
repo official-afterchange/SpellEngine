@@ -8,12 +8,12 @@ import org.bukkit.entity.LivingEntity;
 
 import org.jetbrains.annotations.NotNull;
 
-import me.afterchange.spellengine.util.MessageUtil;
-import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.text.MessageUtil;
+import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.SpellData;
-import me.afterchange.spellengine.util.MagicConfig;
-import me.afterchange.spellengine.util.ModifierResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.ModifierResult;
 import me.afterchange.spellengine.events.SpellCastEvent;
 import me.afterchange.spellengine.castmodifiers.Modifier;
 import me.afterchange.spellengine.events.ManaChangeEvent;

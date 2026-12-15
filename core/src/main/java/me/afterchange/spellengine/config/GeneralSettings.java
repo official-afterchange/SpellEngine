@@ -12,8 +12,8 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.FluidCollisionMode;
 
 import me.afterchange.spellengine.util.Util;
-import me.afterchange.spellengine.util.MobUtil;
-import me.afterchange.spellengine.util.MagicConfig;
+import me.afterchange.spellengine.util.entity.MobUtil;
+import me.afterchange.spellengine.util.config.MagicConfig;
 
 /**
  * The options of general.yml (and mana.yml's enable-mana-system), read once per load.

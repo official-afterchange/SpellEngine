@@ -11,8 +11,8 @@ import com.sk89q.worldguard.protection.flags.Flag;
 import com.sk89q.worldguard.protection.flags.BooleanFlag;
 import com.sk89q.worldguard.protection.regions.ProtectedRegion;
 
-import me.afterchange.spellengine.util.Name;
-import me.afterchange.spellengine.util.DependsOn;
+import me.afterchange.spellengine.util.config.Name;
+import me.afterchange.spellengine.util.config.DependsOn;
 
 @DependsOn("WorldGuard")
 @Name("worldguardbooleanflag")

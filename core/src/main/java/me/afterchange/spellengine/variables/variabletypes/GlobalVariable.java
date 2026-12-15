@@ -1,6 +1,6 @@
 package me.afterchange.spellengine.variables.variabletypes;
 
-import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.variables.Variable;
 
 @Name("global")

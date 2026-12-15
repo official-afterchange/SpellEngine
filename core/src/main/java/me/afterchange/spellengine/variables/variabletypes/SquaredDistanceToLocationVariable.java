@@ -2,7 +2,7 @@ package me.afterchange.spellengine.variables.variabletypes;
 
 import org.bukkit.Location;
 
-import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.config.Name;
 
 @Name("squareddistancetolocation")
 public class SquaredDistanceToLocationVariable extends DistanceToLocationVariable {

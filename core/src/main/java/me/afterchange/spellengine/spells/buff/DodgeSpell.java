@@ -11,7 +11,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.entity.LivingEntity;
 
 import me.afterchange.spellengine.Spell;
-import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.Subspell;
 import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
@@ -20,6 +19,9 @@ import me.afterchange.spellengine.events.ParticleProjectileHitEvent;
 import me.afterchange.spellengine.util.trackers.ParticleProjectileTracker;
 
 import de.slikey.effectlib.util.RandomUtils;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.SpellFilter;
+import me.afterchange.spellengine.util.config.MagicConfig;
 
 public class DodgeSpell extends BuffSpell {
 

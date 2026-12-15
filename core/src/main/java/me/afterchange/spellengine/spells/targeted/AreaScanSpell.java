@@ -12,7 +12,6 @@ import org.bukkit.block.data.BlockData;
 
 import de.slikey.effectlib.util.VectorUtils;
 
-import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
 import me.afterchange.spellengine.SpellEngine;
@@ -23,6 +22,11 @@ import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.spells.TargetedLocationSpell;
 import me.afterchange.spellengine.util.managers.VariableManager;
 import me.afterchange.spellengine.events.SpellTargetLocationEvent;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.ModifierResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.entity.TargetInfo;
 
 public class AreaScanSpell extends TargetedSpell implements TargetedLocationSpell {
 

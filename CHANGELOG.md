@@ -24,6 +24,17 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
   protected fields `nextCast`, `sharedCooldowns`, `charges`, `serverCooldown`, `chargeStates`, `nextCastServer` and
   `rechargeSound` of `Spell` are removed, and `Spell.SharedCooldown` becomes `SpellCooldowns.SharedCooldown`. The
   public methods (`onCooldown`, `getCooldown`, `setCooldown`, `getCharges`, `getCooldowns`) do not change.
+- For addons (breaking): the classes of `me.afterchange.spellengine.util` are grouped by topic. Update the imports:
+  - `me.afterchange.spellengine`: `SpellData`, `SpellFilter`, `SpellReagents`, `CastResult`, `ModifierResult`.
+  - `util.item`: `CastItem`, `ItemUtil`, `InventoryUtil`.
+  - `util.entity`: `MobUtil`, `EntityData`, `AttributeUtil`, `TargetInfo`, `ValidTargetChecker`, `ValidTargetList`,
+    `TargetBooleanState`, `DelayableEntity`, `DisplayAnimation`.
+  - `util.world`: `LocationUtil`, `BlockUtils`, `BoundingBox`, `Angle`, `Rotation`, `TemporaryBlockSet`, `BlockPlatform`.
+  - `util.text`: `MessageUtil`, `TxtUtil`, `ColorUtil`, `RegexUtil`.
+  - `util.config`: `MagicConfig`, `ConfigReaderUtil`, `Name`, `DependsOn`, `OverridePriority`, `DeprecationNotice`.
+  - `runtime`: `Profiler`, `UpdateChecker`. `variables`: `VariableMod`.
+
+  Spell classes of addons need the new `MagicConfig` import in their `(MagicConfig, String)` constructor.
 
 ### Fixed
 - Tasks that some spells, effects and storage ran directly through Bukkit now also go through `MagicScheduler`: their

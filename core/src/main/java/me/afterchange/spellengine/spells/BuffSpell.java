@@ -41,6 +41,14 @@ import me.afterchange.spellengine.util.managers.BuffManager;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.spelleffects.trackers.EffectTracker;
 import me.afterchange.spellengine.spelleffects.trackers.AsyncEffectTracker;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.SpellFilter;
+import me.afterchange.spellengine.SpellReagents;
+import me.afterchange.spellengine.util.TimeUtil;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public abstract class BuffSpell extends TargetedSpell implements TargetedEntitySpell {
 

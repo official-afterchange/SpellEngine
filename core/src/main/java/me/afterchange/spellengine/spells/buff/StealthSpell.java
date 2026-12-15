@@ -8,9 +8,9 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.entity.EntityTargetEvent;
 
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.spells.BuffSpell;
-import me.afterchange.spellengine.util.MagicConfig;
+import me.afterchange.spellengine.util.config.MagicConfig;
 
 public class StealthSpell extends BuffSpell {
 	

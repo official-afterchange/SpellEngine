@@ -10,14 +10,14 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.configuration.ConfigurationSection;
 
-import me.afterchange.spellengine.util.MessageUtil;
+import me.afterchange.spellengine.util.text.MessageUtil;
 import me.afterchange.spellengine.Spell;
-import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.DependsOn;
-import me.afterchange.spellengine.util.SpellData;
-import me.afterchange.spellengine.util.MagicConfig;
+import me.afterchange.spellengine.util.config.DependsOn;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.zones.NoMagicZone.ZoneCheckResult;
 
 public class NoMagicZoneManager {

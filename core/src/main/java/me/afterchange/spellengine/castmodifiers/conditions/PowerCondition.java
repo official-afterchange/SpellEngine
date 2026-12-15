@@ -5,9 +5,9 @@ import org.bukkit.entity.LivingEntity;
 
 import org.jetbrains.annotations.NotNull;
 
-import me.afterchange.spellengine.util.Name;
-import me.afterchange.spellengine.util.SpellData;
-import me.afterchange.spellengine.util.ModifierResult;
+import me.afterchange.spellengine.util.config.Name;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.ModifierResult;
 import me.afterchange.spellengine.events.SpellCastEvent;
 import me.afterchange.spellengine.events.ManaChangeEvent;
 import me.afterchange.spellengine.castmodifiers.IModifier;

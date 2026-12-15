@@ -9,10 +9,12 @@ import org.bukkit.command.CommandSender;
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
-import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.Subspell;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.config.ConfigData;
+import me.afterchange.spellengine.CastResult;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.config.MagicConfig;
 
 public final class MultiSpell extends InstantSpell {
 

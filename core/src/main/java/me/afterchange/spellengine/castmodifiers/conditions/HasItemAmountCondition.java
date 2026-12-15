@@ -9,8 +9,8 @@ import org.bukkit.inventory.EntityEquipment;
 
 import org.jetbrains.annotations.NotNull;
 
-import me.afterchange.spellengine.util.Name;
-import me.afterchange.spellengine.util.InventoryUtil;
+import me.afterchange.spellengine.util.config.Name;
+import me.afterchange.spellengine.util.item.InventoryUtil;
 import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.util.magicitems.MagicItems;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;

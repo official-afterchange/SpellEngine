@@ -15,10 +15,11 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 
-import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.spells.BuffSpell;
 
 import io.papermc.paper.event.entity.EntityMoveEvent;
+import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.config.MagicConfig;
 
 public class LilywalkSpell extends BuffSpell {
 

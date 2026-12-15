@@ -7,7 +7,7 @@ import com.ezylang.evalex.data.EvaluationValue;
 import com.ezylang.evalex.functions.AbstractFunction;
 import com.ezylang.evalex.functions.FunctionParameter;
 
-import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.config.Name;
 
 /**
  * Calculates the logarithm to an arbitrary base using the identity log(value, base) = ln(value)/ln(base)

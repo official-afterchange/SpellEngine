@@ -11,10 +11,10 @@ import org.bukkit.entity.LivingEntity;
 
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.util.SpellData;
+import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.spells.BuffSpell;
-import me.afterchange.spellengine.util.MagicConfig;
-import me.afterchange.spellengine.util.SpellFilter;
+import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.SpellFilter;
 import me.afterchange.spellengine.events.SpellTargetEvent;
 
 public class ImpactRecordSpell extends BuffSpell {

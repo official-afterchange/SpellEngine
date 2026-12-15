@@ -1,6 +1,5 @@
 package me.afterchange.spellengine;
 
-import me.afterchange.spellengine.util.SpellData;
 
 public class SpellCastResult {
 

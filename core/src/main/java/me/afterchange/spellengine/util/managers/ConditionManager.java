@@ -3,9 +3,9 @@ package me.afterchange.spellengine.util.managers;
 import java.util.Map;
 import java.util.HashMap;
 
-import me.afterchange.spellengine.util.Name;
+import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.util.Util;
-import me.afterchange.spellengine.util.DependsOn;
+import me.afterchange.spellengine.util.config.DependsOn;
 import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.castmodifiers.Condition;
 import me.afterchange.spellengine.castmodifiers.conditions.*;
