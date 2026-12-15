@@ -1,7 +1,11 @@
 package me.afterchange.spellengine.util;
 
 import java.net.URI;
+import java.math.BigInteger;
 import java.time.Duration;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.function.Supplier;
 import java.util.concurrent.CompletableFuture;
 
@@ -150,57 +154,63 @@ public class UpdateChecker implements Listener {
 	}
 
 	/**
-	 * Compares versions such as {@code 1.0}, {@code 1.0-Beta-5} or {@code 1.2-RC-1}: numbers first, then a
-	 * release comes after its alpha, beta and release candidate versions.
+	 * Compares two semantic versions ({@code MAJOR.MINOR.PATCH}, optionally {@code -pre.release} and {@code +build}),
+	 * with the precedence rules of <a href="https://semver.org/#spec-item-11">SemVer</a>: numbers first, then a
+	 * release comes after its pre-releases, whose identifiers are compared one by one (numbers numerically, before
+	 * text). Build metadata is ignored. A leading {@code v} is allowed.
 	 *
-	 * @return a negative number if {@code a} is older than {@code b}, 0 if they are the same or cannot be
-	 * read, a positive number if {@code a} is newer
+	 * @return a negative number if {@code a} is older than {@code b}, 0 if they are the same or either cannot be
+	 * read (such as the {@code 1.0-Beta-x} versions used before {@code 1.0.0}), a positive number if {@code a} is newer
 	 */
 	public static int compareVersions(String a, String b) {
-		try {
-			Version va = Version.parse(a);
-			Version vb = Version.parse(b);
+		Version va = Version.parse(a);
+		Version vb = Version.parse(b);
+		if (va == null || vb == null) return 0;
 
-			int length = Math.max(va.numbers.length, vb.numbers.length);
-			for (int i = 0; i < length; i++) {
-				int na = i < va.numbers.length ? va.numbers[i] : 0;
-				int nb = i < vb.numbers.length ? vb.numbers[i] : 0;
-				if (na != nb) return Integer.compare(na, nb);
-			}
+		for (int i = 0; i < 3; i++)
+			if (va.numbers[i] != vb.numbers[i]) return Integer.compare(va.numbers[i], vb.numbers[i]);
 
-			if (va.stage != vb.stage) return Integer.compare(va.stage, vb.stage);
-			return Integer.compare(va.stageNumber, vb.stageNumber);
-		} catch (IllegalArgumentException e) {
-			return 0;
+		// A release comes after its pre-releases.
+		boolean releaseA = va.preRelease.length == 0;
+		boolean releaseB = vb.preRelease.length == 0;
+		if (releaseA || releaseB) return Boolean.compare(releaseA, releaseB);
+
+		int length = Math.min(va.preRelease.length, vb.preRelease.length);
+		for (int i = 0; i < length; i++) {
+			int result = compareIdentifiers(va.preRelease[i], vb.preRelease[i]);
+			if (result != 0) return result;
 		}
+		return Integer.compare(va.preRelease.length, vb.preRelease.length);
 	}
 
-	private record Version(int[] numbers, int stage, int stageNumber) {
+	private static int compareIdentifiers(String a, String b) {
+		boolean numericA = a.chars().allMatch(Character::isDigit);
+		boolean numericB = b.chars().allMatch(Character::isDigit);
+		if (numericA && numericB) return new BigInteger(a).compareTo(new BigInteger(b));
+		if (numericA != numericB) return numericA ? -1 : 1;
+		return a.compareTo(b);
+	}
 
-		/** Stages in order, a release last. */
-		private static final int ALPHA = 0, BETA = 1, RC = 2, RELEASE = 3;
+	private record Version(int[] numbers, String[] preRelease) {
 
-		private static Version parse(String version) {
-			String[] parts = version.trim().toLowerCase().split("-", 2);
+		private static final Pattern SEMVER = Pattern.compile(
+			"v?(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-([0-9a-z-]+(?:\\.[0-9a-z-]+)*))?(?:\\+[0-9a-z-]+(?:\\.[0-9a-z-]+)*)?"
+		);
 
-			String[] numberParts = parts[0].split("\\.");
-			int[] numbers = new int[numberParts.length];
-			for (int i = 0; i < numberParts.length; i++) numbers[i] = Integer.parseInt(numberParts[i]);
+		/**
+		 * @return the version, or {@code null} if it is not a semantic version
+		 */
+		private static @Nullable Version parse(String version) {
+			Matcher matcher = SEMVER.matcher(version.trim().toLowerCase(Locale.ROOT));
+			if (!matcher.matches()) return null;
 
-			if (parts.length == 1) return new Version(numbers, RELEASE, 0);
-
-			String suffix = parts[1].replace("-", "").replace(".", "");
-			String label = suffix.replaceAll("\\d+$", "");
-			String digits = suffix.substring(label.length());
-
-			int stage = switch (label) {
-				case "alpha", "a" -> ALPHA;
-				case "beta", "b" -> BETA;
-				case "rc", "pre" -> RC;
-				default -> throw new IllegalArgumentException("Unknown version stage: " + label);
-			};
-
-			return new Version(numbers, stage, digits.isEmpty() ? 0 : Integer.parseInt(digits));
+			try {
+				int[] numbers = {Integer.parseInt(matcher.group(1)), Integer.parseInt(matcher.group(2)), Integer.parseInt(matcher.group(3))};
+				String preRelease = matcher.group(4);
+				return new Version(numbers, preRelease == null ? new String[0] : preRelease.split("\\."));
+			} catch (NumberFormatException e) {
+				return null;
+			}
 		}
 
 	}
