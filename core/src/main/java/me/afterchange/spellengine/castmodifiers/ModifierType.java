@@ -150,16 +150,6 @@ public enum ModifierType {
 		}
 
 		@Override
-		public boolean apply(SpellTargetLocationEvent event, boolean check, CustomData customData) {
-			return true;
-		}
-
-		@Override
-		public boolean apply(SpellEngineGenericPlayerEvent event, boolean check, CustomData customData) {
-			return true;
-		}
-
-		@Override
 		public ModifierResult apply(LivingEntity caster, ModifierResult result, CustomData customData) {
 			if (result.check()) {
 				SpellData data = result.data();
@@ -222,16 +212,6 @@ public enum ModifierType {
 		}
 
 		@Override
-		public boolean apply(SpellTargetLocationEvent event, boolean check, CustomData customData) {
-			return true;
-		}
-
-		@Override
-		public boolean apply(SpellEngineGenericPlayerEvent event, boolean check, CustomData customData) {
-			return true;
-		}
-
-		@Override
 		public ModifierResult apply(LivingEntity caster, ModifierResult result, CustomData customData) {
 			if (result.check()) {
 				SpellData data = result.data();
@@ -277,26 +257,6 @@ public enum ModifierType {
 		}
 
 		@Override
-		public boolean apply(ManaChangeEvent event, boolean check, CustomData customData) {
-			return true;
-		}
-
-		@Override
-		public boolean apply(SpellTargetEvent event, boolean check, CustomData customData) {
-			return true;
-		}
-
-		@Override
-		public boolean apply(SpellTargetLocationEvent event, boolean check, CustomData customData) {
-			return true;
-		}
-
-		@Override
-		public boolean apply(SpellEngineGenericPlayerEvent event, boolean check, CustomData customData) {
-			return true;
-		}
-
-		@Override
 		public ModifierResult apply(LivingEntity caster, ModifierResult result, CustomData customData) {
 			return result.check() ? result : new ModifierResult(result.data(), true);
 		}
@@ -327,26 +287,6 @@ public enum ModifierType {
 		}
 
 		@Override
-		public boolean apply(ManaChangeEvent event, boolean check, CustomData customData) {
-			return true;
-		}
-
-		@Override
-		public boolean apply(SpellTargetEvent event, boolean check, CustomData customData) {
-			return true;
-		}
-
-		@Override
-		public boolean apply(SpellTargetLocationEvent event, boolean check, CustomData customData) {
-			return true;
-		}
-
-		@Override
-		public boolean apply(SpellEngineGenericPlayerEvent event, boolean check, CustomData customData) {
-			return true;
-		}
-
-		@Override
 		public ModifierResult apply(LivingEntity caster, ModifierResult result, CustomData customData) {
 			return result.check() ? result : new ModifierResult(result.data(), true);
 		}
@@ -373,26 +313,6 @@ public enum ModifierType {
 		@Override
 		public boolean apply(SpellCastEvent event, boolean check, CustomData customData) {
 			if (check) event.setCastTime((int) CustomDataFloat.from(customData, event));
-			return true;
-		}
-
-		@Override
-		public boolean apply(ManaChangeEvent event, boolean check, CustomData customData) {
-			return true;
-		}
-
-		@Override
-		public boolean apply(SpellTargetEvent event, boolean check, CustomData customData) {
-			return true;
-		}
-
-		@Override
-		public boolean apply(SpellTargetLocationEvent event, boolean check, CustomData customData) {
-			return true;
-		}
-
-		@Override
-		public boolean apply(SpellEngineGenericPlayerEvent event, boolean check, CustomData customData) {
 			return true;
 		}
 
@@ -1041,11 +961,26 @@ public enum ModifierType {
 		return usesCustomData;
 	}
 
-	public abstract boolean apply(SpellCastEvent event, boolean check, CustomData customData);
-	public abstract boolean apply(ManaChangeEvent event, boolean check, CustomData customData);
-	public abstract boolean apply(SpellTargetEvent event, boolean check, CustomData customData);
-	public abstract boolean apply(SpellTargetLocationEvent event, boolean check, CustomData customData);
-	public abstract boolean apply(SpellEngineGenericPlayerEvent event, boolean check, CustomData customData);
+	// Modifier types that do not act on this event let it continue.
+	public boolean apply(SpellCastEvent event, boolean check, CustomData customData) {
+		return true;
+	}
+
+	public boolean apply(ManaChangeEvent event, boolean check, CustomData customData) {
+		return true;
+	}
+
+	public boolean apply(SpellTargetEvent event, boolean check, CustomData customData) {
+		return true;
+	}
+
+	public boolean apply(SpellTargetLocationEvent event, boolean check, CustomData customData) {
+		return true;
+	}
+
+	public boolean apply(SpellEngineGenericPlayerEvent event, boolean check, CustomData customData) {
+		return true;
+	}
 
 	public abstract ModifierResult apply(LivingEntity caster, ModifierResult result, CustomData customData);
 	public abstract ModifierResult apply(LivingEntity caster, LivingEntity target, ModifierResult result, CustomData customData);

@@ -28,9 +28,9 @@ public class PotionEffectListener extends PassiveListener {
 
 	@Override
 	public void initialize(@NotNull String var) {
-		if (var.isEmpty()) return;
+		if (var.isBlank()) return;
 
-		String[] splits = var.toUpperCase().split(" ");
+		String[] splits = var.trim().toUpperCase().split(" ");
 		if (splits[0].equals("*")) isAnyType = true;
 		else {
 			for (String s : splits[0].split(",")) {

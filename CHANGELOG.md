@@ -51,6 +51,7 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
   Spell classes of addons need the new `MagicConfig` import in their `(MagicConfig, String)` constructor.
 
 ### Fixed
+- The `inventoryclick` and `potioneffect` triggers no longer throw an error when their value is only spaces.
 - Tasks that some spells, effects and storage ran directly through Bukkit now also go through `MagicScheduler`: their
   errors are saved in the errors folder, like those of the other tasks.
 
