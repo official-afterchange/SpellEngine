@@ -140,7 +140,7 @@ public class RewindSpell extends TargetedSpell implements TargetedEntitySpell {
 			this.data = data;
 
 			this.startHealth = data.target().getHealth();
-			if (SpellEngine.isManaSystemEnabled() && data.target() instanceof Player player) {
+			if (SpellEngine.getSettings().isManaSystemEnabled() && data.target() instanceof Player player) {
 				ManaHandler handler = SpellEngine.getManaHandler();
 				if (handler != null) this.startMana = handler.getMana(player);
 				else startMana = -1;
@@ -247,7 +247,7 @@ public class RewindSpell extends TargetedSpell implements TargetedEntitySpell {
 		private void stop() {
 			SpellEngine.cancelTask(taskId);
 			if (rewindHealth) data.target().setHealth(startHealth);
-			if (rewindMana && SpellEngine.isManaSystemEnabled() && startMana > -1 && data.target() instanceof Player player) {
+			if (rewindMana && SpellEngine.getSettings().isManaSystemEnabled() && startMana > -1 && data.target() instanceof Player player) {
 				ManaHandler handler = SpellEngine.getManaHandler();
 				if (handler != null) handler.setMana(player, startMana, ManaChangeReason.OTHER);
 			}

@@ -400,7 +400,7 @@ public final class MessageUtil {
 		if (target.customName() != null) return Util.getStrictString(target.customName());
 
 		EntityType type = target.getType();
-		String name = SpellEngine.getEntityNames().get(type);
+		String name = SpellEngine.getSettings().getEntityNames().get(type);
 		if (name != null) return name;
 
 		return Util.getStrictString(target.name());

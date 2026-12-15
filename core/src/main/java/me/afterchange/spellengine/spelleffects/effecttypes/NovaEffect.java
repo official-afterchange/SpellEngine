@@ -86,7 +86,7 @@ public class NovaEffect extends SpellEffect {
 		if (blockData == null) return null;
 
 		double range = this.range.get(data);
-		range = Math.max(Math.min(range, SpellEngine.getGlobalRadius()), 1);
+		range = Math.max(Math.min(range, SpellEngine.getSettings().getGlobalRadius()), 1);
 
 		Collection<Player> nearbyPlayers = location.getWorld().getNearbyPlayers(location, range, range, range);
 

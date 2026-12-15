@@ -457,7 +457,7 @@ public class MagicItems {
 				itemData.setAttribute(UNBREAKABLE, unbreakable);
 			}
 
-			if (SpellEngine.hideMagicItemTooltips()) {
+			if (SpellEngine.getSettings().hideMagicItemTooltips()) {
 				meta.addItemFlags(ItemFlag.values());
 				itemData.setAttribute(HIDE_TOOLTIP, true);
 			} else if (section.isBoolean("hide-tooltip")) {

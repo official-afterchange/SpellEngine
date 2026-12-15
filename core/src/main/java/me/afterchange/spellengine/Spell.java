@@ -300,8 +300,8 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		rightClickCastItems = setupCastItems("right-click-cast-item", "right-click-cast-items", "right click cast item");
 		consumeCastItems = setupCastItems("consume-cast-item", "consume-cast-items", "consume cast item");
 
-		castWithLeftClick = config.getBoolean(internalKey + "cast-with-left-click", SpellEngine.canCastWithLeftClick());
-		castWithRightClick = config.getBoolean(internalKey + "cast-with-right-click", SpellEngine.canCastWithRightClick());
+		castWithLeftClick = config.getBoolean(internalKey + "cast-with-left-click", SpellEngine.getSettings().canCastWithLeftClick());
+		castWithRightClick = config.getBoolean(internalKey + "cast-with-right-click", SpellEngine.getSettings().canCastWithRightClick());
 
 		usePreciseCooldowns = config.getBoolean(internalKey + "use-precise-cooldowns", false);
 
@@ -313,7 +313,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		spellIcon = readSpellIcon();
 
 		experience = getConfigDataInt("experience", 0);
-		broadcastRange = getConfigDataInt("broadcast-range", SpellEngine.getBroadcastRange());
+		broadcastRange = getConfigDataInt("broadcast-range", SpellEngine.getSettings().getBroadcastRange());
 	}
 
 	/**
@@ -349,7 +349,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		ItemStack icon = magicItem.getItemStack();
 		if (icon != null && !icon.getType().isAir() && !magicItem.getMagicItemData().hasAttribute(MagicItemData.MagicItemAttribute.NAME)) {
 			ItemMeta iconMeta = icon.getItemMeta();
-			iconMeta.itemName(Util.getMiniMessage(name).applyFallbackStyle(SpellEngine.getLegacyTextColor()));
+			iconMeta.itemName(Util.getMiniMessage(name).applyFallbackStyle(SpellEngine.getSettings().getLegacyTextColor()));
 			icon.setItemMeta(iconMeta);
 		}
 		return icon;
@@ -396,16 +396,16 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 			}
 		}
 		targetDamageAmount = config.getDouble(internalKey + "target-damage-amount", 0);
-		losTransparentBlocks = SpellEngine.getTransparentBlocks();
+		losTransparentBlocks = SpellEngine.getSettings().getTransparentBlocks();
 		if (config.contains(internalKey + "los-transparent-blocks")) {
 			losTransparentBlocks = Util.getMaterialList(config.getStringList(internalKey + "los-transparent-blocks", Collections.emptyList()), HashSet::new);
 			losTransparentBlocks.add(Material.AIR);
 			losTransparentBlocks.add(Material.CAVE_AIR);
 			losTransparentBlocks.add(Material.VOID_AIR);
 		}
-		losRaySize = getConfigDataDouble("los-ray-size", SpellEngine.getLosRaySize());
-		losIgnorePassableBlocks = getConfigDataBoolean("los-ignore-passable-blocks", SpellEngine.isIgnoringPassableBlocks());
-		losFluidCollisionMode = getConfigDataEnum("los-fluid-collision-mode", FluidCollisionMode.class, SpellEngine.getFluidCollisionMode());
+		losRaySize = getConfigDataDouble("los-ray-size", SpellEngine.getSettings().getLosRaySize());
+		losIgnorePassableBlocks = getConfigDataBoolean("los-ignore-passable-blocks", SpellEngine.getSettings().isIgnoringPassableBlocks());
+		losFluidCollisionMode = getConfigDataEnum("los-fluid-collision-mode", FluidCollisionMode.class, SpellEngine.getSettings().getFluidCollisionMode());
 		targetSelf = getConfigDataBoolean("target-self", false);
 		alwaysActivate = getConfigDataBoolean("always-activate", false);
 		playFizzleSound = getConfigDataBoolean("play-fizzle-sound", false);
@@ -438,26 +438,26 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 	 * Sounds and messages.
 	 */
 	private void readMessages() {
-		soundOnCooldown = config.getString(internalKey + "sound-on-cooldown", SpellEngine.getCooldownSound());
-		soundMissingReagents = config.getString(internalKey + "sound-missing-reagents", SpellEngine.getMissingReagentsSound());
+		soundOnCooldown = config.getString(internalKey + "sound-on-cooldown", SpellEngine.getSettings().getCooldownSound());
+		soundMissingReagents = config.getString(internalKey + "sound-missing-reagents", SpellEngine.getSettings().getMissingReagentsSound());
 		if (soundOnCooldown != null && soundOnCooldown.isEmpty()) soundOnCooldown = null;
 		if (soundMissingReagents != null && soundMissingReagents.isEmpty()) soundMissingReagents = null;
 
 		// Strings
 		strCost = config.getString(internalKey + "str-cost", null);
-		strCantCast = config.getString(internalKey + "str-cant-cast", SpellEngine.getCantCastMessage());
+		strCantCast = config.getString(internalKey + "str-cant-cast", SpellEngine.getSettings().getCantCastMessage());
 		strCantBind = config.getString(internalKey + "str-cant-bind", null);
 		strCastSelf = config.getString(internalKey + "str-cast-self", null);
 		strCastStart = config.getString(internalKey + "str-cast-start", null);
 		strCastOthers = config.getString(internalKey + "str-cast-others", null);
 		strCastCancelled = config.getString(internalKey + "str-cast-cancelled", null);
 		strOnTeach = config.getString(internalKey + "str-on-teach", null);
-		strOnCooldown = config.getString(internalKey + "str-on-cooldown", SpellEngine.getOnCooldownMessage());
-		strWrongWorld = config.getString(internalKey + "str-wrong-world", SpellEngine.getWrongWorldMessage());
+		strOnCooldown = config.getString(internalKey + "str-on-cooldown", SpellEngine.getSettings().getOnCooldownMessage());
+		strWrongWorld = config.getString(internalKey + "str-wrong-world", SpellEngine.getSettings().getWrongWorldMessage());
 		strInterrupted = config.getString(internalKey + "str-interrupted", null);
 		strWrongCastItem = config.getString(internalKey + "str-wrong-cast-item", strCantCast);
 		strModifierFailed = config.getString(internalKey + "str-modifier-failed", null);
-		strMissingReagents = config.getString(internalKey + "str-missing-reagents", SpellEngine.getMissingReagentsMessage());
+		strMissingReagents = config.getString(internalKey + "str-missing-reagents", SpellEngine.getSettings().getMissingReagentsMessage());
 		strCantCastByCommand = config.getString(internalKey + "str-cant-cast-by-command", "You cannot cast this spell by commands.");
 	}
 
@@ -1123,7 +1123,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 			return new SpellCastResult(SpellCastState.NORMAL, PostCastAction.ALREADY_HANDLED, data);
 		}
 
-		new DelayedSpellCast(this, castEvent, SpellEngine.useExpBarAsCastTimeBar());
+		new DelayedSpellCast(this, castEvent, SpellEngine.getSettings().useExpBarAsCastTimeBar());
 
 		sendMessage(strCastStart, data.caster(), data);
 		playSpellEffects(EffectPosition.START_CAST, data.caster(), data);
@@ -1211,7 +1211,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 					MessageUtil.sendMessage(strMissingReagents, caster, data);
 					playSpellEffects(EffectPosition.MISSING_REAGENTS, caster, data);
 
-					if (SpellEngine.showStrCostOnMissingReagents() && strCost != null && !strCost.isEmpty())
+					if (SpellEngine.getSettings().showStrCostOnMissingReagents() && strCost != null && !strCost.isEmpty())
 						MessageUtil.sendMessage("    (" + strCost + ')', caster, data);
 
 					if (soundMissingReagents != null && caster instanceof Player player)
@@ -1564,7 +1564,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		World world = caster.getWorld();
 
 		boolean targetPlayers = forceTargetPlayers || validTargetList.canTargetPlayers();
-		if (targetPlayers && SpellEngine.checkWorldPvpFlag() && caster instanceof Player && !isBeneficial() && Boolean.FALSE.equals(world.getGameRuleValue(GameRules.PVP))) {
+		if (targetPlayers && SpellEngine.getSettings().checkWorldPvpFlag() && caster instanceof Player && !isBeneficial() && Boolean.FALSE.equals(world.getGameRuleValue(GameRules.PVP))) {
 			if (forceTargetPlayers) return new TargetInfo<>(null, data, false);
 			targetPlayers = false;
 		}
@@ -1618,7 +1618,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 			if (SpellEngine.getNoMagicZoneManager() != null && SpellEngine.getNoMagicZoneManager().willFizzle(targetLocation, this))
 				continue;
 
-			if (SpellEngine.checkScoreboardTeams()) {
+			if (SpellEngine.getSettings().checkScoreboardTeams()) {
 				Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
 
 				Team casterTeam = scoreboard.getEntityTeam(caster);

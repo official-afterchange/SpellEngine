@@ -55,7 +55,7 @@ public class PurgeSpell extends InstantSpell implements TargetedLocationSpell {
 
 		double radius = this.radius.get(data);
 		if (powerAffectsRadius.get(data)) radius *= data.power();
-		radius = Math.min(radius, SpellEngine.getGlobalRadius());
+		radius = Math.min(radius, SpellEngine.getSettings().getGlobalRadius());
 
 		boolean killed = false;
 		for (LivingEntity target : loc.getNearbyLivingEntities(radius)) {

@@ -96,7 +96,7 @@ public class InvisibilitySpell extends BuffSpell {
 			data.spells.put(spell.internalName, preventPickups);
 			data.preventPickups |= preventPickups;
 
-			radius = Math.min(radius, SpellEngine.getGlobalRadius());
+			radius = Math.min(radius, SpellEngine.getSettings().getGlobalRadius());
 			for (Entity entity : caster.getNearbyEntities(radius, radius, radius)) {
 				if (!(entity instanceof Mob mob)) continue;
 

@@ -55,7 +55,7 @@ public class BlockUtils {
 	public static Block getTargetBlock(Spell spell, LivingEntity entity, int range) {
 		try {
 			if (spell != null) return entity.getTargetBlock(spell.getLosTransparentBlocks(), range);
-			return entity.getTargetBlock(SpellEngine.getTransparentBlocks(), range);
+			return entity.getTargetBlock(SpellEngine.getSettings().getTransparentBlocks(), range);
 		} catch (IllegalStateException e) {
 			DebugHandler.debugIllegalState(e);
 			return null;

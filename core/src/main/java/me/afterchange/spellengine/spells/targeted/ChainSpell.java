@@ -80,7 +80,7 @@ public class ChainSpell extends TargetedSpell implements TargetedEntitySpell, Ta
 
 		int bounces = this.bounces.get(data);
 		int interval = this.interval.get(data);
-		double bounceRange = Math.min(this.bounceRange.get(data), SpellEngine.getGlobalRadius());
+		double bounceRange = Math.min(this.bounceRange.get(data), SpellEngine.getSettings().getGlobalRadius());
 
 		// Get targets
 		LivingEntity current = data.target();

@@ -49,14 +49,14 @@ public class LeftClickListener implements Listener {
 		if (spell == null) return;
 
 		Player player = event.getPlayer();
-		if (SpellEngine.isRespectingItemCooldowns() && player.hasCooldown(item)) return;
+		if (SpellEngine.getSettings().isRespectingItemCooldowns() && player.hasCooldown(item)) return;
 
 		Spellbook spellbook = SpellEngine.getSpellbook(player);
 		if (!spellbook.hasSpell(spell) || !spellbook.canCast(spell)) return;
 
 		if (!spell.isIgnoringGlobalCooldown()) {
 			Long lastCastTime = lastCast.get(player.getName());
-			if (lastCastTime != null && lastCastTime + SpellEngine.getGlobalCooldown() > System.currentTimeMillis()) return;
+			if (lastCastTime != null && lastCastTime + SpellEngine.getSettings().getGlobalCooldown() > System.currentTimeMillis()) return;
 			lastCast.put(player.getName(), System.currentTimeMillis());
 		}
 

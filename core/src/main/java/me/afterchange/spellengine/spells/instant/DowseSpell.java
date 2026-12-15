@@ -78,7 +78,7 @@ public class DowseSpell extends InstantSpell {
 
 		double radius = this.radius.get(data);
 		if (powerAffectsRadius.get(data)) radius *= data.power();
-		radius = Math.min(radius, SpellEngine.getGlobalRadius());
+		radius = Math.min(radius, SpellEngine.getSettings().getGlobalRadius());
 
 		int distance = -1;
 		if (material != null) {

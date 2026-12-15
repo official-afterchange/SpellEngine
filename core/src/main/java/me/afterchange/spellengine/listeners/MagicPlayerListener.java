@@ -74,7 +74,7 @@ public class MagicPlayerListener implements Listener {
 	// First, so the spellbook is the new world's before other plugins teach or save spells on this event.
 	@EventHandler(priority = EventPriority.LOWEST)
 	public void onPlayerChangeWorld(PlayerChangedWorldEvent event) {
-		if (!SpellEngine.arePlayerSpellsSeparatedPerWorld()) return;
+		if (!SpellEngine.getSettings().arePlayerSpellsSeparatedPerWorld()) return;
 		Player player = event.getPlayer();
 		SpellEngine.debug("Player '" + player.getName() + "' changed from world '" + event.getFrom().getName() + "' to '" + player.getWorld().getName() + "', reloading spells");
 		SpellEngine.getSpellbook(player).reload();

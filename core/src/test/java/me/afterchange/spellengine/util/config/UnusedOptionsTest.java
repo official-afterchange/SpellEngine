@@ -199,7 +199,7 @@ class UnusedOptionsTest extends SpellEngineTestBase {
 		}
 		reload();
 
-		assertFalse(SpellEngine.isManaSystemEnabled());
+		assertFalse(SpellEngine.getSettings().isManaSystemEnabled());
 		assertEquals(List.of(), SpellEngine.getUnknownOptions());
 	}
 

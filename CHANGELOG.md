@@ -4,6 +4,14 @@ Every SpellEngine version, newest first. The format follows [Keep a Changelog](h
 versions follow [Semantic Versioning](https://semver.org) since `1.0.0` (see [Versions](README.md#versions)).
 Full notes, with links to the wiki, are on each [release](https://github.com/official-afterchange/SpellEngine/releases).
 
+## [Unreleased]
+
+### Changed
+- For addons (breaking): the options of `general.yml` moved from static methods of `SpellEngine` to
+  `me.afterchange.spellengine.config.GeneralSettings`. Replace `SpellEngine.getGlobalRadius()` with
+  `SpellEngine.getSettings().getGlobalRadius()`, and so on for each option. `SpellEngine.profilingEnabled()`, a
+  duplicate of `hasProfilingEnabled()`, is removed.
+
 ## [1.1.0] - 2026-12-15
 
 ### Added

@@ -42,7 +42,7 @@ public class ConsumeListener implements Listener {
 
 		Player player = event.getPlayer();
 		Long lastCastTime = lastCast.get(player.getName());
-		if (lastCastTime != null && lastCastTime + SpellEngine.getGlobalCooldown() > System.currentTimeMillis()) return;
+		if (lastCastTime != null && lastCastTime + SpellEngine.getSettings().getGlobalCooldown() > System.currentTimeMillis()) return;
 		lastCast.put(player.getName(), System.currentTimeMillis());
 
 		if (SpellEngine.getSpellbook(player).canCast(spell)) {

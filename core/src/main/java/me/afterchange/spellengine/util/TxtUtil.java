@@ -46,7 +46,7 @@ public class TxtUtil {
 			if (!spell.canCastByCommand()) continue;
 
 			added = false;
-			if (SpellEngine.tabCompleteInternalNames()) {
+			if (SpellEngine.getSettings().tabCompleteInternalNames()) {
 				options.add(spell.getInternalName());
 				added = true;
 			}

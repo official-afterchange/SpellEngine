@@ -147,7 +147,7 @@ public class TeachSpell extends CommandSpell implements BlockingSuggestionProvid
 		targetSpellbook.addSpell(spell);
 		targetSpellbook.save();
 
-		String consoleName = SpellEngine.getConsoleName();
+		String consoleName = SpellEngine.getSettings().getConsoleName();
 		String displayName = Util.getStringFromComponent(target.displayName());
 		sendMessage(spell.getStrOnTeach() == null ? strCastTarget : spell.getStrOnTeach(), target, args, "%a", consoleName, "%s", spell.getName(), "%t", displayName);
 		sender.sendMessage(formatMessage(strCastSelf, "%a", consoleName, "%s", spell.getName(), "%t", displayName));

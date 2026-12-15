@@ -60,7 +60,7 @@ public class MagnetSpell extends InstantSpell implements TargetedLocationSpell {
 
 		double radius = this.radius.get(data);
 		if (powerAffectsRadius.get(data)) radius *= data.power();
-		radius = Math.min(radius, SpellEngine.getGlobalRadius());
+		radius = Math.min(radius, SpellEngine.getSettings().getGlobalRadius());
 
 		boolean teleport = this.teleport.get(data);
 		boolean forcePickup = this.forcePickup.get(data);

@@ -138,7 +138,7 @@ public class FlamewalkSpell extends BuffSpell {
 				playSpellEffects(EffectPosition.DELAYED, caster, data.spellData);
 
 				double radius = data.constantRadius ? data.radius : FlamewalkSpell.this.radius.get(data.spellData);
-				radius = Math.min(radius, SpellEngine.getGlobalRadius());
+				radius = Math.min(radius, SpellEngine.getSettings().getGlobalRadius());
 
 				for (Entity entity : caster.getNearbyEntities(radius, radius, radius)) {
 					if (!(entity instanceof LivingEntity target) || !validTargetList.canTarget(caster, target)) continue;

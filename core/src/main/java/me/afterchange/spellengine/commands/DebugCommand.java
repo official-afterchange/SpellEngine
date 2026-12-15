@@ -35,7 +35,7 @@ public class DebugCommand {
 	private static void debug(CommandContext<CommandSourceStack> context) {
 		Integer level = context.getOrDefault(LEVEL_KEY, null);
 		if (level == null) {
-			SpellEngine.setDebugLevel(SpellEngine.getDebugLevelOriginal());
+			SpellEngine.setDebugLevel(SpellEngine.getSettings().getDebugLevelOriginal());
 			SpellEngine.setDebug(!SpellEngine.isDebug());
 			sendOutput(context);
 			return;

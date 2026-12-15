@@ -32,7 +32,6 @@ import net.kyori.adventure.text.format.NamedTextColor;
 
 import de.slikey.effectlib.EffectManager;
 
-
 import org.bstats.bukkit.Metrics;
 
 import org.bukkit.*;
@@ -53,6 +52,7 @@ import org.incendo.cloud.paper.PaperCommandManager;
 import org.incendo.cloud.execution.ExecutionCoordinator;
 
 import me.afterchange.spellengine.util.*;
+import me.afterchange.spellengine.config.GeneralSettings;
 import me.afterchange.spellengine.events.*;
 import me.afterchange.spellengine.handlers.*;
 import me.afterchange.spellengine.listeners.*;
@@ -108,10 +108,6 @@ public class SpellEngine extends JavaPlugin {
 	// Pass this to methods that want spell arguments passed but doesn't have any to be passed
 	public static final String[] NULL_ARGS = null;
 
-	private Set<Material> losTransparentBlocks;
-	private List<Material> ignoreCastItemDurability;
-	private Map<EntityType, String> entityNames;
-
 	// Profiling
 	private final Profiler profiler = new Profiler();
 
@@ -149,96 +145,22 @@ public class SpellEngine extends JavaPlugin {
 	private MagicLogger magicLogger;
 	private LifeLengthTracker lifeLengthTracker;
 
-	private boolean debug;
-	private boolean debugNull;
-	private boolean debugNumberFormat;
-	private boolean debugExceptions;
-	private boolean tabCompleteInternalNames;
-	private boolean terminateEffectlibInstances;
+	// The options of general.yml.
+	private GeneralSettings settings = GeneralSettings.DEFAULTS;
 
-	private boolean enableProfiling;
-	private boolean checkForUpdates;
+	// Debug options, changed at runtime by /ms debug.
+	private boolean debug;
 
 	private static final int BSTATS_PLUGIN_ID = 35973;
 	private Metrics metrics;
 	// Kept across reloads: a reload does not check again right away, and remembers the newer version found.
 	private UpdateChecker updateChecker;
-	private boolean enableErrorLogging;
 
-	private boolean hideMagicItemTooltips;
-	private boolean ignoreCastItemNames;
-	private boolean ignoreCastItemAmount;
-	private boolean ignoreCastItemEnchants;
-	private boolean ignoreCastItemNameColors;
-	private boolean ignoreCastItemBreakability;
-	private boolean ignoreCastItemColor;
-	private boolean ignoreCastItemPotionType;
-	private boolean ignoreCastItemTitle;
-	private boolean ignoreCastItemAuthor;
-	private boolean ignoreCastItemLore;
-	private boolean ignoreCastItemCustomModelData;
-	private boolean ignoreCastItemItemModel;
-
-	private boolean castOnAnimate;
-	private boolean enableManaSystem;
-	private boolean ignoreCastPerms;
-	private boolean opsHaveAllSpells;
-	private boolean ignoreGrantPerms;
-	private boolean checkWorldPvpFlag;
-	private boolean allowCastWithFist;
-	private boolean castWithLeftClick;
-	private boolean castWithRightClick;
-	private boolean respectItemCooldowns;
-	private boolean reverseBowCycleButtons;
-	private boolean bowCycleSpellsSneaking;
-	private boolean castBoundBowSpellsFromOffhand;
-	private boolean allowCycleToNoSpell;
-
-	private boolean checkScoreboardTeams;
-	private boolean defaultAllPermsFalse;
-	private boolean enableTempGrantPerms;
-	private boolean ignoreDefaultBindings;
-	private boolean useExpBarAsCastTimeBar;
-	private boolean alwaysShowMessageOnCycle;
-	private boolean onlyCycleToCastableSpells;
-	private boolean ignoreGrantPermsFakeValue;
-	private boolean removeUngrantedSpells;
-	private boolean cycleSpellsOnOffhandAction;
-	private boolean separatePlayerSpellsPerWorld;
-	private boolean showStrCostOnMissingReagents;
-	private boolean cooldownsPersistThroughReload;
-
-	private int debugLevelOriginal;
 	private int debugLevel;
-	private int spellIconSlot;
-	private int globalRadius;
-	private int errorLogLimit;
-	private int globalCooldown;
-	private int broadcastRange;
-	private int effectlibInstanceLimit;
 
 	private long lastReloadTime = 0;
 
-	private NamedTextColor textColor;
-	private String textFormat;
-
-	private double losRaySize;
-	private boolean losIgnorePassableBlocks;
-	private FluidCollisionMode losFluidCollisionMode;
-
 	// Strings
-	private String strCantCast;
-	private String strCantBind;
-	private String strWrongWorld;
-	private String strOnCooldown;
-	private String strSpellChange;
-	private String strUnknownSpell;
-	private String strMissingReagents;
-	private String strSpellChangeEmpty;
-	private String consoleName;
-
-	private String soundFailOnCooldown;
-	private String soundFailMissingReagents;
 
 	private volatile boolean loaded = false;
 	private boolean unloading = false;
@@ -296,8 +218,7 @@ public class SpellEngine extends JavaPlugin {
 		volatileCodeHandle = ManagerVolatile.constructVolatileCodeHandler();
 
 		String path = "general.";
-		loadGeneralOptions(path);
-		enableManaSystem = config.getBoolean("mana.enable-mana-system", false);
+		loadGeneralOptions();
 
 		createManagers(path);
 
@@ -333,13 +254,13 @@ public class SpellEngine extends JavaPlugin {
 		log("...done");
 
 		// Load saved cooldowns
-		if (cooldownsPersistThroughReload) {
+		if (settings.cooldownsPersistThroughReload()) {
 			SavedCooldowns.restore(new File(getDataFolder(), SavedCooldowns.FILE_NAME));
 			log("Restored cooldowns");
 		}
 
 		// Setup mana
-		if (enableManaSystem) {
+		if (settings.isManaSystemEnabled()) {
 			log("Enabling mana system...");
 
 			manaHandler = new ManaSystem(config);
@@ -358,9 +279,9 @@ public class SpellEngine extends JavaPlugin {
 		}
 
 		// Setup profiling
-		if (enableProfiling) profiler.start();
+		if (settings.profilingEnabled()) profiler.start();
 
-		if (checkForUpdates) {
+		if (settings.checkForUpdates()) {
 			if (updateChecker == null) updateChecker = new UpdateChecker(getPluginMeta().getVersion());
 			updateChecker.start();
 		}
@@ -381,110 +302,12 @@ public class SpellEngine extends JavaPlugin {
 	}
 
 	/**
-	 * Reads the options of general.yml that are kept in fields.
+	 * Reads the options of general.yml.
 	 */
-	private void loadGeneralOptions(String path) {
-		debug = config.getBoolean(path + "debug", false);
-		debugNull = config.getBoolean(path + "debug-null", true);
-		debugNumberFormat = config.getBoolean(path + "debug-number-format", true);
-		debugExceptions = config.getBoolean(path + "debug-exceptions", true);
-		debugLevelOriginal = config.getInt(path + "debug-level", 3);
-		debugLevel = debugLevelOriginal;
-
-		tabCompleteInternalNames = config.getBoolean(path + "tab-complete-internal-names", false);
-		terminateEffectlibInstances = config.getBoolean(path + "terminate-effectlib-instances", true);
-
-		enableErrorLogging = config.getBoolean(path + "enable-error-logging", true);
-		errorLogLimit = config.getInt(path + "error-log-limit", 100);
-		enableProfiling = config.getBoolean(path + "enable-profiling", false);
-		checkForUpdates = config.getBoolean(path + "update-checker", true);
-		broadcastRange = config.getInt(path + "broadcast-range", 20);
-		effectlibInstanceLimit = config.getInt(path + "effectlib-instance-limit", 20000);
-
-		opsHaveAllSpells = config.getBoolean(path + "ops-have-all-spells", true);
-		defaultAllPermsFalse = config.getBoolean(path + "default-all-perms-false", false);
-		ignoreGrantPerms = config.getBoolean(path + "ignore-grant-perms", false);
-		ignoreGrantPermsFakeValue = config.getBoolean(path + "ignore-grant-perms-fake-value", true);
-		removeUngrantedSpells = config.getBoolean(path + "remove-ungranted-spells", false);
-		ignoreCastPerms = config.getBoolean(path + "ignore-cast-perms", false);
-		enableTempGrantPerms = config.getBoolean(path + "enable-tempgrant-perms", true);
-
-		separatePlayerSpellsPerWorld = config.getBoolean(path + "separate-player-spells-per-world", false);
-		allowCycleToNoSpell = config.getBoolean(path + "allow-cycle-to-no-spell", false);
-		reverseBowCycleButtons = config.getBoolean(path + "reverse-bow-cycle-buttons", true);
-		castBoundBowSpellsFromOffhand = config.getBoolean(path + "cast-bound-bow-spells-from-offhand", false);
-		bowCycleSpellsSneaking = config.getBoolean(path + "bow-cycle-spells-sneaking", true);
-		alwaysShowMessageOnCycle = config.getBoolean(path + "always-show-message-on-cycle", false);
-		onlyCycleToCastableSpells = config.getBoolean(path + "only-cycle-to-castable-spells", true);
-		spellIconSlot = config.getInt(path + "spell-icon-slot", -1);
-		allowCastWithFist = config.getBoolean(path + "allow-cast-with-fist", false);
-		castWithLeftClick = config.getBoolean(path + "cast-with-left-click", true);
-		castWithRightClick = config.getBoolean(path + "cast-with-right-click", false);
-		respectItemCooldowns = config.getBoolean(path + "respect-item-cooldowns", false);
-		cycleSpellsOnOffhandAction = config.getBoolean(path + "cycle-spells-with-offhand-action", false);
-
-		ignoreDefaultBindings = config.getBoolean(path + "ignore-default-bindings", false);
-		ignoreCastItemEnchants = config.getBoolean(path + "ignore-cast-item-enchants", true);
-		ignoreCastItemNames = config.getBoolean(path + "ignore-cast-item-names", false);
-		ignoreCastItemAmount = config.getBoolean(path + "ignore-cast-item-amount", true);
-		ignoreCastItemNameColors = config.getBoolean(path + "ignore-cast-item-name-colors", false);
-		ignoreCastItemBreakability = config.getBoolean(path + "ignore-cast-item-breakability", true);
-		ignoreCastItemColor = config.getBoolean(path + "ignore-cast-item-color", true);
-		ignoreCastItemPotionType = config.getBoolean(path + "ignore-cast-item-potion-types", true);
-		ignoreCastItemTitle = config.getBoolean(path + "ignore-cast-item-title", true);
-		ignoreCastItemAuthor = config.getBoolean(path + "ignore-cast-item-author", true);
-		ignoreCastItemLore = config.getBoolean(path + "ignore-cast-item-lore", true);
-		ignoreCastItemCustomModelData = config.getBoolean(path + "ignore-cast-item-custom-model-data", true);
-		ignoreCastItemItemModel = config.getBoolean(path + "ignore-cast-item-item-model", true);
-		ignoreCastItemDurability = Util.getMaterialList(config.getStringList(path + "ignore-cast-item-durability", new ArrayList<>()), ArrayList::new);
-
-		checkWorldPvpFlag = config.getBoolean(path + "check-world-pvp-flag", true);
-		checkScoreboardTeams = config.getBoolean(path + "check-scoreboard-teams", false);
-		showStrCostOnMissingReagents = config.getBoolean(path + "show-str-cost-on-missing-reagents", true);
-		losTransparentBlocks = Util.getMaterialList(config.getStringList(path + "los-transparent-blocks", new ArrayList<>()), HashSet::new);
-		if (losTransparentBlocks.isEmpty()) {
-			losTransparentBlocks.add(Material.AIR);
-			losTransparentBlocks.add(Material.VOID_AIR);
-			losTransparentBlocks.add(Material.CAVE_AIR);
-		}
-		losRaySize = config.getDouble(path + "los-ray-size", 0.2);
-		losIgnorePassableBlocks = config.getBoolean(path + "los-ignore-passable-blocks", true);
-		try {
-			losFluidCollisionMode = FluidCollisionMode.valueOf(config.getString(path + "los-fluid-collision-mode", "ALWAYS").toUpperCase());
-		} catch (IllegalArgumentException e) {
-			losFluidCollisionMode = FluidCollisionMode.ALWAYS;
-		}
-		globalRadius = config.getInt(path + "global-radius", 500);
-		globalCooldown = config.getInt(path + "global-cooldown", 500);
-		castOnAnimate = config.getBoolean(path + "cast-on-animate", false);
-		useExpBarAsCastTimeBar = config.getBoolean(path + "use-exp-bar-as-cast-time-bar", true);
-		cooldownsPersistThroughReload = config.getBoolean(path + "cooldowns-persist-through-reload", true);
-
-		entityNames = new HashMap<>();
-		if (config.contains(path + "entity-names")) {
-			Set<String> keys = config.getSection(path + "entity-names").getKeys(false);
-			for (String key : keys) {
-				EntityType entityType = MobUtil.getEntityType(key);
-				if (entityType == null) continue;
-				entityNames.put(entityType, config.getString(path + "entity-names." + key, ""));
-			}
-		}
-
-		textColor = Util.getLegacyColor(config.getString(path + "text-color", null), NamedTextColor.DARK_AQUA);
-		textFormat = config.getString(path + "text-format", "<" + textColor + "><text></" + textColor + ">");
-
-		soundFailOnCooldown = config.getString(path + "sound-on-cooldown", null);
-		soundFailMissingReagents = config.getString(path + "sound-missing-reagents", null);
-
-		strUnknownSpell = config.getString(path + "str-unknown-spell", "You do not know a spell with that name.");
-		strSpellChange = config.getString(path + "str-spell-change", "You are now using the %s spell.");
-		strSpellChangeEmpty = config.getString(path + "str-spell-change-empty", "You are no longer using a spell.");
-		strOnCooldown = config.getString(path + "str-on-cooldown", "That spell is on cooldown (%c seconds remaining).");
-		strMissingReagents = config.getString(path + "str-missing-reagents", "You do not have the reagents for that spell.");
-		strCantCast = config.getString(path + "str-cant-cast", "You can't cast that spell right now.");
-		strCantBind = config.getString(path + "str-cant-bind", "You cannot bind that spell to that item.");
-		strWrongWorld = config.getString(path + "str-wrong-world", "You cannot cast that spell here.");
-		consoleName = config.getString(path + "console-name", "Admin");
+	private void loadGeneralOptions() {
+		settings = new GeneralSettings(config);
+		debug = settings.debug();
+		debugLevel = settings.getDebugLevelOriginal();
 	}
 
 	/**
@@ -506,8 +329,7 @@ public class SpellEngine extends JavaPlugin {
 	 */
 	private void loadMagicItems(String path) {
 		log("Loading magic items...");
-		hideMagicItemTooltips = config.getBoolean(path + "hide-magic-items-tooltips", false);
-		if (hideMagicItemTooltips) log("... hiding tooltips!");
+		if (settings.hideMagicItemTooltips()) log("... hiding tooltips!");
 
 		MagicItems.getMagicItems().clear();
 		String itemStr = "magic-items";
@@ -609,20 +431,6 @@ public class SpellEngine extends JavaPlugin {
 		spellsByTag = null;
 		incantations.clear();
 		incantations = null;
-		// These may never have been set if load() stopped early on a config error.
-		if (entityNames != null) {
-			entityNames.clear();
-			entityNames = null;
-		}
-		if (losTransparentBlocks != null) {
-			losTransparentBlocks.clear();
-			losTransparentBlocks = null;
-		}
-		if (ignoreCastItemDurability != null) {
-			ignoreCastItemDurability.clear();
-			ignoreCastItemDurability = null;
-		}
-
 		profiler.stop();
 
 		if (manaHandler != null) {
@@ -655,23 +463,12 @@ public class SpellEngine extends JavaPlugin {
 		}
 
 		config = null;
-		consoleName = null;
-		strCantCast = null;
-		strCantBind = null;
 		expBarManager = null;
-		strOnCooldown = null;
-		strWrongWorld = null;
-		strSpellChange = null;
-		strUnknownSpell = null;
 		cleanserManager = null;
 		lifeLengthTracker = null;
 		deprecationHandler = null;
 		customGoalsManager = null;
-		strMissingReagents = null;
-		strSpellChangeEmpty = null;
-		soundFailOnCooldown = null;
 		expressionDictionary = null;
-		soundFailMissingReagents = null;
 	}
 
 	private void initCommands() {
@@ -837,7 +634,7 @@ public class SpellEngine extends JavaPlugin {
 			spell.initializeModifiers();
 		}
 
-		if (enableManaSystem) {
+		if (settings.isManaSystemEnabled()) {
 			// setup mana bar conditions
 			manaHandler.initialize();
 
@@ -979,7 +776,7 @@ public class SpellEngine extends JavaPlugin {
 
 	private void initPermissions() {
 		log("Initializing permissions...");
-		SpellPermissions.register(spellsOrdered, config, defaultAllPermsFalse, areTempGrantPermsEnabled());
+		SpellPermissions.register(spellsOrdered, config, settings.defaultAllPermsFalse(), settings.areTempGrantPermsEnabled());
 		log("...permissions initialized.");
 	}
 
@@ -1083,6 +880,14 @@ public class SpellEngine extends JavaPlugin {
 	}
 
 	/**
+	 * Gets the options of general.yml, read by the last load.
+	 * @return the settings, or the default values before the first load
+	 */
+	public static GeneralSettings getSettings() {
+		return plugin == null ? GeneralSettings.DEFAULTS : plugin.settings;
+	}
+
+	/**
 	 * Gets the instance of the SpellEngine plugin
 	 * @return the SpellEngine plugin
 	 */
@@ -1137,193 +942,12 @@ public class SpellEngine extends JavaPlugin {
 		return plugin.spellbooks.computeIfAbsent(player.getUniqueId(), uuid -> new Spellbook(player));
 	}
 
-	public static NamedTextColor getLegacyTextColor() {
-		return plugin.textColor;
-	}
-
-	public static String getTextFormat() {
-		return plugin.textFormat;
-	}
-
-	/**
-	 * Gets a list of blocks that are considered transparent
-	 * @return set of block types
-	 */
-	public static Set<Material> getTransparentBlocks() {
-		return plugin.losTransparentBlocks;
-	}
-
-	public static double getLosRaySize() {
-		return plugin.losRaySize;
-	}
-
-	public static boolean isIgnoringPassableBlocks() {
-		return plugin.losIgnorePassableBlocks;
-	}
-
-	public static FluidCollisionMode getFluidCollisionMode() {
-		return plugin.losFluidCollisionMode;
-	}
-
-	/**
-	 * Gets a map of entity types and their configured names, to be used when sending messages to players
-	 * @return the map
-	 */
-	public static Map<EntityType, String> getEntityNames() {
-		return plugin.entityNames;
-	}
-
-	/**
-	 * Checks whether to ignore the durability on the given type when using it as a cast item.
-	 * @param type the type to check
-	 * @return whether to ignore durability
-	 */
-	public static boolean ignoreCastItemDurability(Material type) {
-		return plugin.ignoreCastItemDurability != null && plugin.ignoreCastItemDurability.contains(type);
-	}
-
-	public static boolean ignoreCastItemEnchants() {
-		return plugin.ignoreCastItemEnchants;
-	}
-
-	public static boolean ignoreCastItemAmount() {
-		return plugin.ignoreCastItemAmount;
-	}
-
-	public static boolean ignoreCastItemBreakability() {
-		return plugin.ignoreCastItemBreakability;
-	}
-
-	public static boolean ignoreCastItemColor() {
-		return plugin.ignoreCastItemColor;
-	}
-
-	public static boolean ignoreCastItemPotionType() {
-		return plugin.ignoreCastItemPotionType;
-	}
-
-	public static boolean ignoreCastItemTitle() {
-		return plugin.ignoreCastItemTitle;
-	}
-
-	public static boolean ignoreCastItemAuthor() {
-		return plugin.ignoreCastItemAuthor;
-	}
-
-	public static boolean ignoreCastItemLore() {
-		return plugin.ignoreCastItemLore;
-	}
-
-	public static boolean ignoreCastItemCustomModelData() {
-		return plugin.ignoreCastItemCustomModelData;
-	}
-
-	public static boolean ignoreCastItemItemModel() {
-		return plugin.ignoreCastItemItemModel;
-	}
-
-	public static boolean ignoreCastItemNames() {
-		return plugin.ignoreCastItemNames;
-	}
-
-	public static boolean ignoreCastItemNameColors() {
-		return plugin.ignoreCastItemNameColors;
-	}
-
-	public static boolean showStrCostOnMissingReagents() {
-		return plugin.showStrCostOnMissingReagents;
-	}
-
-	public static boolean hideMagicItemTooltips() {
-		return plugin.hideMagicItemTooltips;
-	}
-
-	public static boolean isManaSystemEnabled() {
-		return plugin.enableManaSystem;
-	}
-
 	public static boolean isDebug() {
 		return plugin.debug;
 	}
 
-	public static boolean isDebugNull() {
-		return plugin.debugNull;
-	}
-
-	public static boolean isDebugNumberFormat() {
-		return plugin.debugNumberFormat;
-	}
-
-	public static boolean isDebugExceptions() {
-		return plugin.debugExceptions;
-	}
-
-	public static boolean areBowCycleButtonsReversed() {
-		return plugin.reverseBowCycleButtons;
-	}
-
-	public static boolean canBowCycleSpellsSneaking() {
-		return plugin.bowCycleSpellsSneaking;
-	}
-
-	public static boolean castBoundBowSpellsFromOffhand() {
-		return plugin.castBoundBowSpellsFromOffhand;
-	}
-
-	public static boolean tabCompleteInternalNames() {
-		return plugin.tabCompleteInternalNames;
-	}
-
-	public static boolean shouldTerminateEffectlibEffects() {
-		return plugin.terminateEffectlibInstances;
-	}
-
-	public static boolean isCastingOnAnimate() {
-		return plugin.castOnAnimate;
-	}
-
-	public static boolean isCyclingSpellsOnOffhandAction() {
-		return plugin.cycleSpellsOnOffhandAction;
-	}
-
-	public static boolean canCastWithFist() {
-		return plugin.allowCastWithFist;
-	}
-
-	public static boolean arePlayerSpellsSeparatedPerWorld() {
-		return plugin.separatePlayerSpellsPerWorld;
-	}
-
-	public static int getBroadcastRange() {
-		return plugin.broadcastRange;
-	}
-
-	public static int getEffectlibInstanceLimit() {
-		return plugin.effectlibInstanceLimit;
-	}
-
-	public static int getSpellIconSlot() {
-		return plugin.spellIconSlot;
-	}
-
-	public static int getGlobalRadius() {
-		return plugin.globalRadius;
-	}
-
-	public static int getGlobalCooldown() {
-		return plugin.globalCooldown;
-	}
-
-	public static int getDebugLevelOriginal() {
-		return plugin.debugLevelOriginal;
-	}
-
 	public static int getDebugLevel() {
 		return plugin.debugLevel;
-	}
-
-	public static int getErrorLogLimit() {
-		return plugin.errorLogLimit;
 	}
 
 	public static void setDebug(boolean debug) {
@@ -1336,129 +960,6 @@ public class SpellEngine extends JavaPlugin {
 
 	public static boolean hasProfilingEnabled() {
 		return plugin.profiler.isRunning();
-	}
-
-	public static boolean hasCastPermsIgnored() {
-		return plugin.ignoreCastPerms;
-	}
-
-	public static boolean grantOpsAllSpells() {
-		return plugin.opsHaveAllSpells;
-	}
-
-	public static boolean ignoreGrantPerms() {
-		return plugin.ignoreGrantPerms;
-	}
-
-	public static boolean canCastWithLeftClick() {
-		return plugin.castWithLeftClick;
-	}
-
-	public static boolean canCastWithRightClick() {
-		return plugin.castWithRightClick;
-	}
-
-	public static boolean isRespectingItemCooldowns() {
-		return plugin.respectItemCooldowns;
-	}
-
-	public static boolean profilingEnabled() {
-		return plugin.profiler.isRunning();
-	}
-
-	public static boolean errorLoggingEnabled() {
-		return plugin.enableErrorLogging;
-	}
-
-	public static boolean canCycleToNoSpell() {
-		return plugin.allowCycleToNoSpell;
-	}
-
-	public static boolean checkScoreboardTeams() {
-		return plugin.checkScoreboardTeams;
-	}
-
-	public static boolean areTempGrantPermsEnabled() {
-		return plugin.enableTempGrantPerms;
-	}
-
-	public static boolean checkWorldPvpFlag() {
-		return plugin.checkWorldPvpFlag;
-	}
-
-	public static boolean ignoreGrantPermsFakeValue() {
-		return plugin.ignoreGrantPermsFakeValue;
-	}
-
-	/**
-	 * @return whether spells are removed from spellbooks once their grant permission is gone
-	 */
-	public static boolean removeUngrantedSpells() {
-		return plugin.removeUngrantedSpells && !plugin.ignoreGrantPerms;
-	}
-
-	public static boolean ignoreDefaultBindings() {
-		return plugin.ignoreDefaultBindings;
-	}
-
-	public static boolean useExpBarAsCastTimeBar() {
-		return plugin.useExpBarAsCastTimeBar;
-	}
-
-	public static boolean showMessageOnCycle() {
-		return plugin.alwaysShowMessageOnCycle;
-	}
-
-	public static boolean cycleToCastableSpells() {
-		return plugin.onlyCycleToCastableSpells;
-	}
-
-	public static boolean cooldownsPersistThroughReload() {
-		return plugin.cooldownsPersistThroughReload;
-	}
-
-	public static String getCantCastMessage() {
-		return plugin.strCantCast;
-	}
-
-	public static String getCantBindMessage() {
-		return plugin.strCantBind;
-	}
-
-	public static String getWrongWorldMessage() {
-		return plugin.strWrongWorld;
-	}
-
-	public static String getOnCooldownMessage() {
-		return plugin.strOnCooldown;
-	}
-
-	public static String getSpellChangeMessage() {
-		return plugin.strSpellChange;
-	}
-
-	public static String getUnknownSpellMessage() {
-		return plugin.strUnknownSpell;
-	}
-
-	public static String getMissingReagentsMessage() {
-		return plugin.strMissingReagents;
-	}
-
-	public static String getSpellChangeEmptyMessage() {
-		return plugin.strSpellChangeEmpty;
-	}
-
-	public static String getConsoleName() {
-		return plugin.consoleName;
-	}
-
-	public static String getCooldownSound() {
-		return plugin.soundFailOnCooldown;
-	}
-
-	public static String getMissingReagentsSound() {
-		return plugin.soundFailMissingReagents;
 	}
 
 	/**
@@ -1752,7 +1253,7 @@ public class SpellEngine extends JavaPlugin {
 	}
 
 	public static int scheduleDelayedTask(final Runnable task, long delay) {
-		return Bukkit.getScheduler().scheduleSyncDelayedTask(plugin, !plugin.enableErrorLogging ? task : () -> {
+		return Bukkit.getScheduler().scheduleSyncDelayedTask(plugin, !plugin.settings.errorLoggingEnabled() ? task : () -> {
 			try {
 				task.run();
 			} catch (Exception e) {
@@ -1762,7 +1263,7 @@ public class SpellEngine extends JavaPlugin {
 	}
 
 	public static int scheduleRepeatingTask(final Runnable task, long delay, long interval) {
-		return Bukkit.getScheduler().scheduleSyncRepeatingTask(plugin, !plugin.enableErrorLogging ? task : () -> {
+		return Bukkit.getScheduler().scheduleSyncRepeatingTask(plugin, !plugin.settings.errorLoggingEnabled() ? task : () -> {
 			try {
 				task.run();
 			} catch (Exception e) {
@@ -1827,7 +1328,7 @@ public class SpellEngine extends JavaPlugin {
 	public static void handleException(@NotNull Exception ex) {
 		if (!shouldLogError(ex)) return;
 
-		if (!plugin.enableErrorLogging) {
+		if (!plugin.settings.errorLoggingEnabled()) {
 			plugin.getLogger().log(Level.SEVERE, "AN EXCEPTION HAS OCCURED:", ex);
 			return;
 		}
@@ -1861,7 +1362,7 @@ public class SpellEngine extends JavaPlugin {
 		}
 
 		// Delete old errors if the folder exceeds the limit.
-		int limit = getErrorLogLimit();
+		int limit = plugin.settings.getErrorLogLimit();
 		if (limit > 0) {
 			try (Stream<Path> errorPaths = Files.list(folder.toPath())) {
 				errorPaths
@@ -1999,7 +1500,7 @@ public class SpellEngine extends JavaPlugin {
 		}
 		SpellAnimation.getAnimations().clear();
 
-		if (cooldownsPersistThroughReload) SavedCooldowns.save(new File(getDataFolder(), SavedCooldowns.FILE_NAME), spells.values());
+		if (settings.cooldownsPersistThroughReload()) SavedCooldowns.save(new File(getDataFolder(), SavedCooldowns.FILE_NAME), spells.values());
 
 		// Turn off buff manager
 		if (buffManager != null) {
