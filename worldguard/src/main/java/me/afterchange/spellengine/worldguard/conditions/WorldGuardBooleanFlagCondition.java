@@ -1,4 +1,4 @@
-package me.afterchange.spellengine.castmodifiers.conditions;
+package me.afterchange.spellengine.worldguard.conditions;
 
 import java.util.Map;
 import java.util.HashMap;
@@ -8,27 +8,27 @@ import org.jetbrains.annotations.NotNull;
 import com.sk89q.worldguard.WorldGuard;
 import com.sk89q.worldguard.LocalPlayer;
 import com.sk89q.worldguard.protection.flags.Flag;
-import com.sk89q.worldguard.protection.flags.StateFlag;
+import com.sk89q.worldguard.protection.flags.BooleanFlag;
 import com.sk89q.worldguard.protection.regions.ProtectedRegion;
 
 import me.afterchange.spellengine.util.Name;
 import me.afterchange.spellengine.util.DependsOn;
-import me.afterchange.spellengine.castmodifiers.conditions.util.AbstractWorldGuardCondition;
 
 @DependsOn("WorldGuard")
-@Name("worldguardstateflag")
-public class WorldGuardStateFlagCondition extends AbstractWorldGuardCondition {
+@Name("worldguardbooleanflag")
+public class WorldGuardBooleanFlagCondition extends AbstractWorldGuardCondition {
 
-	private static final Map<String, StateFlag> flags = new HashMap<>();
+	protected static final Map<String, BooleanFlag> flags = new HashMap<>();
+
 	static {
 		for (Flag<?> flag : WorldGuard.getInstance().getFlagRegistry().getAll()) {
-			if (!(flag instanceof StateFlag stateFlag)) continue;
-			flags.put(flag.getName(), stateFlag);
+			if (!(flag instanceof BooleanFlag booleanFlag)) continue;
+			flags.put(flag.getName(), booleanFlag);
 		}
 	}
 
-	private StateFlag flag = null;
-
+	private BooleanFlag flag = null;
+	
 	@Override
 	public boolean initialize(@NotNull String var) {
 		if (var.isEmpty()) return false;
@@ -38,7 +38,7 @@ public class WorldGuardStateFlagCondition extends AbstractWorldGuardCondition {
 
 	@Override
 	protected boolean check(ProtectedRegion region, LocalPlayer player) {
-		return region.getFlag(flag) == StateFlag.State.ALLOW;
+		return region.getFlag(flag) == Boolean.TRUE;
 	}
 
 }

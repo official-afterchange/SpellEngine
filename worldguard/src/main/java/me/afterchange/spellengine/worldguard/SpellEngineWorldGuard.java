@@ -75,9 +75,11 @@ public class SpellEngineWorldGuard extends JavaPlugin implements Listener {
 
 	@Override
 	public void onEnable() {
+		// Before the flag check: the conditions and zones do not need the flags.
+		getServer().getPluginManager().registerEvents(new WorldGuardTypes(), this);
+
 		if (castFlag == null || blockedSpellsFlag == null || allowedSpellsFlag == null) {
-			getLogger().severe("WorldGuard flags are missing, disabling.");
-			getServer().getPluginManager().disablePlugin(this);
+			getLogger().severe("WorldGuard flags are missing: the spellengine-* region flags are off.");
 			return;
 		}
 

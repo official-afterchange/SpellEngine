@@ -52,6 +52,8 @@ public class ModifierSet {
 			if (!m.isInitialized()) {
 				String extra = "";
 				if (m.getCustomActionData() != null) extra = ": " + m.getCustomActionData().getInvalidText();
+				String conditionName = s.trim().split(" ", 2)[0].replace("_", "");
+				if (!conditionName.isEmpty()) extra += SpellEngine.getConditionManager().getMissingAddonHint(conditionName);
 
 				if (isFromManaSystem) SpellEngine.error("Mana system has a problem with modifier '" + s + "'" + extra);
 				else if (spell != null) SpellEngine.error("Spell '" + spell.getInternalName() + "' has a problem with modifier '" + s + "'" + extra);

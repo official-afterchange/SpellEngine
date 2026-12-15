@@ -1,4 +1,6 @@
-package me.afterchange.spellengine.zones;
+package me.afterchange.spellengine.worldguard.zones;
+
+import me.afterchange.spellengine.zones.NoMagicZone;
 
 import org.bukkit.World;
 import org.bukkit.Location;

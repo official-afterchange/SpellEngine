@@ -8,6 +8,7 @@ zone1:
     spells:
         - list
         - help
+# The worldguard type needs the SpellEngineWorldGuard addon.
 zone2:
     enabled: false
     world: world

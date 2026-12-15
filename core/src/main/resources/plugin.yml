@@ -6,5 +6,5 @@ api-version: "26.2"
 description: Create spells, mechanics and effects entirely through YAML configuration.
 website: https://github.com/official-afterchange/SpellEngine
 softdepend:
-    - WorldGuard
+    - WorldEdit
     - PlaceholderAPI
