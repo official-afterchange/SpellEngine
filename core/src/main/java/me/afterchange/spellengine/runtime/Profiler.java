@@ -1,5 +1,6 @@
 package me.afterchange.spellengine.runtime;
 
+import org.jetbrains.annotations.ApiStatus;
 import java.io.File;
 import java.io.IOException;
 
@@ -20,6 +21,7 @@ import org.jetbrains.annotations.NotNull;
  * <p>
  * Used on the main thread only.
  */
+@ApiStatus.Internal
 public final class Profiler {
 
 	private static final double NANOS_PER_MILLI = 1_000_000D;

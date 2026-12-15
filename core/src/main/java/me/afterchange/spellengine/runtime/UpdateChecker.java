@@ -1,5 +1,6 @@
 package me.afterchange.spellengine.runtime;
 
+import org.jetbrains.annotations.ApiStatus;
 import java.net.URI;
 import java.math.BigInteger;
 import java.time.Duration;
@@ -38,6 +39,7 @@ import me.afterchange.spellengine.SpellEngine;
  * Looks up the latest SpellEngine release on GitHub and tells the console, and the players with
  * {@code spellengine.update}, when it is newer than the running version.
  */
+@ApiStatus.Internal
 public class UpdateChecker implements Listener {
 
 	public static final String RELEASES_URL = "https://github.com/official-afterchange/SpellEngine/releases/latest";
