@@ -11,7 +11,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.block.BlockState;
 import org.bukkit.entity.LivingEntity;
 
-import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.compat.EventUtil;
 import me.afterchange.spellengine.events.SpellEngineBlockPlaceEvent;
 
@@ -84,7 +84,7 @@ public class TemporaryBlockSet implements Runnable {
 	public void removeAfter(int ticks, BlockSetRemovalCallback callback) {
 		if (blocks.isEmpty()) return;
 		this.callback = callback;
-		SpellEngine.scheduleDelayedTask(this, ticks);
+		MagicScheduler.runLater(this, ticks);
 	}
 	
 	@Override

@@ -1,6 +1,7 @@
 package me.afterchange.spellengine.spells.targeted;
 
 import org.bukkit.event.HandlerList;
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.SharedResource;
 import java.util.*;
 
@@ -24,7 +25,6 @@ import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.util.magicitems.MagicItem;
@@ -234,7 +234,7 @@ public class VolleySpell extends TargetedSpell implements TargetedLocationSpell,
 			if (shootInterval <= 0) {
 				for (int i = 0; i < arrows; i++) run();
 				taskId = -1;
-			} else taskId = SpellEngine.scheduleRepeatingTask(this, 0, shootInterval);
+			} else taskId = MagicScheduler.runRepeating(this, 0, shootInterval);
 
 			playSpellEffects(data);
 		}
@@ -291,7 +291,7 @@ public class VolleySpell extends TargetedSpell implements TargetedLocationSpell,
 
 			if (fire > 0) arrow.setFireTicks(fire);
 			if (data.hasCaster()) arrow.setShooter(data.caster(), false);
-			if (removeDelay > 0) SpellEngine.scheduleDelayedTask(arrow::remove, removeDelay);
+			if (removeDelay > 0) MagicScheduler.runLater(arrow::remove, removeDelay);
 
 			arrow.setPickupStatus(AbstractArrow.PickupStatus.DISALLOWED);
 
@@ -300,7 +300,7 @@ public class VolleySpell extends TargetedSpell implements TargetedLocationSpell,
 
 			if (taskId != -1) {
 				count++;
-				if (count >= arrows) SpellEngine.cancelTask(taskId);
+				if (count >= arrows) MagicScheduler.cancel(taskId);
 			}
 		}
 

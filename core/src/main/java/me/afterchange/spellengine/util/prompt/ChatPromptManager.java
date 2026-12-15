@@ -18,6 +18,7 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
 import io.papermc.paper.event.player.AsyncChatEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.SpellData;
@@ -71,7 +72,7 @@ public class ChatPromptManager implements Listener {
 
 		event.setCancelled(true);
 		String input = PlainTextComponentSerializer.plainText().serialize(event.originalMessage());
-		SpellEngine.scheduleDelayedTask(() -> answer(player, input), 0);
+		MagicScheduler.runLater(() -> answer(player, input), 0);
 	}
 
 	@EventHandler
@@ -111,7 +112,7 @@ public class ChatPromptManager implements Listener {
 
 		session.cancelTimeout();
 		int timeout = session.prompt.timeoutTicks();
-		if (timeout > 0) session.timeoutTask = SpellEngine.scheduleDelayedTask(() -> next(session.player, session), timeout);
+		if (timeout > 0) session.timeoutTask = MagicScheduler.runLater(() -> next(session.player, session), timeout);
 	}
 
 	/**
@@ -145,7 +146,7 @@ public class ChatPromptManager implements Listener {
 
 		private void cancelTimeout() {
 			if (timeoutTask == -1) return;
-			SpellEngine.cancelTask(timeoutTask);
+			MagicScheduler.cancel(timeoutTask);
 			timeoutTask = -1;
 		}
 

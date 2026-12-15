@@ -3,9 +3,9 @@ package me.afterchange.spellengine.spells.targeted;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
@@ -41,7 +41,7 @@ public class SwitchSpell extends TargetedSpell implements TargetedEntitySpell {
 		int switchBack = this.switchBack.get(data);
 		if (switchBack <= 0) return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
 
-		SpellEngine.scheduleDelayedTask(() -> {
+		MagicScheduler.runLater(() -> {
 			if (!data.caster().isValid() || !data.target().isValid()) return;
 			// Swap them again: each goes to where the other stands now.
 			Location targetLoc1 = data.target().getLocation();

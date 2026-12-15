@@ -13,6 +13,7 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.data.BlockData;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.SpellEngine;
@@ -212,7 +213,7 @@ public class ReplaceSpell extends TargetedSpell implements TargetedLocationSpell
 							blocks.put(block, blockData);
 
 							Block finalBlock = block;
-							SpellEngine.scheduleDelayedTask(() -> {
+							MagicScheduler.runLater(() -> {
 								BlockData previous = blocks.remove(finalBlock);
 								if (previous == null) return;
 								if (checkPlugins && data.caster() instanceof Player player) {

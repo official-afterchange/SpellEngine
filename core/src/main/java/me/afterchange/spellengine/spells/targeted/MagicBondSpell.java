@@ -11,6 +11,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.SpellCastState;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
@@ -58,7 +59,7 @@ public class MagicBondSpell extends TargetedSpell implements TargetedEntitySpell
 		SpellMonitor monitor = new SpellMonitor(data.caster(), data.target());
 		SpellEngine.registerEvents(monitor);
 
-		SpellEngine.scheduleDelayedTask(() -> {
+		MagicScheduler.runLater(() -> {
 			if (!strDurationEnd.isEmpty()) {
 				MessageUtil.sendMessage(strDurationEnd, monitor.caster, data);
 				MessageUtil.sendMessage(strDurationEnd, monitor.target, data);

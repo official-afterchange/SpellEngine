@@ -2,9 +2,9 @@ package me.afterchange.spellengine.spells.targeted;
 
 import org.bukkit.entity.Player;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
@@ -36,7 +36,7 @@ public class CloseInventorySpell extends TargetedSpell implements TargetedEntity
 		int delay = this.delay.get(data);
 
 		if (delay > 0) {
-			SpellEngine.scheduleDelayedTask(() -> {
+			MagicScheduler.runLater(() -> {
 				target.closeInventory();
 				playSpellEffects(data);
 			}, delay);

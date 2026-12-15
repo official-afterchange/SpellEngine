@@ -29,6 +29,7 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.SpellCastState;
 import me.afterchange.spellengine.PostCastAction;
@@ -215,7 +216,7 @@ public abstract class BuffSpell extends TargetedSpell implements TargetedEntityS
 			setDuration(data.target(), duration);
 
 			if (!realTimeDuration) {
-				SpellEngine.scheduleDelayedTask(
+				MagicScheduler.runLater(
 					() -> {
 						if (isExpired(data.target()))
 							turnOff(data.target());
@@ -227,7 +228,7 @@ public abstract class BuffSpell extends TargetedSpell implements TargetedEntityS
 				Bukkit.getAsyncScheduler().runDelayed(
 					instance,
 					// Check on the main thread: durationEndTime is not thread-safe.
-					task -> Bukkit.getScheduler().runTask(instance, () -> {
+					task -> MagicScheduler.run(() -> {
 						if (isExpired(data.target())) turnOff(data.target());
 					}),
 					Math.round(duration * TimeUtil.MILLISECONDS_PER_SECOND),

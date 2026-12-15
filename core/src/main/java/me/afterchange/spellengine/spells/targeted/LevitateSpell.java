@@ -18,10 +18,10 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.SpellCastState;
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.events.SpellCastEvent;
 import me.afterchange.spellengine.util.config.ConfigData;
@@ -233,7 +233,7 @@ public class LevitateSpell extends TargetedSpell implements TargetedEntitySpell 
 			minDistance = LevitateSpell.this.minDistance.get(data);
 			yOffset = LevitateSpell.this.yOffset.get(data);
 
-			taskId = SpellEngine.scheduleRepeatingTask(this, 0, tickRate);
+			taskId = MagicScheduler.runRepeating(this, 0, tickRate);
 		}
 
 		@Override
@@ -272,7 +272,7 @@ public class LevitateSpell extends TargetedSpell implements TargetedEntitySpell 
 
 		private void stop() {
 			stopped = true;
-			SpellEngine.cancelTask(taskId);
+			MagicScheduler.cancel(taskId);
 		}
 
 		public SpellData getData() {

@@ -15,6 +15,7 @@ import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.DisplaySlot;
 import org.bukkit.configuration.ConfigurationSection;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.variables.*;
@@ -187,7 +188,7 @@ public class VariableManager {
 			}
 
 			// Start save task
-			SpellEngine.scheduleRepeatingTask(() -> {
+			MagicScheduler.runRepeating(() -> {
 				if (dirtyGlobalVars) saveGlobalVariables();
 				if (!dirtyPlayerVars.isEmpty()) saveAllPlayerVariables();
 			}, TimeUtil.TICKS_PER_MINUTE, TimeUtil.TICKS_PER_MINUTE);
@@ -282,7 +283,7 @@ public class VariableManager {
 		}
 
 		// Start save task
-		SpellEngine.scheduleRepeatingTask(() -> {
+		MagicScheduler.runRepeating(() -> {
 			if (dirtyGlobalVars) saveGlobalVariables();
 			if (!dirtyPlayerVars.isEmpty()) saveAllPlayerVariables();
 		}, TimeUtil.TICKS_PER_MINUTE, TimeUtil.TICKS_PER_MINUTE);

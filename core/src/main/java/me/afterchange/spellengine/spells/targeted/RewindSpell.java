@@ -10,6 +10,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.entity.LivingEntity;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
@@ -154,7 +155,7 @@ public class RewindSpell extends TargetedSpell implements TargetedEntitySpell {
 			startDuration = RewindSpell.this.startDuration.get(data) / tickInterval;
 			specialEffectInterval = RewindSpell.this.specialEffectInterval.get(data);
 
-			this.taskId = SpellEngine.scheduleRepeatingTask(this, 0, tickInterval);
+			this.taskId = MagicScheduler.runRepeating(this, 0, tickInterval);
 			if (data.hasCaster()) entities.put(data.caster().getUniqueId(), this);
 
 			playSpellEffects(data);
@@ -178,14 +179,14 @@ public class RewindSpell extends TargetedSpell implements TargetedEntitySpell {
 		}
 
 		private void rewind(boolean remove) {
-			SpellEngine.cancelTask(taskId);
+			MagicScheduler.cancel(taskId);
 			if (remove && data.hasCaster()) entities.remove(data.caster().getUniqueId(), this);
 			if (rewindSpell != null) rewindSpell.subcast(data.noTarget());
 			new ForceRewinder(data, locations, startHealth, startMana, rewindHealth, rewindMana);
 		}
 
 		private void stop() {
-			SpellEngine.cancelTask(taskId);
+			MagicScheduler.cancel(taskId);
 		}
 
 	}
@@ -221,7 +222,7 @@ public class RewindSpell extends TargetedSpell implements TargetedEntitySpell {
 			delayedEffectInterval = RewindSpell.this.delayedEffectInterval.get(data);
 
 			int rewindInterval = RewindSpell.this.rewindInterval.get(data);
-			this.taskId = SpellEngine.scheduleRepeatingTask(this, 0, rewindInterval);
+			this.taskId = MagicScheduler.runRepeating(this, 0, rewindInterval);
 		}
 
 		@Override
@@ -245,7 +246,7 @@ public class RewindSpell extends TargetedSpell implements TargetedEntitySpell {
 		}
 
 		private void stop() {
-			SpellEngine.cancelTask(taskId);
+			MagicScheduler.cancel(taskId);
 			if (rewindHealth) data.target().setHealth(startHealth);
 			if (rewindMana && SpellEngine.getSettings().isManaSystemEnabled() && startMana > -1 && data.target() instanceof Player player) {
 				ManaHandler handler = SpellEngine.getManaHandler();
@@ -254,7 +255,7 @@ public class RewindSpell extends TargetedSpell implements TargetedEntitySpell {
 		}
 
 		private void cancel() {
-			SpellEngine.cancelTask(taskId);
+			MagicScheduler.cancel(taskId);
 			locations.clear();
 			locations = null;
 		}

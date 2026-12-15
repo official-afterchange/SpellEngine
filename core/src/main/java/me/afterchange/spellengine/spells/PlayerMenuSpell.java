@@ -23,6 +23,7 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
@@ -205,7 +206,7 @@ public class PlayerMenuSpell extends TargetedSpell implements TargetedEntitySpel
 
 	private void openDelay(Player opener, SpellData data) {
 		int delay = this.delay.get(data);
-		if (delay > 0) SpellEngine.scheduleDelayedTask(() -> open(opener, new PlayerMenuInventory(data)), delay);
+		if (delay > 0) MagicScheduler.runLater(() -> open(opener, new PlayerMenuInventory(data)), delay);
 		else open(opener, new PlayerMenuInventory(data));
 	}
 

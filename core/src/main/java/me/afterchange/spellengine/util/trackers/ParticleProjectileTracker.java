@@ -20,6 +20,7 @@ import io.papermc.paper.math.Rotations;
 import de.slikey.effectlib.Effect;
 import de.slikey.effectlib.effect.ModifiedEffect;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.Subspell;
 import me.afterchange.spellengine.SpellEngine;
@@ -248,7 +249,7 @@ public class ParticleProjectileTracker implements Runnable, Tracker {
 			ParticleProjectileSpell.getProjectileTrackers().add(this);
 		}
 
-		taskId = SpellEngine.scheduleRepeatingTask(this, 0, tickInterval);
+		taskId = MagicScheduler.runRepeating(this, 0, tickInterval);
 	}
 
 	@Override
@@ -629,7 +630,7 @@ public class ParticleProjectileTracker implements Runnable, Tracker {
 	public void stop(Location location, boolean removeTracker) {
 		if (removeTracker && spell != null) ParticleProjectileSpell.getProjectileTrackers().remove(this);
 		if (spell != null) spell.playEffects(EffectPosition.DELAYED, location, data.location(location));
-		SpellEngine.cancelTask(taskId);
+		MagicScheduler.cancel(taskId);
 		if (effectSet != null) {
 			for (EffectlibSpellEffect spellEffect : effectSet) {
 				spellEffect.getEffect().cancel();

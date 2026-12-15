@@ -17,8 +17,8 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.event.player.PlayerToggleFlightEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 
@@ -201,7 +201,7 @@ public class WindwalkSpell extends BuffSpell {
 		private final int taskId;
 
 		private HeightMonitor() {
-			taskId = SpellEngine.scheduleRepeatingTask(this, TimeUtil.TICKS_PER_SECOND, TimeUtil.TICKS_PER_SECOND);
+			taskId = MagicScheduler.runRepeating(this, TimeUtil.TICKS_PER_SECOND, TimeUtil.TICKS_PER_SECOND);
 		}
 
 		@Override
@@ -253,7 +253,7 @@ public class WindwalkSpell extends BuffSpell {
 		}
 
 		public void stop() {
-			SpellEngine.cancelTask(taskId);
+			MagicScheduler.cancel(taskId);
 		}
 
 	}

@@ -15,6 +15,7 @@ import org.bukkit.configuration.ConfigurationSection;
 
 import net.kyori.adventure.util.TriState;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.Name;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.SpellData;
@@ -101,7 +102,7 @@ public class ItemSprayEffect extends SpellEffect {
 
 			int dur = resolveDurationPerItem ? this.duration.get(data) : duration;
 			items.add(dropped);
-			SpellEngine.scheduleDelayedTask(() -> {
+			MagicScheduler.runLater(() -> {
 				items.remove(dropped);
 				dropped.remove();
 			}, dur);

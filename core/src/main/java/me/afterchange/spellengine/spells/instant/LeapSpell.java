@@ -22,6 +22,8 @@ import me.afterchange.spellengine.spells.InstantSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
+
 public class LeapSpell extends InstantSpell {
 
 	// Shared by every spell of this class: created by the first, disposed of when the last turns off.
@@ -139,14 +141,14 @@ public class LeapSpell extends InstantSpell {
 			if (taskId != -1) return;
 
 			SpellEngine.registerEvents(this);
-			taskId = SpellEngine.scheduleRepeatingTask(this, 0, 1);
+			taskId = MagicScheduler.runRepeating(this, 0, 1);
 		}
 
 		public void stop() {
 			if (taskId == -1) return;
 
 			EntityDamageEvent.getHandlerList().unregister(this);
-			SpellEngine.cancelTask(taskId);
+			MagicScheduler.cancel(taskId);
 			taskId = -1;
 
 			jumping.clear();

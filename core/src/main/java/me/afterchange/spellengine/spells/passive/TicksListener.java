@@ -20,6 +20,7 @@ import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.world.EntitiesUnloadEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.Name;
 import me.afterchange.spellengine.SpellEngine;
@@ -163,7 +164,7 @@ public class TicksListener extends PassiveListener {
 
 		public Ticker(PassiveSpell passiveSpell, int interval) {
 			this.passiveSpell = passiveSpell;
-			taskId = SpellEngine.scheduleRepeatingTask(this, interval, interval);
+			taskId = MagicScheduler.runRepeating(this, interval, interval);
 			profilingKey = "PassiveTick:" + interval;
 			entities = new HashSet<>();
 		}
@@ -192,7 +193,7 @@ public class TicksListener extends PassiveListener {
 		}
 
 		public void turnOff() {
-			SpellEngine.cancelTask(taskId);
+			MagicScheduler.cancel(taskId);
 		}
 
 	}

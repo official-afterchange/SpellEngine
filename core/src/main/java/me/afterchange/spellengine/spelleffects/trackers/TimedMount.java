@@ -6,6 +6,7 @@ import java.util.ArrayList;
 
 import org.bukkit.entity.Entity;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.SpellData;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
@@ -31,7 +32,7 @@ public class TimedMount implements Runnable {
 		this.data = data;
 
 		mounted = new MountedEffectEntities(effect, data);
-		taskId = SpellEngine.scheduleRepeatingTask(this, 0, mounted.interval());
+		taskId = MagicScheduler.runRepeating(this, 0, mounted.interval());
 	}
 
 	public static void start(SpellEffect effect, Entity target, SpellData data) {
@@ -58,7 +59,7 @@ public class TimedMount implements Runnable {
 	}
 
 	private void stop() {
-		SpellEngine.cancelTask(taskId);
+		MagicScheduler.cancel(taskId);
 		active.remove(this);
 	}
 

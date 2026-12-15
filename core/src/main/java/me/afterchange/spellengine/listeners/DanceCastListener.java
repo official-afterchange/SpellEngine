@@ -15,6 +15,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.event.player.PlayerToggleFlightEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.SpellEngine;
@@ -121,7 +122,7 @@ public class DanceCastListener implements Listener {
 			}
 			playerLocations.remove(playerName);
 			Integer taskId = playerTasks.remove(playerName);
-			if (taskId != null) SpellEngine.cancelTask(taskId);
+			if (taskId != null) MagicScheduler.cancel(taskId);
 			playerCasts.remove(playerName);
 			playerWands.remove(playerName);
 		}
@@ -161,7 +162,7 @@ public class DanceCastListener implements Listener {
 				}
 				MessageUtil.sendMessage(strDanceStart, player, SpellEngine.NULL_ARGS);
 				if (startSound != null) player.playSound(player.getLocation(), startSound, startSoundVolume, startSoundPitch);
-				if (duration > 0) playerTasks.put(playerName, SpellEngine.scheduleDelayedTask(new DanceCastDuration(playerName), duration));
+				if (duration > 0) playerTasks.put(playerName, MagicScheduler.runLater(new DanceCastDuration(playerName), duration));
 			}
 
 			return;

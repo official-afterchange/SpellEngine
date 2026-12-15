@@ -10,6 +10,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.*;
@@ -50,7 +51,7 @@ public class OffhandCooldownSpell extends InstantSpell {
 
 		if (spellToCheck == null || item == null) return;
 		
-		SpellEngine.scheduleRepeatingTask(() -> {
+		MagicScheduler.runRepeating(() -> {
 			Iterator<Player> iter = players.iterator();
 			while (iter.hasNext()) {
 				Player pl = iter.next();

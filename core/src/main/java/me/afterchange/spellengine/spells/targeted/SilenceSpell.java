@@ -15,6 +15,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.*;
@@ -144,7 +145,7 @@ public class SilenceSpell extends TargetedSpell implements TargetedEntitySpell {
 			Spell spell = event.getSpell();
 			if (filter.check(spell)) return;
 			event.setCancelled(true);
-			Bukkit.getScheduler().scheduleSyncDelayedTask(SpellEngine.plugin, () -> {
+			MagicScheduler.run(() -> {
 				if (preventCastSpell != null) preventCastSpell.subcast(event.getSpellData().noTargeting());
 				if (spell.isHelperSpell() && !notifyHelperSpells) return;
 				if (spell instanceof PassiveSpell && !notifyPassiveSpells) return;
@@ -177,7 +178,7 @@ public class SilenceSpell extends TargetedSpell implements TargetedEntitySpell {
 			SpellEngine plugin = SpellEngine.getInstance();
 			if (plugin == null || !plugin.isEnabled()) return;
 			try {
-				Bukkit.getScheduler().runTask(plugin, deny);
+				MagicScheduler.run(deny);
 			} catch (IllegalPluginAccessException ignored) {
 				// The plugin was disabled in the meantime.
 			}
@@ -205,7 +206,7 @@ public class SilenceSpell extends TargetedSpell implements TargetedEntitySpell {
 
 		private Unsilencer(UUID uuid, int delay) {
 			this.uuid = uuid;
-			taskId = SpellEngine.scheduleDelayedTask(this, delay);
+			taskId = MagicScheduler.runLater(this, delay);
 		}
 
 		@Override
@@ -215,7 +216,7 @@ public class SilenceSpell extends TargetedSpell implements TargetedEntitySpell {
 
 		private void cancel() {
 			canceled = true;
-			if (taskId > 0) SpellEngine.cancelTask(taskId);
+			if (taskId > 0) MagicScheduler.cancel(taskId);
 		}
 
 	}

@@ -30,6 +30,8 @@ import me.afterchange.spellengine.spells.TargetedEntitySpell;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.spells.TargetedEntityFromLocationSpell;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
+
 public class VelocitySpell extends InstantSpell implements TargetedEntitySpell, TargetedEntityFromLocationSpell {
 
 	// Shared by every spell of this class: created by the first, disposed of when the last turns off.
@@ -163,14 +165,14 @@ public class VelocitySpell extends InstantSpell implements TargetedEntitySpell, 
 			if (taskId != -1) return;
 
 			SpellEngine.registerEvents(this);
-			taskId = SpellEngine.scheduleRepeatingTask(this, 0, 1);
+			taskId = MagicScheduler.runRepeating(this, 0, 1);
 		}
 
 		public void stop() {
 			if (taskId == -1) return;
 
 			EntityDamageEvent.getHandlerList().unregister(this);
-			SpellEngine.cancelTask(taskId);
+			MagicScheduler.cancel(taskId);
 			taskId = -1;
 
 			jumping.clear();

@@ -5,13 +5,13 @@ import java.util.UUID;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 
-import org.bukkit.Bukkit;
 import org.bukkit.boss.BarColor;
 import org.bukkit.boss.BarStyle;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.configuration.ConfigurationSection;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.Name;
 import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
@@ -107,7 +107,7 @@ public class BossBarEffect extends SpellEffect {
 
 	@Override
 	public void turnOff() {
-		for (int i : tasks.values()) Bukkit.getScheduler().cancelTask(i);
+		for (int i : tasks.values()) MagicScheduler.cancel(i);
 		tasks.clear();
 	}
 
@@ -150,13 +150,13 @@ public class BossBarEffect extends SpellEffect {
 		if (duration > 0) {
 			TaskData taskData = new TaskData(bar.getNamespaceKey(), player.getUniqueId());
 
-			int newTask = SpellEngine.scheduleDelayedTask(() -> {
+			int newTask = MagicScheduler.runLater(() -> {
 				tasks.removeInt(taskData);
 				bar.remove();
 			}, duration);
 
 			int oldTask = tasks.put(taskData, newTask);
-			if (oldTask != -1) Bukkit.getScheduler().cancelTask(oldTask);
+			if (oldTask != -1) MagicScheduler.cancel(oldTask);
 		}
 	}
 

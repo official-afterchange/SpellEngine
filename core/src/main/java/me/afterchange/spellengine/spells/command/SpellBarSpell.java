@@ -53,6 +53,7 @@ import io.papermc.paper.event.player.PlayerPickItemEvent;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.Spellbook;
 import me.afterchange.spellengine.SpellEngine;
@@ -156,13 +157,13 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 	protected void initialize() {
 		super.initialize();
 
-		if (refreshInterval > 0) refreshTaskId = SpellEngine.scheduleRepeatingTask(this::refreshAll, refreshInterval, refreshInterval);
+		if (refreshInterval > 0) refreshTaskId = MagicScheduler.runRepeating(this::refreshAll, refreshInterval, refreshInterval);
 	}
 
 	@Override
 	protected void turnOff() {
 		if (refreshTaskId != -1) {
-			SpellEngine.cancelTask(refreshTaskId);
+			MagicScheduler.cancel(refreshTaskId);
 			refreshTaskId = -1;
 		}
 
@@ -315,7 +316,7 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 	private boolean toggle(Player player, Cause cause) {
 		UUID uuid = player.getUniqueId();
 		if (!RECENT_TOGGLES.add(uuid)) return false;
-		SpellEngine.scheduleDelayedTask(() -> RECENT_TOGGLES.remove(uuid), TOGGLE_DEBOUNCE_TICKS);
+		MagicScheduler.runLater(() -> RECENT_TOGGLES.remove(uuid), TOGGLE_DEBOUNCE_TICKS);
 
 		if (isActiveFor(player)) return disable(player, cause);
 		return enable(player, cause);
@@ -412,7 +413,7 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 	private void scheduleRefresh(Player player) {
 		if (!pendingRefreshes.add(player.getUniqueId())) return;
 
-		SpellEngine.scheduleDelayedTask(() -> {
+		MagicScheduler.runLater(() -> {
 			pendingRefreshes.remove(player.getUniqueId());
 			if (player.isOnline() && isActiveFor(player)) sendBar(player);
 		}, 1);

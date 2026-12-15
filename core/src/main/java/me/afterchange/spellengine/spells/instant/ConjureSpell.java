@@ -28,6 +28,7 @@ import org.bukkit.event.inventory.InventoryOpenEvent;
 import io.papermc.paper.datacomponent.item.Equippable;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.*;
@@ -229,7 +230,7 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 		if (data.caster() instanceof Player caster) {
 			int delay = this.delay.get(data);
 			if (delay < 0) conjureItems(caster, data);
-			else SpellEngine.scheduleDelayedTask(() -> conjureItems(caster, data), delay);
+			else MagicScheduler.runLater(() -> conjureItems(caster, data), delay);
 
 			return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
 		}
@@ -248,7 +249,7 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 
 		int delay = this.delay.get(data);
 		if (delay < 0) conjureItems(loc, data);
-		else SpellEngine.scheduleDelayedTask(() -> conjureItems(loc, finalData), delay);
+		else MagicScheduler.runLater(() -> conjureItems(loc, finalData), delay);
 
 		return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
 	}
@@ -258,7 +259,7 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 		if (data.target() instanceof Player target) {
 			int delay = this.delay.get(data);
 			if (delay < 0) conjureItems(target, data);
-			else SpellEngine.scheduleDelayedTask(() -> conjureItems(target, data), delay);
+			else MagicScheduler.runLater(() -> conjureItems(target, data), delay);
 
 			return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
 		}

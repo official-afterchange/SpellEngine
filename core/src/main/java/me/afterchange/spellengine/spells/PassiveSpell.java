@@ -11,6 +11,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.configuration.ConfigurationSection;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.SpellCastState;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
@@ -266,7 +267,7 @@ public class PassiveSpell extends Spell {
 
 		int delay = this.delay.get(data);
 		if (delay < 0) return activateSpells(data);
-		SpellEngine.scheduleDelayedTask(() -> activateSpells(data), delay);
+		MagicScheduler.runLater(() -> activateSpells(data), delay);
 
 		return false;
 	}

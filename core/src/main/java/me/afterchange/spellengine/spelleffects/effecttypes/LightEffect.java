@@ -12,7 +12,7 @@ import org.bukkit.block.data.Levelled;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.configuration.ConfigurationSection;
 
-import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.Name;
 import me.afterchange.spellengine.util.SpellData;
 import me.afterchange.spellengine.util.config.ConfigData;
@@ -67,7 +67,7 @@ public class LightEffect extends SpellEffect {
 		Object token = new Object();
 		SHOWN.put(block, token);
 
-		SpellEngine.scheduleDelayedTask(() -> {
+		MagicScheduler.runLater(() -> {
 			if (!SHOWN.remove(block, token)) return;
 
 			BlockData real = block.getBlockData();

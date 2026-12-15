@@ -7,6 +7,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.io.FilenameFilter;
 
+import me.afterchange.spellengine.runtime.ErrorReporter;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.config.SpellTemplates;
 import me.afterchange.spellengine.util.config.usage.ConfigUsage;
@@ -50,7 +51,7 @@ public class MagicConfig {
 					copyFile(generalConfig, "general.yml", "general");
 				} catch (Exception e) {
 					SpellEngine.error("Error loading config file general.yml");
-					SpellEngine.handleException(e);
+					ErrorReporter.report(e);
 				}
 			}
 
@@ -63,7 +64,7 @@ public class MagicConfig {
 					copyFile(manaConfig, "mana.yml", "mana");
 				} catch (Exception e) {
 					SpellEngine.error("Error loading config file mana.yml");
-					SpellEngine.handleException(e);
+					ErrorReporter.report(e);
 				}
 			}
 
@@ -76,7 +77,7 @@ public class MagicConfig {
 					copyFile(zonesConfig, "zones.yml", "no-magic-zones");
 				} catch (Exception e) {
 					SpellEngine.error("Error loading config file zones.yml");
-					SpellEngine.handleException(e);
+					ErrorReporter.report(e);
 				}
 			}
 
@@ -89,7 +90,7 @@ public class MagicConfig {
 					defaultSpellConfig.load(defaultsConfigFile);
 				} catch (Exception e) {
 					SpellEngine.error("Error loading config file defaults.yml");
-					SpellEngine.handleException(e);
+					ErrorReporter.report(e);
 				}
 			}
 
@@ -108,7 +109,7 @@ public class MagicConfig {
 				usage.resume();
 			}
 		} catch (Exception ex) {
-			SpellEngine.handleException(ex);
+			ErrorReporter.report(ex);
 		}
 	}
 
@@ -162,7 +163,7 @@ public class MagicConfig {
 			}
 		} catch (Exception e) {
 			SpellEngine.error("Error loading config file " + spellConfigFile.getName());
-			SpellEngine.handleException(e);
+			ErrorReporter.report(e);
 		}
 	}
 

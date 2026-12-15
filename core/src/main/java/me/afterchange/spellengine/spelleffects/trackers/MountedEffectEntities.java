@@ -30,6 +30,8 @@ import me.afterchange.spellengine.spelleffects.trackers.MountAnimation.Vehicle;
 import me.afterchange.spellengine.spelleffects.trackers.MountAnimation.Settings;
 import me.afterchange.spellengine.spelleffects.trackers.MountAnimation.OscillationType;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
+
 /**
  * The entities of an effect played with {@code mount-entity: true}: they ride the buffed entity, so that the client
  * moves them with it, with no delay, and display entities among them are animated with the {@code mount} options.
@@ -298,9 +300,9 @@ public class MountedEffectEntities {
 
 		fading.add(display);
 		if (delay <= 0) shrink.run();
-		else SpellEngine.scheduleDelayedTask(shrink, delay);
+		else MagicScheduler.runLater(shrink, delay);
 
-		SpellEngine.scheduleDelayedTask(() -> {
+		MagicScheduler.runLater(() -> {
 			fading.remove(display);
 			display.remove();
 		}, delay + duration);

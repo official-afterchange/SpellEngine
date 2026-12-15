@@ -22,9 +22,9 @@ import org.bukkit.event.entity.ExplosionPrimeEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
@@ -86,13 +86,13 @@ public class FireballSpell extends TargetedSpell implements TargetedEntityFromLo
 		relativeCastLocationOffset = getConfigDataVector("relative-cast-position-offset", new Vector());
 		absoluteCastLocationOffset = getConfigDataVector("absolute-cast-position-offset", new Vector());
 
-		taskId = SpellEngine.scheduleRepeatingTask(() -> fireballs.entrySet().removeIf(fireballFloatEntry ->
+		taskId = MagicScheduler.runRepeating(() -> fireballs.entrySet().removeIf(fireballFloatEntry ->
 			fireballFloatEntry.getKey().isDead()), TimeUtil.TICKS_PER_MINUTE, TimeUtil.TICKS_PER_MINUTE);
 	}
 
 	@Override
 	public void turnOff() {
-		SpellEngine.cancelTask(taskId);
+		MagicScheduler.cancel(taskId);
 	}
 
 	@Override
@@ -224,7 +224,7 @@ public class FireballSpell extends TargetedSpell implements TargetedEntityFromLo
 				}
 				fireball.remove();
 				if (!fires.isEmpty()) {
-					SpellEngine.scheduleDelayedTask(() -> fires.stream().filter(b -> b.getType() == Material.FIRE).forEachOrdered(b -> b.setType(Material.AIR)), TimeUtil.TICKS_PER_SECOND);
+					MagicScheduler.runLater(() -> fires.stream().filter(b -> b.getType() == Material.FIRE).forEachOrdered(b -> b.setType(Material.AIR)), TimeUtil.TICKS_PER_SECOND);
 				}
 			}
 		} else {
@@ -235,7 +235,7 @@ public class FireballSpell extends TargetedSpell implements TargetedEntityFromLo
 		}
 
 		if (noExplosion.get(data)) fireballs.remove(fireball);
-		else SpellEngine.scheduleDelayedTask(() -> fireballs.remove(fireball), 1);
+		else MagicScheduler.runLater(() -> fireballs.remove(fireball), 1);
 	}
 
 	@EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)

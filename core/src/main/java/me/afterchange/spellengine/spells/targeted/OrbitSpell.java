@@ -16,10 +16,10 @@ import org.bukkit.entity.LivingEntity;
 import de.slikey.effectlib.Effect;
 import de.slikey.effectlib.effect.ModifiedEffect;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.events.SpellTargetEvent;
@@ -292,20 +292,20 @@ public class OrbitSpell extends TargetedSpell implements TargetedEntitySpell, Ta
 			stopOnHitGround = OrbitSpell.this.stopOnHitGround.get(data);
 
 			int tickInterval = OrbitSpell.this.tickInterval.get(data);
-			taskId = SpellEngine.scheduleRepeatingTask(this, 0, tickInterval);
+			taskId = MagicScheduler.runRepeating(this, 0, tickInterval);
 
 			orbitRadius = OrbitSpell.this.orbitRadius.get(data);
 			int horizExpandDelay = OrbitSpell.this.horizExpandDelay.get(data);
 			if (horizExpandDelay > 0) {
 				float horizExpandRadius = OrbitSpell.this.horizExpandRadius.get(data);
-				repeatingHorizTaskId = SpellEngine.scheduleRepeatingTask(() -> orbitRadius += horizExpandRadius, horizExpandDelay, horizExpandDelay);
+				repeatingHorizTaskId = MagicScheduler.runRepeating(() -> orbitRadius += horizExpandRadius, horizExpandDelay, horizExpandDelay);
 			} else repeatingHorizTaskId = -1;
 
 			yOffset = OrbitSpell.this.yOffset.get(data);
 			int vertExpandDelay = OrbitSpell.this.vertExpandDelay.get(data);
 			if (vertExpandDelay > 0) {
 				float vertExpandRadius = OrbitSpell.this.vertExpandRadius.get(data);
-				repeatingVertTaskId = SpellEngine.scheduleRepeatingTask(() -> yOffset += vertExpandRadius, vertExpandDelay, vertExpandDelay);
+				repeatingVertTaskId = MagicScheduler.runRepeating(() -> yOffset += vertExpandRadius, vertExpandDelay, vertExpandDelay);
 			} else repeatingVertTaskId = -1;
 
 			ticksPerRevolution = Math.round(secondsPerRevolution.get(data) * 20 / tickInterval);
@@ -501,9 +501,9 @@ public class OrbitSpell extends TargetedSpell implements TargetedEntitySpell, Ta
 			stopped = true;
 			playSpellEffects(EffectPosition.DELAYED, getCurrentLocation(), data);
 
-			SpellEngine.cancelTask(taskId);
-			SpellEngine.cancelTask(repeatingHorizTaskId);
-			SpellEngine.cancelTask(repeatingVertTaskId);
+			MagicScheduler.cancel(taskId);
+			MagicScheduler.cancel(repeatingHorizTaskId);
+			MagicScheduler.cancel(repeatingVertTaskId);
 
 			if (effectSet != null) {
 				for (EffectlibSpellEffect spellEffect : effectSet) {

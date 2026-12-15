@@ -13,6 +13,9 @@ import java.util.logging.LogRecord;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import me.afterchange.spellengine.runtime.ErrorReporter;
+import me.afterchange.spellengine.runtime.MagicScheduler;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -26,21 +29,31 @@ class ErrorLoggingTest extends SpellEngineTestBase {
 	@BeforeEach
 	void setUp() {
 		errors = new File(plugin.getDataFolder(), "errors");
-		SpellEngine.clearRepeatedErrors();
+		ErrorReporter.clearRepeated();
+	}
+
+	@Test
+	void anErrorInAScheduledTaskIsSaved() {
+		MagicScheduler.runLater(() -> {
+			throw new IllegalStateException("from a task");
+		}, 1);
+		server.getScheduler().performTicks(2);
+
+		assertEquals(1, files());
 	}
 
 	@Test
 	void anErrorRepeatedEveryTickIsWrittenOnce() {
-		for (int i = 0; i < 20; i++) SpellEngine.handleException(sameError());
+		for (int i = 0; i < 20; i++) ErrorReporter.report(sameError());
 
 		assertEquals(1, files());
 	}
 
 	@Test
 	void differentErrorsAreAllWritten() throws InterruptedException {
-		SpellEngine.handleException(sameError());
+		ErrorReporter.report(sameError());
 		Thread.sleep(2);
-		SpellEngine.handleException(new IllegalArgumentException("another place"));
+		ErrorReporter.report(new IllegalArgumentException("another place"));
 
 		assertEquals(2, files());
 	}
@@ -55,7 +68,7 @@ class ErrorLoggingTest extends SpellEngineTestBase {
 
 		// Thrown from different places, so none is a repeat of another.
 		for (int i = 0; i < 4; i++) {
-			SpellEngine.handleException(errorFromDepth(i));
+			ErrorReporter.report(errorFromDepth(i));
 			Thread.sleep(2);
 		}
 
@@ -81,7 +94,7 @@ class ErrorLoggingTest extends SpellEngineTestBase {
 		plugin.getLogger().addHandler(handler);
 		try {
 			IllegalStateException cause = new IllegalStateException("inner message");
-			SpellEngine.handleException(new RuntimeException(cause.getMessage(), cause));
+			ErrorReporter.report(new RuntimeException(cause.getMessage(), cause));
 		} finally {
 			plugin.getLogger().removeHandler(handler);
 		}

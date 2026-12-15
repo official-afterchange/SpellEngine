@@ -15,6 +15,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.meta.Damageable;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.Perm;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.SpellEngine;
@@ -206,7 +207,7 @@ public class SpellUtil {
 	public static void updateManaBar(Player player) {
 		if (!(SpellEngine.getManaHandler() instanceof ManaSystem system)) return;
 		if (!system.usingHungerBar()) return;
-		SpellEngine.scheduleDelayedTask(() -> system.showMana(player), 1);
+		MagicScheduler.runLater(() -> system.showMana(player), 1);
 	}
 	
 }

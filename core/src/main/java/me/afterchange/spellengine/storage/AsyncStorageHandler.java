@@ -18,10 +18,10 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.function.BooleanSupplier;
 
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.IllegalPluginAccessException;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.Spellbook;
 import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
@@ -324,7 +324,7 @@ public abstract class AsyncStorageHandler extends StorageHandler {
 	private void runOnMainThread(Runnable task) {
 		if (!plugin.isEnabled()) return;
 		try {
-			Bukkit.getScheduler().runTask(plugin, task);
+			MagicScheduler.run(task);
 		} catch (IllegalPluginAccessException ignored) {
 			// The plugin was disabled in the meantime: its spellbooks are gone.
 		}

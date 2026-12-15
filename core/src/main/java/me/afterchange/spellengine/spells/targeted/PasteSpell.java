@@ -32,6 +32,7 @@ import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormat;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardReader;
 import com.sk89q.worldedit.extent.clipboard.io.ClipboardFormats;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.SpellEngine;
@@ -223,7 +224,7 @@ public class PasteSpell extends TargetedSpell implements TargetedLocationSpell {
 
 			int undoDelay = this.undoDelay.get(data);
 			if (undoDelay > 0) {
-				SpellEngine.scheduleDelayedTask(() -> {
+				MagicScheduler.runLater(() -> {
 					editSession.undo(editSession);
 					sessions.remove(editSession);
 				}, undoDelay);

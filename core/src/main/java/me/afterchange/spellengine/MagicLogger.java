@@ -15,6 +15,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.entity.LivingEntity;
 
+import me.afterchange.spellengine.runtime.ErrorReporter;
 import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.events.SpellCastEvent;
 import me.afterchange.spellengine.events.SpellLearnEvent;
@@ -35,7 +36,7 @@ public class MagicLogger implements Listener {
 			writer = new FileWriter(file, true);
 			SpellEngine.registerEvents(this);
 		} catch (IOException e) {
-			SpellEngine.handleException(e);
+			ErrorReporter.report(e);
 		}
 	}
 	
@@ -45,7 +46,7 @@ public class MagicLogger implements Listener {
 				writer.flush();
 				writer.close();
 			} catch (IOException e) {
-				SpellEngine.handleException(e);
+				ErrorReporter.report(e);
 			}
 		}
 		writer = null;

@@ -1,6 +1,7 @@
 package me.afterchange.spellengine.spells.targeted;
 
 import org.bukkit.event.HandlerList;
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.SharedResource;
 import java.util.*;
 
@@ -339,17 +340,17 @@ public class LoopSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 					return;
 				}
 
-				SpellEngine.scheduleDelayedTask(() -> {
+				MagicScheduler.runLater(() -> {
 					while (!cancelled) run();
 				}, delay);
 
 				return;
 			}
 
-			taskId = SpellEngine.scheduleRepeatingTask(this, delay, interval);
+			taskId = MagicScheduler.runRepeating(this, delay, interval);
 
 			long duration = LoopSpell.this.duration.get(data);
-			if (duration > 0) SpellEngine.scheduleDelayedTask(this::cancel, duration);
+			if (duration > 0) MagicScheduler.runLater(this::cancel, duration);
 		}
 
 		@Override
@@ -458,7 +459,7 @@ public class LoopSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 
 			cancelled = true;
 
-			SpellEngine.cancelTask(taskId);
+			MagicScheduler.cancel(taskId);
 
 			if (remove) {
 				UUID key = null;

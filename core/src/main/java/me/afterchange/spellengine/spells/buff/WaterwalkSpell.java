@@ -20,8 +20,8 @@ import org.bukkit.block.data.Waterlogged;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerToggleSneakEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 
@@ -276,13 +276,13 @@ public class WaterwalkSpell extends BuffSpell {
 		if (taskId != -1) return;
 
 		ticks = 0;
-		taskId = SpellEngine.scheduleRepeatingTask(this::tick, REFRESH_INTERVAL, REFRESH_INTERVAL);
+		taskId = MagicScheduler.runRepeating(this::tick, REFRESH_INTERVAL, REFRESH_INTERVAL);
 	}
 
 	private void stopTicker() {
 		if (taskId == -1) return;
 
-		SpellEngine.cancelTask(taskId);
+		MagicScheduler.cancel(taskId);
 		taskId = -1;
 	}
 

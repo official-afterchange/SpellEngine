@@ -9,6 +9,7 @@ import org.bukkit.inventory.ItemStack;
 
 import net.kyori.adventure.text.Component;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.Subspell;
 import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
@@ -115,14 +116,14 @@ public class ItemProjectileTracker implements Runnable, Tracker {
 			spell.playTrackingLinePatterns(EffectPosition.DYNAMIC_CASTER_PROJECTILE_LINE, startLocation, entity.getLocation(), data.caster(), entity, data);
 		}
 
-		taskId = SpellEngine.scheduleRepeatingTask(this, tickInterval, tickInterval);
+		taskId = MagicScheduler.runRepeating(this, tickInterval, tickInterval);
 
-		SpellEngine.scheduleDelayedTask(() -> {
+		MagicScheduler.runLater(() -> {
 			entity.customName(itemName);
 			entity.setCustomNameVisible(true);
 		}, itemNameDelay);
 
-		SpellEngine.scheduleDelayedTask(this::stop, removeDelay);
+		MagicScheduler.runLater(this::stop, removeDelay);
 	}
 
 	@Override
@@ -190,7 +191,7 @@ public class ItemProjectileTracker implements Runnable, Tracker {
 				stop();
 				return;
 			}
-			if (!landed) SpellEngine.scheduleDelayedTask(() -> {
+			if (!landed) MagicScheduler.runLater(() -> {
 				if (spellOnDelay != null) spellOnDelay.subcast(data.location(entity.getLocation()));
 				stop();
 			}, spellDelay);
@@ -209,7 +210,7 @@ public class ItemProjectileTracker implements Runnable, Tracker {
 			if (removeTracker) ItemProjectileSpell.getProjectileTrackers().remove(this);
 		}
 		if (entity != null) entity.remove();
-		SpellEngine.cancelTask(taskId);
+		MagicScheduler.cancel(taskId);
 		stopped = true;
 	}
 

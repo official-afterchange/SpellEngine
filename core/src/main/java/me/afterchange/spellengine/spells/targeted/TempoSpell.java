@@ -16,6 +16,7 @@ import org.bukkit.event.entity.EntityDeathEvent;
 
 import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.PostCastAction;
@@ -92,7 +93,7 @@ public class TempoSpell extends TargetedSpell implements TargetedEntitySpell {
 
 		changedEntities.put(target.getUniqueId(), new Changed(target, Bukkit.getCurrentTick() + ticks, changed));
 
-		if (taskId == -1) taskId = SpellEngine.scheduleRepeatingTask(this::tick, 1, 1);
+		if (taskId == -1) taskId = MagicScheduler.runRepeating(this::tick, 1, 1);
 
 		playSpellEffects(data);
 		playSpellEffectsBuff(target, this::isChanged, data);
@@ -129,7 +130,7 @@ public class TempoSpell extends TargetedSpell implements TargetedEntitySpell {
 		}
 
 		if (changedEntities.isEmpty() && taskId != -1) {
-			SpellEngine.cancelTask(taskId);
+			MagicScheduler.cancel(taskId);
 			taskId = -1;
 		}
 	}

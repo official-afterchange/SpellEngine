@@ -8,8 +8,8 @@ import org.bukkit.Effect;
 import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.SpellData;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
@@ -56,7 +56,7 @@ public class SmokeTrailEffect extends SpellEffect {
 		}
 
 		public void start(int interval) {
-			this.id = SpellEngine.scheduleRepeatingTask(this, interval, interval);
+			this.id = MagicScheduler.runRepeating(this, interval, interval);
 		}
 
 		void showNoAnimation() {
@@ -68,7 +68,7 @@ public class SmokeTrailEffect extends SpellEffect {
 		@Override
 		public void run() {
 			if (i > locationsForProjection.size() - 1) {
-				SpellEngine.cancelTask(id);
+				MagicScheduler.cancel(id);
 				return;
 			}
 			Location loc = locationsForProjection.get(i);

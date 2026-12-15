@@ -6,6 +6,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import org.bukkit.entity.Player;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.volatilecode.ChatInterceptor;
@@ -45,7 +46,7 @@ public class PacketMessageListener implements MessageListener {
 
 			// Called on the network thread: store the output on the main thread.
 			String output = recording.output();
-			SpellEngine.scheduleDelayedTask(() -> SpellEngine.getVariableManager().set(variable, player, output), 0);
+			MagicScheduler.runLater(() -> SpellEngine.getVariableManager().set(variable, player, output), 0);
 		});
 
 		// Sent after stopping, so it is not blocked itself.

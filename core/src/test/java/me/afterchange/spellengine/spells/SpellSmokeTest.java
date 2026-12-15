@@ -31,6 +31,7 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.mockbukkit.mockbukkit.inventory.ItemFactoryMock;
 import org.mockbukkit.mockbukkit.exception.UnimplementedOperationException;
 
+import me.afterchange.spellengine.runtime.ErrorReporter;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.SpellData;
@@ -246,7 +247,7 @@ class SpellSmokeTest {
 
 		logs.clear();
 		// Identical errors are logged once a minute: each spell must report its own.
-		SpellEngine.clearRepeatedErrors();
+		ErrorReporter.clearRepeated();
 		List<Throwable> thrown = new ArrayList<>();
 		run(spellClass, thrown, () -> spell.hardCast(new SpellData(caster, 1f, new String[0])));
 		if (spell instanceof TargetedEntitySpell entitySpell)

@@ -1,6 +1,5 @@
 package me.afterchange.spellengine;
 
-import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.*;
@@ -8,7 +7,6 @@ import java.io.*;
 import java.util.*;
 import java.util.logging.Level;
 import java.util.function.Consumer;
-import java.util.stream.Stream;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -16,8 +14,6 @@ import java.lang.invoke.MethodType;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 
-import java.nio.file.Path;
-import java.nio.file.Files;
 
 import com.google.common.collect.Sets;
 
@@ -41,6 +37,7 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.incendo.cloud.paper.PaperCommandManager;
 import org.incendo.cloud.execution.ExecutionCoordinator;
 
+import me.afterchange.spellengine.runtime.ErrorReporter;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.config.GeneralSettings;
 import me.afterchange.spellengine.events.*;
@@ -1029,135 +1026,11 @@ public class SpellEngine extends JavaPlugin {
 						plugin.profiler.add(eventKey, System.nanoTime() - start);
 					} catch (Throwable ex) {
 						if (ex instanceof Error e) throw e;
-						handleException(ex instanceof Exception exception ? exception : new RuntimeException(ex));
+						ErrorReporter.report(ex instanceof Exception exception ? exception : new RuntimeException(ex));
 					}
 				}
 			};
 			Bukkit.getPluginManager().registerEvent(eventClass, listener, priority, executor, plugin, handler.ignoreCancelled());
-		}
-	}
-
-	public static int scheduleDelayedTask(final Runnable task, long delay) {
-		return Bukkit.getScheduler().scheduleSyncDelayedTask(plugin, !plugin.settings.errorLoggingEnabled() ? task : () -> {
-			try {
-				task.run();
-			} catch (Exception e) {
-				handleException(e);
-			}
-		}, delay);
-	}
-
-	public static int scheduleRepeatingTask(final Runnable task, long delay, long interval) {
-		return Bukkit.getScheduler().scheduleSyncRepeatingTask(plugin, !plugin.settings.errorLoggingEnabled() ? task : () -> {
-			try {
-				task.run();
-			} catch (Exception e) {
-				handleException(e);
-			}
-		}, delay, interval);
-	}
-
-	public static void cancelTask(int taskId) {
-		Bukkit.getScheduler().cancelTask(taskId);
-	}
-
-	// Errors repeated within this time are counted instead of logged again.
-	private static final long ERROR_REPEAT_WINDOW_MILLIS = 60_000;
-	private static final int ERROR_REPEAT_MAX_TRACKED = 100;
-	private static final Map<String, RepeatedError> repeatedErrors = new HashMap<>();
-
-	private static final class RepeatedError {
-
-		private final long since;
-		private int hidden;
-
-		private RepeatedError(long since) {
-			this.since = since;
-		}
-
-	}
-
-	/**
-	 * Whether to log an exception: an identical one (same type, thrown from the same place) logged less than
-	 * a minute ago is only counted, so an error repeated every tick does not flood the console and the errors folder.
-	 */
-	private static synchronized boolean shouldLogError(Throwable ex) {
-		StringBuilder key = new StringBuilder(ex.getClass().getName());
-		StackTraceElement[] trace = ex.getStackTrace();
-		for (int i = 0; i < Math.min(3, trace.length); i++) key.append('|').append(trace[i]);
-
-		long now = System.currentTimeMillis();
-		RepeatedError previous = repeatedErrors.get(key.toString());
-		if (previous != null && now - previous.since < ERROR_REPEAT_WINDOW_MILLIS) {
-			previous.hidden++;
-			return false;
-		}
-
-		if (previous != null && previous.hidden > 0)
-			plugin.getLogger().warning("The next error also happened " + previous.hidden + " more time(s) in the minute after it was last logged.");
-
-		if (repeatedErrors.size() >= ERROR_REPEAT_MAX_TRACKED)
-			repeatedErrors.values().removeIf(error -> now - error.since >= ERROR_REPEAT_WINDOW_MILLIS);
-		repeatedErrors.put(key.toString(), new RepeatedError(now));
-		return true;
-	}
-
-	/**
-	 * Forgets the errors logged so far: the next one is logged even if it repeats an earlier one.
-	 */
-	@ApiStatus.Internal
-	public static synchronized void clearRepeatedErrors() {
-		repeatedErrors.clear();
-	}
-
-	public static void handleException(@NotNull Exception ex) {
-		if (!shouldLogError(ex)) return;
-
-		if (!plugin.settings.errorLoggingEnabled()) {
-			plugin.getLogger().log(Level.SEVERE, "AN EXCEPTION HAS OCCURED:", ex);
-			return;
-		}
-
-		File folder = new File(plugin.getDataFolder(), "errors");
-		if (!folder.exists()) folder.mkdir();
-
-		plugin.getLogger().severe("AN EXCEPTION HAS OCCURED (identical errors in the next minute are only counted):");
-		try (PrintWriter writer = new PrintWriter(new File(folder, System.currentTimeMillis() + ".txt"))) {
-			String previous = null;
-			for (Throwable t = ex; t != null; t = t.getCause()) {
-				String message = t.getMessage();
-				// An exception wrapping another often repeats its message: log it once.
-				if (previous != null && (previous.equals(message) || previous.equals(t.toString()))) continue;
-
-				plugin.getLogger().severe("    " + message + " (" + t.getClass().getName() + ')');
-				previous = message;
-			}
-
-			// The stack trace already contains the causes.
-			ex.printStackTrace(writer);
-			writer.println();
-
-			plugin.getLogger().severe("This error has been saved in the errors folder.");
-			writer.println("Server version: " + Bukkit.getVersion());
-			writer.println("SpellEngine version: " + plugin.getPluginMeta().getVersion());
-			writer.println("Error log date: " + new Date());
-		} catch (Exception e) {
-			plugin.getLogger().log(Level.SEVERE, "ERROR WHILE HANDLING EXCEPTION:", e);
-			plugin.getLogger().log(Level.SEVERE, "Original exception:", ex);
-		}
-
-		// Delete old errors if the folder exceeds the limit.
-		int limit = plugin.settings.getErrorLogLimit();
-		if (limit > 0) {
-			try (Stream<Path> errorPaths = Files.list(folder.toPath())) {
-				errorPaths
-					.map(Path::toFile)
-					.sorted(Comparator.comparing(File::lastModified, Comparator.reverseOrder()))
-					.skip(limit)
-					.forEach(File::delete);
-			} catch (Exception e) {
-				plugin.getLogger().log(Level.SEVERE, "Error while cleaning up error folder:", e);
-			}
 		}
 	}
 
@@ -1273,7 +1146,7 @@ public class SpellEngine extends JavaPlugin {
 		}
 
 		turnOffSpells();
-		clearRepeatedErrors();
+		ErrorReporter.clearRepeated();
 		// Whatever a spell did not release (a spell that failed to load...) is closed too.
 		SharedResource.closeAll();
 

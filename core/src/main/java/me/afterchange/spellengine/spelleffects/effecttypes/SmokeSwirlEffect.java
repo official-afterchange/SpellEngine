@@ -5,8 +5,8 @@ import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.configuration.ConfigurationSection;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.TimeUtil;
 import me.afterchange.spellengine.util.SpellData;
 import me.afterchange.spellengine.util.config.ConfigData;
@@ -64,13 +64,13 @@ public class SmokeSwirlEffect extends SpellEffect {
 			this.interval = interval;
 			this.animatorDuration = duration;
 			this.iteration = 0;
-			this.animatorTaskId = SpellEngine.scheduleRepeatingTask(this, 0, interval);
+			this.animatorTaskId = MagicScheduler.runRepeating(this, 0, interval);
 		}
 
 		@Override
 		public void run() {
 			if (iteration * interval > animatorDuration) {
-				SpellEngine.cancelTask(animatorTaskId);
+				MagicScheduler.cancel(animatorTaskId);
 				return;
 			}
 

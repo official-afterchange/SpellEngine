@@ -17,6 +17,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.persistence.PersistentDataType;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
@@ -348,7 +349,7 @@ public class BlockBeamSpell extends InstantSpell implements TargetedLocationSpel
 		entities.add(armorStandList);
 
 		int removeDelay = this.removeDelay.get(data);
-		SpellEngine.scheduleDelayedTask(() -> {
+		MagicScheduler.runLater(() -> {
 			for (LivingEntity entity : armorStandList) entity.remove();
 			entities.remove(armorStandList);
 		}, removeDelay);

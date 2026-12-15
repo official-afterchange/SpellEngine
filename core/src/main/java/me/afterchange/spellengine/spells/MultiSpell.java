@@ -6,6 +6,7 @@ import java.util.regex.Pattern;
 
 import org.bukkit.command.CommandSender;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.*;
@@ -90,7 +91,7 @@ public final class MultiSpell extends InstantSpell {
 					Subspell spell = action.getSpell();
 
 					if (delay == 0) spell.subcast(data);
-					else SpellEngine.scheduleDelayedTask(new DelayedSpell(spell, data), delay);
+					else MagicScheduler.runLater(new DelayedSpell(spell, data), delay);
 				}
 			}
 		} else {
@@ -143,7 +144,7 @@ public final class MultiSpell extends InstantSpell {
 					Spell spell = action.getSpell().getSpell();
 
 					if (delay == 0) spell.castFromConsole(sender, args);
-					else SpellEngine.scheduleDelayedTask(() -> spell.castFromConsole(sender, args), delay);
+					else MagicScheduler.runLater(() -> spell.castFromConsole(sender, args), delay);
 				}
 			}
 		} else {

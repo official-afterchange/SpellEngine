@@ -15,6 +15,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 
 import net.kyori.adventure.text.Component;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
@@ -314,7 +315,7 @@ public class HomingProjectileSpell extends TargetedSpell implements TargetedEnti
 			monitors.add(this);
 
 			int tickInterval = HomingProjectileSpell.this.tickInterval.get(data);
-			taskId = SpellEngine.scheduleRepeatingTask(this, 0, tickInterval);
+			taskId = MagicScheduler.runRepeating(this, 0, tickInterval);
 
 			playSpellEffects(EffectPosition.CASTER, currentLocation, data);
 			playSpellEffects(EffectPosition.PROJECTILE, projectile, data);
@@ -433,7 +434,7 @@ public class HomingProjectileSpell extends TargetedSpell implements TargetedEnti
 
 		private void stop(boolean remove) {
 			playSpellEffects(EffectPosition.DELAYED, currentLocation, data);
-			SpellEngine.cancelTask(taskId);
+			MagicScheduler.cancel(taskId);
 			projectile.remove();
 			if (remove) monitors.remove(this);
 		}

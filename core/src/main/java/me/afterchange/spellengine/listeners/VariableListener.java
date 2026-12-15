@@ -9,9 +9,9 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.SpellCastState;
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.VariableMod;
@@ -35,7 +35,7 @@ public class VariableListener implements Listener {
 		final Player player = event.getPlayer();
 		variableManager.loadPlayerVariables(player.getName(), Util.getUniqueId(player));
 		variableManager.loadBossBars(player);
-		SpellEngine.scheduleDelayedTask(() -> variableManager.loadExpBar(player), 10);
+		MagicScheduler.runLater(() -> variableManager.loadExpBar(player), 10);
 	}
 
 	@EventHandler

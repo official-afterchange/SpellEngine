@@ -15,6 +15,7 @@ import net.kyori.adventure.text.Component;
 import de.slikey.effectlib.Effect;
 import de.slikey.effectlib.effect.ModifiedEffect;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.Subspell;
 import me.afterchange.spellengine.SpellEngine;
@@ -109,7 +110,7 @@ public class ProjectileTracker implements Runnable, Tracker {
 	public void initialize() {
 		zoneManager = SpellEngine.getNoMagicZoneManager();
 		startTime = System.currentTimeMillis();
-		taskId = SpellEngine.scheduleRepeatingTask(this, 0, tickInterval);
+		taskId = MagicScheduler.runRepeating(this, 0, tickInterval);
 
 		startLocation.add(0, relativeOffset.getY(), 0);
 		Util.applyRelativeOffset(startLocation, relativeOffset.setY(0));
@@ -324,7 +325,7 @@ public class ProjectileTracker implements Runnable, Tracker {
 			spell.playEffects(EffectPosition.DELAYED, currentLocation, data);
 			if (removeTracker) ProjectileSpell.getProjectileTrackers().remove(this);
 		}
-		SpellEngine.cancelTask(taskId);
+		MagicScheduler.cancel(taskId);
 		if (effectSet != null) {
 			for (EffectlibSpellEffect spellEffect : effectSet) {
 				spellEffect.getEffect().cancel();

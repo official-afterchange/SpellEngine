@@ -10,10 +10,10 @@ import it.unimi.dsi.fastutil.ints.IntCollection;
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.events.SpellTargetLocationEvent;
 
@@ -170,11 +170,11 @@ public final class TargetedMultiSpell extends TargetedSpell implements TargetedE
 	private record DelayedSpells(IntCollection tasks, SpellData data, boolean passTargeting, boolean stopOnFail, boolean stopOnSuccess) {
 
 		private void cancel() {
-			tasks.forEach(SpellEngine::cancelTask);
+			tasks.forEach(MagicScheduler::cancel);
 		}
 
 		private void scheduleSpell(Subspell subspell, int delay) {
-			tasks.add(SpellEngine.scheduleDelayedTask(() -> {
+			tasks.add(MagicScheduler.runLater(() -> {
 				if (!data.isValid()) {
 					cancel();
 					return;

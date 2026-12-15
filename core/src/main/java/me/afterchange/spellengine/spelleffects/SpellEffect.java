@@ -7,7 +7,6 @@ import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.Location;
 import org.bukkit.util.Vector;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.configuration.MemoryConfiguration;
 import org.bukkit.configuration.ConfigurationSection;
@@ -16,9 +15,9 @@ import de.slikey.effectlib.Effect;
 
 import org.jetbrains.annotations.Nullable;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.*;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.castmodifiers.ModifierSet;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;
@@ -255,7 +254,7 @@ public abstract class SpellEffect {
 		if (delay <= 0) return playEffectEntity(entity, data);
 
 		SpellData finalData = data;
-		SpellEngine.scheduleDelayedTask(() -> playEffectEntity(entity, finalData), delay);
+		MagicScheduler.runLater(() -> playEffectEntity(entity, finalData), delay);
 
 		return null;
 	}
@@ -282,7 +281,7 @@ public abstract class SpellEffect {
 		if (delay <= 0) return playEffectLocationReal(location, data);
 
 		SpellData finalData = data;
-		SpellEngine.scheduleDelayedTask(() -> playEffectLocationReal(location, finalData), delay);
+		MagicScheduler.runLater(() -> playEffectLocationReal(location, finalData), delay);
 
 		return null;
 	}
@@ -299,7 +298,7 @@ public abstract class SpellEffect {
 		if (delay <= 0) return playEffectLibLocationReal(location, data);
 
 		SpellData finalData = data;
-		SpellEngine.scheduleDelayedTask(() -> playEffectLibLocationReal(location, finalData), delay);
+		MagicScheduler.runLater(() -> playEffectLibLocationReal(location, finalData), delay);
 
 		return null;
 	}

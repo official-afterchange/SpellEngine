@@ -13,6 +13,7 @@ import org.bukkit.entity.LivingEntity;
 import de.slikey.effectlib.Effect;
 import de.slikey.effectlib.effect.ModifiedEffect;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
@@ -296,7 +297,7 @@ public class HomingMissileSpell extends TargetedSpell implements TargetedEntityS
 
 			if (data.hasCaster()) playSpellEffects(EffectPosition.CASTER, data.caster(), data);
 
-			taskId = SpellEngine.scheduleRepeatingTask(this, 0, tickInterval);
+			taskId = MagicScheduler.runRepeating(this, 0, tickInterval);
 		}
 
 		@Override
@@ -458,7 +459,7 @@ public class HomingMissileSpell extends TargetedSpell implements TargetedEntityS
 			if (removeTracker) trackers.remove(this);
 
 			playSpellEffects(EffectPosition.DELAYED, currentLocation, data);
-			SpellEngine.cancelTask(taskId);
+			MagicScheduler.cancel(taskId);
 			if (effectSet != null) {
 				for (EffectlibSpellEffect spellEffect : effectSet) {
 					spellEffect.getEffect().cancel();

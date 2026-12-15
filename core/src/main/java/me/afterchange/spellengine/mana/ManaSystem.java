@@ -9,6 +9,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 
 import org.bukkit.entity.Player;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.TimeUtil;
@@ -145,7 +146,7 @@ public class ManaSystem extends ManaHandler {
 				bar.setRank(rank);
 			}
 		}
-		SpellEngine.scheduleDelayedTask(() -> showMana(player), 11);
+		MagicScheduler.runLater(() -> showMana(player), 11);
 	}
 
 	@Override
@@ -310,7 +311,7 @@ public class ManaSystem extends ManaHandler {
 		manaBars.clear();
 
 		for (Regenerator regenerator : regenerators) {
-			SpellEngine.cancelTask(regenerator.taskId);
+			MagicScheduler.cancel(regenerator.taskId);
 		}
 		regenerators.clear();
 	}
@@ -323,7 +324,7 @@ public class ManaSystem extends ManaHandler {
 
 		private Regenerator(ManaRank rank, int regenInterval) {
 			this.rank = rank;
-			taskId = SpellEngine.scheduleRepeatingTask(this, regenInterval, regenInterval);
+			taskId = MagicScheduler.runRepeating(this, regenInterval, regenInterval);
 		}
 
 		@Override

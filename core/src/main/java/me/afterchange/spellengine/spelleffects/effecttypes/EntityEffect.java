@@ -7,9 +7,9 @@ import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.configuration.ConfigurationSection;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.Name;
 import me.afterchange.spellengine.util.Util;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.SpellData;
 import me.afterchange.spellengine.util.EntityData;
 import me.afterchange.spellengine.util.config.ConfigData;
@@ -77,7 +77,7 @@ public class EntityEffect extends SpellEffect {
 		entities.add(entity);
 
 		int duration = this.duration.get(data);
-		if (duration > 0) SpellEngine.scheduleDelayedTask(() -> {
+		if (duration > 0) MagicScheduler.runLater(() -> {
 			entities.remove(entity);
 			entity.remove();
 		}, duration);

@@ -8,10 +8,10 @@ import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.entity.LivingEntity;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.events.SpellTargetEvent;
@@ -154,7 +154,7 @@ public class CarpetSpell extends TargetedSpell implements TargetedLocationSpell 
 
 		int duration = this.duration.get(data);
 		if (duration > 0 && !blockList.isEmpty()) {
-			SpellEngine.scheduleDelayedTask(() -> {
+			MagicScheduler.runLater(() -> {
 				for (Block b1 : blockList) {
 					if (!material.equals(b1.getType())) continue;
 
@@ -177,7 +177,7 @@ public class CarpetSpell extends TargetedSpell implements TargetedLocationSpell 
 		private final int taskId;
 
 		private TouchChecker() {
-			taskId = SpellEngine.scheduleRepeatingTask(this, touchCheckInterval, touchCheckInterval);
+			taskId = MagicScheduler.runRepeating(this, touchCheckInterval, touchCheckInterval);
 		}
 
 		@Override
@@ -205,7 +205,7 @@ public class CarpetSpell extends TargetedSpell implements TargetedLocationSpell 
 		}
 
 		private void stop() {
-			SpellEngine.cancelTask(taskId);
+			MagicScheduler.cancel(taskId);
 		}
 
 	}

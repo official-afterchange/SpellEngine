@@ -7,6 +7,7 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.event.Listener;
 import org.bukkit.configuration.file.YamlConfiguration;
 
+import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.volatilecode.latest.VolatileCodeLatest;
 import me.afterchange.spellengine.volatilecode.v26_2.VolatileCode_v26_2;
@@ -22,12 +23,12 @@ public class ManagerVolatile {
 
 		@Override
 		public int scheduleDelayedTask(Runnable task, long delay) {
-			return SpellEngine.scheduleDelayedTask(task, delay);
+			return MagicScheduler.runLater(task, delay);
 		}
 
 		@Override
 		public void cancelTask(int id) {
-			SpellEngine.cancelTask(id);
+			MagicScheduler.cancel(id);
 		}
 
 		@Override
