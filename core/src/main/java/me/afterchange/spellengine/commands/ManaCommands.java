@@ -46,7 +46,7 @@ public class ManaCommands {
 	static void register(PaperCommandManager<CommandSourceStack> manager) {
 		manager.registerCommandPostProcessor(context -> {
 			if (!context.command().commandMeta().getOrDefault(REQUIRES_MANA_KEY, false)) return;
-			if (SpellEngine.isManaSystemEnabled()) return;
+			if (SpellEngine.getSettings().isManaSystemEnabled()) return;
 
 			CommandSender sender = context.commandContext().sender().getSender();
 			sender.sendMessage(Component.text("The mana system is not enabled.", NamedTextColor.RED));

@@ -164,7 +164,7 @@ public class ForgetSpell extends CommandSpell implements BlockingSuggestionProvi
 		SpellForgetEvent forgetEvent = new SpellForgetEvent(spell, target);
 		if (!forgetEvent.callEvent()) return false;
 
-		String consoleName = SpellEngine.getConsoleName();
+		String consoleName = SpellEngine.getSettings().getConsoleName();
 		String targetDisplayName = Util.getStrictString(target.displayName());
 		if (!all) {
 			targetSpellbook.removeSpell(spell);

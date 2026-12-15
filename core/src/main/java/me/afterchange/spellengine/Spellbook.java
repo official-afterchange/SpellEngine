@@ -121,7 +121,7 @@ public class Spellbook {
 
 	private void finishLoad() {
 		// Lend all spells to ops, or if ignoring grant perms: they are not saved, so a player who loses op loses them
-		if ((SpellEngine.ignoreGrantPerms() && SpellEngine.ignoreGrantPermsFakeValue()) || (player.isOp() && SpellEngine.grantOpsAllSpells())) {
+		if ((SpellEngine.getSettings().ignoreGrantPerms() && SpellEngine.getSettings().ignoreGrantPermsFakeValue()) || (player.isOp() && SpellEngine.getSettings().grantOpsAllSpells())) {
 			SpellEngine.debug("  ...is Op, lending all spells...");
 			for (Spell spell : SpellEngine.getSpellsOrdered()) {
 				if (spell.isHelperSpell()) continue;
@@ -130,13 +130,13 @@ public class Spellbook {
 		}
 
 		// Add spells granted by permissions
-		if (!SpellEngine.ignoreGrantPerms()) addGrantedSpells();
+		if (!SpellEngine.getSettings().ignoreGrantPerms()) addGrantedSpells();
 		removeUngrantedSpells();
 
 		// Sort spells or pre-select if just one
 		for (CastItem i : itemSpells.keySet()) {
 			List<Spell> spells = itemSpells.get(i);
-			if (spells.size() == 1 && !SpellEngine.canCycleToNoSpell()) activeSpells.put(i, 0);
+			if (spells.size() == 1 && !SpellEngine.getSettings().canCycleToNoSpell()) activeSpells.put(i, 0);
 			else Collections.sort(spells);
 		}
 
@@ -194,7 +194,7 @@ public class Spellbook {
 	 * With {@code remove-ungranted-spells}, removes the spells whose grant permission the player lost.
 	 */
 	public void removeUngrantedSpells() {
-		if (!SpellEngine.removeUngrantedSpells()) return;
+		if (!SpellEngine.getSettings().removeUngrantedSpells()) return;
 
 		boolean removed = false;
 		for (Spell spell : new ArrayList<>(spells)) {
@@ -208,7 +208,7 @@ public class Spellbook {
 	}
 
 	private boolean isStillGranted(Spell spell) {
-		if (!SpellEngine.removeUngrantedSpells()) return true;
+		if (!SpellEngine.getSettings().removeUngrantedSpells()) return true;
 		if (spell.isHelperSpell() || spell.isAlwaysGranted() || isTemporary(spell)) return true;
 		return Perm.GRANT.has(player, spell);
 	}
@@ -240,7 +240,7 @@ public class Spellbook {
 
 	public boolean canCast(Spell spell) {
 		if (spell.isHelperSpell()) return true;
-		return SpellEngine.hasCastPermsIgnored() || Perm.CAST.has(player, spell);
+		return SpellEngine.getSettings().hasCastPermsIgnored() || Perm.CAST.has(player, spell);
 	}
 
 	public boolean canTeach(Spell spell) {
@@ -275,7 +275,7 @@ public class Spellbook {
 				set.add(item);
 			}
 			customBindings.put(spell, set);
-		} else if (SpellEngine.ignoreDefaultBindings()) return;
+		} else if (SpellEngine.getSettings().ignoreDefaultBindings()) return;
 
 		for (CastItem item : items) {
 			SpellEngine.debug(3, "        Cast item: " + item + (castItems != null ? " (custom)" : " (default)"));
@@ -288,7 +288,7 @@ public class Spellbook {
 			temp = new ArrayList<>();
 			temp.add(spell);
 			itemSpells.put(item, temp);
-			activeSpells.put(item, SpellEngine.canCycleToNoSpell() ? -1 : 0);
+			activeSpells.put(item, SpellEngine.getSettings().canCycleToNoSpell() ? -1 : 0);
 		}
 
 		// Remove any spells that this spell replaces
@@ -334,7 +334,7 @@ public class Spellbook {
 	}
 
 	public boolean hasSpell(Spell spell, boolean checkGranted) {
-		if (SpellEngine.ignoreGrantPerms() && SpellEngine.ignoreGrantPermsFakeValue()) return true;
+		if (SpellEngine.getSettings().ignoreGrantPerms() && SpellEngine.getSettings().ignoreGrantPermsFakeValue()) return true;
 		if (spells.contains(spell)) {
 			if (isStillGranted(spell)) return true;
 
@@ -343,12 +343,12 @@ public class Spellbook {
 			save();
 		}
 
-		if (checkGranted && !SpellEngine.ignoreGrantPerms() && Perm.GRANT.has(player, spell)) {
+		if (checkGranted && !SpellEngine.getSettings().ignoreGrantPerms() && Perm.GRANT.has(player, spell)) {
 			SpellEngine.debug("Adding granted spell '" + spell.getName() + "' for player '" + player.getName() + "'.");
 			addSpell(spell);
 			return true;
 		}
-		return SpellEngine.areTempGrantPermsEnabled() && Perm.TEMPGRANT.has(player, spell);
+		return SpellEngine.getSettings().areTempGrantPermsEnabled() && Perm.TEMPGRANT.has(player, spell);
 	}
 
 	protected CastItem getCastItemForCycling(ItemStack item) {
@@ -357,7 +357,7 @@ public class Spellbook {
 		else castItem = new CastItem(new ItemStack(Material.AIR));
 
 		List<Spell> spells = itemSpells.get(castItem);
-		if (spells != null && (spells.size() > 1 || (spells.size() == 1 && SpellEngine.canCycleToNoSpell()))) return castItem;
+		if (spells != null && (spells.size() > 1 || (spells.size() == 1 && SpellEngine.getSettings().canCycleToNoSpell()))) return castItem;
 		return null;
 	}
 
@@ -371,26 +371,26 @@ public class Spellbook {
 		Integer i = activeSpells.get(castItem); // Get the index of the active spell for the cast item
 		if (i == null) return null;
 		List<Spell> spells = itemSpells.get(castItem); // Get all the spells for the cast item
-		if (!(spells.size() > 1 || i.equals(-1) || SpellEngine.canCycleToNoSpell() || SpellEngine.showMessageOnCycle())) return null;
+		if (!(spells.size() > 1 || i.equals(-1) || SpellEngine.getSettings().canCycleToNoSpell() || SpellEngine.getSettings().showMessageOnCycle())) return null;
 		int count = 0;
 		SpellSelectionChangeEvent event;
 		while (count++ < spells.size()) {
 			i++;
 			if (i >= spells.size()) {
-				if (SpellEngine.canCycleToNoSpell()) {
+				if (SpellEngine.getSettings().canCycleToNoSpell()) {
 					event = new SpellSelectionChangeEvent(null, player, castItem, this);
 					EventUtil.call(event);
 					if (event.isCancelled()) return null;
 
 					activeSpells.put(castItem, -1);
 					EventUtil.call(new SpellSelectionChangedEvent(null, player, castItem, this));
-					MessageUtil.sendMessage(SpellEngine.getSpellChangeEmptyMessage(), player, SpellEngine.NULL_ARGS);
+					MessageUtil.sendMessage(SpellEngine.getSettings().getSpellChangeEmptyMessage(), player, SpellEngine.NULL_ARGS);
 					return null;
 				} else {
 					i = 0;
 				}
 			}
-			if (!SpellEngine.cycleToCastableSpells() || canCast(spells.get(i))) {
+			if (!SpellEngine.getSettings().cycleToCastableSpells() || canCast(spells.get(i))) {
 				event = new SpellSelectionChangeEvent(spells.get(i), player, castItem, this);
 				EventUtil.call(event);
 				if (event.isCancelled()) return null;
@@ -414,26 +414,26 @@ public class Spellbook {
 		if (i == null) return null;
 
 		List<Spell> spells = itemSpells.get(castItem); // Get all the spells for the cast item
-		if (spells.size() > 1 || i.equals(-1) || SpellEngine.canCycleToNoSpell()) {
+		if (spells.size() > 1 || i.equals(-1) || SpellEngine.getSettings().canCycleToNoSpell()) {
 			int count = 0;
 			SpellSelectionChangeEvent event;
 			while (count++ < spells.size()) {
 				i--;
 				if (i < 0) {
-					if (SpellEngine.canCycleToNoSpell() && i == -1) {
+					if (SpellEngine.getSettings().canCycleToNoSpell() && i == -1) {
 						event = new SpellSelectionChangeEvent(null, player, castItem, this);
 						EventUtil.call(event);
 						if (event.isCancelled()) return null;
 
 						activeSpells.put(castItem, -1);
 						EventUtil.call(new SpellSelectionChangedEvent(null, player, castItem, this));
-						MessageUtil.sendMessage(SpellEngine.getSpellChangeEmptyMessage(), player, SpellEngine.NULL_ARGS);
+						MessageUtil.sendMessage(SpellEngine.getSettings().getSpellChangeEmptyMessage(), player, SpellEngine.NULL_ARGS);
 						return null;
 					} else {
 						i = spells.size() - 1;
 					}
 				}
-				if (!SpellEngine.cycleToCastableSpells() || canCast(spells.get(i))) {
+				if (!SpellEngine.getSettings().cycleToCastableSpells() || canCast(spells.get(i))) {
 					event = new SpellSelectionChangeEvent(spells.get(i), player, castItem, this);
 					EventUtil.call(event);
 					if (event.isCancelled()) return null;
@@ -491,7 +491,7 @@ public class Spellbook {
 		if (bindList == null) {
 			bindList = new ArrayList<>();
 			itemSpells.put(castItem, bindList);
-			activeSpells.put(castItem, SpellEngine.canCycleToNoSpell() ? -1 : 0);
+			activeSpells.put(castItem, SpellEngine.getSettings().canCycleToNoSpell() ? -1 : 0);
 		}
 		bindList.add(spell);
 	}

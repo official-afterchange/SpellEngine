@@ -138,12 +138,12 @@ public class AreaEffectSpell extends TargetedSpell implements TargetedLocationSp
 		double cone = this.cone.get(data);
 		double horizontalCone = this.horizontalCone.get(data);
 
-		double vRadius = Math.min(this.vRadius.get(data), SpellEngine.getGlobalRadius());
-		double hRadius = Math.min(this.hRadius.get(data), SpellEngine.getGlobalRadius());
+		double vRadius = Math.min(this.vRadius.get(data), SpellEngine.getSettings().getGlobalRadius());
+		double hRadius = Math.min(this.hRadius.get(data), SpellEngine.getSettings().getGlobalRadius());
 		double hRadiusSquared = hRadius * hRadius;
 
-		double minVRadius = Math.min(this.minVRadius.get(data), SpellEngine.getGlobalRadius());
-		double minHRadius = Math.min(this.minHRadius.get(data), SpellEngine.getGlobalRadius());
+		double minVRadius = Math.min(this.minVRadius.get(data), SpellEngine.getSettings().getGlobalRadius());
+		double minHRadius = Math.min(this.minHRadius.get(data), SpellEngine.getSettings().getGlobalRadius());
 		double minHRadiusSquared = minHRadius * minHRadius;
 
 		if (validTargetList.canTargetOnlyCaster()) {

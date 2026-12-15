@@ -57,7 +57,7 @@ public abstract class AsyncStorageHandler extends StorageHandler {
 
 		public static StorageKey of(Spellbook spellbook) {
 			Player player = spellbook.getPlayer();
-			String world = SpellEngine.arePlayerSpellsSeparatedPerWorld() ? player.getWorld().getName() : "";
+			String world = SpellEngine.getSettings().arePlayerSpellsSeparatedPerWorld() ? player.getWorld().getName() : "";
 			return new StorageKey(Util.getUniqueId(player), world, player.getName());
 		}
 
@@ -123,7 +123,7 @@ public abstract class AsyncStorageHandler extends StorageHandler {
 	@Override
 	public void preload(UUID uuid, String playerName) {
 		// The world is not known before the player joins.
-		if (SpellEngine.arePlayerSpellsSeparatedPerWorld()) return;
+		if (SpellEngine.getSettings().arePlayerSpellsSeparatedPerWorld()) return;
 
 		long now = System.currentTimeMillis();
 		preloaded.values().removeIf(entry -> now - entry.time() > PRELOAD_LIFETIME_MILLIS);

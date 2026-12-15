@@ -48,7 +48,7 @@ public class OwnedSpellParser extends SpellParser<CommandSourceStack> {
 		if (sender instanceof Player player) {
 			Spellbook spellbook = SpellEngine.getSpellbook(player);
 			if (spell.isHelperSpell() && !Perm.COMMAND_CAST_SELF_HELPER.has(player) || !spellbook.hasSpell(spell))
-				return ArgumentParseResult.failure(new GenericCommandException(SpellEngine.getUnknownSpellMessage()));
+				return ArgumentParseResult.failure(new GenericCommandException(SpellEngine.getSettings().getUnknownSpellMessage()));
 		}
 
 		if (!spell.canCastByCommand())

@@ -30,7 +30,7 @@ public class RoarSpell extends InstantSpell {
 
 	@Override
 	public CastResult cast(SpellData data) {
-		double radius = Math.min(this.radius.get(data), SpellEngine.getGlobalRadius());
+		double radius = Math.min(this.radius.get(data), SpellEngine.getSettings().getGlobalRadius());
 
 		int count = 0;
 		for (Entity entity : data.caster().getNearbyEntities(radius, radius, radius)) {

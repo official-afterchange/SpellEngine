@@ -29,7 +29,7 @@ public class BlockBreakEffect extends SpellEffect {
 		int stage = this.stage.get(data);
 		float progress = (stage >= 0 && stage <= 9) ? Math.min((stage + 1) / 10f, 1) : 0f;
 
-		double range = Math.min(this.range.get(data), SpellEngine.getGlobalRadius());
+		double range = Math.min(this.range.get(data), SpellEngine.getSettings().getGlobalRadius());
 		for (Player player : location.getNearbyPlayers(range))
 			player.sendBlockDamage(location, progress, --sourceId);
 

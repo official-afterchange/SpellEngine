@@ -42,11 +42,11 @@ public class ManaSystem extends ManaHandler {
 		String defaultBarFormat = config.getString(path + "default-bar-format", null);
 		boolean legacyFormat = defaultBarFormat == null;
 		if (legacyFormat) {
-			defaultBarFormat = "<" + SpellEngine.getLegacyTextColor() + ">"
+			defaultBarFormat = "<" + SpellEngine.getSettings().getLegacyTextColor() + ">"
 				+ legacyDefaultBarPrefix
 				+ " {<" + legacyDefaultColorFull + "><full_segment></" + legacyDefaultColorFull + ">"
 				+ "<" + legacyDefaultColorEmpty + "><empty_segment></" + legacyDefaultColorEmpty + ">} [<mana>/<max_mana>]"
-				+ "</" + SpellEngine.getLegacyTextColor() + ">";
+				+ "</" + SpellEngine.getSettings().getLegacyTextColor() + ">";
 		}
 
 		char defaultSymbol = config.getString(path + "default-symbol", "=").charAt(0);
@@ -83,11 +83,11 @@ public class ManaSystem extends ManaHandler {
 					NamedTextColor legacyColorFull = Util.getLegacyColor(config.getString(keyPath + "color-full", null), legacyDefaultColorFull);
 					NamedTextColor legacyColorEmpty = Util.getLegacyColor(config.getString(keyPath + "color-empty", null), legacyDefaultColorEmpty);
 
-					barFormat = "<" + SpellEngine.getLegacyTextColor() + ">"
+					barFormat = "<" + SpellEngine.getSettings().getLegacyTextColor() + ">"
 						+ legacyBarPrefix
 						+ " {<" + legacyColorFull + "><full_segment></" + legacyColorFull + ">"
 						+ "<" + legacyColorEmpty + "><empty_segment></" + legacyColorEmpty + ">} [<mana>/<max_mana>]"
-						+ "</" + SpellEngine.getLegacyTextColor() + ">";
+						+ "</" + SpellEngine.getSettings().getLegacyTextColor() + ">";
 				}
 
 				ManaRank r = new ManaRank();

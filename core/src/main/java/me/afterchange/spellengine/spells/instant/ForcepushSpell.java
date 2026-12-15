@@ -36,7 +36,7 @@ public class ForcepushSpell extends InstantSpell {
 
 	@Override
 	public CastResult cast(SpellData data) {
-		double radius = Math.min(this.radius.get(data), SpellEngine.getGlobalRadius());
+		double radius = Math.min(this.radius.get(data), SpellEngine.getSettings().getGlobalRadius());
 
 		Vector casterLoc = data.caster().getLocation().toVector();
 		for (Entity entity : data.caster().getNearbyEntities(radius, radius, radius)) {

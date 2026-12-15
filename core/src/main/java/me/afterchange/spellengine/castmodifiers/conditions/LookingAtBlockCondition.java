@@ -60,10 +60,10 @@ public class LookingAtBlockCondition extends Condition {
 	}
 
 	private boolean lookingAt(LivingEntity target) {
-		Set<Material> transparent = SpellEngine.getTransparentBlocks();
+		Set<Material> transparent = SpellEngine.getSettings().getTransparentBlocks();
 		Location location = target.getEyeLocation();
 
-		RayTraceResult result = location.getWorld().rayTraceBlocks(location, location.getDirection(), dist, SpellEngine.getFluidCollisionMode(), SpellEngine.isIgnoringPassableBlocks(), block -> !transparent.contains(block.getType()));
+		RayTraceResult result = location.getWorld().rayTraceBlocks(location, location.getDirection(), dist, SpellEngine.getSettings().getFluidCollisionMode(), SpellEngine.getSettings().isIgnoringPassableBlocks(), block -> !transparent.contains(block.getType()));
 		if (result == null) return false;
 
 		return result.getHitBlock().getBlockData().matches(blockData);

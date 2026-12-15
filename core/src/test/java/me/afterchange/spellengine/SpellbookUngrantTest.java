@@ -99,7 +99,7 @@ class SpellbookUngrantTest extends SpellEngineTestBase {
 			throw new UncheckedIOException(e);
 		}
 		reload();
-		assertTrue(SpellEngine.removeUngrantedSpells());
+		assertTrue(SpellEngine.getSettings().removeUngrantedSpells());
 	}
 
 }

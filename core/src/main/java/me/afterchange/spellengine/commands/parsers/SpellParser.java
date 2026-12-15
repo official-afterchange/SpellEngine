@@ -33,7 +33,7 @@ public class SpellParser<C> implements ArgumentParser<C, Spell>, BlockingSuggest
 		return result.parsedValue()
 			.map(SpellEngine::getSpellByName)
 			.map(ArgumentParseResult::success)
-			.orElseGet(() -> ArgumentParseResult.failure(new GenericCommandException(SpellEngine.getUnknownSpellMessage())));
+			.orElseGet(() -> ArgumentParseResult.failure(new GenericCommandException(SpellEngine.getSettings().getUnknownSpellMessage())));
 	}
 
 	@Override

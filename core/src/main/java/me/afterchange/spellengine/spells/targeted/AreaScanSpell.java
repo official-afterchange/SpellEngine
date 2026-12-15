@@ -207,13 +207,13 @@ public class AreaScanSpell extends TargetedSpell implements TargetedLocationSpel
 			zInnerRadius = Math.round(zInnerRadius * data.power());
 		}
 
-		xRadius = Math.min(xRadius, SpellEngine.getGlobalRadius());
-		yRadius = Math.min(yRadius, SpellEngine.getGlobalRadius());
-		zRadius = Math.min(zRadius, SpellEngine.getGlobalRadius());
+		xRadius = Math.min(xRadius, SpellEngine.getSettings().getGlobalRadius());
+		yRadius = Math.min(yRadius, SpellEngine.getSettings().getGlobalRadius());
+		zRadius = Math.min(zRadius, SpellEngine.getSettings().getGlobalRadius());
 
-		xInnerRadius = Math.min(xInnerRadius, SpellEngine.getGlobalRadius());
-		yInnerRadius = Math.min(yInnerRadius, SpellEngine.getGlobalRadius());
-		zInnerRadius = Math.min(zInnerRadius, SpellEngine.getGlobalRadius());
+		xInnerRadius = Math.min(xInnerRadius, SpellEngine.getSettings().getGlobalRadius());
+		yInnerRadius = Math.min(yInnerRadius, SpellEngine.getSettings().getGlobalRadius());
+		zInnerRadius = Math.min(zInnerRadius, SpellEngine.getSettings().getGlobalRadius());
 
 		int count = this.maxBlocks.get(data);
 		if (powerAffectsMaxBlocks.get(data)) count = Math.round(count * data.power());

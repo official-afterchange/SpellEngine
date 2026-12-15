@@ -161,8 +161,8 @@ public class EffectLibEffect extends SpellEffect {
 
 	protected boolean initialize() {
 		updateManager();
-		if (manager.getEffects().size() >= SpellEngine.getEffectlibInstanceLimit()) {
-			if (SpellEngine.shouldTerminateEffectlibEffects()) {
+		if (manager.getEffects().size() >= SpellEngine.getSettings().getEffectlibInstanceLimit()) {
+			if (SpellEngine.getSettings().shouldTerminateEffectlibEffects()) {
 				SpellEngine.resetEffectlib();
 				updateManager();
 			} else return false;
