@@ -17,9 +17,9 @@ import me.afterchange.spellengine.spells.TargetedEntitySpell;
 import me.afterchange.spellengine.events.SpellApplyDamageEvent;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.entity.PotionUtil;
 
 public class PotionEffectSpell extends TargetedSpell implements TargetedEntitySpell {
 
@@ -54,7 +54,7 @@ public class PotionEffectSpell extends TargetedSpell implements TargetedEntitySp
 		spellPowerAffectsDuration = getConfigBoolean("spell-power-affects-duration", true);
 		spellPowerAffectsStrength = getConfigBoolean("spell-power-affects-strength", true);
 
-		potionEffects = Util.getPotionEffects(getConfigList("potion-effects", null), internalName, spellPowerAffectsDuration, spellPowerAffectsStrength);
+		potionEffects = PotionUtil.getPotionEffects(getConfigList("potion-effects", null), internalName, spellPowerAffectsDuration, spellPowerAffectsStrength);
 	}
 
 	@Override

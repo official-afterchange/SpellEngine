@@ -28,9 +28,10 @@ import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.commands.parsers.OwnedSpellParser;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.item.CastItem;
+import me.afterchange.spellengine.util.text.ComponentUtil;
+import me.afterchange.spellengine.util.text.TxtUtil;
 
 public class BindSpell extends CommandSpell implements BlockingSuggestionProvider.Strings<CommandSourceStack> {
 
@@ -90,7 +91,7 @@ public class BindSpell extends CommandSpell implements BlockingSuggestionProvide
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 
-		Spell spell = SpellEngine.getSpellByName(Util.arrayJoin(data.args(), ' '));
+		Spell spell = SpellEngine.getSpellByName(TxtUtil.arrayJoin(data.args(), ' '));
 		Spellbook spellbook = SpellEngine.getSpellbook(caster);
 
 		if (spell == null) {
@@ -144,7 +145,7 @@ public class BindSpell extends CommandSpell implements BlockingSuggestionProvide
 		spellbook.save();
 		SpellEngine.debug(3, "    Bind successful.");
 
-		sendMessage(strCastSelf, caster, data, "%s", Util.getStrictString(spell.getName()));
+		sendMessage(strCastSelf, caster, data, "%s", ComponentUtil.getStrictString(spell.getName()));
 		playSpellEffects(EffectPosition.CASTER, caster, data);
 
 		return new CastResult(PostCastAction.NO_MESSAGES, data);

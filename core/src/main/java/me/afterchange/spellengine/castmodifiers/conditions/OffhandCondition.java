@@ -15,8 +15,9 @@ import org.jetbrains.annotations.NotNull;
 import net.kyori.adventure.text.Component;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.castmodifiers.Condition;
+import me.afterchange.spellengine.util.item.ItemUtil;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 @Name("offhand")
 public class OffhandCondition extends Condition {
@@ -40,7 +41,7 @@ public class OffhandCondition extends Condition {
 				if (varData[i].contains("|")) {
 					String[] subVarData = varData[i].split("\\|");
 					varData[i] = subVarData[0];
-					names[i] = Util.getItemMiniMessage(subVarData[1].replace("__", " "));
+					names[i] = ComponentUtil.getItemMiniMessage(subVarData[1].replace("__", " "));
 					checkName[i] = true;
 				} else {
 					names[i] = null;
@@ -48,7 +49,7 @@ public class OffhandCondition extends Condition {
 				}
 				if (varData[i].contains(":")) {
 					String[] subVarData = varData[i].split(":");
-					ids[i] = Util.getMaterial(subVarData[0]);
+					ids[i] = ItemUtil.getMaterial(subVarData[0]);
 					if (subVarData[1].equals("*")) {
 						datas[i] = 0;
 						checkData[i] = false;
@@ -57,7 +58,7 @@ public class OffhandCondition extends Condition {
 						checkData[i] = true;
 					}
 				} else {
-					ids[i] = Util.getMaterial(varData[i]);
+					ids[i] = ItemUtil.getMaterial(varData[i]);
 					datas[i] = 0;
 					checkData[i] = false;
 				}

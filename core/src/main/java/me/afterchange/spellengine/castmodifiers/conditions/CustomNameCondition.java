@@ -7,10 +7,9 @@ import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.text.MessageUtil;
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.util.Util;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.castmodifiers.Condition;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 @Name("customname")
 public class CustomNameCondition extends Condition {
@@ -45,7 +44,7 @@ public class CustomNameCondition extends Condition {
 
 	private boolean checkName(LivingEntity caster, LivingEntity target) {
 		String checkedName = requireReplacement ? MessageUtil.doReplacements(name, caster, new SpellData(caster, target)) : name;
-		return target.customName() != null && Util.getMiniMessage(checkedName).equals(target.customName());
+		return target.customName() != null && ComponentUtil.getMiniMessage(checkedName).equals(target.customName());
 	}
 
 }

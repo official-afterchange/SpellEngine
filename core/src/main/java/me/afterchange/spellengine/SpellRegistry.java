@@ -19,6 +19,7 @@ import com.google.common.collect.LinkedHashMultimap;
 import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.DependsOn;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 /**
  * The spells of one load: created from the configuration, then found by internal name, in-game name, tag or
@@ -165,7 +166,7 @@ public final class SpellRegistry {
 				continue;
 			}
 
-			spellNames.put(Util.getPlainString(Util.getMiniMessage(spell.getName().toLowerCase())), spell);
+			spellNames.put(ComponentUtil.getPlainString(ComponentUtil.getMiniMessage(spell.getName().toLowerCase())), spell);
 
 			for (String tag : spell.getTags())
 				spellsByTag.put(tag, spell);

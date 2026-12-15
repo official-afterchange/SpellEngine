@@ -33,10 +33,10 @@ import me.afterchange.spellengine.spells.TargetedEntityFromLocationSpell;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.TimeUtil;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 import me.afterchange.spellengine.util.world.BlockUtils;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class FireballSpell extends TargetedSpell implements TargetedEntityFromLocationSpell {
 
@@ -167,12 +167,12 @@ public class FireballSpell extends TargetedSpell implements TargetedEntityFromLo
 
 	private SpellData applyOffsets(Location location, SpellData data) {
 		if (useRelativeCastLocationOffset.get(data)) {
-			Util.applyRelativeOffset(location, relativeCastLocationOffset.get(data));
+			LocationUtil.applyRelativeOffset(location, relativeCastLocationOffset.get(data));
 			data = data.location(location);
 		}
 
 		if (useAbsoluteCastLocationOffset.get(data)) {
-			Util.applyAbsoluteOffset(location, absoluteCastLocationOffset.get(data));
+			LocationUtil.applyAbsoluteOffset(location, absoluteCastLocationOffset.get(data));
 			data = data.location(location);
 		}
 

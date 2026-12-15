@@ -80,9 +80,9 @@ import me.afterchange.spellengine.runtime.Profiler;
 import me.afterchange.spellengine.runtime.UpdateChecker;
 import me.afterchange.spellengine.util.SharedResource;
 import me.afterchange.spellengine.util.SpellAnimation;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.config.OverridePriority;
+import me.afterchange.spellengine.util.entity.PlayerUtil;
 
 public class SpellEngine extends JavaPlugin {
 
@@ -230,7 +230,7 @@ public class SpellEngine extends JavaPlugin {
 
 		// Load online player spellbooks
 		log("Loading online player spellbooks...");
-		Util.forEachPlayerOnline(pl -> spellbooks.put(pl.getUniqueId(), new Spellbook(pl)));
+		PlayerUtil.forEachPlayerOnline(pl -> spellbooks.put(pl.getUniqueId(), new Spellbook(pl)));
 		log("...done");
 
 		// Load saved cooldowns
@@ -578,7 +578,7 @@ public class SpellEngine extends JavaPlugin {
 			manaHandler.initialize();
 
 			// Setup online player mana bars
-			Util.forEachPlayerOnline(p -> manaHandler.createManaBar(p));
+			PlayerUtil.forEachPlayerOnline(p -> manaHandler.createManaBar(p));
 		}
 
 		ModifierSet.initializeModifierListeners();

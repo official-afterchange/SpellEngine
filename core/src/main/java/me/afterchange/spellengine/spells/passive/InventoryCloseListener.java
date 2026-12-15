@@ -10,9 +10,9 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 // Optional trigger variable that may contain a comma separated list of inventory names to trigger on
 @Name("inventoryclose")
@@ -31,7 +31,7 @@ public class InventoryCloseListener extends PassiveListener {
 	@OverridePriority
 	@EventHandler
 	public void onInventoryClose(InventoryCloseEvent event) {
-		if (!inventoryNames.contains(Util.getStringFromComponent(event.getView().title()))) return;
+		if (!inventoryNames.contains(ComponentUtil.getStringFromComponent(event.getView().title()))) return;
 
 		HumanEntity caster = event.getPlayer();
 		if (!canTrigger(caster)) return;

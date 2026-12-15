@@ -11,9 +11,9 @@ import me.afterchange.spellengine.spells.TargetedEntitySpell;
 import me.afterchange.spellengine.events.SpellApplyDamageEvent;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class ForcetossSpell extends TargetedSpell implements TargetedEntitySpell {
 
@@ -79,9 +79,9 @@ public class ForcetossSpell extends TargetedSpell implements TargetedEntitySpell
 		v.setY(0).normalize().multiply(hForce).setY(vForce);
 
 		double rotation = this.rotation.get(data);
-		if (rotation != 0) Util.rotateVector(v, rotation);
+		if (rotation != 0) LocationUtil.rotateVector(v, rotation);
 
-		v = Util.makeFinite(v);
+		v = LocationUtil.makeFinite(v);
 
 		if (addVelocityInstead.get(data)) target.setVelocity(target.getVelocity().add(v));
 		else target.setVelocity(v);

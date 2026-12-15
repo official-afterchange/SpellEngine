@@ -26,8 +26,8 @@ import me.afterchange.spellengine.commands.parsers.VarargsParser;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.SpellUtil;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.entity.PlayerUtil;
 
 // NOTE: THIS DOES NOT PERFORM MANY SAFETY CHECKS, IT IS MEANT TO BE FAST FOR ADMINS
 // NOTE: THIS CURRENTLY ONLY CASTS FROM CONSOLE
@@ -73,7 +73,7 @@ public class AdminTeachSpell extends CommandSpell {
 			return true;
 		}
 
-		Player targetPlayer = Util.matchSinglePlayer(args[0]);
+		Player targetPlayer = PlayerUtil.matchSinglePlayer(args[0]);
 		if (targetPlayer == null) {
 			sender.sendMessage(strNoTarget.replace("%player", args[0]));
 			return true;

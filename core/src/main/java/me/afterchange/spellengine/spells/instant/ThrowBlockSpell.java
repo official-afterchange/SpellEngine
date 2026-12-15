@@ -38,9 +38,9 @@ import me.afterchange.spellengine.events.SpellApplyDamageEvent;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.TimeUtil;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.world.BlockUtils;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class ThrowBlockSpell extends InstantSpell implements TargetedLocationSpell {
 
@@ -215,7 +215,7 @@ public class ThrowBlockSpell extends InstantSpell implements TargetedLocationSpe
 		if (verticalAdjustment != 0) v.setY(v.getY() + verticalAdjustment);
 
 		float rotationOffset = this.rotationOffset.get(data);
-		if (rotationOffset != 0) Util.rotateVector(v, rotationOffset);
+		if (rotationOffset != 0) LocationUtil.rotateVector(v, rotationOffset);
 
 		float velocity = this.velocity.get(data);
 		if (applySpellPowerToVelocity.get(data)) velocity *= data.power();

@@ -19,9 +19,9 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import io.papermc.paper.event.player.AsyncChatEvent;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 /**
  * Asks players {@link ChatPrompt}s and reads their answers from chat. While a player has a prompt, their chat
@@ -89,7 +89,7 @@ public class ChatPromptManager implements Listener {
 		if (session == null) return;
 		ChatPrompt prompt = session.prompt;
 
-		if (prompt.localEcho()) player.sendMessage(Util.getMiniMessage(prompt.prefix()).append(Component.text(input)));
+		if (prompt.localEcho()) player.sendMessage(ComponentUtil.getMiniMessage(prompt.prefix()).append(Component.text(input)));
 
 		if (input.equals(prompt.escapeSequence())) {
 			next(player, session);
@@ -108,7 +108,7 @@ public class ChatPromptManager implements Listener {
 
 	private void begin(Session session) {
 		String message = session.prompt.prefix() + session.prompt.text();
-		if (!message.isEmpty()) session.player.sendMessage(Util.getMiniMessage(message, session.player, session.data));
+		if (!message.isEmpty()) session.player.sendMessage(ComponentUtil.getMiniMessage(message, session.player, session.data));
 
 		session.cancelTimeout();
 		int timeout = session.prompt.timeoutTicks();

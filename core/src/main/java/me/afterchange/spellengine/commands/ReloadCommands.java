@@ -24,9 +24,9 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 
 import me.afterchange.spellengine.Perm;
 import me.afterchange.spellengine.Spellbook;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.events.SpellbookReloadEvent;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class ReloadCommands {
 
@@ -66,7 +66,7 @@ public class ReloadCommands {
 		plugin.unload();
 		plugin.load();
 
-		context.sender().getSender().sendMessage(Util.getMessageText(Component.text("SpellEngine plugin reloaded.")));
+		context.sender().getSender().sendMessage(ComponentUtil.getMessageText(Component.text("SpellEngine plugin reloaded.")));
 	}
 
 	private static void reloadSpellbook(CommandContext<CommandSourceStack> context) {
@@ -84,14 +84,14 @@ public class ReloadCommands {
 		});
 
 		if (players.size() == 1) {
-			context.sender().getSender().sendMessage(Util.getMessageText(Component.text(
+			context.sender().getSender().sendMessage(ComponentUtil.getMessageText(Component.text(
 				"The spellbook for player '" + players.iterator().next().getName() + "' has been reloaded."
 			)));
 
 			return;
 		}
 
-		context.sender().getSender().sendMessage(Util.getMessageText(
+		context.sender().getSender().sendMessage(ComponentUtil.getMessageText(
 			Component.text()
 				.append(Component.text("The spellbooks for the "))
 				.append(
@@ -112,7 +112,7 @@ public class ReloadCommands {
 
 	private static void reloadEffectLib(CommandContext<CommandSourceStack> context) {
 		SpellEngine.resetEffectlib();
-		context.sender().getSender().sendMessage(Util.getMessageText(Component.text("EffectLib reloaded.")));
+		context.sender().getSender().sendMessage(ComponentUtil.getMessageText(Component.text("EffectLib reloaded.")));
 	}
 
 }

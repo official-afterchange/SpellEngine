@@ -32,9 +32,10 @@ import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.SpellFilter;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.text.TxtUtil;
+import me.afterchange.spellengine.util.entity.PlayerUtil;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 // Advanced perm is for listing other player's spells
 
@@ -76,7 +77,7 @@ public class ListSpell extends CommandSpell implements BlockingSuggestionProvide
 		Spellbook spellbook = SpellEngine.getSpellbook(caster);
 		ComponentLike extra = Component.space();
 		if (data.hasArgs() && spellbook.hasAdvancedPerm("list")) {
-			Player player = Util.matchSinglePlayer(data.args()[0]);
+			Player player = PlayerUtil.matchSinglePlayer(data.args()[0]);
 			if (player != null) {
 				spellbook = SpellEngine.getSpellbook(player);
 
@@ -104,7 +105,7 @@ public class ListSpell extends CommandSpell implements BlockingSuggestionProvide
 		}
 
 		TextComponent.Builder message = Component.text()
-			.append(Util.getMiniMessage(strPrefix))
+			.append(ComponentUtil.getMiniMessage(strPrefix))
 			.append(extra);
 
 		boolean prev = false;
@@ -112,12 +113,12 @@ public class ListSpell extends CommandSpell implements BlockingSuggestionProvide
 			if (shouldListSpell(spell, spellbook, onlyShowCastableSpells)) {
 				if (prev) message.append(Component.text(", "));
 
-				message.append(Util.getMiniMessage(spell.getName()));
+				message.append(ComponentUtil.getMiniMessage(spell.getName()));
 				prev = true;
 			}
 		}
 
-		caster.sendMessage(Util.getMessageText(message));
+		caster.sendMessage(ComponentUtil.getMessageText(message));
 		playSpellEffects(data);
 
 		return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
@@ -129,7 +130,7 @@ public class ListSpell extends CommandSpell implements BlockingSuggestionProvide
 
 		Collection<Spell> spells = SpellEngine.spells();
 		if (args != null && args.length > 0) {
-			Player player = Util.matchSinglePlayer(args[0]);
+			Player player = PlayerUtil.matchSinglePlayer(args[0]);
 			if (player == null) {
 				sender.sendPlainMessage("No such player.");
 				return true;
@@ -143,7 +144,7 @@ public class ListSpell extends CommandSpell implements BlockingSuggestionProvide
 		for (Spell spell : spells) {
 			if (prev) message = message.append(Component.text(", "));
 
-			message = message.append(Util.getMiniMessage(spell.getName()));
+			message = message.append(ComponentUtil.getMiniMessage(spell.getName()));
 			prev = true;
 		}
 

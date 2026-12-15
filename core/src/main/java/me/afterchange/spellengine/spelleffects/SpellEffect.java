@@ -29,9 +29,9 @@ import me.afterchange.spellengine.spelleffects.trackers.OrbitEffectlibTracker;
 import me.afterchange.spellengine.ModifierResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.TimeUtil;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.entity.DelayableEntity;
 import me.afterchange.spellengine.util.world.Angle;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 /**
  * Annotations:
@@ -223,10 +223,10 @@ public abstract class SpellEffect {
 		loc.add(0, heightOffset, 0);
 
 		relativeOffset.setZ(relativeOffset.getZ() + zOffset);
-		if (!relativeOffset.isZero()) Util.applyRelativeOffset(loc, relativeOffset);
+		if (!relativeOffset.isZero()) LocationUtil.applyRelativeOffset(loc, relativeOffset);
 
 		if (forwardOffset != 0) {
-			Vector forward = Util.getDirection(loc.getYaw(), 0);
+			Vector forward = LocationUtil.getDirection(loc.getYaw(), 0);
 			loc.add(forward.multiply(forwardOffset));
 		}
 

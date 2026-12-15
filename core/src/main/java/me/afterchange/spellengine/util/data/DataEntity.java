@@ -11,8 +11,7 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 
 import me.afterchange.spellengine.util.text.MessageUtil;
-import me.afterchange.spellengine.util.Util;
-import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class DataEntity {
 
@@ -20,7 +19,7 @@ public class DataEntity {
 
 	static {
 		dataElements.put("name", CommandSender::getName);
-		dataElements.put("customname", entity -> Util.getStringFromComponent(entity.customName()));
+		dataElements.put("customname", entity -> ComponentUtil.getStringFromComponent(entity.customName()));
 		dataElements.put("portalcooldown", entity -> entity.getPortalCooldown() + "");
 
 		dataElements.put("uuid", entity -> entity.getUniqueId().toString());

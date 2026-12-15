@@ -9,9 +9,9 @@ import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.entity.PlayerUtil;
 
 public class SkinSpell extends TargetedSpell implements TargetedEntitySpell {
 
@@ -40,7 +40,7 @@ public class SkinSpell extends TargetedSpell implements TargetedEntitySpell {
 		String texture = this.texture.get(data);
 		if (texture == null) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
-		Util.setSkin(target, texture, signature.get(data));
+		PlayerUtil.setSkin(target, texture, signature.get(data));
 		playSpellEffects(data);
 
 		return new CastResult(PostCastAction.HANDLE_NORMALLY, data);

@@ -20,9 +20,9 @@ import org.incendo.cloud.suggestion.SuggestionProvider;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 
 import me.afterchange.spellengine.Perm;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.storage.StorageMigration;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class StorageCommands {
 
@@ -53,19 +53,19 @@ public class StorageCommands {
 				if (error != null) {
 					Throwable cause = error.getCause() != null ? error.getCause() : error;
 					SpellEngine.getInstance().getLogger().log(Level.SEVERE, "Could not migrate the spellbooks from '" + source + "'.", cause);
-					sender.sendMessage(Util.getMessageText(Component.text("Migration failed: " + cause.getMessage() + " See the console.", NamedTextColor.RED)));
+					sender.sendMessage(ComponentUtil.getMessageText(Component.text("Migration failed: " + cause.getMessage() + " See the console.", NamedTextColor.RED)));
 					return;
 				}
 
-				sender.sendMessage(Util.getMessageText(Component.text("Copied " + result.imported() + " spellbook(s) from '"
+				sender.sendMessage(ComponentUtil.getMessageText(Component.text("Copied " + result.imported() + " spellbook(s) from '"
 					+ source + "' to '" + SpellEngine.getStorageType() + "' (" + result.merged() + " merged with existing ones).")));
 			});
 		} catch (IllegalArgumentException | IllegalStateException e) {
-			sender.sendMessage(Util.getMessageText(Component.text(e.getMessage(), NamedTextColor.RED)));
+			sender.sendMessage(ComponentUtil.getMessageText(Component.text(e.getMessage(), NamedTextColor.RED)));
 			return;
 		}
 
-		sender.sendMessage(Util.getMessageText(Component.text("Copying the spellbooks from '" + source + "' to '"
+		sender.sendMessage(ComponentUtil.getMessageText(Component.text("Copying the spellbooks from '" + source + "' to '"
 			+ SpellEngine.getStorageType() + "'...")));
 	}
 

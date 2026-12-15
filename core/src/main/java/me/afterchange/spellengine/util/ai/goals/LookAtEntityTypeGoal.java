@@ -16,11 +16,11 @@ import org.jetbrains.annotations.Nullable;
 import com.destroystokyo.paper.entity.ai.GoalType;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.ai.CustomGoal;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;
+import me.afterchange.spellengine.util.entity.MobUtil;
 
 @Name("look_at_entity_type")
 public class LookAtEntityTypeGoal extends CustomGoal {
@@ -56,7 +56,7 @@ public class LookAtEntityTypeGoal extends CustomGoal {
 		if (RANDOM.nextFloat() >= chance) return false;
 		if (mob.getTarget() != null) target = mob.getTarget();
 
-		target = Util.getNearestEntity(mob, range, entity -> {
+		target = MobUtil.getNearestEntity(mob, range, entity -> {
 			if (type != EntityType.PLAYER) return type == entity.getType();
 			return rides(entity).and(obj -> type == obj.getType()).test(entity);
 		});

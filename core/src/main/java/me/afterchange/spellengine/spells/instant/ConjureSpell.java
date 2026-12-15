@@ -45,8 +45,9 @@ import me.afterchange.spellengine.spells.TargetedLocationSpell;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.TimeUtil;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.item.InventoryUtil;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, TargetedLocationSpell {
 
@@ -339,7 +340,7 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 			}
 
 			if (addToEnderChest) {
-				boolean added = Util.addToInventory(player.getEnderChest(), item, stackExisting, ignoreMaxStackSize);
+				boolean added = InventoryUtil.addToInventory(player.getEnderChest(), item, stackExisting, ignoreMaxStackSize);
 				if (added) continue;
 			}
 
@@ -368,7 +369,7 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 					updateInv = true;
 					continue;
 				} else {
-					boolean added = Util.addToInventory(inv, item, stackExisting, ignoreMaxStackSize);
+					boolean added = InventoryUtil.addToInventory(inv, item, stackExisting, ignoreMaxStackSize);
 					if (added) {
 						updateInv = true;
 						continue;
@@ -477,7 +478,7 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 			if (lore == null) lore = new ArrayList<>();
 
 			long expiresAt = System.currentTimeMillis() + (long) (expireHours * TimeUtil.MILLISECONDS_PER_HOUR);
-			lore.add(Util.getItemMiniMessage(getExpiresText(expiresAt)));
+			lore.add(ComponentUtil.getItemMiniMessage(getExpiresText(expiresAt)));
 			meta.lore(lore);
 			meta.getPersistentDataContainer().set(EXPIRES_AT, PersistentDataType.LONG, expiresAt);
 			item.setItemMeta(meta);
@@ -560,7 +561,7 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 			List<Component> lore = meta.lore();
 			if (lore == null || lore.isEmpty()) return ExpirationResult.NO_UPDATE;
 
-			lore.set(lore.size() - 1, Util.getItemMiniMessage(getExpiresText(expiresAt)));
+			lore.set(lore.size() - 1, ComponentUtil.getItemMiniMessage(getExpiresText(expiresAt)));
 			meta.lore(lore);
 			item.setItemMeta(meta);
 			return ExpirationResult.UPDATE;

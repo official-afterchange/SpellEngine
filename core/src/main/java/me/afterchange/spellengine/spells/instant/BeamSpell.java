@@ -24,8 +24,8 @@ import me.afterchange.spellengine.spells.TargetedLocationSpell;
 import me.afterchange.spellengine.spells.TargetedEntityFromLocationSpell;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class BeamSpell extends InstantSpell implements TargetedLocationSpell, TargetedEntitySpell, TargetedEntityFromLocationSpell {
 
@@ -179,7 +179,7 @@ public class BeamSpell extends InstantSpell implements TargetedLocationSpell, Ta
 		double yOffset = this.yOffset.get(data);
 		if (yOffset == 0) yOffset = relativeOffset.getY();
 
-		Util.applyRelativeOffset(loc, relativeOffset.setY(0));
+		LocationUtil.applyRelativeOffset(loc, relativeOffset.setY(0));
 		loc.add(0, yOffset, 0);
 
 		float interval = this.interval.get(data);
@@ -190,7 +190,7 @@ public class BeamSpell extends InstantSpell implements TargetedLocationSpell, Ta
 			double targetYOffset = targetRelativeOffset.getY();
 			Location targetLoc = data.target().getLocation();
 
-			Util.applyRelativeOffset(targetLoc, targetRelativeOffset.setY(0));
+			LocationUtil.applyRelativeOffset(targetLoc, targetRelativeOffset.setY(0));
 			targetLoc.add(0, targetYOffset, 0);
 
 			direction = targetLoc.subtract(loc).toVector();
@@ -202,13 +202,13 @@ public class BeamSpell extends InstantSpell implements TargetedLocationSpell, Ta
 
 		double verticalRotation = this.verticalRotation.get(data);
 		if (verticalRotation != 0) {
-			Vector angleZ = Util.rotateVector(new Vector(0, 0, 1), yaw, pitch);
+			Vector angleZ = LocationUtil.rotateVector(new Vector(0, 0, 1), yaw, pitch);
 			direction.rotateAroundAxis(angleZ, Math.toRadians(verticalRotation));
 		}
 
 		double horizontalRotation = this.horizontalRotation.get(data);
 		if (horizontalRotation != 0) {
-			Vector angleY = Util.rotateVector(new Vector(0, -1, 0), yaw, pitch);
+			Vector angleY = LocationUtil.rotateVector(new Vector(0, -1, 0), yaw, pitch);
 			direction.rotateAroundAxis(angleY, Math.toRadians(horizontalRotation));
 		}
 
@@ -247,13 +247,13 @@ public class BeamSpell extends InstantSpell implements TargetedLocationSpell, Ta
 			loc.add(step);
 
 			if (rotation != 0 || gravity != 0) {
-				if (rotation != 0) Util.rotateVector(step, rotation);
+				if (rotation != 0) LocationUtil.rotateVector(step, rotation);
 				if (gravity != 0) step.setY(step.getY() + gravity);
 
 				loc.setDirection(step);
 			}
 
-			loc = Util.makeFinite(loc);
+			loc = LocationUtil.makeFinite(loc);
 			locData = locData.location(loc);
 
 			if (zoneManager.willFizzle(loc, this)) break;

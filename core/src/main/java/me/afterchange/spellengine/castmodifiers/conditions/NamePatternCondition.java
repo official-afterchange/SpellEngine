@@ -9,8 +9,8 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.castmodifiers.Condition;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 @Name("namepattern")
 public class NamePatternCondition extends Condition {
@@ -43,7 +43,7 @@ public class NamePatternCondition extends Condition {
 
 	private boolean namePattern(LivingEntity target) {
 		if (!(target instanceof Player pl)) return false;
-		return compiledPattern.asMatchPredicate().test(pl.getName()) || compiledPattern.asMatchPredicate().test(Util.getLegacyFromComponent(pl.displayName()));
+		return compiledPattern.asMatchPredicate().test(pl.getName()) || compiledPattern.asMatchPredicate().test(ComponentUtil.getLegacyFromComponent(pl.displayName()));
 
 	}
 

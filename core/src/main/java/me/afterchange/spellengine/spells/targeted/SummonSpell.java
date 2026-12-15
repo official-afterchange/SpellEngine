@@ -35,10 +35,11 @@ import me.afterchange.spellengine.spells.TargetedEntityFromLocationSpell;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.TimeUtil;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.text.TxtUtil;
 import me.afterchange.spellengine.util.world.BlockUtils;
+import me.afterchange.spellengine.util.entity.PlayerUtil;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class SummonSpell extends TargetedSpell implements TargetedEntitySpell, TargetedEntityFromLocationSpell, BlockingSuggestionProvider.Strings<CommandSourceStack> {
 
@@ -86,8 +87,8 @@ public class SummonSpell extends TargetedSpell implements TargetedEntitySpell, T
 		} else {
 			RayTraceResult result = rayTraceBlocks(data.power(10));
 			if (result != null && result.getHitBlock().getState() instanceof Sign sign) {
-				targetName = Util.getStringFromComponent(sign.getSide(Side.FRONT).line(0));
-				if (targetName.isEmpty()) targetName = Util.getStringFromComponent(sign.getSide(Side.BACK).line(0));
+				targetName = ComponentUtil.getStringFromComponent(sign.getSide(Side.FRONT).line(0));
+				if (targetName.isEmpty()) targetName = ComponentUtil.getStringFromComponent(sign.getSide(Side.BACK).line(0));
 				landLoc = sign.getLocation().add(.5, .25, .5);
 			}
 		}
@@ -106,7 +107,7 @@ public class SummonSpell extends TargetedSpell implements TargetedEntitySpell, T
 		}
 
 		// Get player
-		LivingEntity target = requireExactName.get(data) ? Bukkit.getPlayerExact(targetName) : Util.matchSinglePlayer(targetName);
+		LivingEntity target = requireExactName.get(data) ? Bukkit.getPlayerExact(targetName) : PlayerUtil.matchSinglePlayer(targetName);
 		if (target == null || !validTargetList.canTarget(caster, target)) return noTarget(data);
 
 		SpellTargetEvent targetEvent = new SpellTargetEvent(this, data, target);

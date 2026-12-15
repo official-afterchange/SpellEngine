@@ -16,9 +16,9 @@ import org.jetbrains.annotations.NotNull;
 import net.kyori.adventure.text.Component;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.world.LocationUtil;
 import me.afterchange.spellengine.castmodifiers.Condition;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 /*
  * Format: side;world,x,y,z,line__1\nline__2
@@ -75,7 +75,7 @@ public class SignTextCondition extends Condition {
 
 		List<Component> lines = ((Sign) block.getState()).getSide(side).lines();
 		for (int i = 0; i < lines.size(); i++) {
-			String signLine = Util.getStrictString(lines.get(i));
+			String signLine = ComponentUtil.getStrictString(lines.get(i));
 			String checkLine = text.size() - 1 >= i ? text.get(i) : "";
 			if (signLine.equals(checkLine)) continue;
 			return false;

@@ -7,8 +7,8 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.castmodifiers.Condition;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 @Name("displayname")
 public class DisplayNameCondition extends Condition {
@@ -18,7 +18,7 @@ public class DisplayNameCondition extends Condition {
 	@Override
 	public boolean initialize(@NotNull String var) {
 		if (var.isEmpty()) return false;
-		displayName = Util.getStringFromComponent(Util.getMiniMessage(var));
+		displayName = ComponentUtil.getStringFromComponent(ComponentUtil.getMiniMessage(var));
 		return true;
 	}
 
@@ -39,7 +39,7 @@ public class DisplayNameCondition extends Condition {
 
 	private boolean checkName(LivingEntity target) {
 		if (!(target instanceof Player pl)) return false;
-		return Util.getStringFromComponent(pl.displayName()).equals(displayName);
+		return ComponentUtil.getStringFromComponent(pl.displayName()).equals(displayName);
 	}
 
 }

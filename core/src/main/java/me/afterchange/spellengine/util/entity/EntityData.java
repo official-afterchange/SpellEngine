@@ -62,9 +62,9 @@ import me.afterchange.spellengine.util.config.FunctionData;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;
 import me.afterchange.spellengine.util.itemreader.AttributeHandler;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.ConfigReaderUtil;
 import me.afterchange.spellengine.util.world.Angle;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class EntityData {
 
@@ -226,7 +226,7 @@ public class EntityData {
 		addOptBoolean(transformers, config, "ai", LivingEntity.class, LivingEntity::setAI);
 		addOptBoolean(transformers, config, "can-pickup-items", LivingEntity.class, LivingEntity::setCanPickupItems);
 
-		addOptDouble(transformers, config, "max-health", LivingEntity.class, Util::setMaxHealth);
+		addOptDouble(transformers, config, "max-health", LivingEntity.class, MobUtil::setMaxHealth);
 
 		addOptEquipment(transformers, config, "equipment.main-hand", EquipmentSlot.HAND);
 		addOptEquipment(transformers, config, "equipment.off-hand", EquipmentSlot.OFF_HAND);
@@ -236,7 +236,7 @@ public class EntityData {
 		addOptEquipment(transformers, config, "equipment.boots", EquipmentSlot.FEET);
 		addOptEquipment(transformers, config, "equipment.body", Mob.class, EquipmentSlot.BODY);
 
-		List<ConfigData<PotionEffect>> potionEffects = Util.getPotionEffects(config.getList("potion-effects", new ArrayList<>()), null);
+		List<ConfigData<PotionEffect>> potionEffects = PotionUtil.getPotionEffects(config.getList("potion-effects", new ArrayList<>()), null);
 		if (potionEffects != null) {
 			transformers.put(LivingEntity.class, (LivingEntity entity, SpellData data) -> {
 				potionEffects.forEach(effect -> entity.addPotionEffect(effect.get(data)));
@@ -972,7 +972,7 @@ public class EntityData {
 
 		Vector relativeOffset = this.relativeOffset.get(data);
 		spawnLocation.add(0, relativeOffset.getY(), 0);
-		Util.applyRelativeOffset(spawnLocation, relativeOffset.setY(0));
+		LocationUtil.applyRelativeOffset(spawnLocation, relativeOffset.setY(0));
 
 		spawnLocation.setYaw(yaw.get(data).apply(spawnLocation.getYaw()));
 		spawnLocation.setPitch(pitch.get(data).apply(spawnLocation.getPitch()));

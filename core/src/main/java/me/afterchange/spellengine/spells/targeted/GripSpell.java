@@ -12,9 +12,9 @@ import me.afterchange.spellengine.spells.TargetedEntitySpell;
 import me.afterchange.spellengine.spells.TargetedEntityFromLocationSpell;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class GripSpell extends TargetedSpell implements TargetedEntitySpell, TargetedEntityFromLocationSpell {
 
@@ -65,7 +65,7 @@ public class GripSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 		double locationOffset = this.locationOffset.get(data);
 		if (locationOffset != 0) relativeOffset.setX(locationOffset);
 
-		Util.applyRelativeOffset(loc, relativeOffset.setY(0));
+		LocationUtil.applyRelativeOffset(loc, relativeOffset.setY(0));
 		loc.add(0, yOffset, 0);
 
 		data = data.location(loc);

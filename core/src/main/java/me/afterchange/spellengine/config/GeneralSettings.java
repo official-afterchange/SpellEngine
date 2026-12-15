@@ -11,9 +11,10 @@ import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 import org.bukkit.FluidCollisionMode;
 
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.entity.MobUtil;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.item.ItemUtil;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 /**
  * The options of general.yml (and mana.yml's enable-mana-system), read once per load.
@@ -174,14 +175,14 @@ public final class GeneralSettings {
 		ignoreCastItemLore = bool("ignore-cast-item-lore", true);
 		ignoreCastItemCustomModelData = bool("ignore-cast-item-custom-model-data", true);
 		ignoreCastItemItemModel = bool("ignore-cast-item-item-model", true);
-		ignoreCastItemDurability = Util.getMaterialList(stringList("ignore-cast-item-durability"), ArrayList::new);
+		ignoreCastItemDurability = ItemUtil.getMaterialList(stringList("ignore-cast-item-durability"), ArrayList::new);
 		hideMagicItemTooltips = bool("hide-magic-items-tooltips", false);
 
 		checkWorldPvpFlag = bool("check-world-pvp-flag", true);
 		checkScoreboardTeams = bool("check-scoreboard-teams", false);
 		showStrCostOnMissingReagents = bool("show-str-cost-on-missing-reagents", true);
 
-		Set<Material> transparent = Util.getMaterialList(stringList("los-transparent-blocks"), HashSet::new);
+		Set<Material> transparent = ItemUtil.getMaterialList(stringList("los-transparent-blocks"), HashSet::new);
 		if (transparent.isEmpty()) transparent.addAll(List.of(Material.AIR, Material.VOID_AIR, Material.CAVE_AIR));
 		losTransparentBlocks = transparent;
 		losRaySize = config == null ? 0.2 : config.getDouble(PATH + "los-ray-size", 0.2);
@@ -210,7 +211,7 @@ public final class GeneralSettings {
 		}
 		entityNames = names;
 
-		textColor = Util.getLegacyColor(string("text-color", null), NamedTextColor.DARK_AQUA);
+		textColor = ComponentUtil.getLegacyColor(string("text-color", null), NamedTextColor.DARK_AQUA);
 		textFormat = string("text-format", "<" + textColor + "><text></" + textColor + ">");
 
 		soundFailOnCooldown = string("sound-on-cooldown", null);

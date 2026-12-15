@@ -52,10 +52,10 @@ import me.afterchange.spellengine.util.ai.goals.LookAtEntityTypeGoal;
 import me.afterchange.spellengine.spells.TargetedEntityFromLocationSpell;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.EntityData;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.entity.MobUtil;
 
 public class SpawnEntitySpell extends TargetedSpell implements TargetedLocationSpell, TargetedEntityFromLocationSpell {
 
@@ -450,7 +450,7 @@ public class SpawnEntitySpell extends TargetedSpell implements TargetedLocationS
 		Entity entity = entityData.spawn(loc, data, mob -> prepMob(mob, finalData), mob -> {
 			if (!removeMob) return;
 			mob.setPersistent(false);
-			Util.forEachPassenger(mob, e -> e.setPersistent(false));
+			MobUtil.forEachPassenger(mob, e -> e.setPersistent(false));
 		});
 		if (entity == null) return noTarget(data);
 

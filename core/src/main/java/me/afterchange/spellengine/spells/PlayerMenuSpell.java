@@ -35,9 +35,10 @@ import me.afterchange.spellengine.util.magicitems.MagicItems;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.entity.PlayerUtil;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class PlayerMenuSpell extends TargetedSpell implements TargetedEntitySpell {
 
@@ -189,7 +190,7 @@ public class PlayerMenuSpell extends TargetedSpell implements TargetedEntitySpel
 	public boolean castFromConsole(CommandSender sender, String[] args) {
 		if (args.length < 1) return false;
 
-		Player opener = Util.matchSinglePlayer(args[0]);
+		Player opener = PlayerUtil.matchSinglePlayer(args[0]);
 		if (opener == null) return false;
 
 		String[] spellArgs = Arrays.copyOfRange(args, 1, args.length);
@@ -238,11 +239,11 @@ public class PlayerMenuSpell extends TargetedSpell implements TargetedEntitySpel
 			ItemStack head = new ItemStack(Material.PLAYER_HEAD);
 			head.editMeta(SkullMeta.class, meta -> {
 				meta.setOwningPlayer(player);
-				meta.displayName(Util.getItemMiniMessage(skullName, opener, subData));
+				meta.displayName(ComponentUtil.getItemMiniMessage(skullName, opener, subData));
 
 				if (skullLore != null) {
 					List<Component> lore = new ArrayList<>();
-					for (String loreLine : skullLore) lore.add(Util.getItemMiniMessage(loreLine, opener, subData));
+					for (String loreLine : skullLore) lore.add(ComponentUtil.getItemMiniMessage(loreLine, opener, subData));
 
 					meta.lore(lore);
 				}
@@ -291,7 +292,7 @@ public class PlayerMenuSpell extends TargetedSpell implements TargetedEntitySpel
 
 		OfflinePlayer target = skullMeta.getOwningPlayer();
 		if (target == null || !target.isOnline()) {
-			meta.displayName(Util.getItemMiniMessage(skullNameOffline, opener, menu.openerData));
+			meta.displayName(ComponentUtil.getItemMiniMessage(skullNameOffline, opener, menu.openerData));
 			if (spellOffline != null) spellOffline.subcast(menu.openerData);
 
 			if (menu.stayOpen) item.setItemMeta(meta);
@@ -308,11 +309,11 @@ public class PlayerMenuSpell extends TargetedSpell implements TargetedEntitySpel
 
 		SpellData targetData = menu.openerData.target(targetPlayer);
 
-		meta.displayName(Util.getItemMiniMessage(skullName, opener, targetData));
+		meta.displayName(ComponentUtil.getItemMiniMessage(skullName, opener, targetData));
 		item.setItemMeta(meta);
 
 		if (menu.radius > 0 && targetPlayer.getLocation().distance(opener.getLocation()) > menu.radius) {
-			meta.displayName(Util.getItemMiniMessage(skullNameRadius, opener, targetData));
+			meta.displayName(ComponentUtil.getItemMiniMessage(skullNameRadius, opener, targetData));
 			if (spellRange != null) spellRange.subcast(menu.openerData);
 
 			if (menu.stayOpen) item.setItemMeta(meta);

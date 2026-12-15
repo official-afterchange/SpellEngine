@@ -25,9 +25,9 @@ import me.afterchange.spellengine.events.SpellTargetEvent;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.MobUtil;
+import me.afterchange.spellengine.util.item.ItemUtil;
 
 public class DowseSpell extends InstantSpell {
 
@@ -51,7 +51,7 @@ public class DowseSpell extends InstantSpell {
 		String blockName = getConfigString("block-type", "");
 		String entityName = getConfigString("entity-type", "");
 
-		if (!blockName.isEmpty()) material = Util.getMaterial(blockName);
+		if (!blockName.isEmpty()) material = ItemUtil.getMaterial(blockName);
 		if (!entityName.isEmpty()) {
 			if (entityName.equalsIgnoreCase("player")) {
 				entityType = EntityType.PLAYER;

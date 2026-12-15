@@ -6,9 +6,9 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.castmodifiers.conditions.util.OperatorCondition;
+import me.afterchange.spellengine.util.entity.MobUtil;
 
 @Name("health")
 public class HealthCondition extends OperatorCondition {
@@ -52,7 +52,7 @@ public class HealthCondition extends OperatorCondition {
 
 	private boolean health(LivingEntity target) {
 		double hp = target.getHealth();
-		double percentHp = hp / Util.getMaxHealth(target) * 100D;
+		double percentHp = hp / MobUtil.getMaxHealth(target) * 100D;
 		return compare(percent ? percentHp : hp, health);
 	}
 

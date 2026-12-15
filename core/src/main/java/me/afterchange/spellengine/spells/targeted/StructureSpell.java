@@ -17,9 +17,9 @@ import me.afterchange.spellengine.spells.TargetedLocationSpell;
 import me.afterchange.spellengine.events.SpellTargetLocationEvent;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class StructureSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -91,7 +91,7 @@ public class StructureSpell extends TargetedSpell implements TargetedLocationSpe
 		Location target = data.location();
 
 		Vector relativeOffset = this.relativeOffset.get(data);
-		Util.applyRelativeOffset(target, relativeOffset);
+		LocationUtil.applyRelativeOffset(target, relativeOffset);
 		data = data.location(target);
 
 		Vector absoluteOffset = this.absoluteOffset.get(data);

@@ -33,12 +33,12 @@ import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.ModifierResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.TimeUtil;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.DelayableEntity;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 import me.afterchange.spellengine.util.entity.ValidTargetChecker;
 import me.afterchange.spellengine.util.world.BoundingBox;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class HomingMissileSpell extends TargetedSpell implements TargetedEntitySpell, TargetedEntityFromLocationSpell {
 
@@ -250,7 +250,7 @@ public class HomingMissileSpell extends TargetedSpell implements TargetedEntityS
 			double yOffset = HomingMissileSpell.this.yOffset.get(data);
 			if (yOffset == 0.6D) yOffset = relativeOffset.getY();
 
-			Util.applyRelativeOffset(currentLocation, relativeOffset.setY(0));
+			LocationUtil.applyRelativeOffset(currentLocation, relativeOffset.setY(0));
 			currentLocation.add(0, yOffset, 0);
 
 			float projectileHorizOffset = HomingMissileSpell.this.projectileHorizOffset.get(data);
@@ -372,7 +372,7 @@ public class HomingMissileSpell extends TargetedSpell implements TargetedEntityS
 				effectLoc.add(offset.multiply(effectOffset.getZ()));
 				effectLoc.add(effectLoc.getDirection().multiply(effectOffset.getX()));
 				effectLoc.setY(effectLoc.getY() + effectOffset.getY());
-				effectLoc = Util.makeFinite(effectLoc);
+				effectLoc = LocationUtil.makeFinite(effectLoc);
 
                 for (var entry : entityMap.entrySet()) {
                     entry.getValue().teleport(entry.getKey().applyOffsets(effectLoc.clone(), data));

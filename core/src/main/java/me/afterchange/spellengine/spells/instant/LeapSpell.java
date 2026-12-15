@@ -25,8 +25,8 @@ import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class LeapSpell extends InstantSpell {
 
@@ -89,8 +89,8 @@ public class LeapSpell extends InstantSpell {
 		float rotation = this.rotation.get(data);
 
 		v.setY(0).normalize().multiply(forwardVelocity).setY(upwardVelocity);
-		if (rotation != 0) Util.rotateVector(v, rotation);
-		v = Util.makeFinite(v);
+		if (rotation != 0) LocationUtil.rotateVector(v, rotation);
+		v = LocationUtil.makeFinite(v);
 
 		if (clientOnly.get(data) && data.caster() instanceof Player caster) {
 			SpellEngine.getVolatileCodeHandler().setClientVelocity(caster, v);

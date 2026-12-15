@@ -8,12 +8,12 @@ import org.bukkit.configuration.ConfigurationSection;
 
 import me.afterchange.spellengine.util.text.MessageUtil;
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.util.Util;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;
+import me.afterchange.spellengine.util.entity.PlayerUtil;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 @Name("broadcast")
 public class BroadcastEffect extends SpellEffect {
@@ -46,7 +46,7 @@ public class BroadcastEffect extends SpellEffect {
 
 		String msg = message;
 		if (entity instanceof Player player) {
-			String displayName = Util.getStringFromComponent(player.displayName());
+			String displayName = ComponentUtil.getStringFromComponent(player.displayName());
 			msg = msg.replaceAll("%a(?!rg:)|%t(?!argetvar:)", displayName)
 				.replace("%n", entity.getName());
 		}
@@ -58,7 +58,7 @@ public class BroadcastEffect extends SpellEffect {
 	private void broadcast(Location location, String message, SpellData data) {
 		double range = this.range.get(data);
 		if (range <= 0) {
-			Util.forEachPlayerOnline(player -> MessageUtil.sendMessage(message, player, data));
+			PlayerUtil.forEachPlayerOnline(player -> MessageUtil.sendMessage(message, player, data));
 			return;
 		}
 

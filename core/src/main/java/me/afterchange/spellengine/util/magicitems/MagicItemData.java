@@ -31,8 +31,8 @@ import org.bukkit.attribute.AttributeModifier;
 import io.papermc.paper.registry.RegistryKey;
 import io.papermc.paper.registry.RegistryAccess;
 
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.entity.AttributeUtil;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class MagicItemData {
 
@@ -168,8 +168,8 @@ public class MagicItemData {
 					if (!Iterables.elementsEqual(self.entries(), other.entries())) return false;
 				}
 				case AUTHOR, NAME, TITLE -> {
-					String legacySelf = Util.getLegacyFromComponent((Component) itemAttributes.get(attr));
-					String legacyOther = Util.getLegacyFromComponent((Component) data.itemAttributes.get(attr));
+					String legacySelf = ComponentUtil.getLegacyFromComponent((Component) itemAttributes.get(attr));
+					String legacyOther = ComponentUtil.getLegacyFromComponent((Component) data.itemAttributes.get(attr));
 
 					if (!legacySelf.equals(legacyOther)) return false;
 				}
@@ -222,8 +222,8 @@ public class MagicItemData {
 					if (componentsSelf.size() != componentsOther.size()) return false;
 
 					for (int i = 0; i < componentsSelf.size(); i++) {
-						String legacySelf = Util.getLegacyFromComponent(componentsSelf.get(i));
-						String legacyOther = Util.getLegacyFromComponent(componentsOther.get(i));
+						String legacySelf = ComponentUtil.getLegacyFromComponent(componentsSelf.get(i));
+						String legacyOther = ComponentUtil.getLegacyFromComponent(componentsOther.get(i));
 
 						if (!legacySelf.equals(legacyOther)) return false;
 					}
@@ -317,7 +317,7 @@ public class MagicItemData {
 		JsonObject magicItem = new JsonObject();
 
 		if (hasAttribute(MagicItemAttribute.NAME))
-			magicItem.addProperty("name", Util.getStringFromComponent((Component) getAttribute(MagicItemAttribute.NAME)));
+			magicItem.addProperty("name", ComponentUtil.getStringFromComponent((Component) getAttribute(MagicItemAttribute.NAME)));
 
 		if (hasAttribute(MagicItemAttribute.AMOUNT))
 			magicItem.addProperty("amount", (int) getAttribute(MagicItemAttribute.AMOUNT));
@@ -395,10 +395,10 @@ public class MagicItemData {
 			magicItem.addProperty("skull-owner", (String) getAttribute(MagicItemAttribute.SKULL_OWNER));
 
 		if (hasAttribute(MagicItemAttribute.TITLE))
-			magicItem.addProperty("title", Util.getStringFromComponent((Component) getAttribute(MagicItemAttribute.TITLE)));
+			magicItem.addProperty("title", ComponentUtil.getStringFromComponent((Component) getAttribute(MagicItemAttribute.TITLE)));
 
 		if (hasAttribute(MagicItemAttribute.AUTHOR))
-			magicItem.addProperty("author", Util.getStringFromComponent((Component) getAttribute(MagicItemAttribute.AUTHOR)));
+			magicItem.addProperty("author", ComponentUtil.getStringFromComponent((Component) getAttribute(MagicItemAttribute.AUTHOR)));
 
 		if (hasAttribute(MagicItemAttribute.UUID))
 			magicItem.addProperty("uuid", getAttribute(MagicItemAttribute.UUID).toString());
@@ -446,7 +446,7 @@ public class MagicItemData {
 			List<Component> lore = getLore();
 
 			JsonArray loreArray = new JsonArray(lore.size());
-			for (Component line : lore) loreArray.add(Util.getStringFromComponent(line));
+			for (Component line : lore) loreArray.add(ComponentUtil.getStringFromComponent(line));
 
 			magicItem.add("lore", loreArray);
 		}
@@ -455,7 +455,7 @@ public class MagicItemData {
 			List<Component> pages = getPages();
 
 			JsonArray pagesArray = new JsonArray(pages.size());
-			for (Component line : pages) pagesArray.add(Util.getStringFromComponent(line));
+			for (Component line : pages) pagesArray.add(ComponentUtil.getStringFromComponent(line));
 
 			magicItem.add("pages", pagesArray);
 		}

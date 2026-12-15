@@ -16,9 +16,9 @@ import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.events.SpellTargetLocationEvent;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class TeleportSpell extends TargetedSpell implements TargetedEntitySpell, TargetedLocationSpell {
 
@@ -119,7 +119,7 @@ public class TeleportSpell extends TargetedSpell implements TargetedEntitySpell,
 	private boolean applyOffsets(Location targetLoc, Location startLoc, SpellData data) {
 		Vector relativeOffset = this.relativeOffset.get(data);
 		targetLoc.add(0, relativeOffset.getY(), 0);
-		Util.applyRelativeOffset(targetLoc, relativeOffset.setY(0));
+		LocationUtil.applyRelativeOffset(targetLoc, relativeOffset.setY(0));
 
 		targetLoc.setPitch(startLoc.getPitch() - pitch.get(data));
 		targetLoc.setYaw(startLoc.getYaw() + yaw.get(data));

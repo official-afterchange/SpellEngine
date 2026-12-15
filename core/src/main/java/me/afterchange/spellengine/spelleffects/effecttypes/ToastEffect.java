@@ -8,7 +8,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.configuration.ConfigurationSection;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.ConfigData;
@@ -18,6 +17,8 @@ import me.afterchange.spellengine.util.config.ConfigDataUtil;
 import me.afterchange.spellengine.util.magicitems.MagicItems;
 
 import io.papermc.paper.advancement.AdvancementDisplay.Frame;
+import me.afterchange.spellengine.util.entity.PlayerUtil;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 @Name("toast")
 public class ToastEffect extends SpellEffect {
@@ -51,7 +52,7 @@ public class ToastEffect extends SpellEffect {
 	protected Runnable playEffectEntity(Entity entity, SpellData data) {
 		if (icon == null) return null;
 
-		if (broadcast.get(data)) Util.forEachPlayerOnline(player -> send(player, data));
+		if (broadcast.get(data)) PlayerUtil.forEachPlayerOnline(player -> send(player, data));
 		else if (entity instanceof Player player) send(player, data);
 
 		return null;
@@ -61,7 +62,7 @@ public class ToastEffect extends SpellEffect {
 		if (useViewerAsTarget.get(data)) data = data.target(player);
 		if (useViewerAsDefault.get(data)) data = data.recipient(player);
 
-		Component textComponent = Util.getMiniMessage(text, data.recipient(), data);
+		Component textComponent = ComponentUtil.getMiniMessage(text, data.recipient(), data);
 		SpellEngine.getVolatileCodeHandler().sendToastEffect(player, icon, frame.get(data), textComponent);
 	}
 

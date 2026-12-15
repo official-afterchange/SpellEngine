@@ -35,9 +35,9 @@ import me.afterchange.spellengine.spells.TargetedLocationSpell;
 import me.afterchange.spellengine.spells.TargetedEntityFromLocationSpell;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.entity.PotionUtil;
 
 public class VolleySpell extends TargetedSpell implements TargetedLocationSpell, TargetedEntityFromLocationSpell {
 
@@ -104,7 +104,7 @@ public class VolleySpell extends TargetedSpell implements TargetedLocationSpell,
 
 		color = getConfigDataColor("color", null);
 		potionType = getConfigDataRegistryEntry("potion-type", Registry.POTION, null);
-		potionEffects = Util.getPotionEffects(getConfigList("potion-effects", null), internalName);
+		potionEffects = PotionUtil.getPotionEffects(getConfigList("potion-effects", null), internalName);
 
 		ARROW_LISTENER.acquire(() -> {
 			ArrowListener listener = new ArrowListener();

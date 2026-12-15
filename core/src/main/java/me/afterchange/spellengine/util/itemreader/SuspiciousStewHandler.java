@@ -10,8 +10,8 @@ import org.bukkit.configuration.ConfigurationSection;
 
 import io.papermc.paper.potion.SuspiciousEffectEntry;
 
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;
+import me.afterchange.spellengine.util.entity.PotionUtil;
 import static me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.POTION_EFFECTS;
 
 public class SuspiciousStewHandler {
@@ -27,7 +27,7 @@ public class SuspiciousStewHandler {
 		List<String> effects = config.getStringList(CONFIG_NAME);
 		List<PotionEffect> potionEffects = new ArrayList<>();
 		for (String str : effects) {
-			PotionEffect potionEffect = Util.buildSuspiciousStewPotionEffect(str);
+			PotionEffect potionEffect = PotionUtil.buildSuspiciousStewPotionEffect(str);
 			if (potionEffect == null) continue;
 
 			stewMeta.addCustomEffect(toEntry(potionEffect), true);

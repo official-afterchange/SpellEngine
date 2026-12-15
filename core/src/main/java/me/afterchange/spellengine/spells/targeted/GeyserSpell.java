@@ -23,9 +23,9 @@ import me.afterchange.spellengine.events.SpellApplyDamageEvent;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.SpellAnimation;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.entity.MobUtil;
 
 public class GeyserSpell extends TargetedSpell implements TargetedEntitySpell {
 
@@ -92,8 +92,8 @@ public class GeyserSpell extends TargetedSpell implements TargetedEntitySpell {
 			damage = spellEvent.getFinalDamage();
 
 			if (ignoreArmor) {
-				target.setHealth(Math.clamp(target.getHealth() - damage, 0, Util.getMaxHealth(target)));
-				Util.playHurtEffect(target, caster);
+				target.setHealth(Math.clamp(target.getHealth() - damage, 0, MobUtil.getMaxHealth(target)));
+				MobUtil.playHurtEffect(target, caster);
 			} else {
 				if (data.hasCaster()) target.damage(damage, caster);
 				else target.damage(damage);

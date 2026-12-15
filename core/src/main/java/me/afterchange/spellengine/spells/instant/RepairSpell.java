@@ -17,8 +17,8 @@ import me.afterchange.spellengine.spells.InstantSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.item.ItemUtil;
 
 public class RepairSpell extends InstantSpell {
 
@@ -60,7 +60,7 @@ public class RepairSpell extends InstantSpell {
 		List<String> list = getConfigStringList("ignore-items", null);
 		if (list != null) {
 			for (String s : list) {
-				Material mat = Util.getMaterial(s);
+				Material mat = ItemUtil.getMaterial(s);
 				if (mat == null) continue;
 				ignoredItems.add(mat);
 			}
@@ -71,7 +71,7 @@ public class RepairSpell extends InstantSpell {
 		list = getConfigStringList("allowed-items", null);
 		if (list != null) {
 			for (String s : list) {
-				Material mat = Util.getMaterial(s);
+				Material mat = ItemUtil.getMaterial(s);
 				if (mat == null) continue;
 				allowedItems.add(mat);
 			}

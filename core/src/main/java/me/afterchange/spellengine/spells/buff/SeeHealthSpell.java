@@ -16,9 +16,9 @@ import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.entity.MobUtil;
 
 public class SeeHealthSpell extends BuffSpell {
 
@@ -106,7 +106,7 @@ public class SeeHealthSpell extends BuffSpell {
 		SpellData subData = info.spellData();
 		LivingEntity target = subData.target();
 
-		double percent = target.getHealth() / Util.getMaxHealth(target);
+		double percent = target.getHealth() / MobUtil.getMaxHealth(target);
 
 		NamedTextColor color = NamedTextColor.GREEN;
 		if (percent <= 0.2) color = NamedTextColor.DARK_RED;

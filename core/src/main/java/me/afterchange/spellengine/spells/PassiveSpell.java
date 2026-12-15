@@ -26,11 +26,11 @@ import me.afterchange.spellengine.events.SpellTargetLocationEvent;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.ConfigReaderUtil;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.ValidTargetList;
 import me.afterchange.spellengine.util.item.CastItem;
+import me.afterchange.spellengine.util.text.TxtUtil;
 
 public class PassiveSpell extends Spell {
 
@@ -120,7 +120,7 @@ public class PassiveSpell extends Spell {
 				case String string -> {
 					String type, args;
 					if (string.contains(" ")) {
-						String[] data = Util.splitParams(string, 2);
+						String[] data = TxtUtil.splitParams(string, 2);
 						type = data[0].toLowerCase();
 						args = data.length > 1 ? data[1] : "";
 					} else {

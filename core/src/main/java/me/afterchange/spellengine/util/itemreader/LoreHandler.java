@@ -8,8 +8,8 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.configuration.ConfigurationSection;
 
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 import static me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.LORE;
 
 public class LoreHandler {
@@ -22,9 +22,9 @@ public class LoreHandler {
 		List<Component> lore = new ArrayList<>();
 		if (config.isList(CONFIG_NAME)) {
 			for (String line : config.getStringList(CONFIG_NAME))
-				lore.add(Util.getItemMiniMessage(line));
+				lore.add(ComponentUtil.getItemMiniMessage(line));
 		} else if (config.isString(CONFIG_NAME)) {
-			lore.add(Util.getItemMiniMessage(config.getString(CONFIG_NAME)));
+			lore.add(ComponentUtil.getItemMiniMessage(config.getString(CONFIG_NAME)));
 		}
 		if (lore.isEmpty()) return;
 

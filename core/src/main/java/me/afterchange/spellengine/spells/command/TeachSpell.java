@@ -27,9 +27,10 @@ import me.afterchange.spellengine.commands.parsers.OwnedSpellParser;
 import me.afterchange.spellengine.events.SpellLearnEvent.LearnSource;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.text.TxtUtil;
+import me.afterchange.spellengine.util.entity.PlayerUtil;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class TeachSpell extends CommandSpell implements BlockingSuggestionProvider.Strings<CommandSourceStack> {
 
@@ -66,7 +67,7 @@ public class TeachSpell extends CommandSpell implements BlockingSuggestionProvid
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 
-		Player target = Util.matchSinglePlayer(data.args()[0]);
+		Player target = PlayerUtil.matchSinglePlayer(data.args()[0]);
 		if (target == null) {
 			sendMessage(strNoTarget, player, data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
@@ -124,7 +125,7 @@ public class TeachSpell extends CommandSpell implements BlockingSuggestionProvid
 			sender.sendMessage(strUsage);
 			return true;
 		}
-		Player target = Util.matchSinglePlayer(args[0]);
+		Player target = PlayerUtil.matchSinglePlayer(args[0]);
 		if (target == null) {
 			sender.sendMessage(strNoTarget);
 			return true;
@@ -153,7 +154,7 @@ public class TeachSpell extends CommandSpell implements BlockingSuggestionProvid
 		targetSpellbook.save();
 
 		String consoleName = SpellEngine.getSettings().getConsoleName();
-		String displayName = Util.getStringFromComponent(target.displayName());
+		String displayName = ComponentUtil.getStringFromComponent(target.displayName());
 		sendMessage(spell.getStrOnTeach() == null ? strCastTarget : spell.getStrOnTeach(), target, args, "%a", consoleName, "%s", spell.getName(), "%t", displayName);
 		sender.sendMessage(formatMessage(strCastSelf, "%a", consoleName, "%s", spell.getName(), "%t", displayName));
 		return true;
@@ -167,7 +168,7 @@ public class TeachSpell extends CommandSpell implements BlockingSuggestionProvid
 		CommandInput original = input.copy();
 
 		String playerName = input.readString();
-		if (playerName.isEmpty() || Util.matchSinglePlayer(playerName) == null) {
+		if (playerName.isEmpty() || PlayerUtil.matchSinglePlayer(playerName) == null) {
 			return TxtUtil.tabCompletePlayerName(executor,
 				!(executor instanceof Player caster) || !requireKnownSpell.get(new SpellData(caster)));
 		}

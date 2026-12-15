@@ -11,8 +11,8 @@ import org.bukkit.boss.BarStyle;
 import org.bukkit.entity.Player;
 import org.bukkit.NamespacedKey;
 
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class BossBarManager {
 
@@ -80,7 +80,7 @@ public class BossBarManager {
 		}
 
 		public void set(String title, double progress, BarStyle style, BarColor color) {
-			bossbar.setTitle(Util.colorize(title));
+			bossbar.setTitle(ComponentUtil.colorize(title));
 			bossbar.setStyle(style);
 			bossbar.setColor(color);
 			bossbar.setProgress(progress);

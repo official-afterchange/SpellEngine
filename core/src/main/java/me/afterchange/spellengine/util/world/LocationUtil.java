@@ -2,14 +2,14 @@ package me.afterchange.spellengine.util.world;
 
 import java.util.Objects;
 
-import org.bukkit.World;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.block.Block;
-import org.bukkit.util.Vector;
+import org.bukkit.command.BlockCommandSender;
 import org.bukkit.entity.Entity;
 import org.bukkit.util.NumberConversions;
-import org.bukkit.command.BlockCommandSender;
+import org.bukkit.util.Vector;
 
 public class LocationUtil {
 
@@ -165,6 +165,107 @@ public class LocationUtil {
 	// Returns a vector pointing from startLoc to endLoc
 	public static Vector getDirection(Location startLoc, Location endLoc) {
 		return endLoc.toVector().subtract(startLoc.toVector()).normalize();
+	}
+
+	public static double getYawOfVector(Vector vector) {
+		return Math.toDegrees(Math.atan2(-vector.getX(), vector.getZ()));
+	}
+
+	public static void rotateVector(Vector v, double degrees) {
+		double rad = Math.toRadians(degrees);
+		double sin = Math.sin(rad);
+		double cos = Math.cos(rad);
+
+		double x = (v.getX() * cos) - (v.getZ() * sin);
+		double z = (v.getX() * sin) + (v.getZ() * cos);
+
+		v.setX(x);
+		v.setZ(z);
+	}
+
+	public static Location applyRelativeOffset(Location loc, Vector relativeOffset) {
+		return loc.add(rotateVector(relativeOffset, loc));
+	}
+
+	public static Vector rotateVector(Vector v, Location location) {
+		return rotateVector(v, location.getYaw(), location.getPitch());
+	}
+
+	public static Vector rotateVector(Vector v, float yawDegrees, float pitchDegrees) {
+		double yaw = Math.toRadians(-1.0F * (yawDegrees + 90.0F));
+		double pitch = Math.toRadians(-pitchDegrees);
+		double cosYaw = Math.cos(yaw);
+		double cosPitch = Math.cos(pitch);
+		double sinYaw = Math.sin(yaw);
+		double sinPitch = Math.sin(pitch);
+		double initialX = v.getX();
+		double initialY = v.getY();
+		double x = initialX * cosPitch - initialY * sinPitch;
+		double y = initialX * sinPitch + initialY * cosPitch;
+		double initialZ = v.getZ();
+		double z = initialZ * cosYaw - x * sinYaw;
+		x = initialZ * sinYaw + x * cosYaw;
+		return new Vector(x, y, z);
+	}
+
+	public static Vector getDirection(double yaw, double pitch) {
+		return getDirection(new Vector(), yaw, pitch);
+	}
+
+	public static Vector getDirection(Vector vector, double yaw, double pitch) {
+		yaw = Math.toRadians(yaw);
+		pitch = Math.toRadians(pitch);
+
+		vector.setY(-Math.sin(pitch));
+
+		double xz = Math.cos(pitch);
+		vector.setX(-xz * Math.sin(yaw));
+		vector.setZ(xz * Math.cos(yaw));
+
+		return vector;
+	}
+
+	public static Location applyAbsoluteOffset(Location loc, Vector offset) {
+		return loc.add(offset);
+	}
+
+	public static Location applyOffsets(Location loc, Vector relativeOffset, Vector absoluteOffset) {
+		return applyAbsoluteOffset(applyRelativeOffset(loc, relativeOffset), absoluteOffset);
+	}
+
+	public static Location faceTarget(Location origin, Location target) {
+		return origin.setDirection(getVectorToTarget(origin, target));
+	}
+
+	public static Vector getVectorToTarget(Location origin, Location target) {
+		return target.toVector().subtract(origin.toVector());
+	}
+
+	private static double finiteDouble(double x) {
+		return Double.isNaN(x) ? 0 : Double.isInfinite(x) ? Math.copySign(1, x) : x;
+	}
+
+	private static float finiteFloat(float x) {
+		return Float.isNaN(x) ? 0 : Float.isInfinite(x) ? Math.copySign(1, x) : x;
+	}
+
+	public static Vector makeFinite(Vector vector) {
+		return new Vector(
+			finiteDouble(vector.getX()),
+			finiteDouble(vector.getY()),
+			finiteDouble(vector.getZ())
+		);
+	}
+
+	public static Location makeFinite(Location location) {
+		return new Location(
+			location.getWorld(),
+			finiteDouble(location.x()),
+			finiteDouble(location.y()),
+			finiteDouble(location.z()),
+			finiteFloat(location.getYaw()),
+			finiteFloat(location.getPitch())
+		);
 	}
 
 }

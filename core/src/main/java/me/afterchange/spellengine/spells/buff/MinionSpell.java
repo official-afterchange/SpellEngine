@@ -36,12 +36,13 @@ import me.afterchange.spellengine.util.magicitems.MagicItems;
 import me.afterchange.spellengine.handlers.PotionEffectHandler;
 import me.afterchange.spellengine.util.itemreader.AttributeHandler;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.EntityData;
 import me.afterchange.spellengine.util.entity.MobUtil;
 import me.afterchange.spellengine.util.entity.ValidTargetList;
 import me.afterchange.spellengine.util.text.MessageUtil;
+import me.afterchange.spellengine.util.text.ComponentUtil;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class MinionSpell extends BuffSpell {
 
@@ -282,7 +283,7 @@ public class MinionSpell extends BuffSpell {
 		loc.setPitch(0);
 		Vector spawnOffset = this.spawnOffset.get(data);
 		loc.add(0, spawnOffset.getY(), 0);
-		Util.applyRelativeOffset(loc, spawnOffset.setY(0));
+		LocationUtil.applyRelativeOffset(loc, spawnOffset.setY(0));
 
 		// Spawn creature
 		Mob minion;
@@ -295,7 +296,7 @@ public class MinionSpell extends BuffSpell {
 		});
 		else minion = entityData.spawn(loc, data, mobClass, mob -> prepareMob(mob, target, data), mob -> {
 			mob.setPersistent(false);
-			Util.forEachPassenger(mob, e -> e.setPersistent(false));
+			MobUtil.forEachPassenger(mob, e -> e.setPersistent(false));
 		});
 
 		if (spawnSpell != null) {
@@ -313,7 +314,7 @@ public class MinionSpell extends BuffSpell {
 
 		String customName = MessageUtil.doReplacements(minionName, target, data, "%c", target.getName());
 		if (!customName.isEmpty()) {
-			minion.customName(Util.getMiniMessage(customName));
+			minion.customName(ComponentUtil.getMiniMessage(customName));
 			minion.setCustomNameVisible(true);
 		}
 
@@ -321,10 +322,10 @@ public class MinionSpell extends BuffSpell {
 		double maxHealth = this.maxHealth.get(data);
 		double health = this.health.get(data);
 		if (powerAffectsHealth.get(data)) {
-			Util.setMaxHealth(minion, maxHealth * data.power() * powerHealthFactor);
+			MobUtil.setMaxHealth(minion, maxHealth * data.power() * powerHealthFactor);
 			minion.setHealth(health * data.power() * powerHealthFactor);
 		} else {
-			Util.setMaxHealth(minion, maxHealth);
+			MobUtil.setMaxHealth(minion, maxHealth);
 			minion.setHealth(health);
 		}
 

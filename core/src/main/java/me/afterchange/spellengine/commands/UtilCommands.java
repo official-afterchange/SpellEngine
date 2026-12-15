@@ -28,8 +28,8 @@ import com.destroystokyo.paper.entity.ai.GoalKey;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 
 import me.afterchange.spellengine.Perm;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.commands.exceptions.InvalidCommandArgumentException;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class UtilCommands {
 
@@ -61,7 +61,7 @@ public class UtilCommands {
 
 		Collection<Goal<@NotNull Mob>> goals = Bukkit.getMobGoals().getAllGoals(mob);
 		if (goals.isEmpty()) {
-			sender.sendMessage(Util.getMessageText(Component.text("Target has no goals")));
+			sender.sendMessage(ComponentUtil.getMessageText(Component.text("Target has no goals")));
 			return;
 		}
 
@@ -87,7 +87,7 @@ public class UtilCommands {
 			);
 		}
 
-		sender.sendMessage(Util.getMessageText(message));
+		sender.sendMessage(ComponentUtil.getMessageText(message));
 	}
 
 }

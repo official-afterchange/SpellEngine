@@ -26,13 +26,16 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.block.banner.PatternType;
 import org.bukkit.attribute.AttributeModifier;
 
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.handlers.EnchantmentHandler;
 import me.afterchange.spellengine.util.itemreader.PotionHandler;
 import me.afterchange.spellengine.util.itemreader.AttributeHandler;
 import me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute;
+import me.afterchange.spellengine.util.entity.PotionUtil;
+import me.afterchange.spellengine.util.item.ItemUtil;
+import me.afterchange.spellengine.util.text.ColorUtil;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 import static me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.*;
 
 public class MagicItemDataParser {
@@ -50,7 +53,7 @@ public class MagicItemDataParser {
 		// check if it contains additional data
 		if (args.length < 2) {
 			// it doesn't, check if it's a material type
-			Material type = Util.getMaterial(str.trim());
+			Material type = ItemUtil.getMaterial(str.trim());
 			if (type == null) return null;
 
 			MagicItemData magicItemData = new MagicItemData();
@@ -64,7 +67,7 @@ public class MagicItemDataParser {
 
 		MagicItemData data;
 
-		Material type = Util.getMaterial(base);
+		Material type = ItemUtil.getMaterial(base);
 		if (type != null) {
 			data = new MagicItemData();
 			data.setAttribute(TYPE, type);
@@ -95,7 +98,7 @@ public class MagicItemDataParser {
 
 					switch (key.toLowerCase()) {
 						case "name":
-							data.setAttribute(NAME, Util.getItemMiniMessage(value.getAsString()));
+							data.setAttribute(NAME, ComponentUtil.getItemMiniMessage(value.getAsString()));
 							break;
 						case "amount":
 							data.setAttribute(AMOUNT, value.getAsInt());
@@ -187,8 +190,8 @@ public class MagicItemDataParser {
 									FireworkEffect.Type fireworkType = FireworkEffect.Type.valueOf(effectString[0].toUpperCase());
 									boolean trail = Boolean.parseBoolean(effectString[1]);
 									boolean flicker = Boolean.parseBoolean(effectString[2]);
-									Color[] colors = effectString.length > 3 ? Util.getColorsFromString(effectString[3]) : new Color[0];
-									Color[] fadeColors = effectString.length > 4 ? Util.getColorsFromString(effectString[4]) : new Color[0];
+									Color[] colors = effectString.length > 3 ? ColorUtil.getColorsFromString(effectString[3]) : new Color[0];
+									Color[] fadeColors = effectString.length > 4 ? ColorUtil.getColorsFromString(effectString[4]) : new Color[0];
 
 									FireworkEffect effect = FireworkEffect.builder()
 										.flicker(flicker)
@@ -211,10 +214,10 @@ public class MagicItemDataParser {
 							data.setAttribute(SKULL_OWNER, value.getAsString());
 							break;
 						case "title":
-							data.setAttribute(TITLE, Util.getItemMiniMessage(value.getAsString()));
+							data.setAttribute(TITLE, ComponentUtil.getItemMiniMessage(value.getAsString()));
 							break;
 						case "author":
-							data.setAttribute(AUTHOR, Util.getItemMiniMessage(value.getAsString()));
+							data.setAttribute(AUTHOR, ComponentUtil.getItemMiniMessage(value.getAsString()));
 							break;
 						case "uuid":
 							String uuidString = value.getAsString();
@@ -287,7 +290,7 @@ public class MagicItemDataParser {
 							List<Component> lore = new ArrayList<>();
 							JsonArray jsonArray = value.getAsJsonArray();
 							for (JsonElement elementInside : jsonArray) {
-								lore.add(Util.getItemMiniMessage(elementInside.getAsString()));
+								lore.add(ComponentUtil.getItemMiniMessage(elementInside.getAsString()));
 							}
 
 							if (!lore.isEmpty()) data.setAttribute(LORE, lore);
@@ -298,7 +301,7 @@ public class MagicItemDataParser {
 							List<Component> pages = new ArrayList<>();
 							JsonArray pageArray = value.getAsJsonArray();
 							for (JsonElement page : pageArray) {
-								pages.add(Util.getItemMiniMessage(page.getAsString()));
+								pages.add(ComponentUtil.getItemMiniMessage(page.getAsString()));
 							}
 
 							if (!pages.isEmpty()) data.setAttribute(PAGES, pages);
@@ -347,7 +350,7 @@ public class MagicItemDataParser {
 
 							for (JsonElement element : potionEffectStrings) {
 								String potionEffectString = element.getAsString();
-								PotionEffect eff = Util.buildPotionEffect(potionEffectString);
+								PotionEffect eff = PotionUtil.buildPotionEffect(potionEffectString);
 
 								if (eff != null) potionEffects.add(eff);
 								else SpellEngine.error("'" + potionEffectString + "' could not be connected to a potion effect.");
@@ -370,8 +373,8 @@ public class MagicItemDataParser {
 										FireworkEffect.Type fireworkType = FireworkEffect.Type.valueOf(effString[0].toUpperCase());
 										boolean trail = Boolean.parseBoolean(effString[1]);
 										boolean flicker = Boolean.parseBoolean(effString[2]);
-										Color[] colors = effString.length > 3 ? Util.getColorsFromString(effString[3]) : new Color[0];
-										Color[] fadeColors = effString.length > 4 ? Util.getColorsFromString(effString[4]) : new Color[0];
+										Color[] colors = effString.length > 3 ? ColorUtil.getColorsFromString(effString[3]) : new Color[0];
+										Color[] fadeColors = effString.length > 4 ? ColorUtil.getColorsFromString(effString[4]) : new Color[0];
 
 										FireworkEffect effect = FireworkEffect.builder()
 											.flicker(flicker)

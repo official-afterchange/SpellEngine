@@ -23,7 +23,6 @@ import org.bukkit.command.CommandSender;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 
 import me.afterchange.spellengine.Perm;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.variables.VariableMod;
@@ -33,6 +32,7 @@ import me.afterchange.spellengine.variables.variabletypes.GlobalVariable;
 import me.afterchange.spellengine.commands.parsers.LenientQuotedStringParser;
 import me.afterchange.spellengine.variables.variabletypes.GlobalStringVariable;
 import me.afterchange.spellengine.commands.exceptions.InvalidCommandArgumentException;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class VariableCommands {
 
@@ -108,7 +108,7 @@ public class VariableCommands {
 		String currentValue = variable.getStringValue(name);
 
 		String message = (player == null ? "Variable" : name + "'s variable") + " value for " + variableName + " is: " + currentValue;
-		context.sender().getSender().sendMessage(Util.getMessageText(Component.text(message)));
+		context.sender().getSender().sendMessage(ComponentUtil.getMessageText(Component.text(message)));
 	}
 
 	private static void modify(CommandContext<CommandSourceStack> context) {
@@ -142,7 +142,7 @@ public class VariableCommands {
 		String message = (player == null ? "Variable" : name + "'s variable") + " value for " + variableName +
 			" was modified from '" + oldValue + "' to '" + newValue + "'.";
 
-		context.sender().getSender().sendMessage(Util.getMessageText(Component.text(message)));
+		context.sender().getSender().sendMessage(ComponentUtil.getMessageText(Component.text(message)));
 	}
 
 }

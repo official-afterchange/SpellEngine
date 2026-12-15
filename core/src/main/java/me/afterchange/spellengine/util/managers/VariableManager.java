@@ -29,6 +29,8 @@ import me.afterchange.spellengine.util.config.DependsOn;
 import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.util.entity.AttributeUtil;
 import me.afterchange.spellengine.variables.VariableMod;
+import me.afterchange.spellengine.util.entity.PlayerUtil;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class VariableManager {
 
@@ -189,7 +191,7 @@ public class VariableManager {
 			// Load vars
 			loadGlobalVariables();
 			for (Player player : Bukkit.getOnlinePlayers()) {
-				loadPlayerVariables(player.getName(), Util.getUniqueId(player));
+				loadPlayerVariables(player.getName(), PlayerUtil.getUniqueId(player));
 				loadBossBars(player);
 				loadExpBar(player);
 			}
@@ -226,7 +228,7 @@ public class VariableManager {
 				Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
 				objective = scoreboard.getObjective(objName);
 				if (objective != null) objective.unregister();
-				objective = scoreboard.registerNewObjective(objName, Criteria.DUMMY, Util.getMiniMessage(scoreName));
+				objective = scoreboard.registerNewObjective(objName, Criteria.DUMMY, ComponentUtil.getMiniMessage(scoreName));
 				if (scorePos.equalsIgnoreCase("nameplate")) objective.setDisplaySlot(DisplaySlot.BELOW_NAME);
 				else if (scorePos.equalsIgnoreCase("playerlist")) objective.setDisplaySlot(DisplaySlot.PLAYER_LIST);
 				else objective.setDisplaySlot(DisplaySlot.SIDEBAR);
@@ -284,7 +286,7 @@ public class VariableManager {
 		// Load vars
 		loadGlobalVariables();
 		for (Player player : Bukkit.getOnlinePlayers()) {
-			loadPlayerVariables(player.getName(), Util.getUniqueId(player));
+			loadPlayerVariables(player.getName(), PlayerUtil.getUniqueId(player));
 			loadBossBars(player);
 			loadExpBar(player);
 		}
@@ -436,7 +438,7 @@ public class VariableManager {
 		if (player == null || player.isEmpty()) return;
 		if (var instanceof GlobalVariable) {
 			double pct = var.getValue("") / var.getMaxValue();
-			Util.forEachPlayerOnline(p -> p.sendExperienceChange((float) pct, (int) var.getValue("")));
+			PlayerUtil.forEachPlayerOnline(p -> p.sendExperienceChange((float) pct, (int) var.getValue("")));
 			return;
 		}
 		if (var instanceof PlayerVariable) {
@@ -473,7 +475,7 @@ public class VariableManager {
 			Variable variable = variables.get(variableName);
 			if ((variable instanceof GlobalVariable || variable instanceof GlobalStringVariable) && variable.isPermanent()) {
 				String val = variable.getStringValue("");
-				if (!val.equals(variable.getDefaultStringValue())) lines.add(variableName + '=' + Util.flattenLineBreaks(val));
+				if (!val.equals(variable.getDefaultStringValue())) lines.add(variableName + '=' + ComponentUtil.flattenLineBreaks(val));
 			}
 		}
 
@@ -514,7 +516,7 @@ public class VariableManager {
 			Variable variable = variables.get(variableName);
 			if (variable instanceof PlayerVariable && variable.isPermanent()) {
 				String val = variable.getStringValue(player);
-				if (!val.equals(variable.getDefaultStringValue())) lines.add(variableName + '=' + Util.flattenLineBreaks(val));
+				if (!val.equals(variable.getDefaultStringValue())) lines.add(variableName + '=' + ComponentUtil.flattenLineBreaks(val));
 			}
 		}
 
@@ -531,7 +533,7 @@ public class VariableManager {
 
 	public void saveAllPlayerVariables() {
 		for (String playerName : new HashSet<>(dirtyPlayerVars)) {
-			String uid = Util.getUniqueId(playerName);
+			String uid = PlayerUtil.getUniqueId(playerName);
 			if (uid != null) savePlayerVariables(playerName, uid);
 		}
 	}

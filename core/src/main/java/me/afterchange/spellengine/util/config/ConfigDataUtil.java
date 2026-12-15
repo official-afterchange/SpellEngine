@@ -30,11 +30,12 @@ import me.afterchange.spellengine.util.magicitems.MagicItems;
 import me.afterchange.spellengine.handlers.PotionEffectHandler;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.ParticleUtil;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.entity.MobUtil;
 import me.afterchange.spellengine.util.entity.TargetBooleanState;
 import me.afterchange.spellengine.util.text.ColorUtil;
 import me.afterchange.spellengine.util.world.Angle;
+import me.afterchange.spellengine.util.item.ItemUtil;
+import me.afterchange.spellengine.util.text.ComponentUtil;
 
 public class ConfigDataUtil {
 
@@ -374,7 +375,7 @@ public class ConfigDataUtil {
 			String value = supplier.get();
 			if (value == null) return data -> def;
 
-			Component component = Util.getMiniMessage(value);
+			Component component = ComponentUtil.getMiniMessage(value);
 			return data -> component;
 		}
 
@@ -382,7 +383,7 @@ public class ConfigDataUtil {
 			String value = supplier.get(data);
 			if (value == null) return def;
 
-			return Util.getMiniMessage(value);
+			return ComponentUtil.getMiniMessage(value);
 		};
 	}
 
@@ -393,7 +394,7 @@ public class ConfigDataUtil {
 			String val = supplier.get();
 			if (val == null) return data -> null;
 
-			Component component = Util.getMiniMessage(value);
+			Component component = ComponentUtil.getMiniMessage(value);
 			return data -> component;
 		}
 
@@ -401,7 +402,7 @@ public class ConfigDataUtil {
 			String val = supplier.get(data);
 			if (val == null) return null;
 
-			return Util.getMiniMessage(val);
+			return ComponentUtil.getMiniMessage(val);
 		};
 	}
 
@@ -412,7 +413,7 @@ public class ConfigDataUtil {
 			String value = supplier.get();
 			if (value == null) return data -> def;
 
-			Component component = Util.getItemMiniMessage(value);
+			Component component = ComponentUtil.getItemMiniMessage(value);
 			return data -> component;
 		}
 
@@ -420,7 +421,7 @@ public class ConfigDataUtil {
 			String value = supplier.get(data);
 			if (value == null) return def;
 
-			return Util.getItemMiniMessage(value);
+			return ComponentUtil.getItemMiniMessage(value);
 		};
 	}
 
@@ -565,7 +566,7 @@ public class ConfigDataUtil {
 		String value = config.getString(path);
 		if (value == null) return data -> def;
 
-		Material val = Util.getMaterial(value);
+		Material val = ItemUtil.getMaterial(value);
 		if (val != null) return data -> val;
 
 		ConfigData<String> supplier = getString(value);
@@ -578,7 +579,7 @@ public class ConfigDataUtil {
 				String val = supplier.get(data);
 				if (val == null) return def;
 
-				Material material = Util.getMaterial(val);
+				Material material = ItemUtil.getMaterial(val);
 				return material == null ? def : material;
 			}
 

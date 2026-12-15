@@ -37,10 +37,11 @@ import me.afterchange.spellengine.spells.instant.ParticleProjectileSpell;
 import me.afterchange.spellengine.spelleffects.effecttypes.ArmorStandEffect;
 import me.afterchange.spellengine.ModifierResult;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.entity.DelayableEntity;
 import me.afterchange.spellengine.util.entity.ValidTargetChecker;
 import me.afterchange.spellengine.util.entity.ValidTargetList;
+import me.afterchange.spellengine.util.world.BlockUtils;
+import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class ParticleProjectileTracker implements Runnable, Tracker {
 
@@ -155,7 +156,7 @@ public class ParticleProjectileTracker implements Runnable, Tracker {
 		if (!changePitch) startLocation.setPitch(0F);
 
 		// Changing the start location
-		Util.applyRelativeOffset(startLocation, new Vector(startXOffset, 0, startZOffset));
+		LocationUtil.applyRelativeOffset(startLocation, new Vector(startXOffset, 0, startZOffset));
 		startLocation.add(0, startYOffset, 0);
 
 		previousLocation = startLocation.clone();
@@ -181,7 +182,7 @@ public class ParticleProjectileTracker implements Runnable, Tracker {
 		Vector direction = targetLoc.clone().subtract(startLocation).toVector();
 		if (!direction.isZero()) startLocation.setDirection(direction);
 
-		Util.applyRelativeOffset(startLocation, new Vector(startXOffset, 0, startZOffset));
+		LocationUtil.applyRelativeOffset(startLocation, new Vector(startXOffset, 0, startZOffset));
 		startLocation.add(0, startYOffset, 0);
 
 		direction = targetLoc.clone().subtract(startLocation).toVector();
@@ -201,21 +202,21 @@ public class ParticleProjectileTracker implements Runnable, Tracker {
 		float yaw = currentLocation.getYaw(), pitch = currentLocation.getPitch();
 
 		if (verticalRotation != 0) {
-			Vector angleZ = Util.rotateVector(new Vector(0, 0, 1), yaw, pitch);
+			Vector angleZ = LocationUtil.rotateVector(new Vector(0, 0, 1), yaw, pitch);
 			currentVelocity.rotateAroundAxis(angleZ, verticalRotation);
 		}
 
 		if (horizontalRotation != 0) {
-			Vector angleY = Util.rotateVector(new Vector(0, -1, 0), yaw, pitch);
+			Vector angleY = LocationUtil.rotateVector(new Vector(0, -1, 0), yaw, pitch);
 			currentVelocity.rotateAroundAxis(angleY, horizontalRotation);
 		}
 
 		if (xRotation != 0) {
-			Vector angleX = Util.rotateVector(new Vector(1, 0, 0), yaw, pitch);
+			Vector angleX = LocationUtil.rotateVector(new Vector(1, 0, 0), yaw, pitch);
 			currentVelocity.rotateAroundAxis(angleX, xRotation);
 		}
 
-		if (projectileHorizOffset != 0) Util.rotateVector(currentVelocity, projectileHorizOffset);
+		if (projectileHorizOffset != 0) LocationUtil.rotateVector(currentVelocity, projectileHorizOffset);
 		if (projectileVertOffset != 0) currentVelocity.add(new Vector(0, projectileVertOffset, 0)).normalize();
 		if (projectileVertSpread > 0 || projectileHorizSpread > 0) {
 			float rx = -1 + rand.nextFloat() * 2;
@@ -260,9 +261,9 @@ public class ParticleProjectileTracker implements Runnable, Tracker {
 
 	@Override
 	public void run() {
-		currentVelocity = Util.makeFinite(currentVelocity);
-		currentLocation = Util.makeFinite(currentLocation);
-		previousLocation = Util.makeFinite(previousLocation);
+		currentVelocity = LocationUtil.makeFinite(currentVelocity);
+		currentLocation = LocationUtil.makeFinite(currentLocation);
+		previousLocation = LocationUtil.makeFinite(previousLocation);
 
 		if (data.hasCaster() && !data.caster().isValid()) {
 			stop();
@@ -303,15 +304,15 @@ public class ParticleProjectileTracker implements Runnable, Tracker {
 			currentVelocity = direction.multiply(projectileVelocity / ticksPerSecond);
 		}
 
-		currentVelocity = Util.makeFinite(currentVelocity);
+		currentVelocity = LocationUtil.makeFinite(currentVelocity);
 
 		// Move projectile and apply gravity
 		previousLocation = currentLocation.clone();
 		currentLocation.add(currentVelocity);
 		data = data.location(currentLocation);
 
-		currentLocation = Util.makeFinite(currentLocation);
-		previousLocation = Util.makeFinite(previousLocation);
+		currentLocation = LocationUtil.makeFinite(currentLocation);
+		previousLocation = LocationUtil.makeFinite(previousLocation);
 
 		if (callEvents) {
 			new TrackerMoveEvent(this, previousLocation, currentLocation).callEvent();
@@ -330,11 +331,11 @@ public class ParticleProjectileTracker implements Runnable, Tracker {
 			currentVelocity.setY(currentVelocity.getY() - (projectileVertGravity / ticksPerSecond));
 
 		// Apply turn
-		if (projectileTurn != 0) Util.rotateVector(currentVelocity, projectileTurn);
+		if (projectileTurn != 0) LocationUtil.rotateVector(currentVelocity, projectileTurn);
 
 		// Apply horizontal gravity
 		if (projectileHorizGravity != 0)
-			Util.rotateVector(currentVelocity, (projectileHorizGravity / ticksPerSecond) * counter);
+			LocationUtil.rotateVector(currentVelocity, (projectileHorizGravity / ticksPerSecond) * counter);
 
 		// Rotate effects properly
 		if (!currentVelocity.isZero()) currentLocation.setDirection(currentVelocity);
@@ -358,7 +359,7 @@ public class ParticleProjectileTracker implements Runnable, Tracker {
 		if (entityMap != null) {
 			// Changing the effect location
 			Location effectLoc = currentLocation.clone();
-			Util.applyRelativeOffset(effectLoc, effectOffset.clone().setY(0));
+			LocationUtil.applyRelativeOffset(effectLoc, effectOffset.clone().setY(0));
 			effectLoc.add(0, effectOffset.getY(), 0);
 
 			for (var entry : entityMap.entrySet()) {
@@ -502,7 +503,7 @@ public class ParticleProjectileTracker implements Runnable, Tracker {
 				currentLoc.getZ() + groundHorizontalHitRadius
 			);
 
-			if (Util.hasCollisionsIn(currentLoc.getWorld(), groundHitBox, ignorePassableBlocks, fluidCollisionMode, block -> {
+			if (BlockUtils.hasCollisionsIn(currentLoc.getWorld(), groundHitBox, ignorePassableBlocks, fluidCollisionMode, block -> {
 				Material type = block.getType();
 				return !disallowedGroundMaterials.contains(type) && (groundMaterials.isEmpty() || groundMaterials.contains(type));
 			})) {
@@ -585,7 +586,7 @@ public class ParticleProjectileTracker implements Runnable, Tracker {
 			x, y + maxHeight + tolerance - heightOffset, z
 		);
 
-		List<BoundingBox> boxes = Util.getCollidingBoxes(currentLocation.getWorld(), collisionBox, ignorePassableBlocks, fluidCollisionMode, canCollide);
+		List<BoundingBox> boxes = BlockUtils.getCollidingBoxes(currentLocation.getWorld(), collisionBox, ignorePassableBlocks, fluidCollisionMode, canCollide);
 
 		DoubleArraySet stepHeights = new DoubleArraySet();
 		for (BoundingBox b : boxes) {

@@ -6,8 +6,8 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.castmodifiers.conditions.util.OperatorCondition;
+import me.afterchange.spellengine.util.entity.MobUtil;
 
 @Name("targetmaxhealth")
 public class TargetMaxHealthCondition extends OperatorCondition {
@@ -42,7 +42,7 @@ public class TargetMaxHealthCondition extends OperatorCondition {
 	}
 
 	private boolean maxHealth(LivingEntity target) {
-		return compare(Util.getMaxHealth(target), health);
+		return compare(MobUtil.getMaxHealth(target), health);
 	}
 
 }
