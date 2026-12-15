@@ -4,7 +4,7 @@ Every SpellEngine version, newest first. The format follows [Keep a Changelog](h
 versions follow [Semantic Versioning](https://semver.org) since `1.0.0` (see [Versions](README.md#versions)).
 Full notes, with links to the wiki, are on each [release](https://github.com/official-afterchange/SpellEngine/releases).
 
-## [Unreleased]
+## [2.0.0] - 2026-12-15
 
 ### Changed
 - For addons (breaking): the options of `general.yml` moved from static methods of `SpellEngine` to
@@ -240,6 +240,7 @@ commands, `spellengine.` permissions.
 ### Removed
 - MagicXP, `ConjureFireworkSpell`, the Factions, Shop, Memory and Towny addons, deprecated options and Java API.
 
+[2.0.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/2.0.0
 [1.1.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.1.0
 [1.0.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.0.0
 [1.0-Beta-9.1]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.0-Beta-9.1
