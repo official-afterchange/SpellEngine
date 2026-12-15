@@ -1,5 +1,6 @@
 package me.afterchange.spellengine;
 
+import org.jetbrains.annotations.ApiStatus;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
@@ -20,6 +21,7 @@ import me.afterchange.spellengine.events.SpellCastEvent;
  * A spell cast that completes after its cast time, unless it gets interrupted.
  * Optionally displays the cast progress on the caster's experience bar.
  */
+@ApiStatus.Internal
 public class DelayedSpellCast implements Runnable, Listener {
 
 	private static final double MOTION_TOLERANCE = 0.2;

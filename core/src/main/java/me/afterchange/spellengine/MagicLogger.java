@@ -1,5 +1,6 @@
 package me.afterchange.spellengine;
 
+import org.jetbrains.annotations.ApiStatus;
 import java.io.File;
 import java.util.Date;
 import java.io.FileWriter;
@@ -24,6 +25,7 @@ import me.afterchange.spellengine.events.SpellForgetEvent;
 import me.afterchange.spellengine.events.SpellTargetEvent;
 import me.afterchange.spellengine.events.SpellTargetLocationEvent;
 
+@ApiStatus.Internal
 public class MagicLogger implements Listener {
 
 	private static final DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");

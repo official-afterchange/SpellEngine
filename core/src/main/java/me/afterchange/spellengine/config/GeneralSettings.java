@@ -2,6 +2,7 @@ package me.afterchange.spellengine.config;
 
 import java.util.*;
 
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -121,6 +122,7 @@ public final class GeneralSettings {
 	 * Reads the settings from a configuration.
 	 * @param config the loaded configuration, or null for the default values
 	 */
+	@ApiStatus.Internal
 	public GeneralSettings(@Nullable MagicConfig config) {
 		this.config = config;
 
