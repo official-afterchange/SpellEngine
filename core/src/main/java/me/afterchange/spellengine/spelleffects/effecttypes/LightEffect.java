@@ -28,7 +28,35 @@ import me.afterchange.spellengine.util.config.ConfigDataUtil;
 public class LightEffect extends SpellEffect {
 
 	/** The newest light shown on each block: an older one does not take it away when it ends. */
-	private static final Map<Block, Object> SHOWN = new HashMap<>();
+	private static final Map<Block, Shown> SHOWN = new HashMap<>();
+
+	/**
+	 * A light shown to some players. Compared by identity: a newer light on the same block is another one.
+	 */
+	private static final class Shown {
+
+		private final Block block;
+		private final World world;
+		private final List<UUID> viewers;
+
+		private Shown(Block block, World world, List<UUID> viewers) {
+			this.block = block;
+			this.world = world;
+			this.viewers = viewers;
+		}
+
+		/**
+		 * Shows the viewers the real block again.
+		 */
+		private void hide() {
+			BlockData real = block.getBlockData();
+			for (UUID id : viewers) {
+				Player viewer = Bukkit.getPlayer(id);
+				if (viewer != null && viewer.getWorld().equals(world)) viewer.sendBlockChange(block.getLocation(), real);
+			}
+		}
+
+	}
 
 	private ConfigData<Integer> level;
 	private ConfigData<Integer> duration;
@@ -64,20 +92,21 @@ public class LightEffect extends SpellEffect {
 		}
 		if (viewers.isEmpty()) return null;
 
-		Object token = new Object();
-		SHOWN.put(block, token);
+		Shown shown = new Shown(block, world, viewers);
+		SHOWN.put(block, shown);
 
 		MagicScheduler.runLater(() -> {
-			if (!SHOWN.remove(block, token)) return;
-
-			BlockData real = block.getBlockData();
-			for (UUID id : viewers) {
-				Player viewer = Bukkit.getPlayer(id);
-				if (viewer != null && viewer.getWorld().equals(world)) viewer.sendBlockChange(block.getLocation(), real);
-			}
+			if (SHOWN.remove(block, shown)) shown.hide();
 		}, Math.max(1, duration.get(data)));
 
 		return null;
+	}
+
+	@Override
+	public void turnOff() {
+		// The tasks that would hide them are cancelled by the unload: hidden now, or the light would stay.
+		for (Shown shown : SHOWN.values()) shown.hide();
+		SHOWN.clear();
 	}
 
 }

@@ -6,9 +6,9 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Scanner;
-import java.io.FileWriter;
-import java.io.BufferedWriter;
+import java.util.List;
+import java.io.IOException;
+import java.nio.file.Files;
 
 import org.bukkit.World;
 import org.bukkit.Bukkit;
@@ -28,6 +28,7 @@ import me.afterchange.spellengine.spells.TargetedLocationSpell;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.AtomicFile;
 import me.afterchange.spellengine.util.world.LocationUtil;
 import me.afterchange.spellengine.runtime.MagicLog;
 
@@ -41,6 +42,8 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 	private final Set<UUID> playerMarks = new HashSet<>();
 	// Marks placed on an entity: they follow it. Owner -> marked entity.
 	private final Map<UUID, UUID> entityMarks = new HashMap<>();
+	// Saved marks in worlds that are not loaded, as read from the file: written back as they are.
+	private final Map<UUID, String> unloadedMarks = new HashMap<>();
 
 	private Location defaultMark;
 
@@ -175,77 +178,90 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 		if (permanentMarks) saveMarks();
 	}
 
+	private File marksFile() {
+		return new File(SpellEngine.getInstance().getDataFolder(), "marks-" + internalName + ".txt");
+	}
+
 	private void loadMarks() {
+		File file = marksFile();
+		if (!file.exists()) return;
+
+		List<String> lines;
 		try {
-			Scanner scanner = new Scanner(new File(SpellEngine.getInstance().getDataFolder(), "marks-" + internalName + ".txt"));
-			while (scanner.hasNext()) {
-				String line = scanner.nextLine();
-				if (!line.isEmpty()) {
-					try {
-						String[] data = line.split(":");
+			lines = Files.readAllLines(file.toPath());
+		} catch (IOException e) {
+			MagicLog.error("MarkSpell '" + internalName + "' failed to read its marks.", e);
+			return;
+		}
 
-						UUID uuid = UUID.fromString(data[0].toLowerCase());
-						World world = Bukkit.getWorld(data[1]);
-						double x = Double.parseDouble(data[2]);
-						double y = Double.parseDouble(data[3]);
-						double z = Double.parseDouble(data[4]);
-						float yaw = Float.parseFloat(data[5]);
-						float pitch = Float.parseFloat(data[6]);
+		for (String line : lines) {
+			if (line.isEmpty()) continue;
+			try {
+				String[] data = line.split(":");
 
-						marks.put(uuid, new Location(world, x, y, z, yaw, pitch));
-						if (data.length > 7) entityMarks.put(uuid, UUID.fromString(data[7]));
-						playerMarks.add(uuid);
-					} catch (Exception e) {
-						MagicLog.error("MarkSpell '" + internalName + "' failed to load mark: " + line);
-					}
+				UUID uuid = UUID.fromString(data[0].toLowerCase());
+				World world = Bukkit.getWorld(data[1]);
+				if (world == null) {
+					// Its world is not loaded (deleted, renamed, or loaded later): kept as it is, for when it is back.
+					unloadedMarks.put(uuid, line);
+					continue;
 				}
+
+				double x = Double.parseDouble(data[2]);
+				double y = Double.parseDouble(data[3]);
+				double z = Double.parseDouble(data[4]);
+				float yaw = Float.parseFloat(data[5]);
+				float pitch = Float.parseFloat(data[6]);
+
+				marks.put(uuid, new Location(world, x, y, z, yaw, pitch));
+				if (data.length > 7) entityMarks.put(uuid, UUID.fromString(data[7]));
+				playerMarks.add(uuid);
+			} catch (Exception e) {
+				MagicLog.error("MarkSpell '" + internalName + "' failed to load mark: " + line);
 			}
-			scanner.close();
-		} catch (Exception e) {
-			MagicLog.debug("Failed to load marks file (does it exist?) " + e.getCause() + " " + e.getMessage());
 		}
 	}
 
 	private void putMark(LivingEntity entity, Location location) {
 		UUID key = getKey(entity);
 		marks.put(key, location);
+		unloadedMarks.remove(key);
 		entityMarks.remove(key);
 		if (entity instanceof Player) playerMarks.add(key);
 		else playerMarks.remove(key);
 	}
 
 	private void saveMarks() {
+		StringBuilder content = new StringBuilder();
+		for (Map.Entry<UUID, Location> entry : marks.entrySet()) {
+			UUID uuid = entry.getKey();
+			// Only players' marks are kept, offline players' included: an offline player is no entity.
+			if (!playerMarks.contains(uuid)) continue;
+
+			// For a mark on an entity, its last known location, then the entity.
+			Location loc = getMark(uuid);
+			if (loc == null || loc.getWorld() == null) continue;
+
+			content.append(uuid)
+				.append(':').append(loc.getWorld().getName())
+				.append(':').append(loc.getX())
+				.append(':').append(loc.getY())
+				.append(':').append(loc.getZ())
+				.append(':').append(loc.getYaw())
+				.append(':').append(loc.getPitch());
+
+			UUID marked = entityMarks.get(uuid);
+			if (marked != null) content.append(':').append(marked);
+
+			content.append('\n');
+		}
+
+		for (String line : unloadedMarks.values()) content.append(line).append('\n');
+
 		try {
-			BufferedWriter writer = new BufferedWriter(new FileWriter(new File(SpellEngine.getInstance().getDataFolder(), "marks-" + internalName + ".txt"), false));
-			for (Map.Entry<UUID, Location> entry : marks.entrySet()) {
-				UUID uuid = entry.getKey();
-				// For a mark on an entity, its last known location, then the entity.
-				Location loc = getMark(uuid);
-				// Only players' marks are kept, offline players' included: an offline player is no entity.
-				if (!playerMarks.contains(uuid)) continue;
-
-				writer.append(uuid.toString())
-					.append(":")
-					.append(loc.getWorld().getName())
-					.append(":")
-					.append(String.valueOf(loc.getX()))
-					.append(":")
-					.append(String.valueOf(loc.getY()))
-					.append(":")
-					.append(String.valueOf(loc.getZ()))
-					.append(":")
-					.append(String.valueOf(loc.getYaw()))
-					.append(":")
-					.append(String.valueOf(loc.getPitch()));
-
-				UUID marked = entityMarks.get(uuid);
-				if (marked != null) writer.append(":").append(marked.toString());
-
-				writer.newLine();
-			}
-			writer.close();
-		} catch (Exception e) {
-			MagicLog.error("Error saving marks with MarkSpell: " + internalName);
+			AtomicFile.write(marksFile(), content.toString());
+		} catch (IOException e) {
+			MagicLog.error("Error saving marks with MarkSpell: " + internalName, e);
 		}
 	}
 
