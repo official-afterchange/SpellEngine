@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.FilenameFilter;
 
 import java.util.*;
+import java.util.function.Consumer;
 import java.lang.reflect.Constructor;
 
 import java.net.URL;
@@ -209,7 +210,23 @@ public final class SpellRegistry {
 			}
 		}
 
-		spells.values().forEach(Spell::initialize);
+		forEachSpell("initialize", Spell::initialize);
+	}
+
+	/**
+	 * Runs a loading step on each spell. A spell that fails it is reported with its name and the error, and the
+	 * others still run it: one misconfigured spell must not stop the whole load.
+	 * @param step what the step does, for the error message ("initialize", "load its variables"...)
+	 * @param action the step
+	 */
+	void forEachSpell(String step, Consumer<Spell> action) {
+		for (Spell spell : spells.values()) {
+			try {
+				action.accept(spell);
+			} catch (Exception | LinkageError e) {
+				MagicLog.error("Spell '" + spell.getInternalName() + "' failed to " + step + ".", e);
+			}
+		}
 	}
 
 	void clear() {
@@ -268,8 +285,9 @@ public final class SpellRegistry {
 	 * Turns off every spell and its spell effects, before the unload.
 	 */
 	public void turnOff() {
-		for (Spell spell : spells.values()) {
-			if (spell.getEffects() != null) {
+		forEachSpell("turn off", spell -> {
+			try {
+				if (spell.getEffects() == null) return;
 				for (Map.Entry<EffectPosition, List<SpellEffect>> entry : spell.getEffects().entrySet()) {
 					if (entry == null || entry.getKey() == null || entry.getValue() == null) continue;
 
@@ -279,10 +297,11 @@ public final class SpellRegistry {
 						iterator.remove();
 					}
 				}
+			} finally {
+				// Even if one of its effects failed to turn off.
+				spell.turnOff();
 			}
-
-			spell.turnOff();
-		}
+		});
 	}
 
 	// Lookups
