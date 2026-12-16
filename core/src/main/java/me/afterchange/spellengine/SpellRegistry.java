@@ -21,6 +21,8 @@ import me.afterchange.spellengine.util.config.DependsOn;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.text.ComponentUtil;
 import me.afterchange.spellengine.runtime.MagicLog;
+import me.afterchange.spellengine.spelleffects.SpellEffect;
+import me.afterchange.spellengine.spelleffects.EffectPosition;
 
 /**
  * The spells of one load: created from the configuration, then found by internal name, in-game name, tag or
@@ -260,6 +262,27 @@ public final class SpellRegistry {
 			return null;
 		}
 		return new URLClassLoader(urls, parent);
+	}
+
+	/**
+	 * Turns off every spell and its spell effects, before the unload.
+	 */
+	public void turnOff() {
+		for (Spell spell : spells.values()) {
+			if (spell.getEffects() != null) {
+				for (Map.Entry<EffectPosition, List<SpellEffect>> entry : spell.getEffects().entrySet()) {
+					if (entry == null || entry.getKey() == null || entry.getValue() == null) continue;
+
+					Iterator<SpellEffect> iterator = entry.getValue().iterator();
+					while (iterator.hasNext()) {
+						iterator.next().turnOff();
+						iterator.remove();
+					}
+				}
+			}
+
+			spell.turnOff();
+		}
 	}
 
 	// Lookups

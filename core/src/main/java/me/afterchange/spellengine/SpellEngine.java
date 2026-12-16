@@ -53,6 +53,9 @@ public class SpellEngine extends JavaPlugin {
 	// A reload does not check again right away, and remembers the newer version found.
 	private UpdateChecker updateChecker;
 
+	// Fills and empties the services of the current load.
+	private SpellEngineLoader loader;
+
 	private volatile boolean loaded = false;
 	private boolean unloading = false;
 
@@ -87,7 +90,8 @@ public class SpellEngine extends JavaPlugin {
 
 		SpellEngineServices loading = new SpellEngineServices(this);
 		services = loading;
-		if (!loading.load()) return;
+		loader = new SpellEngineLoader(this, loading);
+		if (!loader.load()) return;
 
 		if (loading.getSettings().profilingEnabled()) profiler.start();
 
@@ -96,10 +100,11 @@ public class SpellEngine extends JavaPlugin {
 			updateChecker.start();
 		}
 
-		Bukkit.getScheduler().runTaskLater(this, () -> initialize(loading), 1);
+		SpellEngineLoader current = loader;
+		Bukkit.getScheduler().runTaskLater(this, () -> initialize(current), 1);
 	}
 
-	private void initialize(SpellEngineServices loading) {
+	private void initialize(SpellEngineLoader loading) {
 		loading.initialize();
 
 		Bukkit.getPluginManager().callEvent(new SpellEngineLoadedEvent(this));
@@ -122,8 +127,11 @@ public class SpellEngine extends JavaPlugin {
 		// other, already turned off, spells would otherwise handle.
 		HandlerList.unregisterAll(this);
 
-		// NONE when SpellEngine was not loaded: nothing to close, and it is shared.
-		if (services != SpellEngineServices.NONE) services.close();
+		// No loader when SpellEngine was not loaded: nothing to close.
+		if (loader != null) {
+			loader.close();
+			loader = null;
+		}
 		ErrorReporter.clearRepeated();
 		profiler.stop();
 
