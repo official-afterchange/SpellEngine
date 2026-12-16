@@ -16,7 +16,8 @@ import me.afterchange.spellengine.spells.targeted.TempoSpell;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * {@code TempoSpell}: movement and same-height jumps slowed down or sped up for a while, then back to normal.
+ * {@code TempoSpell}: movement, same-height jumps and attack speed slowed down or sped up for a while, then back
+ * to normal.
  */
 class TempoSpellTest extends SpellEngineTestBase {
 
@@ -41,6 +42,18 @@ class TempoSpellTest extends SpellEngineTestBase {
 			    duration: 20
 			    speed-multiplier: 1
 			    jump-multiplier: 0
+			test-slow-attacks:
+			    spell-class: ".targeted.TempoSpell"
+			    duration: 20
+			    speed-multiplier: 1
+			    jump-multiplier: 1
+			    attack-speed-multiplier: 0.5
+			test-fast-attacks:
+			    spell-class: ".targeted.TempoSpell"
+			    duration: 20
+			    speed-multiplier: 1
+			    jump-multiplier: 1
+			    attack-speed-multiplier: 2
 			""");
 		caster = addCaster();
 		target = new JumpingPlayer(server);
@@ -48,7 +61,8 @@ class TempoSpellTest extends SpellEngineTestBase {
 	}
 
 	/**
-	 * MockBukkit's players only have health and movement speed: this one also jumps and falls, with vanilla values.
+	 * MockBukkit's players only have health and movement speed: this one also jumps, falls and attacks, with vanilla
+	 * values.
 	 */
 	private static class JumpingPlayer extends PlayerMock {
 
@@ -56,6 +70,7 @@ class TempoSpellTest extends SpellEngineTestBase {
 			super(server, "target");
 			attributes.put(Attribute.JUMP_STRENGTH, new AttributeInstanceMock(Attribute.JUMP_STRENGTH, 0.42));
 			attributes.put(Attribute.GRAVITY, new AttributeInstanceMock(Attribute.GRAVITY, 0.08));
+			attributes.put(Attribute.ATTACK_SPEED, new AttributeInstanceMock(Attribute.ATTACK_SPEED, 4));
 		}
 
 	}
@@ -101,6 +116,33 @@ class TempoSpellTest extends SpellEngineTestBase {
 
 		assertEquals(0, value(Attribute.JUMP_STRENGTH), 1e-9);
 		assertEquals(base(Attribute.GRAVITY), value(Attribute.GRAVITY), 1e-9, "the target would float");
+	}
+
+	@Test
+	void attackSpeedIsUnchangedByDefault() {
+		spell("test-slow", TempoSpell.class).castAtEntity(new SpellData(caster, target, 1f));
+
+		assertEquals(base(Attribute.ATTACK_SPEED), value(Attribute.ATTACK_SPEED), 1e-9);
+	}
+
+	@Test
+	void slowsDownAttacksThenEnds() {
+		TempoSpell slow = spell("test-slow-attacks", TempoSpell.class);
+		slow.castAtEntity(new SpellData(caster, target, 1f));
+
+		assertEquals(base(Attribute.ATTACK_SPEED) * 0.5, value(Attribute.ATTACK_SPEED), 1e-9);
+		assertEquals(base(Attribute.MOVEMENT_SPEED), value(Attribute.MOVEMENT_SPEED), 1e-9);
+
+		server.getScheduler().performTicks(20);
+		assertFalse(slow.isChanged(target));
+		assertEquals(base(Attribute.ATTACK_SPEED), value(Attribute.ATTACK_SPEED), 1e-9);
+	}
+
+	@Test
+	void speedsUpAttacks() {
+		spell("test-fast-attacks", TempoSpell.class).castAtEntity(new SpellData(caster, target, 1f));
+
+		assertEquals(base(Attribute.ATTACK_SPEED) * 2, value(Attribute.ATTACK_SPEED), 1e-9);
 	}
 
 	@Test
