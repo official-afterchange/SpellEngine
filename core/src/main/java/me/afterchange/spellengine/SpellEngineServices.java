@@ -1,55 +1,36 @@
 package me.afterchange.spellengine;
 
-import java.io.File;
 import java.util.Map;
 import java.util.Set;
 import java.util.List;
 import java.util.UUID;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
-import java.util.logging.Level;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.configuration.ConfigurationSection;
 
 import de.slikey.effectlib.EffectManager;
 
 import me.afterchange.spellengine.events.*;
-import me.afterchange.spellengine.listeners.*;
-import me.afterchange.spellengine.mana.ManaSystem;
 import me.afterchange.spellengine.mana.ManaHandler;
 import me.afterchange.spellengine.runtime.MagicLog;
-import me.afterchange.spellengine.runtime.MagicEvents;
-import me.afterchange.spellengine.storage.Database;
+import me.afterchange.spellengine.storage.StorageFactory;
 import me.afterchange.spellengine.storage.StorageHandler;
 import me.afterchange.spellengine.storage.AsyncStorageHandler;
-import me.afterchange.spellengine.storage.types.NoStorage;
-import me.afterchange.spellengine.storage.types.TXTFileStorage;
-import me.afterchange.spellengine.storage.types.DatabaseStorage;
-import me.afterchange.spellengine.storage.databases.MySQLDatabase;
-import me.afterchange.spellengine.storage.databases.SQLiteDatabase;
-import me.afterchange.spellengine.spells.PassiveSpell;
-import me.afterchange.spellengine.spells.targeted.GlowSpell;
 import me.afterchange.spellengine.config.GeneralSettings;
 import me.afterchange.spellengine.events.SpellLearnEvent.LearnSource;
 import me.afterchange.spellengine.handlers.LifeLengthTracker;
 import me.afterchange.spellengine.handlers.DeprecationHandler;
 import me.afterchange.spellengine.castmodifiers.ModifierListener;
 import me.afterchange.spellengine.zones.NoMagicZoneManager;
-import me.afterchange.spellengine.spelleffects.SpellEffect;
-import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.spelleffects.trackers.EffectTracker;
 import me.afterchange.spellengine.spelleffects.trackers.AsyncEffectTracker;
 import me.afterchange.spellengine.spelleffects.effecttypes.EffectLibEffect;
 import me.afterchange.spellengine.util.SpellAnimation;
-import me.afterchange.spellengine.util.SharedResource;
 import me.afterchange.spellengine.util.compat.EventUtil;
-import me.afterchange.spellengine.util.entity.PlayerUtil;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.config.usage.ConfigUsage;
 import me.afterchange.spellengine.util.config.expression.ExpressionDictionary;
@@ -64,7 +45,6 @@ import me.afterchange.spellengine.util.managers.VariableManager;
 import me.afterchange.spellengine.util.managers.ConditionManager;
 import me.afterchange.spellengine.util.managers.SpellEffectManager;
 import me.afterchange.spellengine.util.managers.ExperienceBarManager;
-import me.afterchange.spellengine.volatilecode.ManagerVolatile;
 import me.afterchange.spellengine.volatilecode.VolatileCodeHandle;
 import me.afterchange.spellengine.spells.targeted.cleanse.util.CleanserManager;
 
@@ -73,7 +53,8 @@ import me.afterchange.spellengine.spells.targeted.cleanse.util.CleanserManager;
  * managers and the magic items and recipes. Each load (start or /se reload) makes a new one, and the unload closes
  * it: keep it no longer than the objects of the same load. A spell keeps the one it was loaded with, for example.
  * <p>
- * Get the current one from {@link SpellEngine#services()}, or {@link Spell#getServices()} in a spell.
+ * Get the current one from {@link SpellEngine#services()}, or {@link Spell#getServices()} in a spell. They are filled
+ * by a {@link SpellEngineLoader}.
  */
 public final class SpellEngineServices {
 
@@ -83,399 +64,46 @@ public final class SpellEngineServices {
 	 */
 	static final SpellEngineServices NONE = new SpellEngineServices(null);
 
-	private static final String PATH = "general.";
-
 	// Null for NONE.
 	private final SpellEngine plugin;
 
-	// Made by load(), in this order.
-	private GeneralSettings settings = GeneralSettings.DEFAULTS;
-	private DeprecationHandler deprecationHandler;
-	private EffectManager effectManager;
-	private final SpellRegistry spellRegistry = new SpellRegistry();
-	private Map<UUID, Spellbook> spellbooks;
-	private MagicConfig config;
-	private VolatileCodeHandle volatileCodeHandle;
+	// Written by SpellEngineLoader only: load(), in this order.
+	GeneralSettings settings = GeneralSettings.DEFAULTS;
+	DeprecationHandler deprecationHandler;
+	EffectManager effectManager;
+	final SpellRegistry spellRegistry = new SpellRegistry();
+	Map<UUID, Spellbook> spellbooks;
+	MagicConfig config;
+	VolatileCodeHandle volatileCodeHandle;
 
-	private NoMagicZoneManager zoneManager;
-	private CleanserManager cleanserManager;
-	private CustomGoalsManager customGoalsManager;
-	private BuffManager buffManager;
-	private ExperienceBarManager expBarManager;
-	private BossBarManager bossBarManager;
-	private LifeLengthTracker lifeLengthTracker;
-	private ExpressionDictionary expressionDictionary;
+	NoMagicZoneManager zoneManager;
+	CleanserManager cleanserManager;
+	CustomGoalsManager customGoalsManager;
+	BuffManager buffManager;
+	ExperienceBarManager expBarManager;
+	BossBarManager bossBarManager;
+	LifeLengthTracker lifeLengthTracker;
+	ExpressionDictionary expressionDictionary;
 
-	private final Map<String, MagicItem> magicItems = new HashMap<>();
-	private final CustomRecipes customRecipes = new CustomRecipes();
-	private final Set<SpellAnimation> animations = new HashSet<>();
+	final Map<String, MagicItem> magicItems = new HashMap<>();
+	final CustomRecipes customRecipes = new CustomRecipes();
+	final Set<SpellAnimation> animations = new HashSet<>();
 
 	// Volatile: read by threads other than the main one (login, chat, storage).
-	private volatile StorageHandler storageHandler;
-	private String storageType;
-	private ManaHandler manaHandler;
-	private MagicLogger magicLogger;
+	volatile StorageHandler storageHandler;
+	String storageType;
+	ManaHandler manaHandler;
+	MagicLogger magicLogger;
 
-	// Made by initialize(), a tick after load().
-	private volatile VariableManager variableManager;
-	private SpellEffectManager spellEffectManager;
-	private ConditionManager conditionManager;
-	private ModifierListener modifierListener;
-	private PassiveManager passiveManager;
+	// Written by SpellEngineLoader only: initialize(), a tick after load().
+	volatile VariableManager variableManager;
+	SpellEffectManager spellEffectManager;
+	ConditionManager conditionManager;
+	ModifierListener modifierListener;
+	PassiveManager passiveManager;
 
 	SpellEngineServices(SpellEngine plugin) {
 		this.plugin = plugin;
-	}
-
-	// Loading
-
-	/**
-	 * Reads the configuration files, then loads the spells, the spellbooks of the online players and what they need.
-	 * @return whether the spells are loaded; if not, the reason was logged and nothing else is to be loaded
-	 */
-	boolean load() {
-		deprecationHandler = new DeprecationHandler();
-
-		effectManager = new EffectManager(plugin);
-		effectManager.enableDebug(MagicLog.isDebug());
-
-		spellbooks = new HashMap<>();
-
-		config = new MagicConfig();
-		if (!config.isLoaded()) {
-			MagicLog.log(Level.SEVERE, "Error in config file, stopping config load");
-			return false;
-		}
-
-		volatileCodeHandle = ManagerVolatile.constructVolatileCodeHandler();
-
-		settings = new GeneralSettings(config);
-		MagicLog.setDebug(settings.debug());
-		MagicLog.setDebugLevel(settings.getDebugLevelOriginal());
-
-		createManagers();
-
-		Bukkit.getPluginManager().callEvent(new SpellEngineLoadingEvent(plugin));
-
-		loadMagicItems();
-
-		if (config.isSection(PATH + "recipes")) {
-			MagicLog.log("Loading recipes...");
-			customRecipes.load(config.getSection(PATH + "recipes"));
-			MagicLog.log("..." + customRecipes.getRecipes().size() + " recipes loaded");
-		}
-
-		spellRegistry.load(plugin, config);
-		if (spellRegistry.isEmpty()) {
-			MagicLog.error("No spells loaded!");
-			return false;
-		}
-
-		MagicLog.log("Initializing permissions...");
-		SpellPermissions.register(spellRegistry.getSpellsOrdered(), config, settings.defaultAllPermsFalse(), settings.areTempGrantPermsEnabled());
-		MagicLog.log("...permissions initialized.");
-
-		MagicLog.log("Initializing storage handler...");
-		storageHandler = createStorageHandler(PATH + "storage.");
-		storageHandler.initialize();
-		MagicLog.log("...done");
-
-		MagicLog.log("Loading online player spellbooks...");
-		PlayerUtil.forEachPlayerOnline(player -> spellbooks.put(player.getUniqueId(), new Spellbook(this, player)));
-		MagicLog.log("...done");
-
-		if (settings.cooldownsPersistThroughReload()) {
-			SavedCooldowns.restore(new File(plugin.getDataFolder(), SavedCooldowns.FILE_NAME));
-			MagicLog.log("Restored cooldowns");
-		}
-
-		if (settings.isManaSystemEnabled()) {
-			MagicLog.log("Enabling mana system...");
-			manaHandler = new ManaSystem(config);
-			MagicLog.log("...done");
-		} else if (config.contains("mana.enable-mana-system")) {
-			// Turned off on purpose: the mana settings are kept for later, not unused.
-			config.markUsed("mana");
-		}
-
-		registerCastListeners();
-
-		if (config.getBoolean(PATH + "enable-logging", false)) magicLogger = new MagicLogger(plugin);
-
-		return true;
-	}
-
-	/**
-	 * Creates the managers that do not depend on spells.
-	 */
-	private void createManagers() {
-		zoneManager = new NoMagicZoneManager();
-		cleanserManager = new CleanserManager();
-		customGoalsManager = new CustomGoalsManager();
-		buffManager = new BuffManager(config.getInt(PATH + "buff-check-interval", 1));
-		expBarManager = new ExperienceBarManager();
-		bossBarManager = new BossBarManager();
-		lifeLengthTracker = new LifeLengthTracker();
-		expressionDictionary = new ExpressionDictionary();
-	}
-
-	/**
-	 * Loads the magic items of general.yml.
-	 */
-	private void loadMagicItems() {
-		MagicLog.log("Loading magic items...");
-		if (settings.hideMagicItemTooltips()) MagicLog.log("... hiding tooltips!");
-
-		String path = PATH + "magic-items";
-		Set<String> keys = config.contains(path) ? config.getKeys(path) : null;
-		if (keys != null) {
-			for (String key : keys) {
-				String itemPath = path + "." + key;
-				if (config.isString(itemPath)) {
-					String str = config.getString(itemPath, null);
-					if (str == null) continue;
-
-					MagicItem magicItem = MagicItems.getMagicItemFromString(str);
-					if (magicItem != null) magicItems.put(key, magicItem);
-					else MagicLog.error("Invalid magic item: " + key + ": " + str);
-				} else if (config.isSection(itemPath)) {
-					ConfigurationSection section = config.getSection(itemPath);
-					if (section == null) continue;
-
-					MagicItem magicItem = MagicItems.getMagicItemFromSection(section);
-					if (magicItem != null) magicItems.put(key, magicItem);
-					else MagicLog.error("Invalid magic item: " + key + ": (section)");
-				} else MagicLog.error("Invalid magic item: " + key);
-			}
-		}
-
-		MagicLog.log("..." + magicItems.size() + " magic items loaded");
-	}
-
-	/**
-	 * Registers the listeners that cast spells from items, clicks and dance sequences.
-	 */
-	private void registerCastListeners() {
-		MagicLog.log("Loading cast listeners...");
-		MagicEvents.register(new MagicPlayerListener(this));
-		MagicEvents.register(new MagicSpellListener(this));
-		MagicEvents.register(new CastListener(this));
-
-		LeftClickListener leftClickListener = new LeftClickListener(this);
-		if (leftClickListener.hasLeftClickCastItems()) MagicEvents.register(leftClickListener);
-
-		RightClickListener rightClickListener = new RightClickListener(this);
-		if (rightClickListener.hasRightClickCastItems()) MagicEvents.register(rightClickListener);
-
-		ConsumeListener consumeListener = new ConsumeListener(this);
-		if (consumeListener.hasConsumeCastItems()) MagicEvents.register(consumeListener);
-		if (config.getBoolean(PATH + "enable-dance-casting", true)) new DanceCastListener(plugin, config);
-
-		MagicLog.log("...done");
-	}
-
-	/**
-	 * Initializes the spells, then loads what other plugins add during their own start: variables, spell effects,
-	 * conditions and passive triggers. Run a tick after {@link #load()}.
-	 */
-	void initialize() {
-		MagicLog.log("Loading external data...");
-
-		MagicLog.log("Initializing spells...");
-		spellRegistry.initialize();
-		Bukkit.getPluginManager().callEvent(new NoMagicZonesLoadingEvent(plugin, zoneManager));
-		zoneManager.load(config);
-		if (!spellRegistry.getIncantations().isEmpty()) MagicEvents.register(new MagicChatListener(this));
-		MagicLog.log("...done");
-
-		loadVariables();
-		loadSpellEffects();
-		loadConditions();
-		loadPassiveListeners();
-
-		MagicLog.log("...done");
-	}
-
-	private void loadVariables() {
-		MagicLog.log("Loading variables...");
-		ConfigurationSection section = config.isSection(PATH + "variables") ? config.getSection(PATH + "variables") : null;
-		variableManager = new VariableManager();
-
-		Bukkit.getPluginManager().callEvent(new VariablesLoadingEvent(plugin, variableManager));
-
-		variableManager.loadVariables(section);
-
-		spellRegistry.getSpells().forEach(Spell::initializeVariables);
-
-		if (!variableManager.getVariables().isEmpty()) MagicEvents.register(new VariableListener(this));
-
-		MagicLog.log("...variable meta types loaded: " + variableManager.getMetaVariables().size());
-		MagicLog.log("...variable types loaded: " + variableManager.getVariableTypes().size());
-		MagicLog.log("...variables loaded: " + (variableManager.getVariables().size() - variableManager.getMetaVariables().size()));
-	}
-
-	private void loadSpellEffects() {
-		MagicLog.log("Loading spell effect types...");
-		spellEffectManager = new SpellEffectManager();
-
-		Bukkit.getPluginManager().callEvent(new SpellEffectsLoadingEvent(plugin, spellEffectManager));
-
-		spellRegistry.getSpells().forEach(Spell::initializeSpellEffects);
-
-		MagicLog.log("...spell effect types loaded: " + spellEffectManager.getSpellEffects().size());
-	}
-
-	private void loadConditions() {
-		MagicLog.log("Loading conditions...");
-		conditionManager = new ConditionManager();
-
-		Bukkit.getPluginManager().callEvent(new ConditionsLoadingEvent(plugin, conditionManager));
-
-		spellRegistry.getSpells().forEach(Spell::initializeModifiers);
-
-		if (settings.isManaSystemEnabled()) {
-			// Mana bar conditions, then the mana bars of the online players.
-			manaHandler.initialize();
-			PlayerUtil.forEachPlayerOnline(player -> manaHandler.createManaBar(player));
-		}
-
-		modifierListener = new ModifierListener();
-		MagicEvents.register(modifierListener);
-
-		MagicLog.log("...conditions loaded: " + conditionManager.getConditions().size());
-	}
-
-	private void loadPassiveListeners() {
-		MagicLog.log("Loading passive listeners...");
-		passiveManager = new PassiveManager();
-
-		Bukkit.getPluginManager().callEvent(new PassiveListenersLoadingEvent(plugin, passiveManager));
-
-		for (Spell spell : spellRegistry.getSpells()) {
-			if (spell instanceof PassiveSpell passive) passive.initializeListeners();
-		}
-
-		MagicLog.log("...passive listeners loaded: " + passiveManager.getListeners().size());
-	}
-
-	/**
-	 * Logs what the configuration files use that is deprecated, then the options nothing read (usually typos).
-	 */
-	void reportProblems() {
-		deprecationHandler.printDeprecationNotices();
-
-		// Only read when a spell needs them.
-		if (spellRegistry.getSpells().stream().noneMatch(GlowSpell.class::isInstance)) config.markUsed("general.glow-spell-scoreboard-teams");
-
-		boolean warn = config.getBoolean("general.warn-unknown-options", true);
-		config.getUsage().stop();
-		if (!warn) return;
-
-		List<ConfigUsage.UnknownOption> unknown = getUnknownOptions();
-		if (unknown.isEmpty()) return;
-
-		MagicLog.error(unknown.size() + " option" + (unknown.size() == 1 ? " is never read and has" : "s are never read and have") + " no effect:"
-			+ " a typo, an option of another spell or effect type, or an option that only applies with another setting"
-			+ " (warn-unknown-options: false in general.yml hides this).");
-		for (ConfigUsage.UnknownOption option : unknown) MagicLog.error("  " + option);
-	}
-
-	/**
-	 * Saves the spellbooks, turns the spells off and disposes of everything this load made, so nothing outlives it.
-	 * Its listeners are unregistered and its tasks cancelled by {@link SpellEngine#unload()}.
-	 */
-	void close() {
-		if (storageHandler != null) {
-			for (Spellbook spellbook : spellbooks.values()) spellbook.save();
-			storageHandler.disable();
-			storageHandler = null;
-		}
-
-		turnOffSpells();
-		// Whatever a spell did not release (a spell that failed to load...) is closed too.
-		SharedResource.closeAll();
-
-		for (SpellAnimation animation : animations) animation.stop(false);
-		animations.clear();
-
-		if (settings.cooldownsPersistThroughReload()) SavedCooldowns.save(new File(plugin.getDataFolder(), SavedCooldowns.FILE_NAME), spellRegistry.getSpells());
-
-		if (buffManager != null) {
-			buffManager.turnOff();
-			buffManager = null;
-		}
-
-		spellRegistry.clear();
-		spellbooks.clear();
-		spellbooks = null;
-
-		if (manaHandler != null) {
-			manaHandler.disable();
-			manaHandler = null;
-		}
-
-		if (zoneManager != null) {
-			zoneManager.disable();
-			zoneManager = null;
-		}
-
-		if (magicLogger != null) {
-			magicLogger.disable();
-			magicLogger = null;
-		}
-
-		if (variableManager != null) {
-			variableManager.disable();
-			variableManager = null;
-		}
-
-		if (bossBarManager != null) {
-			bossBarManager.disable();
-			bossBarManager = null;
-		}
-
-		config = null;
-		volatileCodeHandle = null;
-		expBarManager = null;
-		cleanserManager = null;
-		lifeLengthTracker = null;
-		deprecationHandler = null;
-		customGoalsManager = null;
-		expressionDictionary = null;
-
-		SpellPermissions.removeStarPermissions();
-
-		if (modifierListener != null) {
-			modifierListener.unload();
-			modifierListener = null;
-		}
-
-		customRecipes.clearRecipes();
-		magicItems.clear();
-
-		effectManager.dispose();
-		effectManager = null;
-	}
-
-	/**
-	 * Turns off every spell and its spell effects.
-	 */
-	private void turnOffSpells() {
-		for (Spell spell : spellRegistry.getSpells()) {
-			if (spell.getEffects() != null) {
-				for (Map.Entry<EffectPosition, List<SpellEffect>> entry : spell.getEffects().entrySet()) {
-					if (entry == null || entry.getKey() == null || entry.getValue() == null) continue;
-
-					Iterator<SpellEffect> iterator = entry.getValue().iterator();
-					while (iterator.hasNext()) {
-						iterator.next().turnOff();
-						iterator.remove();
-					}
-				}
-			}
-
-			spell.turnOff();
-		}
 	}
 
 	// Configuration
@@ -630,55 +258,7 @@ public final class SpellEngineServices {
 	 */
 	@NotNull
 	public AsyncStorageHandler createStorage(@NotNull String type) {
-		String path = PATH + "storage.";
-		return createStorage(type.toLowerCase(), config.getString(path + "table-prefix", "spellengine_"), path);
-	}
-
-	/**
-	 * Creates the storage handler set in general.yml. Falls back to text files if the configuration is invalid.
-	 */
-	private StorageHandler createStorageHandler(String path) {
-		String type = config.getString(path + "type", "txt").toLowerCase();
-		String tablePrefix = config.getString(path + "table-prefix", "spellengine_");
-
-		// The settings of the other storage types are not read, but they are not mistakes either.
-		for (String other : List.of("sqlite", "mysql"))
-			if (!other.equals(type)) config.markUsed(path + other);
-
-		if (type.equals("none")) {
-			storageType = type;
-			MagicLog.log("...spellbooks are not saved (storage type 'none')...");
-			return new NoStorage(plugin);
-		}
-
-		try {
-			AsyncStorageHandler storage = createStorage(type, tablePrefix, path);
-			storageType = type;
-			if (!type.equals("txt")) MagicLog.log("...using " + type + " storage...");
-			return storage;
-		} catch (IllegalArgumentException e) {
-			MagicLog.error(e.getMessage() + " Or use 'none' to save no spellbooks. Using txt storage.");
-			storageType = "txt";
-			return new TXTFileStorage(plugin);
-		}
-	}
-
-	private AsyncStorageHandler createStorage(String type, String tablePrefix, String path) {
-		Database database = switch (type) {
-			case "txt" -> null;
-			case "sqlite" -> new SQLiteDatabase(new File(plugin.getDataFolder(), config.getString(path + "sqlite.file", "spellbooks.db")));
-			case "mysql" -> new MySQLDatabase(
-				config.getString(path + "mysql.host", "localhost"),
-				config.getInt(path + "mysql.port", 3306),
-				config.getString(path + "mysql.database", "spellengine"),
-				config.getString(path + "mysql.username", "spellengine"),
-				config.getString(path + "mysql.password", ""),
-				config.getString(path + "mysql.properties", "")
-			);
-			default -> throw new IllegalArgumentException("Invalid storage type '" + type + "': use txt, sqlite or mysql.");
-		};
-		if (database == null) return new TXTFileStorage(plugin);
-		return new DatabaseStorage(plugin, database, tablePrefix);
+		return new StorageFactory(plugin, config).create(type);
 	}
 
 	// Managers
