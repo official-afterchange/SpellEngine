@@ -42,6 +42,11 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
   `debugIOException`...), `debugNumberFormat(...)`, `debugNull(...)` and `badEnumValue(...)` (`debugBadEnumValue`).
   `isNullCheckEnabled()` and `isSpellPreImpactEventCheckEnabled()` are `MagicLog.isDebug()`.
 
+### Fixed
+- `.targeted.DisarmSpell` with `dont-drop: true` no longer destroys the item it takes when SpellEngine reloads or stops,
+  or when the target leaves, before the end of `disarm-duration`: the item is given back at once.
+- The `light` spell effect no longer leaves a light block on players' screens when SpellEngine reloads while it shows.
+
 ## [2.0.0] - 2026-12-15
 
 ### Changed

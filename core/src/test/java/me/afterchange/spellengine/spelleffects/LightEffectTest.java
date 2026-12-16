@@ -125,4 +125,18 @@ class LightEffectTest extends SpellEngineTestBase {
 		assertEquals(-1, near.light(spot));
 	}
 
+	@Test
+	void turningOffTakesTheLightsAway() throws InvalidConfigurationException {
+		LightEffect effect = light("""
+			effect: light
+			duration: 100
+			""");
+		effect.playEffect(spot, SpellData.NULL);
+		assertEquals(15, near.light(spot));
+
+		// On unload: the task that would take it away is cancelled.
+		effect.turnOff();
+		assertEquals(Material.AIR, near.blocks.get(spot.toBlockLocation()).getMaterial(), "the real block is sent back");
+	}
+
 }
