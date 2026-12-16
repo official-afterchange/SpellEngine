@@ -15,7 +15,6 @@ import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.SpellCastState;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.events.SpellCastEvent;
 import me.afterchange.spellengine.util.config.ConfigData;
@@ -26,6 +25,7 @@ import me.afterchange.spellengine.SpellFilter;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 import me.afterchange.spellengine.util.text.MessageUtil;
+import me.afterchange.spellengine.runtime.MagicEvents;
 
 public class MagicBondSpell extends TargetedSpell implements TargetedEntitySpell {
 
@@ -62,7 +62,7 @@ public class MagicBondSpell extends TargetedSpell implements TargetedEntitySpell
 		if (!data.hasCaster()) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
 		SpellMonitor monitor = new SpellMonitor(data.caster(), data.target());
-		SpellEngine.registerEvents(monitor);
+		MagicEvents.register(monitor);
 
 		MagicScheduler.runLater(() -> {
 			if (!strDurationEnd.isEmpty()) {

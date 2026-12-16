@@ -14,6 +14,7 @@ import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.config.DependsOn;
 import me.afterchange.spellengine.spells.PassiveSpell;
 import me.afterchange.spellengine.util.entity.ValidTargetList;
+import me.afterchange.spellengine.SpellEngineServices;
 
 /**
  * Annotations:
@@ -23,6 +24,9 @@ import me.afterchange.spellengine.util.entity.ValidTargetList;
  * </ul>
  */
 public abstract class PassiveListener implements Listener {
+
+	// The services of the load this passive listener was made in: options, spells, spellbooks and managers.
+	protected final SpellEngineServices services = SpellEngine.services();
 
 	protected PassiveSpell passiveSpell;
 
@@ -53,7 +57,7 @@ public abstract class PassiveListener implements Listener {
 		if (!triggerList.canTarget(caster, ignoreGameMode)) return false;
 
 		if (caster instanceof Player player && !passiveSpell.isHelperSpell()) {
-			Spellbook spellbook = SpellEngine.getSpellbook(player);
+			Spellbook spellbook = services.getSpellbook(player);
 			return spellbook.hasSpell(passiveSpell, true);
 		}
 

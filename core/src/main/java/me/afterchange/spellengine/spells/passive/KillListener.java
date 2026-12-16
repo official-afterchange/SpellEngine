@@ -10,10 +10,10 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.entity.EntityDeathEvent;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.entity.MobUtil;
 import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 // Trigger variable is optional
 // If not specified, it will trigger on any entity type
@@ -29,7 +29,7 @@ public class KillListener extends PassiveListener {
 		for (String s : var.replace(" ", "").split(",")) {
 			EntityType type = MobUtil.getEntityType(s);
 			if (type == null) {
-				SpellEngine.error("Invalid entity type '" + s + "' in kill trigger on passive spell '" + passiveSpell.getInternalName() + "'");
+				MagicLog.error("Invalid entity type '" + s + "' in kill trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 				continue;
 			}
 

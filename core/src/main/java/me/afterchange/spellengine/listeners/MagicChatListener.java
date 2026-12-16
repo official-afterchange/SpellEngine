@@ -16,8 +16,16 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import me.afterchange.spellengine.util.text.ComponentUtil;
+import me.afterchange.spellengine.SpellEngineServices;
 
 public class MagicChatListener implements Listener {
+
+	// The services of the load that registered this listener.
+	private final SpellEngineServices services;
+
+	public MagicChatListener(SpellEngineServices services) {
+		this.services = services;
+	}
 
 	@EventHandler(ignoreCancelled = true)
 	public void onPlayerChat(final AsyncChatEvent event) {
@@ -62,7 +70,7 @@ public class MagicChatListener implements Listener {
 	 */
 	private static Runnable findIncantation(Player player, String message) {
 		// Unloaded during a reload.
-		Map<String, Spell> incantations = SpellEngine.getSpellRegistry().getIncantations();
+		Map<String, Spell> incantations = SpellEngine.services().getSpellRegistry().getIncantations();
 		if (incantations == null || !SpellEngine.isLoaded()) return null;
 
 		if (message.contains(" ")) {
@@ -86,7 +94,7 @@ public class MagicChatListener implements Listener {
 	}
 
 	private static boolean knows(Player player, Spell spell) {
-		return spell.isHelperSpell() || SpellEngine.getSpellbook(player).hasSpell(spell);
+		return spell.isHelperSpell() || SpellEngine.services().getSpellbook(player).hasSpell(spell);
 	}
 
 }

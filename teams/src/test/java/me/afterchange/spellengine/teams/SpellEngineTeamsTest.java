@@ -70,8 +70,8 @@ class SpellEngineTeamsTest {
 		spellEngine.load();
 		server.getScheduler().performOneTick();
 
-		harmful = SpellEngine.getSpellByInternalName("test-harmful");
-		beneficial = SpellEngine.getSpellByInternalName("test-beneficial");
+		harmful = SpellEngine.services().getSpellRegistry().getByInternalName("test-harmful");
+		beneficial = SpellEngine.services().getSpellRegistry().getByInternalName("test-beneficial");
 		assertNotNull(harmful);
 		assertNotNull(beneficial);
 

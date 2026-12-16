@@ -1,10 +1,10 @@
 package me.afterchange.spellengine.util;
 
 import java.util.Set;
-import java.util.HashSet;
 
 import org.bukkit.scheduler.BukkitTask;
 
+import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.runtime.MagicScheduler;
 
 /**
@@ -16,7 +16,8 @@ import me.afterchange.spellengine.runtime.MagicScheduler;
  */
 public abstract class SpellAnimation implements Runnable {
 
-	private static final Set<SpellAnimation> animations = new HashSet<>();
+	// The animations of the load this one was made in, stopped when it is unloaded.
+	private final Set<SpellAnimation> animations = SpellEngine.services().getAnimations();
 
 	private final boolean async;
 
@@ -96,14 +97,6 @@ public abstract class SpellAnimation implements Runnable {
 	@Override
 	public final void run() {
 		onTick(++tick);
-	}
-
-	/**
-	 * Returns all existing animations.
-	 * @return Current animations.
-	 */
-	public static Set<SpellAnimation> getAnimations() {
-		return animations;
 	}
 
 }

@@ -9,7 +9,7 @@ import org.antlr.v4.runtime.CommonTokenStream;
 
 import org.bukkit.Input;
 
-import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.runtime.MagicLog;
 import me.afterchange.spellengine.util.grammars.*;
 
 public class InputPredicate implements Predicate<Input> {
@@ -42,7 +42,7 @@ public class InputPredicate implements Predicate<Input> {
 
 			return new InputPredicate(predicate);
 		} catch (Exception e) {
-			SpellEngine.error("Encountered an error while parsing input predicate '" + inputString + "'", e);
+			MagicLog.error("Encountered an error while parsing input predicate '" + inputString + "'", e);
 
 			return null;
 		}

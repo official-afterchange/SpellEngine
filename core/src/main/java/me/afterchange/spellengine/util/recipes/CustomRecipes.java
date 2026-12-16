@@ -9,26 +9,30 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 
 import me.afterchange.spellengine.util.Util;
-import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.runtime.MagicLog;
 import me.afterchange.spellengine.util.recipes.wrapper.*;
 
+/**
+ * The recipes of general.yml, added to the server by a load and removed by its unload: see
+ * {@link me.afterchange.spellengine.SpellEngineServices#getCustomRecipes()}.
+ */
 public class CustomRecipes {
 
-	private static final List<CustomRecipe> RECIPES = new ArrayList<>();
-	private static final List<NamespacedKey> AUTO_DISCOVER = new ArrayList<>();
+	private final List<CustomRecipe> recipes = new ArrayList<>();
+	private final List<NamespacedKey> autoDiscover = new ArrayList<>();
 
-	public static void load(ConfigurationSection recipesSection) {
+	public void load(ConfigurationSection recipesSection) {
 		for (String recipeKey : recipesSection.getKeys(false)) {
 			ConfigurationSection config = recipesSection.getConfigurationSection(recipeKey);
 			if (config == null) {
-				SpellEngine.error("Recipe '" + recipeKey + "' is not a configuration section.");
+				MagicLog.error("Recipe '" + recipeKey + "' is not a configuration section.");
 				continue;
 			}
 
 			String typeName = config.getString("type", "none");
 			RecipeType type = Util.enumValueSafe(RecipeType.class, typeName);
 			if (type == null) {
-				SpellEngine.error("Recipe '%s' has an invalid 'type' defined: %s".formatted(recipeKey, typeName));
+				MagicLog.error("Recipe '%s' has an invalid 'type' defined: %s".formatted(recipeKey, typeName));
 				continue;
 			}
 
@@ -36,43 +40,43 @@ public class CustomRecipes {
 			try {
 				recipe = type.create(config);
 			} catch (Exception e) {
-				SpellEngine.error("Encountered error while loading recipe '%s'.".formatted(recipeKey), e);
+				MagicLog.error("Encountered error while loading recipe '%s'.".formatted(recipeKey), e);
 			}
 			if (recipe == null) continue;
 
-			RECIPES.add(recipe);
+			recipes.add(recipe);
 			recipe.add();
 
 			if (!(recipe instanceof CraftingRecipe crafting) || !crafting.isAutoDiscover()) continue;
-			AUTO_DISCOVER.add(crafting.getKey());
+			autoDiscover.add(crafting.getKey());
 		}
 
-		if (RECIPES.isEmpty()) return;
+		if (recipes.isEmpty()) return;
 		Bukkit.updateRecipes();
 
-		if (!AUTO_DISCOVER.isEmpty())
+		if (!autoDiscover.isEmpty())
 			for (Player player : Bukkit.getOnlinePlayers())
-				player.discoverRecipes(AUTO_DISCOVER);
+				player.discoverRecipes(autoDiscover);
 	}
 
-	public static void clearRecipes() {
-		RECIPES.forEach(CustomRecipe::remove);
+	public void clearRecipes() {
+		recipes.forEach(CustomRecipe::remove);
 
-		if (!AUTO_DISCOVER.isEmpty())
+		if (!autoDiscover.isEmpty())
 			for (Player player : Bukkit.getOnlinePlayers())
-				player.undiscoverRecipes(AUTO_DISCOVER);
+				player.undiscoverRecipes(autoDiscover);
 
-		RECIPES.clear();
-		AUTO_DISCOVER.clear();
+		recipes.clear();
+		autoDiscover.clear();
 		Bukkit.updateRecipes();
 	}
 
-	public static List<CustomRecipe> getRecipes() {
-		return RECIPES;
+	public List<CustomRecipe> getRecipes() {
+		return recipes;
 	}
 
-	public static List<NamespacedKey> getAutoDiscover() {
-		return AUTO_DISCOVER;
+	public List<NamespacedKey> getAutoDiscover() {
+		return autoDiscover;
 	}
 
 }

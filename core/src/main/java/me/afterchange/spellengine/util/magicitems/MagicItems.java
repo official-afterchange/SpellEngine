@@ -16,51 +16,52 @@ import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.itemreader.*;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.handlers.EnchantmentHandler;
 import me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute;
 import me.afterchange.spellengine.util.itemreader.alternative.AlternativeReaderManager;
 import me.afterchange.spellengine.util.item.ItemUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 import static me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.*;
 
 public class MagicItems {
-
-	private static final Map<String, MagicItem> magicItems = new HashMap<>();
 
 	private static final Cache<ItemStack, MagicItemData> itemStackCache = Caffeine.newBuilder()
 		.expireAfterAccess(Duration.ofMinutes(5))
 		.maximumSize(10000)
 		.build();
 
+	/**
+	 * @return the magic items of the current load, by name
+	 */
 	public static Map<String, MagicItem> getMagicItems() {
-		return magicItems;
+		return SpellEngine.services().getMagicItems();
 	}
 
 	public static Collection<String> getMagicItemKeys() {
-		return magicItems.keySet();
+		return getMagicItems().keySet();
 	}
 
 	public static Collection<MagicItem> getMagicItemValues() {
-		return magicItems.values();
+		return getMagicItems().values();
 	}
 
 	public static MagicItem getMagicItemByInternalName(String internalName) {
-		if (!magicItems.containsKey(internalName)) return null;
-		if (magicItems.get(internalName) == null) return null;
-		return magicItems.get(internalName);
+		if (!getMagicItems().containsKey(internalName)) return null;
+		if (getMagicItems().get(internalName) == null) return null;
+		return getMagicItems().get(internalName);
 	}
 
 	public static ItemStack getItemByInternalName(String internalName) {
-		if (!magicItems.containsKey(internalName)) return null;
-		if (magicItems.get(internalName) == null) return null;
-		if (magicItems.get(internalName).getItemStack() == null) return null;
-		return magicItems.get(internalName).getItemStack().clone();
+		if (!getMagicItems().containsKey(internalName)) return null;
+		if (getMagicItems().get(internalName) == null) return null;
+		if (getMagicItems().get(internalName).getItemStack() == null) return null;
+		return getMagicItems().get(internalName).getItemStack().clone();
 	}
 
 	public static MagicItemData getMagicItemDataByInternalName(String internalName) {
-		if (!magicItems.containsKey(internalName)) return null;
-		if (magicItems.get(internalName) == null) return null;
-		return magicItems.get(internalName).getMagicItemData();
+		if (!getMagicItems().containsKey(internalName)) return null;
+		if (getMagicItems().get(internalName) == null) return null;
+		return getMagicItems().get(internalName).getMagicItemData();
 	}
 
 	public static MagicItemData getMagicItemDataFromItemStack(ItemStack item) {
@@ -159,14 +160,14 @@ public class MagicItems {
 
 	public static MagicItemData getMagicItemDataFromString(String str) {
 		if (str == null) return null;
-		if (magicItems.containsKey(str)) return magicItems.get(str).getMagicItemData();
+		if (getMagicItems().containsKey(str)) return getMagicItems().get(str).getMagicItemData();
 
 		return MagicItemDataParser.parseMagicItemData(str);
 	}
 
 	public static MagicItem getMagicItemFromString(String str) {
 		if (str == null) return null;
-		if (magicItems.containsKey(str)) return magicItems.get(str);
+		if (getMagicItems().containsKey(str)) return getMagicItems().get(str);
 
 		MagicItem magicItem;
 		MagicItemData itemData = MagicItemDataParser.parseMagicItemData(str);
@@ -295,7 +296,7 @@ public class MagicItems {
 							switch (attrValue) {
 								case "ENCHANTMENTS" -> ignoredAttributes.add(ENCHANTS);
 								case "POTION_DATA" -> ignoredAttributes.add(POTION_TYPE);
-								default -> DebugHandler.debugBadEnumValue(MagicItemAttribute.class, attr);
+								default -> MagicLog.badEnumValue(MagicItemAttribute.class, attr);
 							}
 						}
 					}
@@ -314,7 +315,7 @@ public class MagicItems {
 							switch (attrValue) {
 								case "ENCHANTMENTS" -> blacklistedAttributes.add(ENCHANTS);
 								case "POTION_DATA" -> blacklistedAttributes.add(POTION_TYPE);
-								default -> DebugHandler.debugBadEnumValue(MagicItemAttribute.class, attr);
+								default -> MagicLog.badEnumValue(MagicItemAttribute.class, attr);
 							}
 						}
 					}
@@ -340,7 +341,7 @@ public class MagicItems {
 			String typeString = section.getString("type");
 			Material type = ItemUtil.getMaterial(typeString);
 			if (type == null) {
-				DebugHandler.debugBadEnumValue(Material.class, typeString);
+				MagicLog.badEnumValue(Material.class, typeString);
 				return null;
 			}
 
@@ -382,7 +383,7 @@ public class MagicItems {
 					String[] data = enchant.split(" ");
 					Enchantment e = EnchantmentHandler.getEnchantment(data[0]);
 					if (e == null) {
-						SpellEngine.error('\'' + data[0] + "' could not be connected to an enchantment");
+						MagicLog.error('\'' + data[0] + "' could not be connected to an enchantment");
 						continue;
 					}
 
@@ -391,7 +392,7 @@ public class MagicItems {
 						try {
 							level = Integer.parseInt(data[1]);
 						} catch (NumberFormatException ex) {
-							DebugHandler.debugNumberFormat(ex);
+							MagicLog.debugNumberFormat(ex);
 						}
 					}
 
@@ -457,7 +458,7 @@ public class MagicItems {
 				itemData.setAttribute(UNBREAKABLE, unbreakable);
 			}
 
-			if (SpellEngine.getSettings().hideMagicItemTooltips()) {
+			if (SpellEngine.services().getSettings().hideMagicItemTooltips()) {
 				meta.addItemFlags(ItemFlag.values());
 				itemData.setAttribute(HIDE_TOOLTIP, true);
 			} else if (section.isBoolean("hide-tooltip")) {
@@ -486,7 +487,7 @@ public class MagicItems {
 						switch (attrValue) {
 							case "ENCHANTMENTS" -> ignoredAttributes.add(ENCHANTS);
 							case "POTION_DATA" -> ignoredAttributes.add(POTION_TYPE);
-							default -> DebugHandler.debugBadEnumValue(MagicItemAttribute.class, attr);
+							default -> MagicLog.badEnumValue(MagicItemAttribute.class, attr);
 						}
 					}
 				}
@@ -505,7 +506,7 @@ public class MagicItems {
 						switch (attrValue) {
 							case "ENCHANTMENTS" -> blacklistedAttributes.add(ENCHANTS);
 							case "POTION_DATA" -> blacklistedAttributes.add(POTION_TYPE);
-							default -> DebugHandler.debugBadEnumValue(MagicItemAttribute.class, attr);
+							default -> MagicLog.badEnumValue(MagicItemAttribute.class, attr);
 						}
 					}
 				}
@@ -525,7 +526,7 @@ public class MagicItems {
 
 			return new MagicItem(item, itemData);
 		} catch (Exception e) {
-			SpellEngine.error("Invalid magic item '" + section.getName() + "'.", e);
+			MagicLog.error("Invalid magic item '" + section.getName() + "'.", e);
 			return null;
 		}
 	}

@@ -26,7 +26,7 @@ import org.bukkit.util.VoxelShape;
 
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.handlers.DebugHandler;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class BlockUtils {
 
@@ -66,9 +66,9 @@ public class BlockUtils {
 	public static Block getTargetBlock(Spell spell, LivingEntity entity, int range) {
 		try {
 			if (spell != null) return entity.getTargetBlock(spell.getLosTransparentBlocks(), range);
-			return entity.getTargetBlock(SpellEngine.getSettings().getTransparentBlocks(), range);
+			return entity.getTargetBlock(SpellEngine.services().getSettings().getTransparentBlocks(), range);
 		} catch (IllegalStateException e) {
-			DebugHandler.debugIllegalState(e);
+			MagicLog.debugException(e);
 			return null;
 		}
 	}
@@ -77,7 +77,7 @@ public class BlockUtils {
 		try {
 			return entity.getLastTwoTargetBlocks(spell.getLosTransparentBlocks(), range);
 		} catch (IllegalStateException e) {
-			DebugHandler.debugIllegalState(e);
+			MagicLog.debugException(e);
 			return null;
 		}
 	}

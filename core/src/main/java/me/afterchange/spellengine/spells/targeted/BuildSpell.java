@@ -15,7 +15,6 @@ import org.bukkit.block.data.BlockData;
 
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.compat.EventUtil;
 import me.afterchange.spellengine.util.config.ConfigData;
@@ -26,6 +25,7 @@ import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.world.BlockUtils;
 import me.afterchange.spellengine.util.item.ItemUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class BuildSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -64,11 +64,11 @@ public class BuildSpell extends TargetedSpell implements TargetedLocationSpell {
 		for (String str : materials) {
 			Material material = ItemUtil.getMaterial(str);
 			if (material == null) {
-				SpellEngine.error("BuildSpell '" + internalName + "' has an invalid material '" + str + "' defined!");
+				MagicLog.error("BuildSpell '" + internalName + "' has an invalid material '" + str + "' defined!");
 				continue;
 			}
 			if (!material.isBlock()) {
-				SpellEngine.error("BuildSpell '" + internalName + "' has a non block material '" + str + "' defined!");
+				MagicLog.error("BuildSpell '" + internalName + "' has a non block material '" + str + "' defined!");
 				continue;
 			}
 

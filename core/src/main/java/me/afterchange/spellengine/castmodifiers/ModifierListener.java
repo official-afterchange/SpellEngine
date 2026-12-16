@@ -63,7 +63,7 @@ public class ModifierListener implements Listener {
 	@EventHandler(priority = EventPriority.LOW)
 	public void onManaRegen(ManaChangeEvent event) {
 		if (event.getReason() != ManaChangeReason.REGEN) return;
-		ModifierSet modifiers = SpellEngine.getManaHandler().getModifiers();
+		ModifierSet modifiers = SpellEngine.services().getManaHandler().getModifiers();
 		for (IModifier preMod : preModifierHooks) {
 			if (!preMod.apply(event)) return;
 		}

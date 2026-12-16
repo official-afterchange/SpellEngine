@@ -10,9 +10,9 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.entity.EntityTargetEvent;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 import static org.bukkit.event.entity.EntityTargetEvent.TargetReason;
 
@@ -29,7 +29,7 @@ public class EntityTargetListener extends PassiveListener {
 				TargetReason reason = TargetReason.valueOf(s.trim().toUpperCase());
 				targetReasons.add(reason);
 			} catch (IllegalArgumentException e) {
-				SpellEngine.error("Invalid target reason'" + s + "' in entitytarget trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
+				MagicLog.error("Invalid target reason'" + s + "' in entitytarget trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
 			}
 		}
 	}

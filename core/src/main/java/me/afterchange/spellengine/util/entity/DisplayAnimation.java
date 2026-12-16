@@ -27,6 +27,7 @@ import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;
 import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 /**
  * Animations of a display entity, played by the server after it spawns:
@@ -125,7 +126,7 @@ public final class DisplayAnimation {
 		int start = config.getInt("frames.start", 0);
 		int digits = config.getInt("frames.digits", 0);
 		if (count <= 0) {
-			SpellEngine.error("'frames.count' of an entity must be at least 1.");
+			MagicLog.error("'frames.count' of an entity must be at least 1.");
 			return;
 		}
 
@@ -134,7 +135,7 @@ public final class DisplayAnimation {
 		boolean itemFramed = item != null && item.contains(FRAME_PLACEHOLDER);
 		boolean blockFramed = block != null && block.contains(FRAME_PLACEHOLDER);
 		if (!itemFramed && !blockFramed) {
-			SpellEngine.error("An entity has 'frames' but its 'item' or 'block' has no '" + FRAME_PLACEHOLDER + "' to number.");
+			MagicLog.error("An entity has 'frames' but its 'item' or 'block' has no '" + FRAME_PLACEHOLDER + "' to number.");
 			return;
 		}
 
@@ -143,7 +144,7 @@ public final class DisplayAnimation {
 			if (itemFramed) {
 				String value = item.replace(FRAME_PLACEHOLDER, number);
 				ItemStack stack = ConfigDataUtil.parseItem(value);
-				if (stack == null) SpellEngine.error("Invalid item '" + value + "' in the frames of an entity.");
+				if (stack == null) MagicLog.error("Invalid item '" + value + "' in the frames of an entity.");
 				itemFrames.add(stack);
 			}
 			if (blockFramed) {
@@ -152,7 +153,7 @@ public final class DisplayAnimation {
 				try {
 					blockData = Bukkit.createBlockData(value.trim().toLowerCase(Locale.ROOT));
 				} catch (IllegalArgumentException e) {
-					SpellEngine.error("Invalid block '" + value + "' in the frames of an entity.");
+					MagicLog.error("Invalid block '" + value + "' in the frames of an entity.");
 				}
 				blockFrames.add(blockData);
 			}

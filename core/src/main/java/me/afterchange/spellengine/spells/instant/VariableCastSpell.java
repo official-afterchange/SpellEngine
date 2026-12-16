@@ -4,7 +4,6 @@ import org.bukkit.entity.Player;
 
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.util.config.MagicConfig;
@@ -30,8 +29,8 @@ public class VariableCastSpell extends InstantSpell {
 		String variableName = this.variableName.get(data);
 		if (variableName == null) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
-		String value = SpellEngine.getVariableManager().getStringValue(variableName, caster);
-		Spell toCast = SpellEngine.getSpellByInternalName(value);
+		String value = services.getVariableManager().getStringValue(variableName, caster);
+		Spell toCast = services.getSpellRegistry().getByInternalName(value);
 		if (toCast == null) {
 			sendMessage(strDoesntContainSpell, caster, data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);

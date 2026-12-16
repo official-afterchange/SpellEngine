@@ -55,7 +55,6 @@ import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 
 import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.util.ai.CustomGoal;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.util.config.FunctionData;
@@ -65,6 +64,7 @@ import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.ConfigReaderUtil;
 import me.afterchange.spellengine.util.world.Angle;
 import me.afterchange.spellengine.util.world.LocationUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class EntityData {
 
@@ -173,7 +173,7 @@ public class EntityData {
 			try {
 				entity.setPose(pose, poseFixed.get(data));
 			} catch (IllegalArgumentException e) {
-				DebugHandler.debugIllegalArgumentException(e);
+				MagicLog.debugException(e);
 			}
 		});
 
@@ -636,7 +636,7 @@ public class EntityData {
 			try {
 				shulker.setPeek(value);
 			} catch (IllegalArgumentException e) {
-				DebugHandler.debugIllegalArgumentException(e);
+				MagicLog.debugException(e);
 			}
 		});
 
@@ -648,7 +648,7 @@ public class EntityData {
 			try {
 				shulker.setAttachedFace(face);
 			} catch (IllegalArgumentException e) {
-				DebugHandler.debugIllegalArgumentException(e);
+				MagicLog.debugException(e);
 			}
 		});
 
@@ -862,7 +862,7 @@ public class EntityData {
 					String value = stringData.get(data);
 					if (value == null) return;
 
-					GoalKey<?> key = SpellEngine.getCustomGoalsManager().getVanillaGoal(value);
+					GoalKey<?> key = SpellEngine.services().getCustomGoalsManager().getVanillaGoal(value);
 					if (key == null) return;
 
 					// We have to loop through because casting to parameter types is tricky.
@@ -888,7 +888,7 @@ public class EntityData {
 					int priority = priorityData.get(data);
 					String goalName = goalNameData.get(data);
 
-					CustomGoal goal = SpellEngine.getCustomGoalsManager().getGoal(goalName, mob, data);
+					CustomGoal goal = SpellEngine.services().getCustomGoalsManager().getGoal(goalName, mob, data);
 					if (goal == null) return;
 
 					boolean success = goal.initialize(goalSection);

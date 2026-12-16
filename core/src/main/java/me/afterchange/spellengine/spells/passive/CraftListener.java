@@ -11,12 +11,12 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.event.inventory.CraftItemEvent;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.util.magicitems.MagicItems;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
 import me.afterchange.spellengine.util.magicitems.MagicItemDataParser;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("craft")
 public class CraftListener extends PassiveListener {
@@ -29,7 +29,7 @@ public class CraftListener extends PassiveListener {
 		for (String s : var.split(MagicItemDataParser.DATA_REGEX)) {
 			MagicItemData itemData = MagicItems.getMagicItemDataFromString(s);
 			if (itemData == null) {
-				SpellEngine.error("Invalid magic item '" + s + "' in craft trigger on passive spell '" + passiveSpell.getInternalName() + "'");
+				MagicLog.error("Invalid magic item '" + s + "' in craft trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 				continue;
 			}
 

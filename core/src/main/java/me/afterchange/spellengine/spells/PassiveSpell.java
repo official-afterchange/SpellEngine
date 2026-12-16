@@ -17,7 +17,6 @@ import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.Subspell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.events.SpellCastEvent;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.events.SpellCastedEvent;
@@ -31,6 +30,8 @@ import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.ValidTargetList;
 import me.afterchange.spellengine.util.item.CastItem;
 import me.afterchange.spellengine.util.text.TxtUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
+import me.afterchange.spellengine.runtime.MagicEvents;
 
 public class PassiveSpell extends Spell {
 
@@ -93,7 +94,7 @@ public class PassiveSpell extends Spell {
 			}
 		}
 
-		if (spells.isEmpty()) SpellEngine.error("PassiveSpell '" + internalName + "' has no spells defined!");
+		if (spells.isEmpty()) MagicLog.error("PassiveSpell '" + internalName + "' has no spells defined!");
 	}
 
 	@Override
@@ -108,7 +109,7 @@ public class PassiveSpell extends Spell {
 	public void initializeListeners() {
 		List<?> triggers = getConfigList("triggers", null);
 		if (triggers == null) {
-			SpellEngine.error("PassiveSpell '" + internalName + "' has no triggers defined!");
+			MagicLog.error("PassiveSpell '" + internalName + "' has no triggers defined!");
 			return;
 		}
 
@@ -128,27 +129,27 @@ public class PassiveSpell extends Spell {
 						args = "";
 					}
 
-					EventPriority priority = SpellEngine.getPassiveManager().getEventPriorityFromName(type);
+					EventPriority priority = services.getPassiveManager().getEventPriorityFromName(type);
 					if (priority == null) priority = EventPriority.NORMAL;
 
-					String priorityName = SpellEngine.getPassiveManager().getEventPriorityName(priority);
+					String priorityName = services.getPassiveManager().getEventPriorityName(priority);
 					if (priorityName != null) type = type.replace(priorityName, "");
 
-					PassiveListener listener = SpellEngine.getPassiveManager().getListenerByName(type);
+					PassiveListener listener = services.getPassiveManager().getListenerByName(type);
 					if (listener == null) {
-						SpellEngine.error("PassiveSpell '" + internalName + "' has an invalid trigger type defined: " + type);
+						MagicLog.error("PassiveSpell '" + internalName + "' has an invalid trigger type defined: " + type);
 						continue;
 					}
 
 					if (!listener.supportsStringFormat()) {
-						SpellEngine.error("PassiveSpell '" + internalName + "' writes the '" + type + "' trigger as a string, but it needs the section format ('- trigger: " + type + "' followed by its options).");
+						MagicLog.error("PassiveSpell '" + internalName + "' writes the '" + type + "' trigger as a string, but it needs the section format ('- trigger: " + type + "' followed by its options).");
 						continue;
 					}
 
 					listener.setPassiveSpell(this);
 					listener.setEventPriority(priority);
 					listener.initialize(args);
-					SpellEngine.registerEvents(listener, priority);
+					MagicEvents.register(listener, priority);
 					passiveListeners.add(listener);
 					count++;
 				}
@@ -157,19 +158,19 @@ public class PassiveSpell extends Spell {
 
 					String type = config.getString("trigger");
 					if (type == null) {
-						SpellEngine.error("PassiveSpell '" + internalName + "' has no 'trigger' defined for trigger at position " + i + ".");
+						MagicLog.error("PassiveSpell '" + internalName + "' has no 'trigger' defined for trigger at position " + i + ".");
 						continue;
 					}
 
-					PassiveListener listener = SpellEngine.getPassiveManager().getListenerByName(type);
+					PassiveListener listener = services.getPassiveManager().getListenerByName(type);
 					if (listener == null) {
-						SpellEngine.error("PassiveSpell '" + internalName + "' has an invalid trigger type defined: " + type);
+						MagicLog.error("PassiveSpell '" + internalName + "' has an invalid trigger type defined: " + type);
 						continue;
 					}
 
 					listener.setPassiveSpell(this);
 					if (!listener.initialize(config)) {
-						SpellEngine.error("PassiveSpell '" + internalName + "' has an invalid trigger defined at position " + i + ".");
+						MagicLog.error("PassiveSpell '" + internalName + "' has an invalid trigger defined at position " + i + ".");
 						continue;
 					}
 
@@ -180,21 +181,21 @@ public class PassiveSpell extends Spell {
 						try {
 							priority = EventPriority.valueOf(priorityString.toUpperCase());
 						} catch (IllegalArgumentException e) {
-							SpellEngine.error("PassiveSpell '" + internalName + "' has an invalid 'priority' defined: " + priorityString);
+							MagicLog.error("PassiveSpell '" + internalName + "' has an invalid 'priority' defined: " + priorityString);
 						}
 					}
 
 					listener.setEventPriority(priority);
-					SpellEngine.registerEvents(listener, priority);
+					MagicEvents.register(listener, priority);
 					passiveListeners.add(listener);
 					count++;
 				}
 				default ->
-					SpellEngine.error("PassiveSpell '" + internalName + "' has an invalid trigger defined: " + trigger);
+					MagicLog.error("PassiveSpell '" + internalName + "' has an invalid trigger defined: " + trigger);
 			}
 		}
 
-		if (count == 0) SpellEngine.error("PassiveSpell '" + internalName + "' has no triggers defined!");
+		if (count == 0) MagicLog.error("PassiveSpell '" + internalName + "' has no triggers defined!");
 	}
 
 	public List<PassiveListener> getPassiveListeners() {
@@ -299,9 +300,9 @@ public class PassiveSpell extends Spell {
 		disabled = true;
 		try {
 			if (data.caster() instanceof Player) {
-				SpellEngine.debug(3, "Activating passive spell '" + name + "' for player " + data.caster().getName());
+				MagicLog.debug(3, "Activating passive spell '" + name + "' for player " + data.caster().getName());
 			} else {
-				SpellEngine.debug(3, "Activating passive spell '" + name + "' for livingEntity " + data.caster().getUniqueId());
+				MagicLog.debug(3, "Activating passive spell '" + name + "' for livingEntity " + data.caster().getUniqueId());
 			}
 
 			SpellCastEvent castEvent = preCast(data);
@@ -317,7 +318,7 @@ public class PassiveSpell extends Spell {
 			if (data.hasTarget()) {
 				SpellTargetEvent targetEvent = new SpellTargetEvent(this, data);
 				if (!validTargetList.canTarget(data.caster(), data.target()) || !targetEvent.callEvent()) {
-					SpellEngine.debug(3, "    Target cancelled (TE)");
+					MagicLog.debug(3, "    Target cancelled (TE)");
 					return false;
 				}
 
@@ -327,7 +328,7 @@ public class PassiveSpell extends Spell {
 			if (data.hasLocation()) {
 				SpellTargetLocationEvent targetEvent = new SpellTargetLocationEvent(this, data);
 				if (!targetEvent.callEvent()) {
-					SpellEngine.debug(3, "    Target cancelled (TL)");
+					MagicLog.debug(3, "    Target cancelled (TL)");
 					return false;
 				}
 

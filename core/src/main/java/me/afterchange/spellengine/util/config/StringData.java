@@ -219,7 +219,7 @@ public class StringData implements ConfigData<String> {
 
 		@Override
 		public String get(@NotNull SpellData data) {
-			Variable var = SpellEngine.getVariableManager().getVariable(variable);
+			Variable var = SpellEngine.services().getVariableManager().getVariable(variable);
 			if (var == null) return placeholder;
 
 			String player = data.recipient() instanceof Player p ? p.getName() : null;
@@ -252,7 +252,7 @@ public class StringData implements ConfigData<String> {
 
 		@Override
 		public String get(@NotNull SpellData data) {
-			Variable var = SpellEngine.getVariableManager().getVariable(variable);
+			Variable var = SpellEngine.services().getVariableManager().getVariable(variable);
 			if (var == null) return placeholder;
 
 			String player = data.caster() instanceof Player p ? p.getName() : null;
@@ -285,7 +285,7 @@ public class StringData implements ConfigData<String> {
 
 		@Override
 		public String get(@NotNull SpellData data) {
-			Variable var = SpellEngine.getVariableManager().getVariable(variable);
+			Variable var = SpellEngine.services().getVariableManager().getVariable(variable);
 			if (var == null) return placeholder;
 
 			String player = data.target() instanceof Player p ? p.getName() : null;
@@ -320,7 +320,7 @@ public class StringData implements ConfigData<String> {
 
 		@Override
 		public String get(@NotNull SpellData data) {
-			Variable var = SpellEngine.getVariableManager().getVariable(variable);
+			Variable var = SpellEngine.services().getVariableManager().getVariable(variable);
 			if (var == null) return placeholder;
 
 			if (places >= 0) {

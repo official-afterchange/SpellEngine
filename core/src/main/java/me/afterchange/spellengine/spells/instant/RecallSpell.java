@@ -21,7 +21,6 @@ import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.Spellbook;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.InstantSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
@@ -31,6 +30,7 @@ import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.text.TxtUtil;
 import me.afterchange.spellengine.util.entity.PlayerUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 /**
  * Teleports the caster to their mark. {@code .targeted.RecallSpell} brings the entity the caster looks at to the mark instead.
@@ -58,7 +58,7 @@ public class RecallSpell extends InstantSpell implements TargetedEntitySpell, Bl
 		useRespawnLocation = getConfigDataBoolean("use-respawn-location", getConfigDataBoolean("use-bed-location", false));
 		allowCrossWorld = getConfigDataBoolean("allow-cross-world", true);
 		if (configKeyExists("recall-target"))
-			SpellEngine.error("RecallSpell '" + internalName + "': 'recall-target' was removed in 2.0.0. Use '.targeted.RecallSpell', which brings the entity the caster looks at to the mark.");
+			MagicLog.error("RecallSpell '" + internalName + "': 'recall-target' was removed in 2.0.0. Use '.targeted.RecallSpell', which brings the entity the caster looks at to the mark.");
 
 		strNoMark = getConfigString("str-no-mark", "You have no mark to recall to.");
 		strTooFar = getConfigString("str-too-far", "You mark is too far away.");
@@ -71,16 +71,16 @@ public class RecallSpell extends InstantSpell implements TargetedEntitySpell, Bl
 	public void initialize() {
 		super.initialize();
 
-		Spell spell = SpellEngine.getSpellByInternalName(markSpellName);
+		Spell spell = services.getSpellRegistry().getByInternalName(markSpellName);
 		if (spell instanceof MarkSpell) markSpell = (MarkSpell) spell;
-		else SpellEngine.error("RecallSpell '" + internalName + "' has an invalid mark-spell defined!");
+		else MagicLog.error("RecallSpell '" + internalName + "' has an invalid mark-spell defined!");
 	}
 
 	@Override
 	public CastResult cast(SpellData data) {
 		Location markLocation;
 
-		boolean hasPerm = data.caster() instanceof Player caster && SpellEngine.getSpellbook(caster).hasAdvancedPerm(internalName);
+		boolean hasPerm = data.caster() instanceof Player caster && services.getSpellbook(caster).hasAdvancedPerm(internalName);
 		if (data.hasArgs() && data.args().length == 1 && hasPerm) {
 			Player target = PlayerUtil.matchSinglePlayer(data.args()[0]);
 			// An unknown player has no mark: do not fall back to the default mark.
@@ -103,7 +103,7 @@ public class RecallSpell extends InstantSpell implements TargetedEntitySpell, Bl
 		CommandSender executor = Objects.requireNonNullElse(stack.getExecutor(), stack.getSender());
 		if (!(executor instanceof Player caster)) return Collections.emptyList();
 
-		Spellbook spellbook = SpellEngine.getSpellbook(caster);
+		Spellbook spellbook = services.getSpellbook(caster);
 		if (!spellbook.hasAdvancedPerm(internalName)) return Collections.emptyList();
 
 		return TxtUtil.tabCompletePlayerName(executor);
@@ -129,7 +129,7 @@ public class RecallSpell extends InstantSpell implements TargetedEntitySpell, Bl
 		}
 
 		if (data.caster() instanceof Vehicle || !data.caster().isValid()) {
-			SpellEngine.error("Recall teleport blocked for " + data.caster().getName());
+			MagicLog.error("Recall teleport blocked for " + data.caster().getName());
 			sendMessage(strRecallFailed, data.caster(), data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}

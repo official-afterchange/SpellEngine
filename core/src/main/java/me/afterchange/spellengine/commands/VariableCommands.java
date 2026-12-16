@@ -47,7 +47,7 @@ public class VariableCommands {
 			.key(VARIABLE_KEY)
 			.parser(LenientQuotedStringParser.lenientQuotedStringParser())
 			.suggestionProvider(SuggestionProvider.suggestingStrings(
-				() -> SpellEngine.getVariableManager().getVariables().keySet().iterator()
+				() -> SpellEngine.services().getVariableManager().getVariables().keySet().iterator()
 			));
 
 		manager.command(base
@@ -88,7 +88,7 @@ public class VariableCommands {
 	private static void show(CommandContext<CommandSourceStack> context) {
 		String variableName = context.get(VARIABLE_KEY);
 
-		Variable variable = SpellEngine.getVariableManager().getVariable(variableName);
+		Variable variable = SpellEngine.services().getVariableManager().getVariable(variableName);
 		if (variable == null)
 			throw new InvalidCommandArgumentException("No matching variable found: '" + variableName + "'");
 
@@ -112,7 +112,7 @@ public class VariableCommands {
 	}
 
 	private static void modify(CommandContext<CommandSourceStack> context) {
-		VariableManager variableManager = SpellEngine.getVariableManager();
+		VariableManager variableManager = SpellEngine.services().getVariableManager();
 		String variableName = context.get(VARIABLE_KEY);
 
 		Variable variable = variableManager.getVariable(variableName);

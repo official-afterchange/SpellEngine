@@ -22,12 +22,12 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Transformation;
 import org.bukkit.configuration.ConfigurationSection;
 
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.text.ColorUtil;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.ConfigReaderUtil;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 /**
  * The {@code mount} options of an effect played with {@code mount-entity: true}: how many entities ride the buffed
@@ -231,7 +231,7 @@ public class MountAnimation {
 
 		for (String value : config.getStringList("items")) {
 			ItemStack item = ConfigDataUtil.parseItem(value);
-			if (item == null) SpellEngine.error("Invalid item '" + value + "' in the mount options of an effect.");
+			if (item == null) MagicLog.error("Invalid item '" + value + "' in the mount options of an effect.");
 			else items.add(item);
 		}
 
@@ -239,7 +239,7 @@ public class MountAnimation {
 			try {
 				blocks.add(Bukkit.createBlockData(value.trim().toLowerCase(Locale.ROOT)));
 			} catch (IllegalArgumentException e) {
-				SpellEngine.error("Invalid block '" + value + "' in the mount options of an effect.");
+				MagicLog.error("Invalid block '" + value + "' in the mount options of an effect.");
 			}
 		}
 
@@ -249,7 +249,7 @@ public class MountAnimation {
 
 		for (String value : config.getStringList("glow-colors")) {
 			Color color = ColorUtil.getColorFromARGHexString(value, false);
-			if (color == null) SpellEngine.error("Invalid glow color '" + value + "' in the mount options of an effect.");
+			if (color == null) MagicLog.error("Invalid glow color '" + value + "' in the mount options of an effect.");
 			else glowColors.add(color);
 		}
 

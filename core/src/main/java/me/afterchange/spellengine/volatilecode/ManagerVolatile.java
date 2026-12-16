@@ -11,6 +11,8 @@ import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.volatilecode.latest.VolatileCodeLatest;
 import me.afterchange.spellengine.volatilecode.v26_2.VolatileCode_v26_2;
+import me.afterchange.spellengine.runtime.MagicLog;
+import me.afterchange.spellengine.runtime.MagicEvents;
 
 public class ManagerVolatile {
 
@@ -18,7 +20,7 @@ public class ManagerVolatile {
 
 		@Override
 		public void error(String message) {
-			SpellEngine.error(message);
+			MagicLog.error(message);
 		}
 
 		@Override
@@ -33,12 +35,12 @@ public class ManagerVolatile {
 
 		@Override
 		public void registerEvents(Listener listener) {
-			SpellEngine.registerEvents(listener);
+			MagicEvents.register(listener);
 		}
 
 		@Override
 		public YamlConfiguration getMainConfig() {
-			return SpellEngine.getMagicConfig().getMainConfig();
+			return SpellEngine.services().getMagicConfig().getMainConfig();
 		}
 
 		@Override
@@ -57,7 +59,7 @@ public class ManagerVolatile {
 
 			return new VolatileCodeLatest(helper);
 		} catch (Throwable throwable) {
-			SpellEngine.getInstance().getLogger().log(Level.WARNING, "Failed to initialize volatile code handler for '" + Bukkit.getMinecraftVersion() + "'.", throwable);
+			MagicLog.log(Level.WARNING, "Failed to initialize volatile code handler for '" + Bukkit.getMinecraftVersion() + "'.", throwable);
 
 			return new VolatileCodeDisabled();
 		}

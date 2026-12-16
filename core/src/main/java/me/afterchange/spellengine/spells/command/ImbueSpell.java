@@ -121,13 +121,13 @@ public class ImbueSpell extends CommandSpell implements BlockingSuggestionProvid
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 
-		Spell spell = SpellEngine.getSpellByName(data.args()[0]);
-		if (spell == null || !SpellEngine.getSpellbook(caster).hasSpell(spell)) {
+		Spell spell = services.getSpellRegistry().getByName(data.args()[0]);
+		if (spell == null || !services.getSpellbook(caster).hasSpell(spell)) {
 			sendMessage(strCantImbueSpell, caster, data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 
-		if (requireTeachPerm.get(data) && !SpellEngine.getSpellbook(caster).canTeach(spell)) {
+		if (requireTeachPerm.get(data) && !services.getSpellbook(caster).canTeach(spell)) {
 			sendMessage(strCantImbueSpell, caster, data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
@@ -170,7 +170,7 @@ public class ImbueSpell extends CommandSpell implements BlockingSuggestionProvid
 		if (!(executor instanceof Player caster)) return Collections.emptyList();
 
 		return OwnedSpellParser.suggest(caster,
-			requireTeachPerm.get(new SpellData(caster)) ? SpellEngine.getSpellbook(caster)::canTeach : null
+			requireTeachPerm.get(new SpellData(caster)) ? services.getSpellbook(caster)::canTeach : null
 		);
 	}
 
@@ -197,7 +197,7 @@ public class ImbueSpell extends CommandSpell implements BlockingSuggestionProvid
 		String imbueData = meta.getPersistentDataContainer().get(KEY, PersistentDataType.STRING);
 		if (imbueData == null || imbueData.isEmpty()) return;
 		String[] data = imbueData.split(",");
-		Spell spell = SpellEngine.getSpellByInternalName(data[0]);
+		Spell spell = services.getSpellRegistry().getByInternalName(data[0]);
 		int uses = Integer.parseInt(data[1]);
 
 		if (spell == null || uses <= 0) {

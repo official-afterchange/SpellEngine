@@ -7,9 +7,8 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.BlockDataMeta;
 import org.bukkit.configuration.ConfigurationSection;
 
-import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;
+import me.afterchange.spellengine.runtime.MagicLog;
 import static me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.BLOCK_DATA;
 
 public class BlockDataHandler {
@@ -26,8 +25,8 @@ public class BlockDataHandler {
 		try {
 			blockData = Bukkit.createBlockData(material, blockDataString);
 		} catch (IllegalArgumentException e) {
-			SpellEngine.error("Invalid block data '" + blockDataString + "' when parsing magic item.");
-			DebugHandler.debugIllegalArgumentException(e);
+			MagicLog.error("Invalid block data '" + blockDataString + "' when parsing magic item.");
+			MagicLog.debugException(e);
 
 			return;
 		}

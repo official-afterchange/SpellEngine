@@ -12,7 +12,7 @@ import com.ezylang.evalex.config.ExpressionConfiguration;
 import com.ezylang.evalex.functions.basic.CeilingFunction;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.handlers.DebugHandler;
+import me.afterchange.spellengine.runtime.MagicLog;
 import me.afterchange.spellengine.util.config.expression.functions.*;
 
 public class ExpressionDictionary {
@@ -39,7 +39,7 @@ public class ExpressionDictionary {
 			AbstractFunction function = functionClass.getDeclaredConstructor().newInstance();
 			FUNCTIONS.put(name.value(), function);
 		} catch (Exception e) {
-			DebugHandler.debugGeneral(e);
+			MagicLog.debugException(e);
 		}
 	}
 
@@ -54,7 +54,7 @@ public class ExpressionDictionary {
 			AbstractOperator op = opClass.getDeclaredConstructor().newInstance();
 			OPERATORS.put(name.value(), op);
 		} catch (Exception e) {
-			DebugHandler.debugGeneral(e);
+			MagicLog.debugException(e);
 		}
 	}
 

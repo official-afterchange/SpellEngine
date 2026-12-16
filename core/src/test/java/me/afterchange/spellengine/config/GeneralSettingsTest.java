@@ -21,7 +21,7 @@ class GeneralSettingsTest extends SpellEngineTestBase {
 
 	@Test
 	void defaultsMatchTheDefaultConfiguration() {
-		GeneralSettings loaded = SpellEngine.getSettings();
+		GeneralSettings loaded = SpellEngine.services().getSettings();
 		GeneralSettings defaults = GeneralSettings.DEFAULTS;
 
 		assertEquals(defaults.getGlobalRadius(), loaded.getGlobalRadius());
@@ -33,7 +33,7 @@ class GeneralSettingsTest extends SpellEngineTestBase {
 
 	@Test
 	void reloadReadsTheNewValues() throws IOException {
-		GeneralSettings before = SpellEngine.getSettings();
+		GeneralSettings before = SpellEngine.services().getSettings();
 
 		File general = new File(plugin.getDataFolder(), "general.yml");
 		String yaml = Files.readString(general.toPath());
@@ -41,8 +41,8 @@ class GeneralSettingsTest extends SpellEngineTestBase {
 		Files.writeString(general.toPath(), yaml.replace("global-radius: 500", "global-radius: 42"));
 		reload();
 
-		assertNotSame(before, SpellEngine.getSettings());
-		assertEquals(42, SpellEngine.getSettings().getGlobalRadius());
+		assertNotSame(before, SpellEngine.services().getSettings());
+		assertEquals(42, SpellEngine.services().getSettings().getGlobalRadius());
 	}
 
 }

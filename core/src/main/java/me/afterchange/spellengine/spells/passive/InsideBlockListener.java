@@ -14,9 +14,9 @@ import org.jetbrains.annotations.NotNull;
 import io.papermc.paper.event.entity.EntityInsideBlockEvent;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("insideblock")
 public class InsideBlockListener extends PassiveListener {
@@ -33,7 +33,7 @@ public class InsideBlockListener extends PassiveListener {
 			try {
 				blockData.add(Bukkit.createBlockData(data.trim().toLowerCase()));
 			} catch (IllegalArgumentException e) {
-				SpellEngine.error("Invalid block data '" + data + "' in insideblock trigger on passive spell '" + passiveSpell.getInternalName() + "'");
+				MagicLog.error("Invalid block data '" + data + "' in insideblock trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 			}
 		}
 	}

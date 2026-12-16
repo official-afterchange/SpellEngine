@@ -32,8 +32,8 @@ public class TaskInfoCommand {
 			.filter(task -> SpellEngine.getInstance().equals(task.getOwner()))
 			.count();
 
-		int effectLibTasks = SpellEngine.getEffectManager().getEffects().size();
-		VolatileCodeHandle handler = SpellEngine.getVolatileCodeHandler();
+		int effectLibTasks = SpellEngine.services().getEffectManager().getEffects().size();
+		VolatileCodeHandle handler = SpellEngine.services().getVolatileCodeHandler();
 
 		context.sender().getSender().sendMessage(ComponentUtil.getMessageText(
 			Component.text()

@@ -45,6 +45,7 @@ import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.ConfigReaderUtil;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class PasteSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -69,11 +70,11 @@ public class PasteSpell extends TargetedSpell implements TargetedLocationSpell {
 	public PasteSpell(MagicConfig config, String spellName) {
 		super(config, spellName);
 
-		File folder = new File(SpellEngine.plugin.getDataFolder(), "schematics");
+		File folder = new File(SpellEngine.getInstance().getDataFolder(), "schematics");
 		if (!folder.exists()) folder.mkdir();
 		String schematic = getConfigString("schematic", "none");
 		file = new File(folder, schematic);
-		if (!file.exists()) SpellEngine.error("PasteSpell " + spellName + " has non-existant schematic: " + schematic);
+		if (!file.exists()) MagicLog.error("PasteSpell " + spellName + " has non-existant schematic: " + schematic);
 
 		yOffset = getConfigDataInt("y-offset", 0);
 		undoDelay = getConfigDataInt("undo-delay", 0);
@@ -122,7 +123,7 @@ public class PasteSpell extends TargetedSpell implements TargetedLocationSpell {
 					});
 				}
 				case "inverse" -> transformations.add((_, transform) -> transform.inverse());
-				default -> SpellEngine.error("PasteSpell '" + internalName + "' has an invalid 'type' in 'transformations[" + i + "]': '" + type + "'");
+				default -> MagicLog.error("PasteSpell '" + internalName + "' has an invalid 'type' in 'transformations[" + i + "]': '" + type + "'");
 			}
 		}
 	}
@@ -136,11 +137,11 @@ public class PasteSpell extends TargetedSpell implements TargetedLocationSpell {
 			try (ClipboardReader reader = format.getReader(new FileInputStream(file))) {
 				clipboard = reader.read();
 			} catch (IOException e) {
-				SpellEngine.error("PasteSpell '" + internalName + "' could not read schematic '" + file.getName() + "'.", e);
+				MagicLog.error("PasteSpell '" + internalName + "' could not read schematic '" + file.getName() + "'.", e);
 			}
 		}
 
-		if (clipboard == null) SpellEngine.error("PasteSpell " + internalName + " has a wrong schematic!");
+		if (clipboard == null) MagicLog.error("PasteSpell " + internalName + " has a wrong schematic!");
 	}
 
 	@Override
@@ -188,7 +189,7 @@ public class PasteSpell extends TargetedSpell implements TargetedLocationSpell {
 			try {
 				clipboard = clipboard.transform(transform);
 			} catch (WorldEditException e) {
-				SpellEngine.error("PasteSpell '" + internalName + "' could not transform its schematic.", e);
+				MagicLog.error("PasteSpell '" + internalName + "' could not transform its schematic.", e);
 				return noTarget(data);
 			}
 		}
@@ -234,7 +235,7 @@ public class PasteSpell extends TargetedSpell implements TargetedLocationSpell {
 				}, undoDelay);
 			}
 		} catch (WorldEditException e) {
-			SpellEngine.error("PasteSpell '" + internalName + "' could not paste its schematic.", e);
+			MagicLog.error("PasteSpell '" + internalName + "' could not paste its schematic.", e);
 			return noTarget(data);
 		}
 

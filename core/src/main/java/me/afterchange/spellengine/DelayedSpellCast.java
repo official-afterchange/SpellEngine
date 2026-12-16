@@ -16,6 +16,7 @@ import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.mana.ManaHandler;
 import me.afterchange.spellengine.spells.PassiveSpell;
 import me.afterchange.spellengine.events.SpellCastEvent;
+import me.afterchange.spellengine.runtime.MagicEvents;
 
 /**
  * A spell cast that completes after its cast time, unless it gets interrupted.
@@ -58,11 +59,11 @@ public class DelayedSpellCast implements Runnable, Listener {
 		interruptOnTeleport = spell.interruptOnTeleport.get(data);
 
 		if (showBar) {
-			if (caster instanceof Player player) SpellEngine.getExpBarManager().lock(player, this);
+			if (caster instanceof Player player) spell.getServices().getExpBarManager().lock(player, this);
 			taskId = MagicScheduler.runRepeating(this, BAR_UPDATE_INTERVAL, BAR_UPDATE_INTERVAL);
 		} else taskId = MagicScheduler.runLater(this, castTime);
 
-		SpellEngine.registerEvents(this);
+		MagicEvents.register(this);
 	}
 
 	@Override
@@ -82,7 +83,7 @@ public class DelayedSpellCast implements Runnable, Listener {
 
 			if (elapsed < castTime) {
 				if (caster instanceof Player player)
-					SpellEngine.getExpBarManager().update(player, 0, (float) elapsed / (float) castTime, this);
+					spell.getServices().getExpBarManager().update(player, 0, (float) elapsed / (float) castTime, this);
 				return;
 			}
 		}
@@ -151,10 +152,10 @@ public class DelayedSpellCast implements Runnable, Listener {
 
 		if (!showBar || !(caster instanceof Player player)) return;
 
-		SpellEngine.getExpBarManager().unlock(player, this);
-		SpellEngine.getExpBarManager().update(player, player.getLevel(), player.getExp());
+		spell.getServices().getExpBarManager().unlock(player, this);
+		spell.getServices().getExpBarManager().update(player, player.getLevel(), player.getExp());
 
-		ManaHandler mana = SpellEngine.getManaHandler();
+		ManaHandler mana = spell.getServices().getManaHandler();
 		if (mana != null) mana.showMana(player);
 	}
 

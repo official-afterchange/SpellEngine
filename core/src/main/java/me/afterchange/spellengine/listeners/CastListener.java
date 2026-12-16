@@ -26,18 +26,22 @@ import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import me.afterchange.spellengine.util.text.MessageUtil;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.Spellbook;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.spells.BowSpell;
 import me.afterchange.spellengine.spells.command.SpellBarSpell;
+import me.afterchange.spellengine.SpellEngineServices;
 
 public class CastListener implements Listener {
+
+	// The services of the load that registered this listener.
+	private final SpellEngineServices services;
 
 	private final Map<String, Long> noCastUntil;
 
 	private final Set<Material> interactable;
 
-	public CastListener() {
+	public CastListener(SpellEngineServices services) {
+		this.services = services;
 		noCastUntil = new HashMap<>();
 
 		interactable = EnumSet.of(Material.BARREL, Material.BEACON, Material.BLAST_FURNACE, Material.BREWING_STAND,
@@ -66,7 +70,7 @@ public class CastListener implements Listener {
 
 		// On a spell bar, a left click casts the held spell; the bar handles the rest.
 		if (SpellBarSpell.isActive(player)) {
-			if (action.isLeftClick() && !SpellEngine.getSettings().isCastingOnAnimate()) castSpell(player, SpellBarSpell.getHeldSpell(player));
+			if (action.isLeftClick() && !services.getSettings().isCastingOnAnimate()) castSpell(player, SpellBarSpell.getHeldSpell(player));
 			return;
 		}
 
@@ -75,7 +79,7 @@ public class CastListener implements Listener {
 
 			// Force exp bar back to show exp when trying to enchant
 			if (type == Material.ENCHANTING_TABLE)
-				SpellEngine.getExpBarManager().update(player, player.getLevel(), player.getExp());
+				services.getExpBarManager().update(player, player.getLevel(), player.getExp());
 
 			if (event.isBlockInHand() || interactable.contains(type)) {
 				// Special block -- don't do normal interactions
@@ -84,18 +88,18 @@ public class CastListener implements Listener {
 			}
 		}
 
-		if (SpellEngine.getSettings().isCastingOnAnimate() && action.isLeftClick()) return;
+		if (services.getSettings().isCastingOnAnimate() && action.isLeftClick()) return;
 
 		ItemStack item = player.getInventory().getItemInMainHand();
-		if (SpellEngine.getSettings().isRespectingItemCooldowns() && player.hasCooldown(item)) return;
+		if (services.getSettings().isRespectingItemCooldowns() && player.hasCooldown(item)) return;
 
 		Material type = item.getType();
-		if (!SpellEngine.getSettings().canCastWithFist() && type.isAir()) return;
+		if (!services.getSettings().canCastWithFist() && type.isAir()) return;
 
 		boolean isBow = type == Material.BOW || type == Material.CROSSBOW;
-		if (action.isLeftClick() == (SpellEngine.getSettings().areBowCycleButtonsReversed() && isBow)) {
-			if (!SpellEngine.getSettings().isCyclingSpellsOnOffhandAction() && event.getHand() != EquipmentSlot.HAND) return;
-			if (isBow && !SpellEngine.getSettings().canBowCycleSpellsSneaking() && player.isSneaking()) return;
+		if (action.isLeftClick() == (services.getSettings().areBowCycleButtonsReversed() && isBow)) {
+			if (!services.getSettings().isCyclingSpellsOnOffhandAction() && event.getHand() != EquipmentSlot.HAND) return;
+			if (isBow && !services.getSettings().canBowCycleSpellsSneaking() && player.isSneaking()) return;
 
 			cycleSpell(player, item);
 		} else castSpell(player, item);
@@ -103,7 +107,7 @@ public class CastListener implements Listener {
 
 	@EventHandler(priority = EventPriority.MONITOR)
 	public void onPlayerAnimation(PlayerArmSwingEvent event) {
-		if (!SpellEngine.getSettings().isCastingOnAnimate()) return;
+		if (!services.getSettings().isCastingOnAnimate()) return;
 
 		Player player = event.getPlayer();
 
@@ -116,14 +120,14 @@ public class CastListener implements Listener {
 		}
 
 		ItemStack item = player.getInventory().getItemInMainHand();
-		if (SpellEngine.getSettings().isRespectingItemCooldowns() && player.hasCooldown(item)) return;
+		if (services.getSettings().isRespectingItemCooldowns() && player.hasCooldown(item)) return;
 
 		Material type = item.getType();
-		if (!SpellEngine.getSettings().canCastWithFist() && type.isAir()) return;
+		if (!services.getSettings().canCastWithFist() && type.isAir()) return;
 
-		if (SpellEngine.getSettings().areBowCycleButtonsReversed() && (type == Material.BOW || type == Material.CROSSBOW)) {
-			if (!SpellEngine.getSettings().isCyclingSpellsOnOffhandAction() && event.getHand() != EquipmentSlot.HAND) return;
-			if (!SpellEngine.getSettings().canBowCycleSpellsSneaking() && player.isSneaking()) return;
+		if (services.getSettings().areBowCycleButtonsReversed() && (type == Material.BOW || type == Material.CROSSBOW)) {
+			if (!services.getSettings().isCyclingSpellsOnOffhandAction() && event.getHand() != EquipmentSlot.HAND) return;
+			if (!services.getSettings().canBowCycleSpellsSneaking() && player.isSneaking()) return;
 
 			cycleSpell(player, item);
 		} else castSpell(player, item);
@@ -131,7 +135,7 @@ public class CastListener implements Listener {
 
 	@EventHandler(priority = EventPriority.MONITOR)
 	public void onPrePlayerAttack(PrePlayerAttackEntityEvent event) {
-		if (SpellEngine.getSettings().isCastingOnAnimate()) return;
+		if (services.getSettings().isCastingOnAnimate()) return;
 
 		Player player = event.getPlayer();
 		if (SpellBarSpell.isActive(player)) {
@@ -142,10 +146,10 @@ public class CastListener implements Listener {
 		ItemStack item = player.getInventory().getItemInMainHand();
 
 		Material type = item.getType();
-		if (!SpellEngine.getSettings().canCastWithFist() && type.isAir()) return;
+		if (!services.getSettings().canCastWithFist() && type.isAir()) return;
 
-		if (SpellEngine.getSettings().areBowCycleButtonsReversed() && (type == Material.BOW || type == Material.CROSSBOW)) {
-			if (!SpellEngine.getSettings().canBowCycleSpellsSneaking() && player.isSneaking()) return;
+		if (services.getSettings().areBowCycleButtonsReversed() && (type == Material.BOW || type == Material.CROSSBOW)) {
+			if (!services.getSettings().canBowCycleSpellsSneaking() && player.isSneaking()) return;
 
 			cycleSpell(player, item);
 		} else castSpell(player, item);
@@ -154,12 +158,12 @@ public class CastListener implements Listener {
 	@EventHandler
 	public void onPlayerShootBow(EntityShootBowEvent event) {
 		if (!(event.getEntity() instanceof Player player)) return;
-		if (event.getHand() == EquipmentSlot.OFF_HAND && !SpellEngine.getSettings().castBoundBowSpellsFromOffhand()) return;
+		if (event.getHand() == EquipmentSlot.OFF_HAND && !services.getSettings().castBoundBowSpellsFromOffhand()) return;
 
 		ItemStack bow = event.getBow();
 		if (bow == null) return;
 
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		Spellbook spellbook = services.getSpellbook(player);
 		Spell spell = spellbook.getActiveSpell(bow);
 
 		if (spell instanceof BowSpell bowSpell && bowSpell.canCastWithItem() && bowSpell.isBindRequired() && checkGlobalCooldown(player, spell))
@@ -168,22 +172,22 @@ public class CastListener implements Listener {
 
 	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
 	public void onItemHeldChange(PlayerItemHeldEvent event) {
-		int slot = SpellEngine.getSettings().getSpellIconSlot();
+		int slot = services.getSettings().getSpellIconSlot();
 		if (slot < 0 || slot > 8) return;
 
 		Player player = event.getPlayer();
 		// The spell bar shows its own items.
 		if (SpellBarSpell.isActive(player)) return;
 
-		if (event.getNewSlot() == SpellEngine.getSettings().getSpellIconSlot()) {
-			showIcon(player, SpellEngine.getSettings().getSpellIconSlot(), null);
+		if (event.getNewSlot() == services.getSettings().getSpellIconSlot()) {
+			showIcon(player, services.getSettings().getSpellIconSlot(), null);
 			return;
 		}
 
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		Spellbook spellbook = services.getSpellbook(player);
 		Spell spell = spellbook.getActiveSpell(player.getInventory().getItem(event.getNewSlot()));
-		if (spell != null) showIcon(player, SpellEngine.getSettings().getSpellIconSlot(), spell.getSpellIcon());
-		else showIcon(player, SpellEngine.getSettings().getSpellIconSlot(), null);
+		if (spell != null) showIcon(player, services.getSettings().getSpellIconSlot(), spell.getSpellIcon());
+		else showIcon(player, services.getSettings().getSpellIconSlot(), null);
 	}
 
 	@EventHandler(priority = EventPriority.MONITOR)
@@ -192,7 +196,7 @@ public class CastListener implements Listener {
 	}
 
 	private void castSpell(Player player, ItemStack item) {
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		Spellbook spellbook = services.getSpellbook(player);
 		Spell spell = spellbook.getActiveSpell(item);
 
 		castSpell(player, spell);
@@ -208,26 +212,26 @@ public class CastListener implements Listener {
 
 	private void cycleSpell(Player player, ItemStack item) {
 		Spell spell;
-		if (!player.isSneaking()) spell = SpellEngine.getSpellbook(player).nextSpell(item);
-		else spell = SpellEngine.getSpellbook(player).prevSpell(item);
+		if (!player.isSneaking()) spell = services.getSpellbook(player).nextSpell(item);
+		else spell = services.getSpellbook(player).prevSpell(item);
 		if (spell == null) return;
 
-		MessageUtil.sendMessageAndFormat(player, SpellEngine.getSettings().getSpellChangeMessage(), "%s", spell.getName());
-		if (SpellEngine.getSettings().getSpellIconSlot() >= 0) showIcon(player, SpellEngine.getSettings().getSpellIconSlot(), spell.getSpellIcon());
+		MessageUtil.sendMessageAndFormat(player, services.getSettings().getSpellChangeMessage(), "%s", spell.getName());
+		if (services.getSettings().getSpellIconSlot() >= 0) showIcon(player, services.getSettings().getSpellIconSlot(), spell.getSpellIcon());
 	}
 
 	private boolean checkGlobalCooldown(Player player, Spell spell) {
-		if (SpellEngine.getSettings().getGlobalCooldown() > 0 && !spell.isIgnoringGlobalCooldown()) {
+		if (services.getSettings().getGlobalCooldown() > 0 && !spell.isIgnoringGlobalCooldown()) {
 			if (noCastUntil.containsKey(player.getName()) && noCastUntil.get(player.getName()) > System.currentTimeMillis()) return false;
-			noCastUntil.put(player.getName(), System.currentTimeMillis() + SpellEngine.getSettings().getGlobalCooldown());
+			noCastUntil.put(player.getName(), System.currentTimeMillis() + services.getSettings().getGlobalCooldown());
 		}
 
 		return true;
 	}
 
 	private void showIcon(Player player, int slot, ItemStack icon) {
-		if (icon == null) icon = player.getInventory().getItem(SpellEngine.getSettings().getSpellIconSlot());
-		SpellEngine.getVolatileCodeHandler().sendFakeSlotUpdate(player, slot, icon);
+		if (icon == null) icon = player.getInventory().getItem(services.getSettings().getSpellIconSlot());
+		services.getVolatileCodeHandler().sendFakeSlotUpdate(player, slot, icon);
 	}
 
 }

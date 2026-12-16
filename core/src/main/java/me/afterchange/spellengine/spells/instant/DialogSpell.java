@@ -5,7 +5,6 @@ import org.bukkit.entity.Player;
 import io.papermc.paper.dialog.Dialog;
 
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.InstantSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
@@ -13,6 +12,7 @@ import me.afterchange.spellengine.util.config.dialog.DialogBuilder;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class DialogSpell extends InstantSpell implements TargetedEntitySpell {
 
@@ -29,8 +29,8 @@ public class DialogSpell extends InstantSpell implements TargetedEntitySpell {
 		String error = "DialogSpell '" + internalName + "' reports - ";
 		dialog = DialogBuilder.create(
 			getConfigSection(""),
-			extra -> SpellEngine.error(error + extra),
-			extra -> SpellEngine.debug("    " + error + extra)
+			extra -> MagicLog.error(error + extra),
+			extra -> MagicLog.debug("    " + error + extra)
 		);
 	}
 

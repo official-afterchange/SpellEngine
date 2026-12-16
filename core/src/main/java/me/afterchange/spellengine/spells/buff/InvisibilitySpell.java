@@ -24,6 +24,7 @@ import me.afterchange.spellengine.util.config.ConfigData;
 
 import io.papermc.paper.event.player.PlayerTrackEntityEvent;
 import me.afterchange.spellengine.util.entity.PlayerUtil;
+import me.afterchange.spellengine.runtime.MagicEvents;
 
 public class InvisibilitySpell extends BuffSpell {
 
@@ -84,7 +85,7 @@ public class InvisibilitySpell extends BuffSpell {
 		private final Map<UUID, InvisibilityData> entities = new Object2ObjectArrayMap<>();
 
 		public InvisibilityManager() {
-			SpellEngine.registerEvents(this);
+			MagicEvents.register(this);
 		}
 
 		public void castBuff(InvisibilitySpell spell, LivingEntity caster, double radius, boolean preventPickups) {
@@ -96,7 +97,7 @@ public class InvisibilitySpell extends BuffSpell {
 			data.spells.put(spell.internalName, preventPickups);
 			data.preventPickups |= preventPickups;
 
-			radius = Math.min(radius, SpellEngine.getSettings().getGlobalRadius());
+			radius = Math.min(radius, SpellEngine.services().getSettings().getGlobalRadius());
 			for (Entity entity : caster.getNearbyEntities(radius, radius, radius)) {
 				if (!(entity instanceof Mob mob)) continue;
 

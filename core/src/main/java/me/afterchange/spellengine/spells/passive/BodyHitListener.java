@@ -19,7 +19,6 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.SpellFilter;
 import me.afterchange.spellengine.spells.PassiveSpell;
@@ -30,6 +29,7 @@ import me.afterchange.spellengine.spells.passive.util.BodyHit;
 import me.afterchange.spellengine.events.ParticleProjectileHitEvent;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
 import me.afterchange.spellengine.util.trackers.ParticleProjectileTracker;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 /**
  * Activates when an entity is hit, with the body part that was hit and the side the hit came from.
@@ -140,7 +140,7 @@ public class BodyHitListener extends PassiveListener {
 	}
 
 	private void error(String message) {
-		SpellEngine.error(message + " in bodyhit trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
+		MagicLog.error(message + " in bodyhit trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
 	}
 
 	@OverridePriority

@@ -22,8 +22,17 @@ import me.afterchange.spellengine.util.managers.ExperienceBarManager;
 import me.afterchange.spellengine.util.SpellUtil;
 import me.afterchange.spellengine.util.recipes.CustomRecipes;
 import me.afterchange.spellengine.util.entity.PlayerUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
+import me.afterchange.spellengine.SpellEngineServices;
 
 public class MagicPlayerListener implements Listener {
+
+	// The services of the load that registered this listener.
+	private final SpellEngineServices services;
+
+	public MagicPlayerListener(SpellEngineServices services) {
+		this.services = services;
+	}
 
 	/**
 	 * Reads the player's spellbook and variables while they log in, off the main thread,
@@ -36,8 +45,8 @@ public class MagicPlayerListener implements Listener {
 		// A reload may unload SpellEngine while the player logs in: these are then null, or already closed.
 		// Preloading is only a head start: without it, the data is read when the player joins.
 		if (!SpellEngine.isLoaded()) return;
-		StorageHandler storage = SpellEngine.getStorageHandler();
-		VariableManager variables = SpellEngine.getVariableManager();
+		StorageHandler storage = services.getStorageHandler();
+		VariableManager variables = services.getVariableManager();
 
 		UUID uuid = event.getUniqueId();
 		String name = event.getName();
@@ -49,24 +58,24 @@ public class MagicPlayerListener implements Listener {
 	public void onPlayerJoin(PlayerJoinEvent event) {
 		Player player = event.getPlayer();
 
-		SpellEngine.getSpellbooks().put(player.getUniqueId(), new Spellbook(player));
+		services.getSpellbooks().put(player.getUniqueId(), new Spellbook(services, player));
 
-		if (SpellEngine.getManaHandler() != null) SpellEngine.getManaHandler().createManaBar(player);
+		if (services.getManaHandler() != null) services.getManaHandler().createManaBar(player);
 
-		player.discoverRecipes(CustomRecipes.getAutoDiscover());
+		player.discoverRecipes(services.getCustomRecipes().getAutoDiscover());
 	}
 
 	@EventHandler(priority = EventPriority.MONITOR)
 	public void onPlayerQuit(PlayerQuitEvent event) {
 		Player player = event.getPlayer();
 
-		Spellbook spellbook = SpellEngine.getSpellbooks().remove(player.getUniqueId());
+		Spellbook spellbook = services.getSpellbooks().remove(player.getUniqueId());
 		if (spellbook != null) spellbook.destroy();
 
-		ExperienceBarManager expBar = SpellEngine.getExpBarManager();
+		ExperienceBarManager expBar = services.getExpBarManager();
 		if (expBar != null) expBar.forget(player);
 
-		player.undiscoverRecipes(CustomRecipes.getAutoDiscover());
+		player.undiscoverRecipes(services.getCustomRecipes().getAutoDiscover());
 		// Last: other quit handlers (variable saves) may still look the player up by name.
 		PlayerUtil.forgetUniqueId(player.getName());
 	}
@@ -74,10 +83,10 @@ public class MagicPlayerListener implements Listener {
 	// First, so the spellbook is the new world's before other plugins teach or save spells on this event.
 	@EventHandler(priority = EventPriority.LOWEST)
 	public void onPlayerChangeWorld(PlayerChangedWorldEvent event) {
-		if (!SpellEngine.getSettings().arePlayerSpellsSeparatedPerWorld()) return;
+		if (!services.getSettings().arePlayerSpellsSeparatedPerWorld()) return;
 		Player player = event.getPlayer();
-		SpellEngine.debug("Player '" + player.getName() + "' changed from world '" + event.getFrom().getName() + "' to '" + player.getWorld().getName() + "', reloading spells");
-		SpellEngine.getSpellbook(player).reload();
+		MagicLog.debug("Player '" + player.getName() + "' changed from world '" + event.getFrom().getName() + "' to '" + player.getWorld().getName() + "', reloading spells");
+		services.getSpellbook(player).reload();
 	}
 
 	@EventHandler(ignoreCancelled = true)

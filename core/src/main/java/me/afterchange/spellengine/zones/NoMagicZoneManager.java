@@ -14,11 +14,11 @@ import me.afterchange.spellengine.util.text.MessageUtil;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.util.Util;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.config.DependsOn;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.zones.NoMagicZone.ZoneCheckResult;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class NoMagicZoneManager {
 
@@ -56,7 +56,7 @@ public class NoMagicZoneManager {
 				// Get zone type
 				type = zoneConfig.getString("type", "");
 				if (type.isEmpty()) {
-					SpellEngine.error("Invalid no-magic zone type '" + type + "' on zone '" + node + "'");
+					MagicLog.error("Invalid no-magic zone type '" + type + "' on zone '" + node + "'");
 					continue;
 				}
 
@@ -64,13 +64,13 @@ public class NoMagicZoneManager {
 				if (clazz == null) {
 					// Moved to the addon in 2.0.0.
 					String hint = type.equalsIgnoreCase("worldguard") ? " (needs the SpellEngineWorldGuard addon)" : "";
-					SpellEngine.error("Invalid no-magic zone type '" + type + "' on zone '" + node + "'" + hint);
+					MagicLog.error("Invalid no-magic zone type '" + type + "' on zone '" + node + "'" + hint);
 					continue;
 				}
 
 				DependsOn dependsOn = clazz.getAnnotation(DependsOn.class);
 				if (dependsOn != null && !Util.checkPluginsEnabled(dependsOn.value())) {
-					SpellEngine.error("Could not load no magic zone type '" + type + "'.");
+					MagicLog.error("Could not load no magic zone type '" + type + "'.");
 					continue;
 				}
 
@@ -78,17 +78,17 @@ public class NoMagicZoneManager {
 				try {
 					zone = clazz.getDeclaredConstructor().newInstance();
 				} catch (Exception e) {
-					SpellEngine.error("Failed to create no-magic zone '" + node + "'", e);
+					MagicLog.error("Failed to create no-magic zone '" + node + "'", e);
 					continue;
 				}
 				zone.create(node, zoneConfig);
 				zones.put(node, zone);
 				zonesOrdered.add(zone);
-				SpellEngine.debug(3, "Loaded no-magic zone: " + node);
+				MagicLog.debug(3, "Loaded no-magic zone: " + node);
 			}
 		}
 
-		SpellEngine.debug(1, "No-magic zones loaded: " + zones.size());
+		MagicLog.debug(1, "No-magic zones loaded: " + zones.size());
 	}
 
 	public boolean willFizzle(LivingEntity livingEntity, Spell spell) {

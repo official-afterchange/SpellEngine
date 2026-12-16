@@ -27,7 +27,6 @@ import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.InstantSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.events.SpellTargetEvent;
@@ -41,6 +40,7 @@ import me.afterchange.spellengine.util.TimeUtil;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.world.BlockUtils;
 import me.afterchange.spellengine.util.world.LocationUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class ThrowBlockSpell extends InstantSpell implements TargetedLocationSpell {
 
@@ -91,7 +91,7 @@ public class ThrowBlockSpell extends InstantSpell implements TargetedLocationSpe
 			} catch (NumberFormatException e) {
 				tntFuse = FunctionData.build(split[1], Double::intValue, 0);
 				if (tntFuse == null)
-					SpellEngine.error("Invalid tnt fuse '" + split[1] + "' for ThrowBlockSpell '" + internalName + "'.");
+					MagicLog.error("Invalid tnt fuse '" + split[1] + "' for ThrowBlockSpell '" + internalName + "'.");
 			}
 			this.tntFuse = tntFuse;
 		} else {
@@ -124,7 +124,7 @@ public class ThrowBlockSpell extends InstantSpell implements TargetedLocationSpe
 		super.initialize();
 
 		if (material == null && tntFuse == null) {
-			SpellEngine.error("ThrowBlockSpell '" + internalName + "' has an invalid block-type defined!");
+			MagicLog.error("ThrowBlockSpell '" + internalName + "' has an invalid block-type defined!");
 		}
 
 		spellOnLand = initSubspell(spellOnLandName,

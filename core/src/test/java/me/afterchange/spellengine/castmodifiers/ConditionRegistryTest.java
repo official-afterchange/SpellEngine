@@ -77,7 +77,7 @@ class ConditionRegistryTest extends SpellEngineTestBase {
 	}
 
 	private static ConditionManager conditionManager() {
-		return SpellEngine.getConditionManager();
+		return SpellEngine.services().getConditionManager();
 	}
 
 	private static List<Class<?>> conditionClasses() throws Exception {

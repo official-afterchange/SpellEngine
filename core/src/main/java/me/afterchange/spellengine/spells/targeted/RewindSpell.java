@@ -13,7 +13,6 @@ import org.bukkit.entity.LivingEntity;
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.mana.ManaHandler;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.events.SpellCastEvent;
@@ -144,8 +143,8 @@ public class RewindSpell extends TargetedSpell implements TargetedEntitySpell {
 			this.data = data;
 
 			this.startHealth = data.target().getHealth();
-			if (SpellEngine.getSettings().isManaSystemEnabled() && data.target() instanceof Player player) {
-				ManaHandler handler = SpellEngine.getManaHandler();
+			if (services.getSettings().isManaSystemEnabled() && data.target() instanceof Player player) {
+				ManaHandler handler = services.getManaHandler();
 				if (handler != null) this.startMana = handler.getMana(player);
 				else startMana = -1;
 			} else startMana = -1;
@@ -251,8 +250,8 @@ public class RewindSpell extends TargetedSpell implements TargetedEntitySpell {
 		private void stop() {
 			MagicScheduler.cancel(taskId);
 			if (rewindHealth) data.target().setHealth(startHealth);
-			if (rewindMana && SpellEngine.getSettings().isManaSystemEnabled() && startMana > -1 && data.target() instanceof Player player) {
-				ManaHandler handler = SpellEngine.getManaHandler();
+			if (rewindMana && services.getSettings().isManaSystemEnabled() && startMana > -1 && data.target() instanceof Player player) {
+				ManaHandler handler = services.getManaHandler();
 				if (handler != null) handler.setMana(player, startMana, ManaChangeReason.OTHER);
 			}
 		}

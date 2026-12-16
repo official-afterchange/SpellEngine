@@ -196,7 +196,7 @@ public class ParticleProjectileTracker implements Runnable, Tracker {
 
 	@Override
 	public void initialize() {
-		zoneManager = SpellEngine.getNoMagicZoneManager();
+		zoneManager = SpellEngine.services().getNoMagicZoneManager();
 		counter = 0;
 
 		float yaw = currentLocation.getYaw(), pitch = currentLocation.getPitch();

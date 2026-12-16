@@ -27,6 +27,8 @@ import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.item.CastItem;
 import me.afterchange.spellengine.util.text.MessageUtil;
 import me.afterchange.spellengine.util.world.LocationUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
+import me.afterchange.spellengine.runtime.MagicEvents;
 
 public class DanceCastListener implements Listener {
 	
@@ -81,7 +83,7 @@ public class DanceCastListener implements Listener {
 		strDanceStart = config.getString(path + "str-dance-start", "You begin to cast a spell.");
 		strDanceComplete = config.getString(path + "str-dance-complete", "");
 
-		for (Spell spell : SpellEngine.spells()) {
+		for (Spell spell : SpellEngine.services().getSpellRegistry().getSpells()) {
 			String seq = spell.getDanceCastSequence();
 			if (seq == null) continue;
 			if (!DANCE_CAST_PATTERN.asMatchPredicate().test(seq)) continue;
@@ -90,7 +92,7 @@ public class DanceCastListener implements Listener {
 			if (spell.getDanceCastItem() != null) {
 				wand = new CastItem(spell.getDanceCastItem());
 				if (!wand.isTypeValid()) {
-					SpellEngine.error("Spell '" + spell.getInternalName() + "' has an invalid 'dance-cast-item' defined: " + spell.getDanceCastItem());
+					MagicLog.error("Spell '" + spell.getInternalName() + "' has an invalid 'dance-cast-item' defined: " + spell.getDanceCastItem());
 					continue;
 				}
 			}
@@ -101,10 +103,10 @@ public class DanceCastListener implements Listener {
 			spells.get(key).put(seq, spell);
 			if (seq.contains("D")) enableDoubleJump = true;
 			if (seq.contains("F") || seq.contains("B") || seq.contains("L") || seq.contains("R") || seq.contains("J")) enableMovement = true;
-			SpellEngine.debug("Dance cast registered: " + spell.getInternalName() + " - " + seq);
+			MagicLog.debug("Dance cast registered: " + spell.getInternalName() + " - " + seq);
 		}
 		
-		if (!spells.isEmpty()) SpellEngine.registerEvents(this);
+		if (!spells.isEmpty()) MagicEvents.register(this);
 	}
 	
 	private boolean processDanceCast(Player player, String castSequence, boolean forceEnd) {
@@ -152,7 +154,7 @@ public class DanceCastListener implements Listener {
 			String castSequence = playerCasts.remove(playerName);
 			if (castSequence != null) {
 				castSequence = processMovement(player, castSequence);
-				SpellEngine.debug("Player " + player.getName() + " performed dance sequence " + castSequence);
+				MagicLog.debug("Player " + player.getName() + " performed dance sequence " + castSequence);
 				processDanceCast(player, castSequence, true);
 				return;
 			}

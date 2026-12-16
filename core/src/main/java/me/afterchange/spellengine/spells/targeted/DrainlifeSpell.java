@@ -11,7 +11,6 @@ import org.bukkit.entity.LivingEntity;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.mana.ManaChangeReason;
 import me.afterchange.spellengine.util.config.ConfigData;
@@ -125,7 +124,7 @@ public class DrainlifeSpell extends TargetedSpell implements TargetedEntitySpell
 			case MANA -> {
 				if (!(target instanceof Player playerTarget)) break;
 
-				boolean removed = SpellEngine.getManaHandler().removeMana(playerTarget, (int) Math.round(take), ManaChangeReason.OTHER);
+				boolean removed = services.getManaHandler().removeMana(playerTarget, (int) Math.round(take), ManaChangeReason.OTHER);
 				if (!removed) give = 0;
 			}
 			case HUNGER -> {
@@ -160,7 +159,7 @@ public class DrainlifeSpell extends TargetedSpell implements TargetedEntitySpell
 			case HEALTH_POINTS -> caster.heal(give);
 			case MANA -> {
 				if (caster instanceof Player player)
-					SpellEngine.getManaHandler().addMana(player, (int) give, ManaChangeReason.OTHER);
+					services.getManaHandler().addMana(player, (int) give, ManaChangeReason.OTHER);
 			}
 			case HUNGER -> {
 				if (caster instanceof Player player) {

@@ -22,6 +22,7 @@ import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.text.ComponentUtil;
+import me.afterchange.spellengine.runtime.MagicEvents;
 
 /**
  * Asks players {@link ChatPrompt}s and reads their answers from chat. While a player has a prompt, their chat
@@ -35,7 +36,7 @@ public class ChatPromptManager implements Listener {
 	private final Map<UUID, Deque<Session>> sessions = new ConcurrentHashMap<>();
 
 	public ChatPromptManager() {
-		SpellEngine.registerEvents(this);
+		MagicEvents.register(this);
 	}
 
 	/**
@@ -102,7 +103,7 @@ public class ChatPromptManager implements Listener {
 			return;
 		}
 
-		if (prompt.variable() != null) SpellEngine.getVariableManager().set(prompt.variable(), player.getName(), input);
+		if (prompt.variable() != null) SpellEngine.services().getVariableManager().set(prompt.variable(), player.getName(), input);
 		next(player, session);
 	}
 

@@ -37,7 +37,7 @@ class SpellbookUngrantTest extends SpellEngineTestBase {
 		reload();
 
 		Spell spell = spell("test-perm", Spell.class);
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		Spellbook spellbook = SpellEngine.services().getSpellbook(player);
 		assertTrue(spellbook.hasSpell(spell, false));
 
 		grant.remove();
@@ -52,7 +52,7 @@ class SpellbookUngrantTest extends SpellEngineTestBase {
 		reload();
 
 		Spell spell = spell("test-perm", Spell.class);
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		Spellbook spellbook = SpellEngine.services().getSpellbook(player);
 		assertTrue(spellbook.hasSpell(spell, false));
 
 		grant.remove();
@@ -71,7 +71,7 @@ class SpellbookUngrantTest extends SpellEngineTestBase {
 		grant.remove();
 		reload();
 
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		Spellbook spellbook = SpellEngine.services().getSpellbook(player);
 		assertFalse(spellbook.getSpells().contains(spell("test-perm", Spell.class)));
 		assertTrue(spellbook.getSpells().contains(spell("test-granted", Spell.class)));
 	}
@@ -83,7 +83,7 @@ class SpellbookUngrantTest extends SpellEngineTestBase {
 		player.setOp(true);
 		reload();
 
-		assertTrue(SpellEngine.getSpellbook(player).hasSpell(spell("test-perm", Spell.class), false));
+		assertTrue(SpellEngine.services().getSpellbook(player).hasSpell(spell("test-perm", Spell.class), false));
 	}
 
 	private PermissionAttachment grant(PlayerMock player) {
@@ -99,7 +99,7 @@ class SpellbookUngrantTest extends SpellEngineTestBase {
 			throw new UncheckedIOException(e);
 		}
 		reload();
-		assertTrue(SpellEngine.getSettings().removeUngrantedSpells());
+		assertTrue(SpellEngine.services().getSettings().removeUngrantedSpells());
 	}
 
 }

@@ -5,7 +5,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.configuration.ConfigurationSection;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
@@ -29,7 +28,7 @@ public class BlockBreakEffect extends SpellEffect {
 		int stage = this.stage.get(data);
 		float progress = (stage >= 0 && stage <= 9) ? Math.min((stage + 1) / 10f, 1) : 0f;
 
-		double range = Math.min(this.range.get(data), SpellEngine.getSettings().getGlobalRadius());
+		double range = Math.min(this.range.get(data), services.getSettings().getGlobalRadius());
 		for (Player player : location.getNearbyPlayers(range))
 			player.sendBlockDamage(location, progress, --sourceId);
 

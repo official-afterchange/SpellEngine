@@ -27,6 +27,7 @@ import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.ConfigReaderUtil;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class MobGoalEditSpell extends TargetedSpell implements TargetedEntitySpell {
 
@@ -47,7 +48,7 @@ public class MobGoalEditSpell extends TargetedSpell implements TargetedEntitySpe
 			for (String string : removeTypeStrings) {
 				GoalType type = Util.enumValueSafe(GoalType.class, string);
 				if (type == null) {
-					SpellEngine.error("MobGoalEditSpell '" + internalName + "' lists an invalid value in 'remove-types': " + string);
+					MagicLog.error("MobGoalEditSpell '" + internalName + "' lists an invalid value in 'remove-types': " + string);
 					continue;
 				}
 				removeTypes.add(type);
@@ -64,7 +65,7 @@ public class MobGoalEditSpell extends TargetedSpell implements TargetedEntitySpe
 					// Reported below.
 				}
 				if (key == null) {
-					SpellEngine.error("MobGoalEditSpell '" + internalName + "' lists an invalid key in 'remove': " + string);
+					MagicLog.error("MobGoalEditSpell '" + internalName + "' lists an invalid key in 'remove': " + string);
 					continue;
 				}
 				remove.add(GoalKey.of(Mob.class, key));
@@ -79,9 +80,9 @@ public class MobGoalEditSpell extends TargetedSpell implements TargetedEntitySpe
 		List<String> removeVanillaStrings = getConfigStringList("remove-vanilla", null);
 		if (removeVanillaStrings != null) {
 			for (String string : removeVanillaStrings) {
-				GoalKey<?> vanillaGoal = SpellEngine.getCustomGoalsManager().getVanillaGoal(string);
+				GoalKey<?> vanillaGoal = services.getCustomGoalsManager().getVanillaGoal(string);
 				if (vanillaGoal == null) {
-					SpellEngine.error("MobGoalEditSpell '" + internalName + "' lists an invalid vanilla goal in 'remove-vanilla': " + string);
+					MagicLog.error("MobGoalEditSpell '" + internalName + "' lists an invalid vanilla goal in 'remove-vanilla': " + string);
 					continue;
 				}
 				removeVanilla.add(vanillaGoal);
@@ -98,8 +99,8 @@ public class MobGoalEditSpell extends TargetedSpell implements TargetedEntitySpe
 				String goalName = section.getString("goal", "").toLowerCase();
 				ConfigurationSection goalSection = section.getConfigurationSection("data");
 
-				if (!SpellEngine.getCustomGoalsManager().getGoals().containsKey(goalName)) {
-					SpellEngine.error("MobGoalEditSpell '" + internalName + "' lists an invalid goal name: '" + goalName + "'");
+				if (!services.getCustomGoalsManager().getGoals().containsKey(goalName)) {
+					MagicLog.error("MobGoalEditSpell '" + internalName + "' lists an invalid goal name: '" + goalName + "'");
 					continue;
 				}
 
@@ -140,14 +141,14 @@ public class MobGoalEditSpell extends TargetedSpell implements TargetedEntitySpe
 		}
 
 		for (GoalData goalData : add) {
-			CustomGoal goal = SpellEngine.getCustomGoalsManager().getGoal(goalData.goalName(), mob, data);
+			CustomGoal goal = services.getCustomGoalsManager().getGoal(goalData.goalName(), mob, data);
 			if (goal == null) {
-				SpellEngine.error("MobGoalEditSpell '" + internalName + "' lists an invalid goal name on 'add': '" + goalData.goalName() + "'");
+				MagicLog.error("MobGoalEditSpell '" + internalName + "' lists an invalid goal name on 'add': '" + goalData.goalName() + "'");
 				continue;
 			}
 			boolean success = goal.initialize(goalData.section());
 			if (!success) {
-				SpellEngine.error("MobGoalEditSpell '" + internalName +"' is missing a 'data' option under 'add' for goal: " + goalData.goalName());
+				MagicLog.error("MobGoalEditSpell '" + internalName +"' is missing a 'data' option under 'add' for goal: " + goalData.goalName());
 				continue;
 			}
 			Bukkit.getMobGoals().addGoal(mob, goalData.priority(), goal);

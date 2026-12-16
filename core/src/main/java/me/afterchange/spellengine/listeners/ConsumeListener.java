@@ -9,23 +9,28 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 
 import me.afterchange.spellengine.Spell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.item.CastItem;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.SpellCastState;
 import me.afterchange.spellengine.SpellCastResult;
+import me.afterchange.spellengine.runtime.MagicLog;
+import me.afterchange.spellengine.SpellEngineServices;
 
 public class ConsumeListener implements Listener {
+
+	// The services of the load that registered this listener.
+	private final SpellEngineServices services;
 
 	private Map<CastItem, Spell> consumeCastItems = new HashMap<>();
 	private Map<String, Long> lastCast = new HashMap<>();
 	
-	public ConsumeListener() {
-		for (Spell spell : SpellEngine.spells()) {
+	public ConsumeListener(SpellEngineServices services) {
+		this.services = services;
+		for (Spell spell : services.getSpellRegistry().getSpells()) {
 			for (CastItem item : spell.getConsumeCastItems()) {
 				Spell old = consumeCastItems.put(item, spell);
 				if (old == null) continue;
-				SpellEngine.error("The spell '" + spell.getInternalName() + "' has same consume-cast-item as '" + old.getInternalName() + "'!");
+				MagicLog.error("The spell '" + spell.getInternalName() + "' has same consume-cast-item as '" + old.getInternalName() + "'!");
 			}
 		}
 	}
@@ -42,10 +47,10 @@ public class ConsumeListener implements Listener {
 
 		Player player = event.getPlayer();
 		Long lastCastTime = lastCast.get(player.getName());
-		if (lastCastTime != null && lastCastTime + SpellEngine.getSettings().getGlobalCooldown() > System.currentTimeMillis()) return;
+		if (lastCastTime != null && lastCastTime + services.getSettings().getGlobalCooldown() > System.currentTimeMillis()) return;
 		lastCast.put(player.getName(), System.currentTimeMillis());
 
-		if (SpellEngine.getSpellbook(player).canCast(spell)) {
+		if (services.getSpellbook(player).canCast(spell)) {
 			SpellCastResult result = spell.hardCast(new SpellData(player));
 			if (result.state != SpellCastState.NORMAL) event.setCancelled(true);
 		}

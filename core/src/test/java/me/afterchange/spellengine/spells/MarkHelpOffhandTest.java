@@ -86,8 +86,8 @@ class MarkHelpOffhandTest extends SpellEngineTestBase {
 		PlayerMock player = server.addPlayer();
 		player.setOp(false);
 		player.addAttachment(plugin, "spellengine.cast.test-help", true);
-		SpellEngine.getSpellbook(player).addSpell(spell("test-help", Spell.class));
-		SpellEngine.getSpellbook(player).addSpell(spell("test-food", Spell.class));
+		SpellEngine.services().getSpellbook(player).addSpell(spell("test-help", Spell.class));
+		SpellEngine.services().getSpellbook(player).addSpell(spell("test-food", Spell.class));
 
 		cast(player, "test-help", "test-food");
 		cast(player, "test-help", "test-unknown");

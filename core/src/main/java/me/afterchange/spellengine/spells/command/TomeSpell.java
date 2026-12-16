@@ -40,6 +40,7 @@ import me.afterchange.spellengine.events.SpellLearnEvent.LearnSource;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class TomeSpell extends CommandSpell implements BlockingSuggestionProvider.Strings<CommandSourceStack> {
 
@@ -73,7 +74,7 @@ public class TomeSpell extends CommandSpell implements BlockingSuggestionProvide
 		for (String name : getConfigStringList("tome-items", List.of("written_book"))) {
 			Material material = Material.matchMaterial(name);
 			if (material == null || !material.isItem() || material.isAir()) {
-				SpellEngine.error("TomeSpell '" + internalName + "' has an invalid item in 'tome-items': " + name);
+				MagicLog.error("TomeSpell '" + internalName + "' has an invalid item in 'tome-items': " + name);
 				continue;
 			}
 			tomeItems.add(material);
@@ -107,13 +108,13 @@ public class TomeSpell extends CommandSpell implements BlockingSuggestionProvide
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
-		Spell spell = SpellEngine.getSpellByName(data.args()[0]);
+		Spellbook spellbook = services.getSpellbook(player);
+		Spell spell = services.getSpellRegistry().getByName(data.args()[0]);
 		if (spell == null || !spellbook.hasSpell(spell)) {
 			sendMessage(strNoSpell, player, data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
-		if (requireTeachPerm.get(data) && !SpellEngine.getSpellbook(player).canTeach(spell)) {
+		if (requireTeachPerm.get(data) && !services.getSpellbook(player).canTeach(spell)) {
 			sendMessage(strCantTeach, player, data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
@@ -151,7 +152,7 @@ public class TomeSpell extends CommandSpell implements BlockingSuggestionProvide
 		if (!(executor instanceof Player caster)) return Collections.emptyList();
 
 		return OwnedSpellParser.suggest(caster,
-			requireTeachPerm.get(new SpellData(caster)) ? SpellEngine.getSpellbook(caster)::canTeach : null
+			requireTeachPerm.get(new SpellData(caster)) ? services.getSpellbook(caster)::canTeach : null
 		);
 	}
 
@@ -181,10 +182,10 @@ public class TomeSpell extends CommandSpell implements BlockingSuggestionProvide
 		if (spellData == null || spellData.isEmpty()) return;
 
 		String[] data = spellData.split(",");
-		Spell spell = SpellEngine.getSpellByInternalName(data[0]);
+		Spell spell = services.getSpellRegistry().getByInternalName(data[0]);
 		int uses = -1;
 		if (data.length > 1) uses = Integer.parseInt(data[1]);
-		Spellbook spellbook = SpellEngine.getSpellbook(event.getPlayer());
+		Spellbook spellbook = services.getSpellbook(event.getPlayer());
 		if (spell == null) return;
 
 		if (spellbook.hasSpell(spell)) {

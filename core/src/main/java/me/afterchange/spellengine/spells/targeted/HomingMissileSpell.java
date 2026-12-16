@@ -17,7 +17,6 @@ import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.events.SpellTargetEvent;
@@ -170,7 +169,7 @@ public class HomingMissileSpell extends TargetedSpell implements TargetedEntityS
 				error.formatted("spell-on-entity-location"),
 				true);
 
-		zoneManager = SpellEngine.getNoMagicZoneManager();
+		zoneManager = services.getNoMagicZoneManager();
 	}
 
 	@Override

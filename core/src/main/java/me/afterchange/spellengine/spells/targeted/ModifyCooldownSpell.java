@@ -4,7 +4,6 @@ import org.bukkit.entity.LivingEntity;
 
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
@@ -57,7 +56,7 @@ public class ModifyCooldownSpell extends TargetedSpell implements TargetedEntity
 		float mult = multiplier.get(data);
 		if (powerAffectsMultiplier.get(data)) mult /= data.power();
 
-		for (Spell spell : SpellEngine.spells()) {
+		for (Spell spell : services.getSpellRegistry().getSpells()) {
 			if (!filter.check(spell)) continue;
 
 			float cd = spell.getCooldown(data.target()) - sec;

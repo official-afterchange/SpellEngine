@@ -138,13 +138,13 @@ public class ComponentUtil {
 	public static Component getMessageText(String input) {
 		if (input == null) return null;
 
-		return MiniMessage.miniMessage().deserialize(SpellEngine.getSettings().getTextFormat(), Placeholder.parsed("text", getMiniMessageFromLegacy(input)));
+		return MiniMessage.miniMessage().deserialize(SpellEngine.services().getSettings().getTextFormat(), Placeholder.parsed("text", getMiniMessageFromLegacy(input)));
 	}
 
 	public static Component getMessageText(ComponentLike input) {
 		if (input == null) return null;
 
-		return MiniMessage.miniMessage().deserialize(SpellEngine.getSettings().getTextFormat(), Placeholder.component("text", input));
+		return MiniMessage.miniMessage().deserialize(SpellEngine.services().getSettings().getTextFormat(), Placeholder.component("text", input));
 	}
 
 	public static Component getMiniMessage(String input) {

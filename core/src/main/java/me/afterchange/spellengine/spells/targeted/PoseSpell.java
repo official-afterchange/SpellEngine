@@ -4,7 +4,6 @@ import org.bukkit.entity.Pose;
 import org.bukkit.entity.LivingEntity;
 
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.util.entity.TargetInfo;
@@ -12,6 +11,7 @@ import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class PoseSpell extends TargetedSpell implements TargetedEntitySpell {
 
@@ -42,7 +42,7 @@ public class PoseSpell extends TargetedSpell implements TargetedEntitySpell {
 		try {
 			data.target().setPose(pose, fixed.get(data));
 		} catch (IllegalArgumentException e) {
-			SpellEngine.error("PoseSpell '" + internalName + "' failed to set pose: " + e.getMessage());
+			MagicLog.error("PoseSpell '" + internalName + "' failed to set pose: " + e.getMessage());
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 

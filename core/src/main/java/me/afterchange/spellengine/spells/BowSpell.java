@@ -31,7 +31,6 @@ import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.Subspell;
 import me.afterchange.spellengine.Spellbook;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.events.SpellCastEvent;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.events.SpellTargetEvent;
@@ -44,6 +43,7 @@ import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.ValidTargetList;
 import me.afterchange.spellengine.util.text.ComponentUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class BowSpell extends Spell {
 
@@ -144,7 +144,7 @@ public class BowSpell extends Spell {
 		for (String itemString : itemStrings) {
 			MagicItemData data = MagicItems.getMagicItemDataFromString(itemString);
 			if (data == null) {
-				SpellEngine.error("BowSpell '" + internalName + "' has an magic item '" + itemString + "' defined!");
+				MagicLog.error("BowSpell '" + internalName + "' has an magic item '" + itemString + "' defined!");
 				continue;
 			}
 
@@ -225,7 +225,7 @@ public class BowSpell extends Spell {
 		if (!cancelShot && event.isCancelled()) return;
 
 		if (caster instanceof Player player) {
-			Spellbook spellbook = SpellEngine.getSpellbook(player);
+			Spellbook spellbook = services.getSpellbook(player);
 			if (!spellbook.hasSpell(this) || !spellbook.canCast(this)) return;
 		}
 

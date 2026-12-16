@@ -27,7 +27,6 @@ import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.castmodifiers.ModifierSet;
 import me.afterchange.spellengine.util.magicitems.MagicItem;
@@ -335,8 +334,8 @@ public class PlayerMenuSpell extends TargetedSpell implements TargetedEntitySpel
 		}
 
 		String variableTarget = this.variableTarget.get(menu.data);
-		if (variableTarget != null && !variableTarget.isEmpty() && SpellEngine.getVariableManager().getVariable(variableTarget) != null)
-			SpellEngine.getVariableManager().set(variableTarget, opener, target.getName());
+		if (variableTarget != null && !variableTarget.isEmpty() && services.getVariableManager().getVariable(variableTarget) != null)
+			services.getVariableManager().set(variableTarget, opener, target.getName());
 
 		if (menu.stayOpen) open(opener, menu);
 		else {

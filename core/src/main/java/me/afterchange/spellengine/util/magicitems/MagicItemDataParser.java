@@ -26,8 +26,6 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.block.banner.PatternType;
 import org.bukkit.attribute.AttributeModifier;
 
-import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.handlers.EnchantmentHandler;
 import me.afterchange.spellengine.util.itemreader.PotionHandler;
 import me.afterchange.spellengine.util.itemreader.AttributeHandler;
@@ -36,6 +34,7 @@ import me.afterchange.spellengine.util.entity.PotionUtil;
 import me.afterchange.spellengine.util.item.ItemUtil;
 import me.afterchange.spellengine.util.text.ColorUtil;
 import me.afterchange.spellengine.util.text.ComponentUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 import static me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.*;
 
 public class MagicItemDataParser {
@@ -109,8 +108,8 @@ public class MagicItemDataParser {
 							try {
 								blockData = Bukkit.createBlockData(type, blockDataString);
 							} catch (IllegalArgumentException e) {
-								SpellEngine.error("Invalid block data '" + blockDataString + "' when parsing magic item '" + str + "'.");
-								DebugHandler.debugIllegalArgumentException(e);
+								MagicLog.error("Invalid block data '" + blockDataString + "' when parsing magic item '" + str + "'.");
+								MagicLog.debugException(e);
 
 								continue;
 							}
@@ -137,7 +136,7 @@ public class MagicItemDataParser {
 
 							NamespacedKey modelKey = NamespacedKey.fromString(modelString);
 							if (modelKey == null) {
-								SpellEngine.error("Invalid item model key '" + modelString + "'.");
+								MagicLog.error("Invalid item model key '" + modelString + "'.");
 								continue;
 							}
 
@@ -161,7 +160,7 @@ public class MagicItemDataParser {
 								Color color = Color.fromRGB(Integer.parseInt(value.getAsString().replace("#", ""), 16));
 								data.setAttribute(COLOR, color);
 							} catch (NumberFormatException e) {
-								DebugHandler.debugNumberFormat(e);
+								MagicLog.debugNumberFormat(e);
 							}
 							break;
 						case "potiondata":
@@ -174,7 +173,7 @@ public class MagicItemDataParser {
 
 							PotionType potionType = PotionHandler.getPotionType(potionTypeString);
 							if (potionType == null) {
-								SpellEngine.error("Invalid potion type '" + potionTypeString + "'.");
+								MagicLog.error("Invalid potion type '" + potionTypeString + "'.");
 								continue;
 							}
 
@@ -203,10 +202,10 @@ public class MagicItemDataParser {
 
 									data.setAttribute(FIREWORK_EFFECT, effect);
 								} catch (IllegalArgumentException e) {
-									DebugHandler.debugBadEnumValue(FireworkEffect.Type.class, effectString[0].toUpperCase());
-									SpellEngine.error("'" + value.getAsString() + "' could not be connected to a firework effect.");
+									MagicLog.badEnumValue(FireworkEffect.Type.class, effectString[0].toUpperCase());
+									MagicLog.error("'" + value.getAsString() + "' could not be connected to a firework effect.");
 								}
-							} else SpellEngine.error("'" + value.getAsString() + "' could not be connected to a firework effect.");
+							} else MagicLog.error("'" + value.getAsString() + "' could not be connected to a firework effect.");
 							break;
 						case "skullowner":
 						case "skull-owner":
@@ -225,7 +224,7 @@ public class MagicItemDataParser {
 								java.util.UUID uuid = java.util.UUID.fromString(uuidString);
 								data.setAttribute(UUID, uuid);
 							} catch (IllegalArgumentException e) {
-								SpellEngine.error("Invalid UUID '" + uuidString + "'.");
+								MagicLog.error("Invalid UUID '" + uuidString + "'.");
 								continue;
 							}
 							break;
@@ -248,7 +247,7 @@ public class MagicItemDataParser {
 									Enchantment enchantment = EnchantmentHandler.getEnchantment(enchantString);
 
 									if (enchantment == null) {
-										SpellEngine.error('\'' + enchantString + "' could not be connected to an enchantment");
+										MagicLog.error('\'' + enchantString + "' could not be connected to an enchantment");
 										continue;
 									}
 
@@ -263,7 +262,7 @@ public class MagicItemDataParser {
 
 								if (!enchantments.isEmpty()) data.setAttribute(ENCHANTS, enchantments);
 							} catch (JsonSyntaxException exception) {
-								SpellEngine.error("Invalid enchantment syntax!");
+								MagicLog.error("Invalid enchantment syntax!");
 								continue;
 							}
 							break;
@@ -322,20 +321,20 @@ public class MagicItemDataParser {
 									NamespacedKey namespacedKey = NamespacedKey.fromString(pattern[0]);
 									if (namespacedKey != null) patternType = RegistryAccess.registryAccess().getRegistry(RegistryKey.BANNER_PATTERN).get(namespacedKey);
 									if (patternType == null) {
-										SpellEngine.error("'" + patternString + "' could not be connected to a pattern.");
+										MagicLog.error("'" + patternString + "' could not be connected to a pattern.");
 										continue;
 									}
 
 									try {
 										dyeColor = DyeColor.valueOf(pattern[1].toUpperCase());
 									} catch (IllegalArgumentException e) {
-										DebugHandler.debugBadEnumValue(DyeColor.class, pattern[1]);
-										SpellEngine.error("'" + patternString + "' could not be connected to a pattern.");
+										MagicLog.badEnumValue(DyeColor.class, pattern[1]);
+										MagicLog.error("'" + patternString + "' could not be connected to a pattern.");
 										continue;
 									}
 
 									patterns.add(new Pattern(dyeColor, patternType));
-								} else SpellEngine.error("'" + patternString + "' could not be connected to a pattern.");
+								} else MagicLog.error("'" + patternString + "' could not be connected to a pattern.");
 							}
 
 							if (!patterns.isEmpty()) data.setAttribute(PATTERNS, patterns);
@@ -353,7 +352,7 @@ public class MagicItemDataParser {
 								PotionEffect eff = PotionUtil.buildPotionEffect(potionEffectString);
 
 								if (eff != null) potionEffects.add(eff);
-								else SpellEngine.error("'" + potionEffectString + "' could not be connected to a potion effect.");
+								else MagicLog.error("'" + potionEffectString + "' could not be connected to a potion effect.");
 							}
 
 							if (!potionEffects.isEmpty()) data.setAttribute(POTION_EFFECTS, potionEffects);
@@ -386,10 +385,10 @@ public class MagicItemDataParser {
 
 										fireworkEffects.add(effect);
 									} catch (IllegalArgumentException e) {
-										DebugHandler.debugBadEnumValue(FireworkEffect.Type.class, effString[0].toUpperCase());
-										SpellEngine.error("'" + eff.getAsString() + "' could not be connected to a firework effect.");
+										MagicLog.badEnumValue(FireworkEffect.Type.class, effString[0].toUpperCase());
+										MagicLog.error("'" + eff.getAsString() + "' could not be connected to a firework effect.");
 									}
-								} else SpellEngine.error("'" + eff.getAsString() + "' could not be connected to a firework effect.");
+								} else MagicLog.error("'" + eff.getAsString() + "' could not be connected to a firework effect.");
 							}
 
 							if (!fireworkEffects.isEmpty()) data.setAttribute(FIREWORK_EFFECTS, fireworkEffects);
@@ -411,7 +410,7 @@ public class MagicItemDataParser {
 									switch (attrValue) {
 										case "ENCHANTMENTS" -> ignoredAttributes.add(ENCHANTS);
 										case "POTION_DATA" -> ignoredAttributes.add(POTION_TYPE);
-										default -> DebugHandler.debugBadEnumValue(MagicItemAttribute.class, attr);
+										default -> MagicLog.badEnumValue(MagicItemAttribute.class, attr);
 									}
 								}
 							}
@@ -433,7 +432,7 @@ public class MagicItemDataParser {
 									switch (attrValue) {
 										case "ENCHANTMENTS" -> blacklistedAttributes.add(ENCHANTS);
 										case "POTION_DATA" -> blacklistedAttributes.add(POTION_TYPE);
-										default -> DebugHandler.debugBadEnumValue(MagicItemAttribute.class, attr);
+										default -> MagicLog.badEnumValue(MagicItemAttribute.class, attr);
 									}
 								}
 							}
@@ -464,7 +463,7 @@ public class MagicItemDataParser {
 			}
 
 		} catch (IOException e) {
-			SpellEngine.error("Invalid magic item data '" + str + "'.", e);
+			MagicLog.error("Invalid magic item data '" + str + "'.", e);
 		}
 
 		return data;

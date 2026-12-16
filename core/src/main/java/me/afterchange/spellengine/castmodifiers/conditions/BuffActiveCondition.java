@@ -7,7 +7,6 @@ import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.castmodifiers.Condition;
 
@@ -18,7 +17,7 @@ public class BuffActiveCondition extends Condition {
 
 	@Override
 	public boolean initialize(@NotNull String var) {
-		Spell spell = SpellEngine.getSpellByInternalName(var);
+		Spell spell = services.getSpellRegistry().getByInternalName(var);
 		if (spell instanceof BuffSpell) {
 			buff = (BuffSpell) spell;
 			return true;

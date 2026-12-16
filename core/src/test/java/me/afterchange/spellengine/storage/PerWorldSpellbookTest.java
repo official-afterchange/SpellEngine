@@ -42,7 +42,7 @@ class PerWorldSpellbookTest extends SpellEngineTestBase {
 		PlayerMock player = server.addPlayer();
 		World from = player.getWorld();
 		World to = server.addSimpleWorld("other");
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		Spellbook spellbook = SpellEngine.services().getSpellbook(player);
 		spellbook.addSpell(oldWorldSpell);
 		spellbook.save();
 
@@ -50,7 +50,7 @@ class PerWorldSpellbookTest extends SpellEngineTestBase {
 		server.getPluginManager().registerEvents(new Listener() {
 			@EventHandler
 			public void onChangedWorld(PlayerChangedWorldEvent event) {
-				Spellbook book = SpellEngine.getSpellbook(event.getPlayer());
+				Spellbook book = SpellEngine.services().getSpellbook(event.getPlayer());
 				book.addSpell(newWorldSpell);
 				book.save();
 			}
@@ -60,8 +60,8 @@ class PerWorldSpellbookTest extends SpellEngineTestBase {
 		server.getPluginManager().callEvent(new PlayerChangedWorldEvent(player, from));
 		server.getScheduler().performOneTick();
 
-		assertFalse(SpellEngine.getSpellbook(player).hasSpell(oldWorldSpell, false), "the old world's spells were saved in the new world");
-		assertTrue(SpellEngine.getSpellbook(player).hasSpell(newWorldSpell, false));
+		assertFalse(SpellEngine.services().getSpellbook(player).hasSpell(oldWorldSpell, false), "the old world's spells were saved in the new world");
+		assertTrue(SpellEngine.services().getSpellbook(player).hasSpell(newWorldSpell, false));
 	}
 
 	private void separateSpellsPerWorld() {

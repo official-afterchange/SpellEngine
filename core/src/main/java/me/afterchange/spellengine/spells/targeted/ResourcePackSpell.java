@@ -6,13 +6,13 @@ import net.kyori.adventure.text.Component;
 
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.spells.TargetedSpell;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class ResourcePackSpell extends TargetedSpell implements TargetedEntitySpell {
 
@@ -53,7 +53,7 @@ public class ResourcePackSpell extends TargetedSpell implements TargetedEntitySp
 		try {
 			player.setResourcePack(url, hash, required.get(data), prompt.get(data));
 		} catch (IllegalArgumentException e) {
-			DebugHandler.debugIllegalArgumentException(e);
+			MagicLog.debugException(e);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 

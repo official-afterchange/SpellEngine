@@ -7,6 +7,8 @@ import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.util.config.DependsOn;
+import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.SpellEngineServices;
 
 /**
  * Annotations:
@@ -16,6 +18,9 @@ import me.afterchange.spellengine.util.config.DependsOn;
  * </ul>
  */
 public abstract class Condition {
+
+	// The services of the load this condition was made in: options, spells, spellbooks and managers.
+	protected final SpellEngineServices services = SpellEngine.services();
 
 	public abstract boolean initialize(@NotNull String var);
 

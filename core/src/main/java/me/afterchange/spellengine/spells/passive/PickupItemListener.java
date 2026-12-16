@@ -11,12 +11,12 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.util.magicitems.MagicItems;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
 import me.afterchange.spellengine.util.magicitems.MagicItemDataParser;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 // Optional trigger variable that is a pipe separated list of items to accept
 @Name("pickupitem")
@@ -32,7 +32,7 @@ public class PickupItemListener extends PassiveListener {
 
 			MagicItemData itemData = MagicItems.getMagicItemDataFromString(s);
 			if (itemData == null) {
-				SpellEngine.error("Invalid magic item '" + s + "' in pickupitem trigger on passive spell '" + passiveSpell.getInternalName() + "'");
+				MagicLog.error("Invalid magic item '" + s + "' in pickupitem trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 				continue;
 			}
 

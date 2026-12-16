@@ -12,13 +12,13 @@ import org.bukkit.inventory.PlayerInventory;
 
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.InstantSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.item.ItemUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class RepairSpell extends InstantSpell {
 
@@ -51,7 +51,7 @@ public class RepairSpell extends InstantSpell {
 				try {
 					toRepair.add(RepairSelector.valueOf(selector.toUpperCase()));
 				} catch (IllegalArgumentException e) {
-					SpellEngine.error("RepairSpell '" + internalName + "' has defined an invalid to-repair option: " + selector);
+					MagicLog.error("RepairSpell '" + internalName + "' has defined an invalid to-repair option: " + selector);
 				}
 			}
 		}

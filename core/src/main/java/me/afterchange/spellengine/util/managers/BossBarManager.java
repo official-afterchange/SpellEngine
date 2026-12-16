@@ -32,7 +32,7 @@ public class BossBarManager {
 	}
 
 	private NamespacedKey createNamespaceKey(String namespaceKey) {
-		return new NamespacedKey(SpellEngine.plugin, namespaceKey);
+		return new NamespacedKey(SpellEngine.getInstance(), namespaceKey);
 	}
 
 	public Bar getBar(Player player, String namespaceKey) {

@@ -15,7 +15,6 @@ import com.google.gson.JsonElement;
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.entity.ValidTargetList;
 import me.afterchange.spellengine.events.SpellCastEvent;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.events.SpellCastedEvent;
 import me.afterchange.spellengine.events.SpellTargetEvent;
@@ -25,8 +24,12 @@ import me.afterchange.spellengine.util.config.ConfigDataUtil;
 import me.afterchange.spellengine.spells.TargetedLocationSpell;
 import me.afterchange.spellengine.events.SpellTargetLocationEvent;
 import me.afterchange.spellengine.spells.TargetedEntityFromLocationSpell;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class Subspell {
+
+	// The services of the load this subspell was made in: options, spells, spellbooks and managers.
+	protected final SpellEngineServices services = SpellEngine.services();
 
 	private static final Random random = ThreadLocalRandom.current();
 
@@ -62,7 +65,7 @@ public class Subspell {
 			for (String castArgument : castArguments) {
 				String[] keyValue = castArgument.split("=", 2);
 				if (keyValue.length != 2) {
-					SpellEngine.error("Invalid cast argument '" + castArgument + "' on subspell '" + subspell + "'.");
+					MagicLog.error("Invalid cast argument '" + castArgument + "' on subspell '" + subspell + "'.");
 					continue;
 				}
 
@@ -73,8 +76,8 @@ public class Subspell {
 						try {
 							targeting = CastTargeting.valueOf(value.toUpperCase());
 						} catch (IllegalArgumentException e) {
-							SpellEngine.error("Invalid target type '" + value + "' on subspell '" + subspell + "'.");
-							DebugHandler.debugIllegalArgumentException(e);
+							MagicLog.error("Invalid target type '" + value + "' on subspell '" + subspell + "'.");
+							MagicLog.debugException(e);
 						}
 					}
 					case "invert" -> invert = ConfigDataUtil.getBoolean(value, false);
@@ -145,8 +148,8 @@ public class Subspell {
 								return ret;
 							};
 						} catch (Exception e) {
-							SpellEngine.error("Invalid spell arguments '" + value + "' on subspell '" + subspell + "'.");
-							DebugHandler.debug(e);
+							MagicLog.error("Invalid spell arguments '" + value + "' on subspell '" + subspell + "'.");
+							MagicLog.debugException(e);
 						}
 					}
 					case "power" -> {
@@ -156,7 +159,7 @@ public class Subspell {
 						} catch (NumberFormatException e) {
 							FunctionData<Float> subPowerData = FunctionData.build(value, Double::floatValue, true);
 							if (subPowerData == null) {
-								SpellEngine.error("Invalid power '" + value + "' on subspell '" + subspell + "'.");
+								MagicLog.error("Invalid power '" + value + "' on subspell '" + subspell + "'.");
 								continue;
 							}
 
@@ -170,7 +173,7 @@ public class Subspell {
 						} catch (NumberFormatException e) {
 							FunctionData<Integer> delayData = FunctionData.build(value, Double::intValue, true);
 							if (delayData == null) {
-								SpellEngine.error("Invalid delay '" + value + "' on subspell '" + subspell + "'.");
+								MagicLog.error("Invalid delay '" + value + "' on subspell '" + subspell + "'.");
 								continue;
 							}
 
@@ -184,7 +187,7 @@ public class Subspell {
 						} catch (NumberFormatException e) {
 							FunctionData<Double> chanceData = FunctionData.build(value, Function.identity(), true);
 							if (chanceData == null) {
-								SpellEngine.error("Invalid chance '" + value + "' on subspell '" + subspell + "'.");
+								MagicLog.error("Invalid chance '" + value + "' on subspell '" + subspell + "'.");
 								continue;
 							}
 
@@ -192,14 +195,14 @@ public class Subspell {
 						}
 					}
 					default ->
-						SpellEngine.error("Invalid cast argument '" + castArgument + "' on subspell '" + subspell + "'.");
+						MagicLog.error("Invalid cast argument '" + castArgument + "' on subspell '" + subspell + "'.");
 				}
 			}
 		}
 	}
 
 	public boolean process() {
-		spell = SpellEngine.getSpellByInternalName(spellName);
+		spell = services.getSpellRegistry().getByInternalName(spellName);
 		if (spell != null) {
 			isTargetedEntity = spell instanceof TargetedEntitySpell;
 			isTargetedLocation = spell instanceof TargetedLocationSpell;

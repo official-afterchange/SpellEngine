@@ -5,7 +5,6 @@ import java.util.Set;
 import org.bukkit.entity.LivingEntity;
 
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
@@ -13,6 +12,7 @@ import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class TagEntitySpell extends TargetedSpell implements TargetedEntitySpell {
 
@@ -52,7 +52,7 @@ public class TagEntitySpell extends TargetedSpell implements TargetedEntitySpell
 			case "add", "insert" -> data.target().addScoreboardTag(tag);
 			case "remove", "take" -> data.target().removeScoreboardTag(tag);
 			default -> {
-				SpellEngine.error("TagEntitySpell '" + internalName + "' has an invalid operation defined!");
+				MagicLog.error("TagEntitySpell '" + internalName + "' has an invalid operation defined!");
 				return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 			}
 		}

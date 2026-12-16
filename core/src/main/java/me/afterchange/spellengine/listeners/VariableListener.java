@@ -12,7 +12,6 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.SpellCastState;
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.variables.VariableMod;
 import me.afterchange.spellengine.events.SpellCastEvent;
 import me.afterchange.spellengine.events.SpellCastedEvent;
@@ -21,13 +20,19 @@ import me.afterchange.spellengine.util.managers.VariableManager;
 
 import com.google.common.collect.Multimap;
 import me.afterchange.spellengine.util.entity.PlayerUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
+import me.afterchange.spellengine.SpellEngineServices;
 
 public class VariableListener implements Listener {
 
+	// The services of the load that registered this listener.
+	private final SpellEngineServices services;
+
 	private final VariableManager variableManager;
 
-	public VariableListener() {
-		variableManager = SpellEngine.getVariableManager();
+	public VariableListener(SpellEngineServices services) {
+		this.services = services;
+		variableManager = services.getVariableManager();
 	}
 
 	@EventHandler
@@ -57,7 +62,7 @@ public class VariableListener implements Listener {
 			if (mod == null) continue;
 
 			String amount = variableManager.processVariableMods(entry.getKey(), mod, caster, event.getSpellData());
-			SpellEngine.debug(3, "Variable '" + entry.getKey() + "' for player '" + caster.getName() + "' modified by " + amount + " as a result of spell cast '" + event.getSpell().getName() + "'");
+			MagicLog.debug(3, "Variable '" + entry.getKey() + "' for player '" + caster.getName() + "' modified by " + amount + " as a result of spell cast '" + event.getSpell().getName() + "'");
 		}
 	}
 
@@ -73,7 +78,7 @@ public class VariableListener implements Listener {
 			if (mod == null) continue;
 
 			String amount = variableManager.processVariableMods(entry.getKey(), mod, caster, event.getSpellData());
-			SpellEngine.debug(3, "Variable '" + entry.getKey() + "' for player '" + caster.getName() + "' modified by " + amount + " as a result of spell casted '" + event.getSpell().getName() + "'");
+			MagicLog.debug(3, "Variable '" + entry.getKey() + "' for player '" + caster.getName() + "' modified by " + amount + " as a result of spell casted '" + event.getSpell().getName() + "'");
 		}
 	}
 
@@ -104,7 +109,7 @@ public class VariableListener implements Listener {
 			if (playerToMod == null) continue;
 
 			String amount = variableManager.processVariableMods(variableName, mod, playerToMod, event.getSpellData());
-			SpellEngine.debug(3, "Variable '" + variableName + "' for player '" + playerToMod.getName() + "' modified by " + amount + " as a result of spell target from '" + event.getSpell().getName() + "'");
+			MagicLog.debug(3, "Variable '" + variableName + "' for player '" + playerToMod.getName() + "' modified by " + amount + " as a result of spell target from '" + event.getSpell().getName() + "'");
 		}
 	}
 

@@ -4,7 +4,6 @@ import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
 
@@ -18,7 +17,7 @@ public class DragonDeathEffect extends SpellEffect {
 
 	@Override
 	public Runnable playEffectLocation(Location location, SpellData data) {
-		SpellEngine.getVolatileCodeHandler().playDragonDeathEffect(location);
+		services.getVolatileCodeHandler().playDragonDeathEffect(location);
 		return null;
 	}
 

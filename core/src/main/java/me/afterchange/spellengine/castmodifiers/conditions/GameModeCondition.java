@@ -8,8 +8,8 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.castmodifiers.Condition;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("gamemode")
 public class GameModeCondition extends Condition {
@@ -23,7 +23,7 @@ public class GameModeCondition extends Condition {
 			return true;
 		} catch (IllegalArgumentException e) {
 			mode = null;
-			DebugHandler.debugIllegalArgumentException(e);
+			MagicLog.debugException(e);
 			return false;
 		}
 	}

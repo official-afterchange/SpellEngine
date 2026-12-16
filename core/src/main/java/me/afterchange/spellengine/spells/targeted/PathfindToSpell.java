@@ -17,7 +17,6 @@ import org.bukkit.util.NumberConversions;
 
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.util.entity.TargetInfo;
@@ -31,6 +30,7 @@ import com.destroystokyo.paper.entity.Pathfinder;
 import com.destroystokyo.paper.event.entity.EntityPathfindEvent;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
+import me.afterchange.spellengine.runtime.MagicEvents;
 
 public class PathfindToSpell extends TargetedSpell implements TargetedEntitySpell, TargetedLocationSpell {
 
@@ -165,7 +165,7 @@ public class PathfindToSpell extends TargetedSpell implements TargetedEntitySpel
 		public void start() {
 			if (taskId != -1) return;
 
-			SpellEngine.registerEvents(this);
+			MagicEvents.register(this);
 			taskId = MagicScheduler.runRepeating(this, 0, 1);
 		}
 

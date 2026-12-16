@@ -7,10 +7,9 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.mana.ManaHandler;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.castmodifiers.conditions.util.OperatorCondition;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("mana")
 public class ManaCondition extends OperatorCondition {
@@ -26,7 +25,7 @@ public class ManaCondition extends OperatorCondition {
 
 		String number = var.substring(1);
 
-		mana = SpellEngine.getManaHandler();
+		mana = services.getManaHandler();
 		if (mana == null) return false;
 
 		try {
@@ -37,7 +36,7 @@ public class ManaCondition extends OperatorCondition {
 			amount = Integer.parseInt(number);
 			return true;
 		} catch (NumberFormatException e) {
-			DebugHandler.debugNumberFormat(e);
+			MagicLog.debugNumberFormat(e);
 			return false;
 		}
 	}

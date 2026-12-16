@@ -10,9 +10,8 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.castmodifiers.conditions.util.OperatorCondition;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("variable")
 public class VariableCondition extends OperatorCondition {
@@ -41,10 +40,10 @@ public class VariableCondition extends OperatorCondition {
 			return true;
 		} catch (NumberFormatException e) {
 			variableCompared = number.substring(1);
-			if (SpellEngine.getVariableManager().getVariable(variableCompared) != null) return true;
+			if (services.getVariableManager().getVariable(variableCompared) != null) return true;
 			else variableCompared = null;
 
-			DebugHandler.debugNumberFormat(e);
+			MagicLog.debugNumberFormat(e);
 			return false;
 		}
 	}
@@ -66,8 +65,8 @@ public class VariableCondition extends OperatorCondition {
 
 	private boolean variable(LivingEntity target) {
 		if (!(target instanceof Player pl)) return false;
-		double with = variableCompared == null ? value : SpellEngine.getVariableManager().getValue(variableCompared, pl);
-		return compare(SpellEngine.getVariableManager().getValue(variable, pl), with);
+		double with = variableCompared == null ? value : services.getVariableManager().getValue(variableCompared, pl);
+		return compare(services.getVariableManager().getValue(variable, pl), with);
 	}
 
 }

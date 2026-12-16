@@ -12,7 +12,6 @@ import org.bukkit.inventory.EntityEquipment;
 
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.Spellbook;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
@@ -24,6 +23,7 @@ import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 import me.afterchange.spellengine.util.item.CastItem;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class StealItemSpell extends TargetedSpell implements TargetedEntitySpell {
 
@@ -48,7 +48,7 @@ public class StealItemSpell extends TargetedSpell implements TargetedEntitySpell
 			for (String itemName : stealableItems) {
 				MagicItemData data = MagicItems.getMagicItemDataFromString(itemName);
 				if (data != null) stealable.add(data);
-				else SpellEngine.error("StealItemSpell '" + internalName + "' has an invalid item in 'stealable-items': " + itemName);
+				else MagicLog.error("StealItemSpell '" + internalName + "' has an invalid item in 'stealable-items': " + itemName);
 			}
 		}
 
@@ -123,11 +123,11 @@ public class StealItemSpell extends TargetedSpell implements TargetedEntitySpell
 
 		// A player's spellbook also knows the items they bound themselves.
 		if (target instanceof Player player) {
-			Spellbook spellbook = SpellEngine.getSpellbook(player);
+			Spellbook spellbook = services.getSpellbook(player);
 			if (spellbook != null && spellbook.getItemSpells().containsKey(castItem)) return true;
 		}
 
-		for (Spell spell : SpellEngine.spells()) {
+		for (Spell spell : services.getSpellRegistry().getSpells()) {
 			if (contains(spell.getCastItems(), castItem)
 				|| contains(spell.getLeftClickCastItems(), castItem)
 				|| contains(spell.getRightClickCastItems(), castItem)

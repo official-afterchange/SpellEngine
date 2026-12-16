@@ -28,7 +28,6 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.InstantSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.util.magicitems.MagicItem;
@@ -37,6 +36,7 @@ import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class SteedSpell extends InstantSpell {
 
@@ -83,7 +83,7 @@ public class SteedSpell extends InstantSpell {
 		if (armor != null) {
 			MagicItem magicItem = MagicItems.getMagicItemFromString(armor);
 			if (magicItem != null) this.armor = magicItem.getItemStack();
-			else SpellEngine.error("Invalid magic item '" + armor + "' in SteedSpell '" + internalName + "'.");
+			else MagicLog.error("Invalid magic item '" + armor + "' in SteedSpell '" + internalName + "'.");
 		}
 	}
 

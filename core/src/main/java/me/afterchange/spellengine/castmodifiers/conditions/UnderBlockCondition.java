@@ -13,8 +13,8 @@ import org.bukkit.block.data.BlockData;
 import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.castmodifiers.Condition;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("underblock")
 public class UnderBlockCondition extends Condition {
@@ -30,7 +30,7 @@ public class UnderBlockCondition extends Condition {
 		try {
 			height = Integer.parseInt(args[1]);
 		} catch (NumberFormatException e) {
-			DebugHandler.debugNumberFormat(e);
+			MagicLog.debugNumberFormat(e);
 			return false;
 		}
 

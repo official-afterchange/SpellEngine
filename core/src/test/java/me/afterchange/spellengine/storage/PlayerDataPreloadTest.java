@@ -48,13 +48,13 @@ class PlayerDataPreloadTest extends SpellEngineTestBase {
 	@Test
 	void databaseSpellbookIsReadyWhenThePlayerJoins() throws Exception {
 		useSqlite();
-		AsyncStorageHandler storage = (AsyncStorageHandler) SpellEngine.getStorageHandler();
+		AsyncStorageHandler storage = (AsyncStorageHandler) SpellEngine.services().getStorageHandler();
 		// Let the storage thread create the table first: tests write from their own thread.
 		storage.awaitPending();
 		storage.write(StorageKey.of(ID, NAME), new SpellbookData(List.of(new SpellbookData.Entry("test-heal", null))));
 
 		logIn();
-		Spellbook spellbook = SpellEngine.getSpellbook(join());
+		Spellbook spellbook = SpellEngine.services().getSpellbook(join());
 
 		// No tick and no wait: the spells were read during the login.
 		assertTrue(spellbook.isLoaded());
@@ -64,12 +64,12 @@ class PlayerDataPreloadTest extends SpellEngineTestBase {
 	@Test
 	void databaseSaveDuringTheLoadWaitsForIt() throws Exception {
 		useSqlite();
-		AsyncStorageHandler storage = (AsyncStorageHandler) SpellEngine.getStorageHandler();
+		AsyncStorageHandler storage = (AsyncStorageHandler) SpellEngine.services().getStorageHandler();
 		// Let the storage thread create the table first: tests write from their own thread.
 		storage.awaitPending();
 		storage.write(StorageKey.of(ID, NAME), new SpellbookData(List.of(new SpellbookData.Entry("test-heal", null))));
 
-		Spellbook spellbook = SpellEngine.getSpellbook(join());
+		Spellbook spellbook = SpellEngine.services().getSpellbook(join());
 		assertTrue(spellbook.isLoaded());
 
 		// A reload is not preloaded: the spellbook is read in the background.
@@ -91,9 +91,9 @@ class PlayerDataPreloadTest extends SpellEngineTestBase {
 
 	@Test
 	void textSpellbookIsWrittenOffTheMainThreadAndKept() throws Exception {
-		AsyncStorageHandler storage = (AsyncStorageHandler) SpellEngine.getStorageHandler();
+		AsyncStorageHandler storage = (AsyncStorageHandler) SpellEngine.services().getStorageHandler();
 
-		Spellbook spellbook = SpellEngine.getSpellbook(join());
+		Spellbook spellbook = SpellEngine.services().getSpellbook(join());
 		assertTrue(spellbook.isLoaded(), "text files are read at once even without preloading");
 		spellbook.addSpell(spell("test-fireball", Spell.class));
 		spellbook.save();
@@ -116,7 +116,7 @@ class PlayerDataPreloadTest extends SpellEngineTestBase {
 
 		// Joining fires the login event, which reads the file.
 		PlayerMock player = join();
-		VariableManager variables = SpellEngine.getVariableManager();
+		VariableManager variables = SpellEngine.services().getVariableManager();
 		assertEquals(42, variables.getValue("test_points", player));
 
 		variables.set("test_points", player, 50);
@@ -133,7 +133,7 @@ class PlayerDataPreloadTest extends SpellEngineTestBase {
 		File file = new File(varsFolder, "PLAYER_" + ID.toString().replace("-", "") + ".txt");
 		write(file, "test_points=42\n");
 
-		VariableManager variables = SpellEngine.getVariableManager();
+		VariableManager variables = SpellEngine.services().getVariableManager();
 		String uniqueId = ID.toString().replace("-", "");
 		Thread login = new Thread(() -> variables.preloadPlayerVariables(NAME, uniqueId));
 		login.start();
@@ -153,7 +153,7 @@ class PlayerDataPreloadTest extends SpellEngineTestBase {
 
 		PlayerMock player = join();
 
-		assertEquals(13, SpellEngine.getVariableManager().getValue("test_points", player));
+		assertEquals(13, SpellEngine.services().getVariableManager().getValue("test_points", player));
 	}
 
 	@Test
@@ -164,18 +164,18 @@ class PlayerDataPreloadTest extends SpellEngineTestBase {
 			        type: global
 			        default: 0
 			""");
-		SpellEngine.getVariableManager().set("test_global", (String) null, 5);
+		SpellEngine.services().getVariableManager().set("test_global", (String) null, 5);
 
 		reload();
 
-		assertEquals(5, SpellEngine.getVariableManager().getValue("test_global", (org.bukkit.entity.Player) null));
+		assertEquals(5, SpellEngine.services().getVariableManager().getValue("test_global", (org.bukkit.entity.Player) null));
 	}
 
 	/**
 	 * Preloads the spellbook from another thread, as the login event does.
 	 */
 	private void logIn() throws InterruptedException {
-		Thread login = new Thread(() -> SpellEngine.getStorageHandler().preload(ID, NAME));
+		Thread login = new Thread(() -> SpellEngine.services().getStorageHandler().preload(ID, NAME));
 		login.start();
 		login.join();
 	}

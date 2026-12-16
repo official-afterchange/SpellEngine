@@ -41,7 +41,7 @@ class StunSpellTest {
 		plugin.load();
 		server.getScheduler().performOneTick();
 
-		stun = (StunSpell) SpellEngine.getSpellByInternalName("test-stun");
+		stun = (StunSpell) SpellEngine.services().getSpellRegistry().getByInternalName("test-stun");
 		assertNotNull(stun);
 
 		caster = server.addPlayer();

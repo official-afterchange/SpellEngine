@@ -17,7 +17,6 @@ import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.Spellbook;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.CommandSpell;
 import me.afterchange.spellengine.util.compat.EventUtil;
 import me.afterchange.spellengine.events.SpellLearnEvent;
@@ -75,13 +74,13 @@ public class TeachSpell extends CommandSpell implements BlockingSuggestionProvid
 
 		data = data.target(target);
 
-		Spell spell = SpellEngine.getSpellByName(data.args()[1]);
+		Spell spell = services.getSpellRegistry().getByName(data.args()[1]);
 		if (spell == null) {
 			sendMessage(strNoSpell, player, data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		Spellbook spellbook = services.getSpellbook(player);
 		if (!spellbook.hasSpell(spell) && requireKnownSpell.get(data)) {
 			sendMessage(strNoSpell, player, data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
@@ -92,7 +91,7 @@ public class TeachSpell extends CommandSpell implements BlockingSuggestionProvid
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 
-		Spellbook targetSpellbook = SpellEngine.getSpellbook(target);
+		Spellbook targetSpellbook = services.getSpellbook(target);
 		if (!targetSpellbook.canLearn(spell)) {
 			sendMessage(strCantLearn, player, data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
@@ -130,12 +129,12 @@ public class TeachSpell extends CommandSpell implements BlockingSuggestionProvid
 			sender.sendMessage(strNoTarget);
 			return true;
 		}
-		Spell spell = SpellEngine.getSpellByName(args[1]);
+		Spell spell = services.getSpellRegistry().getByName(args[1]);
 		if (spell == null) {
 			sender.sendMessage(strNoSpell);
 			return true;
 		}
-		Spellbook targetSpellbook = SpellEngine.getSpellbook(target);
+		Spellbook targetSpellbook = services.getSpellbook(target);
 		if (!targetSpellbook.canLearn(spell)) {
 			sender.sendMessage(strCantLearn);
 			return true;
@@ -153,7 +152,7 @@ public class TeachSpell extends CommandSpell implements BlockingSuggestionProvid
 		targetSpellbook.addSpell(spell);
 		targetSpellbook.save();
 
-		String consoleName = SpellEngine.getSettings().getConsoleName();
+		String consoleName = services.getSettings().getConsoleName();
 		String displayName = ComponentUtil.getStringFromComponent(target.displayName());
 		sendMessage(spell.getStrOnTeach() == null ? strCastTarget : spell.getStrOnTeach(), target, args, "%a", consoleName, "%s", spell.getName(), "%t", displayName);
 		sender.sendMessage(formatMessage(strCastSelf, "%a", consoleName, "%s", spell.getName(), "%t", displayName));
@@ -176,7 +175,7 @@ public class TeachSpell extends CommandSpell implements BlockingSuggestionProvid
 		if (executor instanceof Player caster && requireKnownSpell.get(new SpellData(caster))) {
 			if (!input.isEmpty() || input.input().endsWith(" ")) {
 				String diff = original.difference(input.skipWhitespace(), true);
-				Spellbook spellbook = SpellEngine.getSpellbook(caster);
+				Spellbook spellbook = services.getSpellbook(caster);
 
 				return OwnedSpellParser.suggest(caster, spellbook::canTeach).stream()
 					.map(s -> diff + s)

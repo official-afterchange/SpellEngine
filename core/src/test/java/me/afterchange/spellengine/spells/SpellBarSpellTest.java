@@ -30,6 +30,7 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.Spellbook;
 import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.SpellEngineServices;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.SpellEngineTestBase;
 import me.afterchange.spellengine.events.SpellBarIconEvent;
@@ -69,7 +70,7 @@ class SpellBarSpellTest extends SpellEngineTestBase {
 		bar = spell("test-bar", SpellBarSpell.class);
 		food = spell("test-food", Spell.class);
 
-		Spellbook spellbook = SpellEngine.getSpellbook(caster);
+		Spellbook spellbook = SpellEngine.services().getSpellbook(caster);
 		spellbook.addSpell(bar);
 		spellbook.addSpell(food);
 		spellbook.addSpell(spell("test-swap-bar", Spell.class));
@@ -137,7 +138,7 @@ class SpellBarSpellTest extends SpellEngineTestBase {
 	@Test
 	void unknownSpellsAreNotCast() {
 		bar.setAssignedSpell(caster, 1, food);
-		SpellEngine.getSpellbook(caster).removeSpell(food);
+		SpellEngine.services().getSpellbook(caster).removeSpell(food);
 
 		assertNull(bar.getAssignedSpell(caster, 1));
 	}
@@ -206,7 +207,7 @@ class SpellBarSpellTest extends SpellEngineTestBase {
 
 	@Test
 	void theApiNeedsTheSpell() {
-		SpellEngine.getSpellbook(caster).removeSpell(bar);
+		SpellEngine.services().getSpellbook(caster).removeSpell(bar);
 
 		assertFalse(bar.open(caster));
 		assertFalse(bar.toggle(caster));
@@ -314,10 +315,10 @@ class SpellBarSpellTest extends SpellEngineTestBase {
 			}
 		};
 
-		java.lang.reflect.Field field = SpellEngine.class.getDeclaredField("volatileCodeHandle");
+		java.lang.reflect.Field field = SpellEngineServices.class.getDeclaredField("volatileCodeHandle");
 		field.setAccessible(true);
-		VolatileCodeHandle previous = (VolatileCodeHandle) field.get(plugin);
-		field.set(plugin, new VolatileCodeDisabled() {
+		VolatileCodeHandle previous = (VolatileCodeHandle) field.get(SpellEngine.services());
+		field.set(SpellEngine.services(), new VolatileCodeDisabled() {
 			@Override
 			public HotbarOverride getHotbarOverride() {
 				return recorder;
@@ -336,7 +337,7 @@ class SpellBarSpellTest extends SpellEngineTestBase {
 			assertTrue(bar.close(caster));
 			assertEquals("clear", calls.getLast());
 		} finally {
-			field.set(plugin, previous);
+			field.set(SpellEngine.services(), previous);
 		}
 	}
 

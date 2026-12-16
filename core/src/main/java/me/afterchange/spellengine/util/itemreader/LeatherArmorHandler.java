@@ -5,8 +5,8 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.configuration.ConfigurationSection;
 
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;
+import me.afterchange.spellengine.runtime.MagicLog;
 import static me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.COLOR;
 
 public class LeatherArmorHandler {
@@ -24,7 +24,7 @@ public class LeatherArmorHandler {
 			armorMeta.setColor(c);
 			if (data != null) data.setAttribute(COLOR, c);
 		} catch (NumberFormatException e) {
-			DebugHandler.debugNumberFormat(e);
+			MagicLog.debugNumberFormat(e);
 		}
 	}
 

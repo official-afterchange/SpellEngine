@@ -3,7 +3,6 @@ package me.afterchange.spellengine.spells.instant;
 import org.bukkit.entity.Player;
 
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.util.config.MagicConfig;
@@ -31,7 +30,7 @@ public class ManaSpell extends InstantSpell {
 		int mana = this.mana.get(data);
 		if (powerAffectsMana.get(data)) mana = Math.round(mana * data.power());
 
-		boolean added = SpellEngine.getManaHandler().addMana(caster, mana, ManaChangeReason.OTHER);
+		boolean added = services.getManaHandler().addMana(caster, mana, ManaChangeReason.OTHER);
 		if (!added) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
 		playSpellEffects(data);

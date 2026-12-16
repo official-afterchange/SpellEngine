@@ -87,7 +87,7 @@ class PassiveRegistryTest extends SpellEngineTestBase {
 	}
 
 	private static PassiveManager passiveManager() {
-		return SpellEngine.getPassiveManager();
+		return SpellEngine.services().getPassiveManager();
 	}
 
 	private static List<Class<?>> listenerClasses() throws Exception {

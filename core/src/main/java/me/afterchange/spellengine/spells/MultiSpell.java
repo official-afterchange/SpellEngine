@@ -10,11 +10,11 @@ import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.Subspell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public final class MultiSpell extends InstantSpell {
 
@@ -63,7 +63,7 @@ public final class MultiSpell extends InstantSpell {
 				int maxDelay = Integer.parseInt(splits[2]);
 
 				if (minDelay <= 0 || minDelay >= maxDelay) {
-					SpellEngine.error("MultiSpell '" + internalName + "' has an invalid ranged DELAY interval specified in '" + spellString + "'");
+					MagicLog.error("MultiSpell '" + internalName + "' has an invalid ranged DELAY interval specified in '" + spellString + "'");
 					continue;
 				}
 				actions.add(new ActionChance(new Action(minDelay, maxDelay), chance));
@@ -73,7 +73,7 @@ public final class MultiSpell extends InstantSpell {
 			} else {
 				Subspell spell = new Subspell(spellString);
 				if (spell.process()) actions.add(new ActionChance(new Action(spell), chance));
-				else SpellEngine.error("MultiSpell '" + internalName + "' has an invalid spell '" + spellString + "' defined!");
+				else MagicLog.error("MultiSpell '" + internalName + "' has an invalid spell '" + spellString + "' defined!");
 			}
 		}
 

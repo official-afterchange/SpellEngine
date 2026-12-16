@@ -14,9 +14,9 @@ import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.event.entity.EntityPotionEffectEvent.*;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.handlers.PotionEffectHandler;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("potioneffect")
 public class PotionEffectListener extends PassiveListener {
@@ -37,7 +37,7 @@ public class PotionEffectListener extends PassiveListener {
 				PotionEffectType type = PotionEffectHandler.getPotionEffectType(s);
 
 				if (type == null) {
-					SpellEngine.error("Invalid effect '" + s + "' in potioneffect trigger on passive spell '" + passiveSpell.getInternalName() + "'");
+					MagicLog.error("Invalid effect '" + s + "' in potioneffect trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 				}
 				else types.add(type);
 			}
@@ -49,7 +49,7 @@ public class PotionEffectListener extends PassiveListener {
 					Action action = Action.valueOf(s);
 					actions.add(action);
 				} catch (IllegalArgumentException e) {
-					SpellEngine.error("Invalid action '" + s + "' in potioneffect trigger on passive spell '" + passiveSpell.getInternalName() + "'");
+					MagicLog.error("Invalid action '" + s + "' in potioneffect trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 				}
 			}
 		} else actions = EnumSet.allOf(Action.class);
@@ -60,7 +60,7 @@ public class PotionEffectListener extends PassiveListener {
 					Cause cause = Cause.valueOf(s);
 					causes.add(cause);
 				} catch (IllegalArgumentException e) {
-					SpellEngine.error("Invalid cause '" + s + "' in potioneffect trigger on passive spell '" + passiveSpell.getInternalName() + "'");
+					MagicLog.error("Invalid cause '" + s + "' in potioneffect trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 				}
 			}
 		} else causes = EnumSet.allOf(Cause.class);

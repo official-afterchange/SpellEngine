@@ -9,9 +9,9 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.configuration.ConfigurationSection;
 
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;
 import me.afterchange.spellengine.util.text.ColorUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 import static me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.POWER;
 import static me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.FIREWORK_EFFECTS;
 
@@ -42,7 +42,7 @@ public class FireworkHandler {
 				try {
 					fireworkType = FireworkEffect.Type.valueOf(type.toUpperCase());
 				} catch (IllegalArgumentException e) {
-					DebugHandler.debugBadEnumValue(FireworkEffect.Type.class, type.toUpperCase());
+					MagicLog.badEnumValue(FireworkEffect.Type.class, type.toUpperCase());
 				}
 				if (fireworkType == null) continue;
 

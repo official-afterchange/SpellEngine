@@ -46,9 +46,9 @@ public class OwnedSpellParser extends SpellParser<CommandSourceStack> {
 		Spell spell = parsedValue.get();
 
 		if (sender instanceof Player player) {
-			Spellbook spellbook = SpellEngine.getSpellbook(player);
+			Spellbook spellbook = SpellEngine.services().getSpellbook(player);
 			if (spell.isHelperSpell() && !Perm.COMMAND_CAST_SELF_HELPER.has(player) || !spellbook.hasSpell(spell))
-				return ArgumentParseResult.failure(new GenericCommandException(SpellEngine.getSettings().getUnknownSpellMessage()));
+				return ArgumentParseResult.failure(new GenericCommandException(SpellEngine.services().getSettings().getUnknownSpellMessage()));
 		}
 
 		if (!spell.canCastByCommand())
@@ -83,10 +83,10 @@ public class OwnedSpellParser extends SpellParser<CommandSourceStack> {
 	}
 
 	public static @NotNull List<@NotNull String> suggest(@NotNull Player player, @Nullable Predicate<Spell> predicate) {
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		Spellbook spellbook = SpellEngine.services().getSpellbook(player);
 		boolean canCastHelperSpells = Perm.COMMAND_CAST_SELF_HELPER.has(player);
 
-		Stream<Spell> stream = SpellEngine.spells().stream()
+		Stream<Spell> stream = SpellEngine.services().getSpellRegistry().getSpells().stream()
 			.filter(Spell::canCastByCommand)
 			.filter(spell -> canCastHelperSpells || !spell.isHelperSpell())
 			.filter(spellbook::hasSpell);

@@ -151,7 +151,7 @@ class RootSpellsTest extends SpellEngineTestBase {
 
 	@Test
 	void bowCastsItsSpellWhenTheNamedBowShoots() {
-		SpellEngine.getSpellbook(caster).addSpell(spell("test-bow", Spell.class));
+		SpellEngine.services().getSpellbook(caster).addSpell(spell("test-bow", Spell.class));
 		ItemStack plainBow = new ItemStack(Material.BOW);
 		ItemStack fireBow = new ItemStack(Material.BOW);
 		// As a magic item names it: not italic.

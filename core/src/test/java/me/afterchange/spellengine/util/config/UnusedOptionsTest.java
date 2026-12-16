@@ -23,7 +23,7 @@ class UnusedOptionsTest extends SpellEngineTestBase {
 
 	@Test
 	void defaultConfigurationHasNoUnusedOptions() {
-		assertEquals(List.of(), SpellEngine.getUnknownOptions());
+		assertEquals(List.of(), SpellEngine.services().getUnknownOptions());
 	}
 
 	@Test
@@ -38,7 +38,7 @@ class UnusedOptionsTest extends SpellEngineTestBase {
 		assertEquals(List.of(
 			new UnknownOption("spells-test.yml", "test-typo.cooldwn", false, "cooldown"),
 			new UnknownOption("spells-test.yml", "test-typo.rnage", false, "range")
-		), SpellEngine.getUnknownOptions());
+		), SpellEngine.services().getUnknownOptions());
 	}
 
 	@Test
@@ -49,7 +49,7 @@ class UnusedOptionsTest extends SpellEngineTestBase {
 			    explosion-size: 4
 			""");
 
-		List<UnknownOption> unknown = SpellEngine.getUnknownOptions();
+		List<UnknownOption> unknown = SpellEngine.services().getUnknownOptions();
 		assertEquals(1, unknown.size());
 		assertEquals("test-other.explosion-size", unknown.getFirst().path());
 	}
@@ -73,7 +73,7 @@ class UnusedOptionsTest extends SpellEngineTestBase {
 			            volume: 0.5
 			""");
 
-		assertEquals(List.of(), SpellEngine.getUnknownOptions());
+		assertEquals(List.of(), SpellEngine.services().getUnknownOptions());
 	}
 
 	@Test
@@ -90,7 +90,7 @@ class UnusedOptionsTest extends SpellEngineTestBase {
 			""");
 
 		assertEquals(List.of(new UnknownOption("spells-test.yml", "test-effect.effects.sound.volum", false, "volume")),
-			SpellEngine.getUnknownOptions());
+			SpellEngine.services().getUnknownOptions());
 	}
 
 	@Test
@@ -113,7 +113,7 @@ class UnusedOptionsTest extends SpellEngineTestBase {
 
 		// red and green are EffectLib color components: only the typo is reported.
 		assertEquals(List.of(new UnknownOption("spells-test.yml", "test-color.effects.circle.effectlib.color.blu", false, "blue")),
-			SpellEngine.getUnknownOptions());
+			SpellEngine.services().getUnknownOptions());
 	}
 
 	@Test
@@ -128,7 +128,7 @@ class UnusedOptionsTest extends SpellEngineTestBase {
 			""");
 
 		assertEquals(List.of(new UnknownOption("spells-test.yml", "test-section.efects", true, "effects")),
-			SpellEngine.getUnknownOptions());
+			SpellEngine.services().getUnknownOptions());
 	}
 
 	@Test
@@ -140,7 +140,7 @@ class UnusedOptionsTest extends SpellEngineTestBase {
 			    cooldwn: 5
 			""");
 
-		assertEquals(List.of(), SpellEngine.getUnknownOptions());
+		assertEquals(List.of(), SpellEngine.services().getUnknownOptions());
 	}
 
 	@Test
@@ -152,7 +152,7 @@ class UnusedOptionsTest extends SpellEngineTestBase {
 			    cooldwn: 5
 			""");
 
-		assertEquals(List.of(), SpellEngine.getUnknownOptions());
+		assertEquals(List.of(), SpellEngine.services().getUnknownOptions());
 	}
 
 	@Test
@@ -167,7 +167,7 @@ class UnusedOptionsTest extends SpellEngineTestBase {
 			""");
 
 		assertEquals(List.of(new UnknownOption("spells-test.yml", "variables.test_points.defualt", false, "default")),
-			SpellEngine.getUnknownOptions());
+			SpellEngine.services().getUnknownOptions());
 	}
 
 	@Test
@@ -175,7 +175,7 @@ class UnusedOptionsTest extends SpellEngineTestBase {
 		appendTo("general.yml", "\ndebugg: true\n");
 		reload();
 
-		assertEquals(List.of(new UnknownOption("general.yml", "debugg", false, "debug")), SpellEngine.getUnknownOptions());
+		assertEquals(List.of(new UnknownOption("general.yml", "debugg", false, "debug")), SpellEngine.services().getUnknownOptions());
 	}
 
 	@Test
@@ -184,7 +184,7 @@ class UnusedOptionsTest extends SpellEngineTestBase {
 		reload();
 
 		assertEquals(List.of(new UnknownOption("mana.yml", "enable-mana-sytem", false, "enable-mana-system")),
-			SpellEngine.getUnknownOptions());
+			SpellEngine.services().getUnknownOptions());
 	}
 
 	@Test
@@ -199,8 +199,8 @@ class UnusedOptionsTest extends SpellEngineTestBase {
 		}
 		reload();
 
-		assertFalse(SpellEngine.getSettings().isManaSystemEnabled());
-		assertEquals(List.of(), SpellEngine.getUnknownOptions());
+		assertFalse(SpellEngine.services().getSettings().isManaSystemEnabled());
+		assertEquals(List.of(), SpellEngine.services().getUnknownOptions());
 	}
 
 	@Test
@@ -217,7 +217,7 @@ class UnusedOptionsTest extends SpellEngineTestBase {
 		}
 		reload();
 
-		assertEquals(List.of(new UnknownOption("general.yml", "storage.sqlite.flie", false, "file")), SpellEngine.getUnknownOptions());
+		assertEquals(List.of(new UnknownOption("general.yml", "storage.sqlite.flie", false, "file")), SpellEngine.services().getUnknownOptions());
 	}
 
 	private void appendTo(String fileName, String text) {

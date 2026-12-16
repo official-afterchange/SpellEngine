@@ -10,7 +10,6 @@ import org.bukkit.entity.LivingEntity;
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.events.SpellTargetEvent;
@@ -84,7 +83,7 @@ public class ChainSpell extends TargetedSpell implements TargetedEntitySpell, Ta
 
 		int bounces = this.bounces.get(data);
 		int interval = this.interval.get(data);
-		double bounceRange = Math.min(this.bounceRange.get(data), SpellEngine.getSettings().getGlobalRadius());
+		double bounceRange = Math.min(this.bounceRange.get(data), services.getSettings().getGlobalRadius());
 
 		// Get targets
 		LivingEntity current = data.target();

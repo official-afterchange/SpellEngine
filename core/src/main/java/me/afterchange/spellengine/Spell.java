@@ -82,6 +82,8 @@ import me.afterchange.spellengine.variables.VariableMod;
 import me.afterchange.spellengine.util.item.ItemUtil;
 import me.afterchange.spellengine.util.text.ComponentUtil;
 import me.afterchange.spellengine.util.text.TxtUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
+import me.afterchange.spellengine.runtime.MagicEvents;
 
 /**
  * Annotate this class with {@link DependsOn} if you require certain plugins to be enabled before this spell is.
@@ -89,6 +91,9 @@ import me.afterchange.spellengine.util.text.TxtUtil;
 public abstract class Spell implements Comparable<Spell>, Listener {
 
 	protected static final Random random = ThreadLocalRandom.current();
+
+	// What the load of this spell made: options, other spells, spellbooks and managers.
+	protected final SpellEngineServices services;
 
 	protected MagicConfig config;
 
@@ -216,6 +221,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 	protected final String internalKey;
 
 	public Spell(MagicConfig config, String spellName) {
+		this.services = SpellEngine.services();
 		this.config = config;
 		this.internalName = spellName;
 
@@ -312,8 +318,8 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		rightClickCastItems = setupCastItems("right-click-cast-item", "right-click-cast-items", "right click cast item");
 		consumeCastItems = setupCastItems("consume-cast-item", "consume-cast-items", "consume cast item");
 
-		castWithLeftClick = config.getBoolean(internalKey + "cast-with-left-click", SpellEngine.getSettings().canCastWithLeftClick());
-		castWithRightClick = config.getBoolean(internalKey + "cast-with-right-click", SpellEngine.getSettings().canCastWithRightClick());
+		castWithLeftClick = config.getBoolean(internalKey + "cast-with-left-click", services.getSettings().canCastWithLeftClick());
+		castWithRightClick = config.getBoolean(internalKey + "cast-with-right-click", services.getSettings().canCastWithRightClick());
 
 		usePreciseCooldowns = config.getBoolean(internalKey + "use-precise-cooldowns", false);
 
@@ -325,7 +331,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		spellIcon = readSpellIcon();
 
 		experience = getConfigDataInt("experience", 0);
-		broadcastRange = getConfigDataInt("broadcast-range", SpellEngine.getSettings().getBroadcastRange());
+		broadcastRange = getConfigDataInt("broadcast-range", services.getSettings().getBroadcastRange());
 	}
 
 	/**
@@ -340,7 +346,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 			MagicItem magicItem = MagicItems.getMagicItemFromString(str);
 			ItemStack item = magicItem == null ? null : magicItem.getItemStack();
 			if (item == null) {
-				SpellEngine.error("Spell '" + internalName + "' has an invalid bindable cast item specified: " + str);
+				MagicLog.error("Spell '" + internalName + "' has an invalid bindable cast item specified: " + str);
 				continue;
 			}
 			items.add(new CastItem(item));
@@ -361,7 +367,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		ItemStack icon = magicItem.getItemStack();
 		if (icon != null && !icon.getType().isAir() && !magicItem.getMagicItemData().hasAttribute(MagicItemData.MagicItemAttribute.NAME)) {
 			ItemMeta iconMeta = icon.getItemMeta();
-			iconMeta.itemName(ComponentUtil.getMiniMessage(name).applyFallbackStyle(SpellEngine.getSettings().getLegacyTextColor()));
+			iconMeta.itemName(ComponentUtil.getMiniMessage(name).applyFallbackStyle(services.getSettings().getLegacyTextColor()));
 			icon.setItemMeta(iconMeta);
 		}
 		return icon;
@@ -408,16 +414,16 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 			}
 		}
 		targetDamageAmount = config.getDouble(internalKey + "target-damage-amount", 0);
-		losTransparentBlocks = SpellEngine.getSettings().getTransparentBlocks();
+		losTransparentBlocks = services.getSettings().getTransparentBlocks();
 		if (config.contains(internalKey + "los-transparent-blocks")) {
 			losTransparentBlocks = ItemUtil.getMaterialList(config.getStringList(internalKey + "los-transparent-blocks", Collections.emptyList()), HashSet::new);
 			losTransparentBlocks.add(Material.AIR);
 			losTransparentBlocks.add(Material.CAVE_AIR);
 			losTransparentBlocks.add(Material.VOID_AIR);
 		}
-		losRaySize = getConfigDataDouble("los-ray-size", SpellEngine.getSettings().getLosRaySize());
-		losIgnorePassableBlocks = getConfigDataBoolean("los-ignore-passable-blocks", SpellEngine.getSettings().isIgnoringPassableBlocks());
-		losFluidCollisionMode = getConfigDataEnum("los-fluid-collision-mode", FluidCollisionMode.class, SpellEngine.getSettings().getFluidCollisionMode());
+		losRaySize = getConfigDataDouble("los-ray-size", services.getSettings().getLosRaySize());
+		losIgnorePassableBlocks = getConfigDataBoolean("los-ignore-passable-blocks", services.getSettings().isIgnoringPassableBlocks());
+		losFluidCollisionMode = getConfigDataEnum("los-fluid-collision-mode", FluidCollisionMode.class, services.getSettings().getFluidCollisionMode());
 		targetSelf = getConfigDataBoolean("target-self", false);
 		alwaysActivate = getConfigDataBoolean("always-activate", false);
 		playFizzleSound = getConfigDataBoolean("play-fizzle-sound", false);
@@ -450,26 +456,26 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 	 * Sounds and messages.
 	 */
 	private void readMessages() {
-		soundOnCooldown = config.getString(internalKey + "sound-on-cooldown", SpellEngine.getSettings().getCooldownSound());
-		soundMissingReagents = config.getString(internalKey + "sound-missing-reagents", SpellEngine.getSettings().getMissingReagentsSound());
+		soundOnCooldown = config.getString(internalKey + "sound-on-cooldown", services.getSettings().getCooldownSound());
+		soundMissingReagents = config.getString(internalKey + "sound-missing-reagents", services.getSettings().getMissingReagentsSound());
 		if (soundOnCooldown != null && soundOnCooldown.isEmpty()) soundOnCooldown = null;
 		if (soundMissingReagents != null && soundMissingReagents.isEmpty()) soundMissingReagents = null;
 
 		// Strings
 		strCost = config.getString(internalKey + "str-cost", null);
-		strCantCast = config.getString(internalKey + "str-cant-cast", SpellEngine.getSettings().getCantCastMessage());
+		strCantCast = config.getString(internalKey + "str-cant-cast", services.getSettings().getCantCastMessage());
 		strCantBind = config.getString(internalKey + "str-cant-bind", null);
 		strCastSelf = config.getString(internalKey + "str-cast-self", null);
 		strCastStart = config.getString(internalKey + "str-cast-start", null);
 		strCastOthers = config.getString(internalKey + "str-cast-others", null);
 		strCastCancelled = config.getString(internalKey + "str-cast-cancelled", null);
 		strOnTeach = config.getString(internalKey + "str-on-teach", null);
-		strOnCooldown = config.getString(internalKey + "str-on-cooldown", SpellEngine.getSettings().getOnCooldownMessage());
-		strWrongWorld = config.getString(internalKey + "str-wrong-world", SpellEngine.getSettings().getWrongWorldMessage());
+		strOnCooldown = config.getString(internalKey + "str-on-cooldown", services.getSettings().getOnCooldownMessage());
+		strWrongWorld = config.getString(internalKey + "str-wrong-world", services.getSettings().getWrongWorldMessage());
 		strInterrupted = config.getString(internalKey + "str-interrupted", null);
 		strWrongCastItem = config.getString(internalKey + "str-wrong-cast-item", strCantCast);
 		strModifierFailed = config.getString(internalKey + "str-modifier-failed", null);
-		strMissingReagents = config.getString(internalKey + "str-missing-reagents", SpellEngine.getSettings().getMissingReagentsMessage());
+		strMissingReagents = config.getString(internalKey + "str-missing-reagents", services.getSettings().getMissingReagentsMessage());
 		strCantCastByCommand = config.getString(internalKey + "str-cant-cast-by-command", "You cannot cast this spell by commands.");
 	}
 
@@ -575,13 +581,13 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 
 				MagicItemData itemData = MagicItems.getMagicItemDataFromString(i != -1 ? costVal.substring(0, i) : costVal);
 				if (itemData == null) {
-					SpellEngine.error("Failed to process cost value for " + internalName + " spell: " + costVal);
+					MagicLog.error("Failed to process cost value for " + internalName + " spell: " + costVal);
 					continue;
 				}
 
 				reagents.addItem(new SpellReagents.ReagentItem(itemData, amount));
 			} catch (Exception e) {
-				SpellEngine.error("Failed to process cost value for " + internalName + " spell: " + costVal);
+				MagicLog.error("Failed to process cost value for " + internalName + " spell: " + costVal);
 			}
 		}
 
@@ -600,7 +606,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 					VariableMod varMod = new VariableMod(data[1]);
 					variableModsCast.put(var, varMod);
 				} catch (Exception e) {
-					SpellEngine.error("Invalid variable-mods-cast option for spell '" + internalName + "': " + s);
+					MagicLog.error("Invalid variable-mods-cast option for spell '" + internalName + "': " + s);
 				}
 			}
 		}
@@ -613,7 +619,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 					VariableMod varMod = new VariableMod(data[1]);
 					variableModsCasted.put(var, varMod);
 				} catch (Exception e) {
-					SpellEngine.error("Invalid variable-mods-casted option for spell '" + internalName + "': " + s);
+					MagicLog.error("Invalid variable-mods-casted option for spell '" + internalName + "': " + s);
 				}
 			}
 		}
@@ -626,7 +632,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 					VariableMod varMod = new VariableMod(data[1]);
 					variableModsTarget.put(var, varMod);
 				} catch (Exception e) {
-					SpellEngine.error("Invalid variable-mods-target option for spell '" + internalName + "': " + s);
+					MagicLog.error("Invalid variable-mods-target option for spell '" + internalName + "': " + s);
 				}
 			}
 		}
@@ -649,7 +655,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 				for (String key : effectSection.getKeys(false)) {
 					ConfigurationSection section = effectSection.getConfigurationSection(key);
 					if (section == null) {
-						SpellEngine.error("Spell effect '" + key + "' on spell '" + internalName + "' does not contain a configuration section.");
+						MagicLog.error("Spell effect '" + key + "' on spell '" + internalName + "' does not contain a configuration section.");
 						continue;
 					}
 
@@ -660,39 +666,39 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 				for (int i = 0; i < effectList.size(); i++) {
 					String key = "#" + i;
 					if (!(effectList.get(i) instanceof Map<?, ?> map)) {
-						SpellEngine.error("Spell effect '" + key + "' on spell '" + internalName + "' does not contain a configuration section.");
+						MagicLog.error("Spell effect '" + key + "' on spell '" + internalName + "' does not contain a configuration section.");
 						continue;
 					}
 
 					initializeSpellEffect(ConfigReaderUtil.mapToSection(map), key);
 				}
 			}
-			default -> SpellEngine.error("Invalid 'effects' section on spell '" + internalName + "'.");
+			default -> MagicLog.error("Invalid 'effects' section on spell '" + internalName + "'.");
 		}
 	}
 
 	protected void initializeSpellEffect(ConfigurationSection section, String key) {
 		String positionName = section.getString("position", "");
 		if (positionName.isEmpty()) {
-			SpellEngine.error("Spell effect '" + key + "' on spell '" + internalName + "' does not contain a 'position' value.");
+			MagicLog.error("Spell effect '" + key + "' on spell '" + internalName + "' does not contain a 'position' value.");
 			return;
 		}
 
 		EffectPosition position = EffectPosition.getPositionFromString(positionName);
 		if (position == null) {
-			SpellEngine.error("Spell effect '" + key + "' on spell '" + internalName + "' does not have a valid 'position' defined: " + positionName);
+			MagicLog.error("Spell effect '" + key + "' on spell '" + internalName + "' does not have a valid 'position' defined: " + positionName);
 			return;
 		}
 
 		String effectType = section.getString("effect", "");
 		if (effectType.isEmpty()) {
-			SpellEngine.error("Spell effect '" + key + "' on spell '" + internalName + "' does not contain an 'effect' value.");
+			MagicLog.error("Spell effect '" + key + "' on spell '" + internalName + "' does not contain an 'effect' value.");
 			return;
 		}
 
-		SpellEffect effect = SpellEngine.getSpellEffectManager().getSpellEffectByName(effectType);
+		SpellEffect effect = services.getSpellEffectManager().getSpellEffectByName(effectType);
 		if (effect == null) {
-			SpellEngine.error("Spell effect '" + key + "' on spell '" + internalName + "' does not have a valid 'effect' defined: " + effectType);
+			MagicLog.error("Spell effect '" + key + "' on spell '" + internalName + "' does not have a valid 'effect' defined: " + effectType);
 			return;
 		}
 
@@ -995,7 +1001,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 			if (!keyString.startsWith("#")) {
 				NamespacedKey key = NamespacedKey.fromString(keyString);
 				if (key == null || registry.get(key) == null) {
-					SpellEngine.error("Invalid registry entry '" + keyString + "' found on spell '" + internalName + "'.");
+					MagicLog.error("Invalid registry entry '" + keyString + "' found on spell '" + internalName + "'.");
 					continue;
 				}
 
@@ -1005,13 +1011,13 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 
 			NamespacedKey key = NamespacedKey.fromString(keyString.substring(1));
 			if (key == null) {
-				SpellEngine.error("Invalid tag '" + keyString + "' found on spell '" + internalName + "'.");
+				MagicLog.error("Invalid tag '" + keyString + "' found on spell '" + internalName + "'.");
 				continue;
 			}
 
 			TagKey<T> tagKey = TagKey.create(registryKey, key);
 			if (!registry.hasTag(tagKey)) {
-				SpellEngine.error("Invalid tag '" + keyString + "' found on spell '" + internalName + "'.");
+				MagicLog.error("Invalid tag '" + keyString + "' found on spell '" + internalName + "'.");
 				continue;
 			}
 
@@ -1037,13 +1043,13 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 	// DEBUG INFO: level 3, cooldown #
 	// DEBUG INFO: level 3, args argsvalue
 	protected SpellCastState getCastState(LivingEntity caster) {
-		if (caster instanceof Player player && !SpellEngine.getSpellbook(player).canCast(this))
+		if (caster instanceof Player player && !services.getSpellbook(player).canCast(this))
 			return SpellCastState.CANT_CAST;
 
 		if (worldRestrictions != null && !worldRestrictions.contains(caster.getWorld().getName()))
 			return SpellCastState.WRONG_WORLD;
 
-		if (SpellEngine.getNoMagicZoneManager() != null && SpellEngine.getNoMagicZoneManager().willFizzle(caster, this))
+		if (services.getNoMagicZoneManager() != null && services.getNoMagicZoneManager().willFizzle(caster, this))
 			return SpellCastState.NO_MAGIC_ZONE;
 
 		if (onCooldown(caster))
@@ -1082,7 +1088,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 			return new SpellCastResult(SpellCastState.NORMAL, PostCastAction.ALREADY_HANDLED, data);
 		}
 
-		new DelayedSpellCast(this, castEvent, SpellEngine.getSettings().useExpBarAsCastTimeBar());
+		new DelayedSpellCast(this, castEvent, services.getSettings().useExpBarAsCastTimeBar());
 
 		sendMessage(strCastStart, data.caster(), data);
 		playSpellEffects(EffectPosition.START_CAST, data.caster(), data);
@@ -1125,10 +1131,10 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 
 		debug(3, "    Power: " + data.power());
 		debug(3, "    Cooldown: " + castEvent.getCooldown());
-		if (SpellEngine.isDebug() && data.hasArgs()) debug(3, "    Args: {" + TxtUtil.arrayJoin(data.args(), ',') + '}');
+		if (MagicLog.isDebug() && data.hasArgs()) debug(3, "    Args: {" + TxtUtil.arrayJoin(data.args(), ',') + '}');
 
 		CastResult result = cast(castEvent.getSpellCastState(), data);
-		SpellEngine.addProfile(profilingKey, System.nanoTime() - start);
+		SpellEngine.getInstance().getProfiler().add(profilingKey, System.nanoTime() - start);
 
 		postCast(castEvent, result);
 		return result;
@@ -1170,14 +1176,14 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 					MessageUtil.sendMessage(strMissingReagents, caster, data);
 					playSpellEffects(EffectPosition.MISSING_REAGENTS, caster, data);
 
-					if (SpellEngine.getSettings().showStrCostOnMissingReagents() && strCost != null && !strCost.isEmpty())
+					if (services.getSettings().showStrCostOnMissingReagents() && strCost != null && !strCost.isEmpty())
 						MessageUtil.sendMessage("    (" + strCost + ')', caster, data);
 
 					if (soundMissingReagents != null && caster instanceof Player player)
 						player.playSound(caster.getLocation(), soundMissingReagents, 1F, 1F);
 				}
 				case CANT_CAST -> MessageUtil.sendMessage(strCantCast, caster, data);
-				case NO_MAGIC_ZONE -> SpellEngine.getNoMagicZoneManager().sendNoMagicMessage(this, data);
+				case NO_MAGIC_ZONE -> services.getNoMagicZoneManager().sendNoMagicMessage(this, data);
 				case WRONG_WORLD -> MessageUtil.sendMessage(strWrongWorld, caster, data);
 				case CANCELLED -> MessageUtil.sendMessage(strCastCancelled, caster, data);
 			}
@@ -1469,7 +1475,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		World world = caster.getWorld();
 
 		boolean targetPlayers = forceTargetPlayers || validTargetList.canTargetPlayers();
-		if (targetPlayers && SpellEngine.getSettings().checkWorldPvpFlag() && caster instanceof Player && !isBeneficial() && Boolean.FALSE.equals(world.getGameRuleValue(GameRules.PVP))) {
+		if (targetPlayers && services.getSettings().checkWorldPvpFlag() && caster instanceof Player && !isBeneficial() && Boolean.FALSE.equals(world.getGameRuleValue(GameRules.PVP))) {
 			if (forceTargetPlayers) return new TargetInfo<>(null, data, false);
 			targetPlayers = false;
 		}
@@ -1520,10 +1526,10 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 				if (!collides) continue;
 			}
 
-			if (SpellEngine.getNoMagicZoneManager() != null && SpellEngine.getNoMagicZoneManager().willFizzle(targetLocation, this))
+			if (services.getNoMagicZoneManager() != null && services.getNoMagicZoneManager().willFizzle(targetLocation, this))
 				continue;
 
-			if (SpellEngine.getSettings().checkScoreboardTeams()) {
+			if (services.getSettings().checkScoreboardTeams()) {
 				Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
 
 				Team casterTeam = scoreboard.getEntityTeam(caster);
@@ -1971,7 +1977,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 	}
 
 	protected void registerEvents(Listener listener) {
-		SpellEngine.registerEvents(listener);
+		MagicEvents.register(listener);
 	}
 
 	protected void unregisterEvents(Listener listener) {
@@ -1998,7 +2004,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 			MagicItem magicItem = MagicItems.getMagicItemFromString(items[i]);
 			ItemStack item = magicItem == null ? null : magicItem.getItemStack();
 			if (item == null) {
-				SpellEngine.error("Spell '" + internalName + "' has an invalid " + errorOptionName + " specified: " + items[i]);
+				MagicLog.error("Spell '" + internalName + "' has an invalid " + errorOptionName + " specified: " + items[i]);
 				continue;
 			}
 			castItems[i] = new CastItem(item);
@@ -2022,12 +2028,12 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		if (ignoreEmptyName && (subspellName == null || subspellName.isEmpty())) return null;
 
 		if (subspellName == null) {
-			SpellEngine.error(errorMessage);
+			MagicLog.error(errorMessage);
 			return null;
 		}
 		Subspell subspell = new Subspell(subspellName);
 		if (!subspell.process()) {
-			SpellEngine.error(errorMessage);
+			MagicLog.error(errorMessage);
 			return null;
 		}
 
@@ -2248,6 +2254,15 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		return new CastResult(alwaysActivate.get(data) ? PostCastAction.NO_MESSAGES : PostCastAction.ALREADY_HANDLED, data);
 	}
 
+	/**
+	 * Gets what the load of this spell made: the options of general.yml, the other spells, the spellbooks and the
+	 * managers.
+	 * @return the services of the load this spell belongs to
+	 */
+	public SpellEngineServices getServices() {
+		return services;
+	}
+
 	public String getInternalName() {
 		return internalName;
 	}
@@ -2391,7 +2406,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 	}
 
 	protected void debug(int level, String message) {
-		if (debug) SpellEngine.debug(level, message);
+		if (debug) MagicLog.debug(level, message);
 	}
 
 	/**

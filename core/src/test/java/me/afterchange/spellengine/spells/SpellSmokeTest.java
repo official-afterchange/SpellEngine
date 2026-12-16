@@ -204,7 +204,7 @@ class SpellSmokeTest {
 
 			// Spells of one class can share static state (a listener, a monitor): stop them once all were cast.
 			for (String name : entry.getValue()) {
-				Spell spell = SpellEngine.getSpellByInternalName(name);
+				Spell spell = SpellEngine.services().getSpellRegistry().getByInternalName(name);
 				if (spell != null) assertDoesNotThrow(() -> stop(spell), entry.getKey() + " (" + name + ") turning off");
 			}
 		}));
@@ -213,14 +213,14 @@ class SpellSmokeTest {
 	@TestFactory
 	Stream<DynamicTest> everyPassiveTriggerLoads() {
 		return passives.entrySet().stream().map(entry -> DynamicTest.dynamicTest(entry.getKey(), () -> {
-			Spell spell = SpellEngine.getSpellByInternalName(entry.getValue());
+			Spell spell = SpellEngine.services().getSpellRegistry().getByInternalName(entry.getValue());
 			assertNotNull(spell, "the passive spell with trigger '" + entry.getKey() + "' loads");
 			assertEquals(List.of(), problems(loadLogs, entry.getValue()));
 		}));
 	}
 
 	private void castWithoutErrors(String spellClass, String name) {
-		Spell spell = SpellEngine.getSpellByInternalName(name);
+		Spell spell = SpellEngine.services().getSpellRegistry().getByInternalName(name);
 		if (spell == null) {
 			// Only spells needing a plugin that is not installed here may fail to load.
 			boolean missingPlugin = loadLogs.stream().anyMatch(record -> mentions(record, name) && (

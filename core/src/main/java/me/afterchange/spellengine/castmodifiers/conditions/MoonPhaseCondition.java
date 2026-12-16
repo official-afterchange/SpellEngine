@@ -10,8 +10,8 @@ import io.papermc.paper.world.MoonPhase;
 import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.castmodifiers.Condition;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("moonphase")
 public class MoonPhaseCondition extends Condition {
@@ -34,7 +34,7 @@ public class MoonPhaseCondition extends Condition {
 		try {
 			phase = MoonPhase.valueOf(phaseName);
 		} catch (IllegalArgumentException ignored) {
-			DebugHandler.debugBadEnumValue(MoonPhase.class, phaseName);
+			MagicLog.badEnumValue(MoonPhase.class, phaseName);
 			return false;
 		}
 

@@ -39,7 +39,7 @@ class TeachAndDataSpellsTest extends SpellEngineTestBase {
 			""");
 
 		caster = addCaster();
-		SpellEngine.getSpellbook(caster).addSpell(spell("test-food", Spell.class));
+		SpellEngine.services().getSpellbook(caster).addSpell(spell("test-food", Spell.class));
 	}
 
 	@Test
@@ -49,11 +49,11 @@ class TeachAndDataSpellsTest extends SpellEngineTestBase {
 		Spell food = spell("test-food", Spell.class);
 
 		spell("test-teach", Spell.class).hardCast(new SpellData(caster, 1f, new String[] {"Bo", "test-food"}));
-		assertFalse(SpellEngine.getSpellbook(bob).hasSpell(food, false), "Bo matches Bob and Bobby");
-		assertFalse(SpellEngine.getSpellbook(bobby).hasSpell(food, false));
+		assertFalse(SpellEngine.services().getSpellbook(bob).hasSpell(food, false), "Bo matches Bob and Bobby");
+		assertFalse(SpellEngine.services().getSpellbook(bobby).hasSpell(food, false));
 
 		spell("test-teach", Spell.class).hardCast(new SpellData(caster, 1f, new String[] {"Bob", "test-food"}));
-		assertTrue(SpellEngine.getSpellbook(bob).hasSpell(food, false));
+		assertTrue(SpellEngine.services().getSpellbook(bob).hasSpell(food, false));
 	}
 
 	@Test
@@ -63,7 +63,7 @@ class TeachAndDataSpellsTest extends SpellEngineTestBase {
 
 		((TargetedEntitySpell) spell("test-data", Spell.class)).castAtEntity(new SpellData(caster, zombie, 1f, null));
 
-		assertEquals("123", SpellEngine.getVariableManager().getStringValue("air", caster));
+		assertEquals("123", SpellEngine.services().getVariableManager().getStringValue("air", caster));
 	}
 
 }

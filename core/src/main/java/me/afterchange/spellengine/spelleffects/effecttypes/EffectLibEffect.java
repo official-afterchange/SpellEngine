@@ -21,11 +21,11 @@ import de.slikey.effectlib.util.CustomSound;
 import de.slikey.effectlib.effect.ModifiedEffect;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("effectlib")
 public class EffectLibEffect extends SpellEffect {
@@ -46,11 +46,11 @@ public class EffectLibEffect extends SpellEffect {
 		if (effectLibSection == null) return;
 
 		className = effectLibSection.getString("class");
-		manager = SpellEngine.getEffectManager();
+		manager = services.getEffectManager();
 
 		Effect effect = manager.getEffectByClassName(className);
 		if (effect == null) {
-			SpellEngine.error("Invalid EffectLib effect class '" + className + "' defined!");
+			MagicLog.error("Invalid EffectLib effect class '" + className + "' defined!");
 			return;
 		}
 		Class<? extends Effect> effectClass = effect.getClass();
@@ -72,7 +72,7 @@ public class EffectLibEffect extends SpellEffect {
 			try {
 				field = effectClass.getField(key);
 			} catch (NoSuchFieldException e) {
-				SpellEngine.error("Invalid option '" + actualKey + "' on EffectLib effect.", e);
+				MagicLog.error("Invalid option '" + actualKey + "' on EffectLib effect.", e);
 				continue;
 			}
 
@@ -161,9 +161,9 @@ public class EffectLibEffect extends SpellEffect {
 
 	protected boolean initialize() {
 		updateManager();
-		if (manager.getEffects().size() >= SpellEngine.getSettings().getEffectlibInstanceLimit()) {
-			if (SpellEngine.getSettings().shouldTerminateEffectlibEffects()) {
-				SpellEngine.resetEffectlib();
+		if (manager.getEffects().size() >= services.getSettings().getEffectlibInstanceLimit()) {
+			if (services.getSettings().shouldTerminateEffectlibEffects()) {
+				services.resetEffectlib();
 				updateManager();
 			} else return false;
 		}
@@ -171,7 +171,7 @@ public class EffectLibEffect extends SpellEffect {
 	}
 
 	protected void updateManager() {
-		if (manager == null || manager.isDisposed()) manager = SpellEngine.getEffectManager();
+		if (manager == null || manager.isDisposed()) manager = services.getEffectManager();
 	}
 
 	protected ConfigurationSection getParameters(SpellData data) {

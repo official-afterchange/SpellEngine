@@ -30,7 +30,7 @@ public class PermissionSpell extends InstantSpell {
 		if (duration <= 0) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
 		for (String node : permissionNodes)
-			data.caster().addAttachment(SpellEngine.plugin, node, true, duration);
+			data.caster().addAttachment(SpellEngine.getInstance(), node, true, duration);
 
 		playSpellEffects(data);
 		return new CastResult(PostCastAction.HANDLE_NORMALLY, data);

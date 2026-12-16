@@ -17,6 +17,7 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import me.afterchange.spellengine.Perm;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.text.ComponentUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class DebugCommand {
 
@@ -35,20 +36,20 @@ public class DebugCommand {
 	private static void debug(CommandContext<CommandSourceStack> context) {
 		Integer level = context.getOrDefault(LEVEL_KEY, null);
 		if (level == null) {
-			SpellEngine.setDebugLevel(SpellEngine.getSettings().getDebugLevelOriginal());
-			SpellEngine.setDebug(!SpellEngine.isDebug());
+			MagicLog.setDebugLevel(SpellEngine.services().getSettings().getDebugLevelOriginal());
+			MagicLog.setDebug(!MagicLog.isDebug());
 			sendOutput(context);
 			return;
 		}
 
-		SpellEngine.setDebugLevel(level);
-		SpellEngine.setDebug(true);
+		MagicLog.setDebugLevel(level);
+		MagicLog.setDebug(true);
 		sendOutput(context);
 	}
 
 	private static void sendOutput(CommandContext<CommandSourceStack> context) {
-		boolean debug = SpellEngine.isDebug();
-		int level = SpellEngine.getDebugLevel();
+		boolean debug = MagicLog.isDebug();
+		int level = MagicLog.getDebugLevel();
 
 		ComponentLike status;
 		if (debug) {

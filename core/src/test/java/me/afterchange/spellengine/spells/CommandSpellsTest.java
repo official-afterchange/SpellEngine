@@ -70,7 +70,7 @@ class CommandSpellsTest extends SpellEngineTestBase {
 		caster = addCaster();
 		caster.setFoodLevel(0);
 		food = spell("test-food", Spell.class);
-		SpellEngine.getSpellbook(caster).addSpell(food);
+		SpellEngine.services().getSpellbook(caster).addSpell(food);
 	}
 
 	private void cast(String name, String... args) {
@@ -97,7 +97,7 @@ class CommandSpellsTest extends SpellEngineTestBase {
 		hold(Material.STICK);
 		cast("test-bind", "test-food");
 
-		Spellbook spellbook = SpellEngine.getSpellbook(caster);
+		Spellbook spellbook = SpellEngine.services().getSpellbook(caster);
 		assertTrue(spellbook.getItemSpells().get(new CastItem(new ItemStack(Material.STICK))).contains(food));
 	}
 
@@ -124,7 +124,7 @@ class CommandSpellsTest extends SpellEngineTestBase {
 
 		cast("test-unbind", "test-food");
 
-		List<Spell> bound = SpellEngine.getSpellbook(caster).getItemSpells().get(stick);
+		List<Spell> bound = SpellEngine.services().getSpellbook(caster).getItemSpells().get(stick);
 		assertTrue(bound == null || !bound.contains(food));
 	}
 
@@ -136,7 +136,7 @@ class CommandSpellsTest extends SpellEngineTestBase {
 
 		cast("test-unbind", "*");
 
-		List<Spell> bound = SpellEngine.getSpellbook(caster).getItemSpells().get(new CastItem(new ItemStack(Material.STICK)));
+		List<Spell> bound = SpellEngine.services().getSpellbook(caster).getItemSpells().get(new CastItem(new ItemStack(Material.STICK)));
 		assertTrue(bound == null || bound.isEmpty());
 		assertEquals(List.of("All spells from your item were cleared."), messages(caster));
 	}
@@ -165,7 +165,7 @@ class CommandSpellsTest extends SpellEngineTestBase {
 		reader.getInventory().setItemInMainHand(tome);
 		new PlayerInteractEvent(reader, Action.RIGHT_CLICK_AIR, tome, null, BlockFace.SELF).callEvent();
 
-		assertTrue(SpellEngine.getSpellbook(reader).hasSpell(food));
+		assertTrue(SpellEngine.services().getSpellbook(reader).hasSpell(food));
 	}
 
 	@Test

@@ -27,6 +27,7 @@ import me.afterchange.spellengine.variables.variabletypes.GlobalVariable;
 import me.afterchange.spellengine.util.config.expression.ExpressionDictionary;
 import me.afterchange.spellengine.variables.variabletypes.GlobalStringVariable;
 import me.afterchange.spellengine.variables.variabletypes.PlayerStringVariable;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class FunctionData<T extends Number> implements ConfigData<T> {
 
@@ -132,14 +133,14 @@ public class FunctionData<T extends Number> implements ConfigData<T> {
 		}
 		matcher.appendTail(builder);
 
-		ExpressionDictionary dictionary = SpellEngine.getExpressionDictionary();
+		ExpressionDictionary dictionary = SpellEngine.services().getExpressionDictionary();
 		Expression expression = new Expression(builder.toString(), dictionary.getExpressionConfiguration()).withValues(dictionary.getConstants());
 		try {
 			expression.validate();
 			return expression;
 		} catch (ParseException e) {
 			if (!silent) {
-				SpellEngine.error("Invalid expression '" + expressionString + "'.", e);
+				MagicLog.error("Invalid expression '" + expressionString + "'.", e);
 			}
 
 			return null;
@@ -287,7 +288,7 @@ public class FunctionData<T extends Number> implements ConfigData<T> {
 
 		@Override
 		public Double get(@NotNull SpellData data) {
-			Variable var = SpellEngine.getVariableManager().getVariable(variable);
+			Variable var = SpellEngine.services().getVariableManager().getVariable(variable);
 			if (var == null) return 0d;
 
 			String player = data.recipient() instanceof Player p ? p.getName() : null;
@@ -325,7 +326,7 @@ public class FunctionData<T extends Number> implements ConfigData<T> {
 
 		@Override
 		public Double get(@NotNull SpellData data) {
-			Variable var = SpellEngine.getVariableManager().getVariable(variable);
+			Variable var = SpellEngine.services().getVariableManager().getVariable(variable);
 			if (var == null) return 0d;
 
 			String player = data.caster() instanceof Player p ? p.getName() : null;
@@ -363,7 +364,7 @@ public class FunctionData<T extends Number> implements ConfigData<T> {
 
 		@Override
 		public Double get(@NotNull SpellData data) {
-			Variable var = SpellEngine.getVariableManager().getVariable(variable);
+			Variable var = SpellEngine.services().getVariableManager().getVariable(variable);
 			if (var == null) return 0d;
 
 			String player = data.target() instanceof Player p ? p.getName() : null;
@@ -403,7 +404,7 @@ public class FunctionData<T extends Number> implements ConfigData<T> {
 
 		@Override
 		public Double get(@NotNull SpellData data) {
-			Variable var = SpellEngine.getVariableManager().getVariable(variable);
+			Variable var = SpellEngine.services().getVariableManager().getVariable(variable);
 			if (var == null) return 0d;
 
 			double value;

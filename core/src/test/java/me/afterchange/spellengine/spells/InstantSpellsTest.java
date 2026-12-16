@@ -281,7 +281,7 @@ class InstantSpellsTest extends SpellEngineTestBase {
 		cast("test-variable-cast");
 		assertEquals(0, caster.getFoodLevel());
 
-		SpellEngine.getVariableManager().set("chosen_spell", caster.getName(), "test-food");
+		SpellEngine.services().getVariableManager().set("chosen_spell", caster.getName(), "test-food");
 		cast("test-variable-cast");
 		assertEquals(2, caster.getFoodLevel());
 	}

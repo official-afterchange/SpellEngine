@@ -22,6 +22,7 @@ import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.entity.AttributeUtil;
 import me.afterchange.spellengine.util.config.ConfigReaderUtil;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;
+import me.afterchange.spellengine.runtime.MagicLog;
 import static me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.ATTRIBUTES;
 
 public class AttributeHandler {
@@ -65,13 +66,13 @@ public class AttributeHandler {
 				case String string -> {
 					String[] args = string.split(" ");
 					if (args.length < 2 || args.length > 5) {
-						SpellEngine.error("Invalid attribute modifier '" + string + "' - too many or too few arguments.");
+						MagicLog.error("Invalid attribute modifier '" + string + "' - too many or too few arguments.");
 						continue;
 					}
 
 					Attribute attribute = AttributeUtil.getAttribute(args[0]);
 					if (attribute == null) {
-						SpellEngine.error("Invalid attribute '" + args[0] + "' on attribute modifier '" + string + "'.");
+						MagicLog.error("Invalid attribute '" + args[0] + "' on attribute modifier '" + string + "'.");
 						continue;
 					}
 
@@ -79,7 +80,7 @@ public class AttributeHandler {
 					try {
 						value = Double.parseDouble(args[1]);
 					} catch (NumberFormatException e) {
-						SpellEngine.error("Invalid value '" + args[1] + "' on attribute modifier '" + string + "'.");
+						MagicLog.error("Invalid value '" + args[1] + "' on attribute modifier '" + string + "'.");
 						continue;
 					}
 
@@ -88,7 +89,7 @@ public class AttributeHandler {
 						operation = AttributeUtil.getOperation(args[2]);
 
 						if (operation == null) {
-							SpellEngine.error("Invalid operation '" + args[2] + "' on attribute modifier '" + string + "'.");
+							MagicLog.error("Invalid operation '" + args[2] + "' on attribute modifier '" + string + "'.");
 							continue;
 						}
 					}
@@ -103,7 +104,7 @@ public class AttributeHandler {
 						};
 
 						if (group == null) {
-							SpellEngine.error("Invalid equipment slot group '" + args[3] + "' on attribute modifier '" + string + "'.");
+							MagicLog.error("Invalid equipment slot group '" + args[3] + "' on attribute modifier '" + string + "'.");
 							continue;
 						}
 					}
@@ -113,7 +114,7 @@ public class AttributeHandler {
 						key = NamespacedKey.fromString(args[4], SpellEngine.getInstance());
 
 						if (key == null) {
-							SpellEngine.error("Invalid namespaced key '" + args[4] + "' on attribute modifier '" + string + "'.");
+							MagicLog.error("Invalid namespaced key '" + args[4] + "' on attribute modifier '" + string + "'.");
 							continue;
 						}
 					} else {
@@ -136,39 +137,39 @@ public class AttributeHandler {
 
 					String attributeString = config.getString("type");
 					if (attributeString == null) {
-						SpellEngine.error("No 'type' specified on attribute modifier.");
+						MagicLog.error("No 'type' specified on attribute modifier.");
 						continue;
 					}
 
 					Attribute attribute = AttributeUtil.getAttribute(attributeString);
 					if (attribute == null) {
-						SpellEngine.error("Invalid attribute '" + attributeString + "' specified for 'type' on attribute modifier.");
+						MagicLog.error("Invalid attribute '" + attributeString + "' specified for 'type' on attribute modifier.");
 						continue;
 					}
 
 					Object amountObj = config.get("amount");
 					if (!(amountObj instanceof Number amount)) {
-						if (amountObj == null) SpellEngine.error("No 'amount' specified on attribute modifier.");
-						else SpellEngine.error("Invalid value '" + amountObj + "' specified for 'amount' on attribute modifier.");
+						if (amountObj == null) MagicLog.error("No 'amount' specified on attribute modifier.");
+						else MagicLog.error("Invalid value '" + amountObj + "' specified for 'amount' on attribute modifier.");
 
 						continue;
 					}
 
 					String operationString = config.getString("operation");
 					if (operationString == null) {
-						SpellEngine.error("No 'operation' specified on attribute modifier.");
+						MagicLog.error("No 'operation' specified on attribute modifier.");
 						continue;
 					}
 
 					AttributeModifier.Operation operation = AttributeUtil.getOperation(operationString);
 					if (operation == null) {
-						SpellEngine.error("Invalid operation '" + operationString + "' specified for 'operation' on attribute modifier.");
+						MagicLog.error("Invalid operation '" + operationString + "' specified for 'operation' on attribute modifier.");
 						continue;
 					}
 
 					String slotString = config.getString("slot");
 					if (slotString == null) {
-						SpellEngine.error("No 'slot' specified on attribute modifier.");
+						MagicLog.error("No 'slot' specified on attribute modifier.");
 						continue;
 					}
 
@@ -180,25 +181,25 @@ public class AttributeHandler {
 					};
 
 					if (group == null) {
-						SpellEngine.error("Invalid equipment slot group '" + slotString + "' specified for 'slot' on attribute modifier.");
+						MagicLog.error("Invalid equipment slot group '" + slotString + "' specified for 'slot' on attribute modifier.");
 						continue;
 					}
 
 					String idString = config.getString("id");
 					if (idString == null) {
-						SpellEngine.error("No 'id' specified on attribute modifier.");
+						MagicLog.error("No 'id' specified on attribute modifier.");
 						continue;
 					}
 
 					NamespacedKey id = NamespacedKey.fromString(idString, SpellEngine.getInstance());
 					if (id == null) {
-						SpellEngine.error("Invalid value '" + idString + "' specified for 'id' on attribute modifier.");
+						MagicLog.error("Invalid value '" + idString + "' specified for 'id' on attribute modifier.");
 						continue;
 					}
 
 					modifiers.put(attribute, new AttributeModifier(id, amount.doubleValue(), operation, group));
 				}
-				default -> SpellEngine.error("Invalid attribute modifier '" + object + "'.");
+				default -> MagicLog.error("Invalid attribute modifier '" + object + "'.");
 			}
 		}
 

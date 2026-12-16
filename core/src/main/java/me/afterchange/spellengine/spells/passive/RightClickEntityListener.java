@@ -12,10 +12,10 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.entity.MobUtil;
 import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 // Trigger variable option is optional
 // If not defined, it will trigger regardless of entity type
@@ -31,7 +31,7 @@ public class RightClickEntityListener extends PassiveListener {
 		for (String s : var.replace(" ", "").split(",")) {
 			EntityType type = MobUtil.getEntityType(s);
 			if (type == null) {
-				SpellEngine.error("Invalid entity type '" + s + "' in rightclickentity trigger on passive spell '" + passiveSpell.getInternalName() + "'");
+				MagicLog.error("Invalid entity type '" + s + "' in rightclickentity trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 				continue;
 			}
 

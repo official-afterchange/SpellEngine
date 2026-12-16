@@ -76,7 +76,7 @@ class BodyHitListenerTest extends SpellEngineTestBase {
 
 		player = addCaster();
 		player.teleport(new Location(player.getWorld(), 0.5, 64, 0.5, 0, 0));   // facing south
-		SpellEngine.getSpellbook(player).addSpell(passive);
+		SpellEngine.services().getSpellbook(player).addSpell(passive);
 	}
 
 	/** A zombie at (x, z) from the player, looking at the player's chest. */
@@ -190,7 +190,7 @@ class BodyHitListenerTest extends SpellEngineTestBase {
 		listen();
 		player = addCaster();
 		player.teleport(new Location(player.getWorld(), 0.5, 64, 0.5, 0, 0));
-		SpellEngine.getSpellbook(player).addSpell(spell("test-hit", PassiveSpell.class));
+		SpellEngine.services().getSpellbook(player).addSpell(spell("test-hit", PassiveSpell.class));
 
 		PlayerMock attacker = addCaster();
 		attacker.teleport(new Location(player.getWorld(), 0.5, 64, 3.5, 180, 0));   // in front, facing north
@@ -226,7 +226,7 @@ class BodyHitListenerTest extends SpellEngineTestBase {
 		listen();
 		player = addCaster();
 		player.teleport(new Location(player.getWorld(), 0.5, 64, 0.5, 0, 0));   // facing south
-		SpellEngine.getSpellbook(player).addSpell(spell("test-hit", PassiveSpell.class));
+		SpellEngine.services().getSpellbook(player).addSpell(spell("test-hit", PassiveSpell.class));
 
 		// The caster stands in front of the player, but the (curved) projectile comes from behind, at head height.
 		PlayerMock attacker = addCaster();

@@ -5,6 +5,7 @@ import org.bukkit.entity.Projectile;
 import org.bukkit.projectiles.ProjectileSource;
 
 import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public abstract class ProjectileManager {
 
@@ -20,7 +21,7 @@ public abstract class ProjectileManager {
 	protected void testUsability() {
 		// Force the class to load to trigger exceptions
 		if (getProjectileClass().getName().contains("class names cannot contain spaces")) {
-			SpellEngine.error("SpellEngine encountered a class with spaces in its name:  " + getProjectileClass().getCanonicalName());
+			MagicLog.error("SpellEngine encountered a class with spaces in its name:  " + getProjectileClass().getCanonicalName());
 		}
 	}
 	

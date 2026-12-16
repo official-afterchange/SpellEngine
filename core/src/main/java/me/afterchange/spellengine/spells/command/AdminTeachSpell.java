@@ -19,7 +19,6 @@ import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.Spellbook;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.CommandSpell;
 import me.afterchange.spellengine.commands.parsers.SpellParser;
 import me.afterchange.spellengine.commands.parsers.VarargsParser;
@@ -79,7 +78,7 @@ public class AdminTeachSpell extends CommandSpell {
 			return true;
 		}
 
-		Spellbook spellbook = SpellEngine.getSpellbook(targetPlayer);
+		Spellbook spellbook = services.getSpellbook(targetPlayer);
 		if (spellbook == null || spellbook.getSpells() == null) {
 			sender.sendMessage(strNoSpellbook.replace("%player", targetPlayer.getName()));
 			return true;
@@ -88,7 +87,7 @@ public class AdminTeachSpell extends CommandSpell {
 		Set<String> nodeSet = new HashSet<>(Arrays.asList(args).subList(1, args.length));
 
 		// The spell map is not thread safe (a reload replaces it on the main thread), so this stays synchronous.
-		Collection<Spell> spells = SpellUtil.getSpellsByPermissionNames(SpellEngine.spells(), nodeSet);
+		Collection<Spell> spells = SpellUtil.getSpellsByPermissionNames(services.getSpellRegistry().getSpells(), nodeSet);
 		if (spells.isEmpty()) {
 			sender.sendMessage(strNoSpells);
 			return true;

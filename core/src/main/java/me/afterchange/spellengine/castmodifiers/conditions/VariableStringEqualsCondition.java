@@ -9,8 +9,8 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.castmodifiers.Condition;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("variablestringequals")
 public class VariableStringEqualsCondition extends Condition {
@@ -31,11 +31,11 @@ public class VariableStringEqualsCondition extends Condition {
 
 		//Variable cannot be null or empty.
 		if (variable.isEmpty()) {
-			SpellEngine.error("No variable stated for comparison within this modifier!");
+			MagicLog.error("No variable stated for comparison within this modifier!");
 			return false;
 		}
 
-		isVariable = SpellEngine.getVariableManager().getVariables().containsKey(value);
+		isVariable = services.getVariableManager().getVariables().containsKey(value);
 		//Translates "null" string to empty.
 		if (!isVariable && value.equals("null")) value = "";
 
@@ -61,8 +61,8 @@ public class VariableStringEqualsCondition extends Condition {
 	private boolean isEqualFor(LivingEntity target) {
 		if (!(target instanceof Player player)) return false;
 		return Objects.equals(
-				SpellEngine.getVariableManager().getStringValue(variable, player),
-				isVariable ? SpellEngine.getVariableManager().getStringValue(value, player) : value
+				services.getVariableManager().getStringValue(variable, player),
+				isVariable ? services.getVariableManager().getStringValue(value, player) : value
 		);
 	}
 

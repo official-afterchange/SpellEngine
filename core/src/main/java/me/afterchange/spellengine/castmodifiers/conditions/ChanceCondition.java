@@ -8,8 +8,8 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.castmodifiers.Condition;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("chance")
 public class ChanceCondition extends Condition {
@@ -22,7 +22,7 @@ public class ChanceCondition extends Condition {
 			chance = Double.parseDouble(var) / 100D;
 			return chance >= 0D && chance <= 1D;
 		} catch (NumberFormatException e) {
-			DebugHandler.debugNumberFormat(e);
+			MagicLog.debugNumberFormat(e);
 			return false;
 		}
 	}

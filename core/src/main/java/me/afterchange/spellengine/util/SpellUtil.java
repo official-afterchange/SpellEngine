@@ -67,7 +67,7 @@ public class SpellUtil {
 		// player reagents
 		if (livingEntity instanceof Player player) {
 			// Mana costs
-			if (manaCost > 0 && (SpellEngine.getManaHandler() == null || !SpellEngine.getManaHandler().hasMana(player, manaCost))) return false;
+			if (manaCost > 0 && (SpellEngine.services().getManaHandler() == null || !SpellEngine.services().getManaHandler().hasMana(player, manaCost))) return false;
 
 			// Hunger costs
 			if (hungerCost > 0 && player.getFoodLevel() < hungerCost) return false;
@@ -80,7 +80,7 @@ public class SpellUtil {
 
 			// Variable costs
 			if (variables != null) {
-				VariableManager manager = SpellEngine.getVariableManager();
+				VariableManager manager = SpellEngine.services().getVariableManager();
 				if (manager == null) return false;
 				for (Map.Entry<String, Double> var : variables.entrySet()) {
 					double val = var.getValue();
@@ -155,7 +155,7 @@ public class SpellUtil {
 		}
 
 		if (livingEntity instanceof Player player) {
-			if (manaCost != 0) SpellEngine.getManaHandler().addMana(player, -manaCost, ManaChangeReason.SPELL_COST);
+			if (manaCost != 0) SpellEngine.services().getManaHandler().addMana(player, -manaCost, ManaChangeReason.SPELL_COST);
 
 			if (hungerCost != 0) {
 				int f = player.getFoodLevel() - hungerCost;
@@ -173,7 +173,7 @@ public class SpellUtil {
 			}
 
 			if (variables != null) {
-				VariableManager manager = SpellEngine.getVariableManager();
+				VariableManager manager = SpellEngine.services().getVariableManager();
 				if (manager != null) {
 					for (Map.Entry<String, Double> var : variables.entrySet()) {
 						manager.set(var.getKey(), player, manager.getValue(var.getKey(), player) - var.getValue());
@@ -209,7 +209,7 @@ public class SpellUtil {
 	}
 
 	public static void updateManaBar(Player player) {
-		if (!(SpellEngine.getManaHandler() instanceof ManaSystem system)) return;
+		if (!(SpellEngine.services().getManaHandler() instanceof ManaSystem system)) return;
 		if (!system.usingHungerBar()) return;
 		MagicScheduler.runLater(() -> system.showMana(player), 1);
 	}

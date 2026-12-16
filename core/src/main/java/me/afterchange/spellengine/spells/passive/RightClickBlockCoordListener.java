@@ -14,10 +14,10 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerInteractEvent;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.world.LocationUtil;
 import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 // Trigger variable is a semicolon separated list of locations to accept
 // Locations follow the format of world,x,y,z
@@ -33,7 +33,7 @@ public class RightClickBlockCoordListener extends PassiveListener {
 		for (String string : var.split(";")) {
 			Location location = LocationUtil.fromString(string);
 			if (location == null) {
-				SpellEngine.error("Invalid coords on rightclickblockcoord trigger for spell '" + passiveSpell.getInternalName() + "': " + string);
+				MagicLog.error("Invalid coords on rightclickblockcoord trigger for spell '" + passiveSpell.getInternalName() + "': " + string);
 				continue;
 			}
 			locations.add(location);

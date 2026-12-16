@@ -9,7 +9,6 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.InstantSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
@@ -18,6 +17,7 @@ import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.MobUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class PurgeSpell extends InstantSpell implements TargetedLocationSpell {
 
@@ -40,7 +40,7 @@ public class PurgeSpell extends InstantSpell implements TargetedLocationSpell {
 			for (String s : list) {
 				EntityType t = MobUtil.getEntityType(s);
 				if (t != null) entities.add(t);
-				else SpellEngine.error("PurgeSpell '" + internalName + "' has an invalid entity defined: " + s);
+				else MagicLog.error("PurgeSpell '" + internalName + "' has an invalid entity defined: " + s);
 			}
 
 			if (entities.isEmpty()) entities = null;
@@ -58,7 +58,7 @@ public class PurgeSpell extends InstantSpell implements TargetedLocationSpell {
 
 		double radius = this.radius.get(data);
 		if (powerAffectsRadius.get(data)) radius *= data.power();
-		radius = Math.min(radius, SpellEngine.getSettings().getGlobalRadius());
+		radius = Math.min(radius, services.getSettings().getGlobalRadius());
 
 		boolean killed = false;
 		for (LivingEntity target : loc.getNearbyLivingEntities(radius)) {

@@ -13,23 +13,28 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.Spellbook;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.item.CastItem;
 import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.runtime.MagicLog;
+import me.afterchange.spellengine.SpellEngineServices;
 
 public class LeftClickListener implements Listener {
+
+	// The services of the load that registered this listener.
+	private final SpellEngineServices services;
 
 	private final Map<CastItem, Spell> leftClickCastItems = new HashMap<>();
 	private final Map<String, Long> lastCast = new HashMap<>();
 
-	public LeftClickListener() {
-		for (Spell spell : SpellEngine.spells()) {
+	public LeftClickListener(SpellEngineServices services) {
+		this.services = services;
+		for (Spell spell : services.getSpellRegistry().getSpells()) {
 			for (CastItem item : spell.getLeftClickCastItems()) {
 				if (item == null) continue;
 
 				Spell old = leftClickCastItems.put(item, spell);
 				if (old != null)
-					SpellEngine.error("The spell '" + spell.getInternalName() + "' has same left-click-cast-item as '" + old.getInternalName() + "'!");
+					MagicLog.error("The spell '" + spell.getInternalName() + "' has same left-click-cast-item as '" + old.getInternalName() + "'!");
 			}
 		}
 	}
@@ -50,14 +55,14 @@ public class LeftClickListener implements Listener {
 		if (spell == null) return;
 
 		Player player = event.getPlayer();
-		if (SpellEngine.getSettings().isRespectingItemCooldowns() && player.hasCooldown(item)) return;
+		if (services.getSettings().isRespectingItemCooldowns() && player.hasCooldown(item)) return;
 
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		Spellbook spellbook = services.getSpellbook(player);
 		if (!spellbook.hasSpell(spell) || !spellbook.canCast(spell)) return;
 
 		if (!spell.isIgnoringGlobalCooldown()) {
 			Long lastCastTime = lastCast.get(player.getName());
-			if (lastCastTime != null && lastCastTime + SpellEngine.getSettings().getGlobalCooldown() > System.currentTimeMillis()) return;
+			if (lastCastTime != null && lastCastTime + services.getSettings().getGlobalCooldown() > System.currentTimeMillis()) return;
 			lastCast.put(player.getName(), System.currentTimeMillis());
 		}
 

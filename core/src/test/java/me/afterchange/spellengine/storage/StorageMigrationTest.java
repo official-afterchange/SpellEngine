@@ -96,7 +96,7 @@ class StorageMigrationTest extends SpellEngineTestBase {
 		useStorage("sqlite");
 		PlayerMock player = server.addPlayer();
 		String playerId = id(player.getUniqueId());
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		Spellbook spellbook = SpellEngine.services().getSpellbook(player);
 		awaitStorage();
 		assertTrue(spellbook.isLoaded());
 
@@ -122,14 +122,14 @@ class StorageMigrationTest extends SpellEngineTestBase {
 	void noStorageSavesNothingAndCannotMigrate() {
 		useStorage("none");
 		PlayerMock player = server.addPlayer();
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		Spellbook spellbook = SpellEngine.services().getSpellbook(player);
 		assertTrue(spellbook.isLoaded());
 
 		spellbook.addSpell(spell("test-heal", Spell.class));
 		spellbook.save();
 		reload();
 
-		assertFalse(SpellEngine.getSpellbook(player).getSpells().contains(spell("test-heal", Spell.class)));
+		assertFalse(SpellEngine.services().getSpellbook(player).getSpells().contains(spell("test-heal", Spell.class)));
 		assertFalse(textFile(id(player.getUniqueId())).exists());
 		assertThrows(IllegalStateException.class, () -> StorageMigration.migrate("txt"));
 		assertThrows(IllegalArgumentException.class, () -> StorageMigration.migrate("none"));
@@ -156,7 +156,7 @@ class StorageMigrationTest extends SpellEngineTestBase {
 	}
 
 	private static AsyncStorageHandler storage() {
-		return (AsyncStorageHandler) SpellEngine.getStorageHandler();
+		return (AsyncStorageHandler) SpellEngine.services().getStorageHandler();
 	}
 
 	private void useStorage(String type) {
@@ -168,7 +168,7 @@ class StorageMigrationTest extends SpellEngineTestBase {
 			throw new UncheckedIOException(e);
 		}
 		reload();
-		assertEquals(type, SpellEngine.getStorageType());
+		assertEquals(type, SpellEngine.services().getStorageType());
 	}
 
 	private void writeText(String playerId, String content) {

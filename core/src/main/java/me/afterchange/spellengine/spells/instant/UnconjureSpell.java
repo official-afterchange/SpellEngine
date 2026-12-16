@@ -9,15 +9,14 @@ import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.PlayerInventory;
 
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.spells.InstantSpell;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.util.magicitems.MagicItems;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;
 import me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class UnconjureSpell extends InstantSpell {
 
@@ -41,7 +40,7 @@ public class UnconjureSpell extends InstantSpell {
 		for (String itemString : itemNames) {
 			UnconjuredItem unconjuredItem = new UnconjuredItem(itemString);
 			if (unconjuredItem.magicItemData == null) {
-				SpellEngine.error("UnconjureSpell '" + internalName + "' has an invalid magic item specified: " + itemString);
+				MagicLog.error("UnconjureSpell '" + internalName + "' has an invalid magic item specified: " + itemString);
 				continue;
 			}
 			items.add(unconjuredItem);
@@ -134,7 +133,7 @@ public class UnconjureSpell extends InstantSpell {
 				amount = Integer.parseInt(splits[1]);
 				amountSpecified = true;
 			} catch (NumberFormatException e) {
-				DebugHandler.debugNumberFormat(e);
+				MagicLog.debugNumberFormat(e);
 			}
 		}
 

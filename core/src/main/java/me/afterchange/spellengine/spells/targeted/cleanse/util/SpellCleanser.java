@@ -29,7 +29,7 @@ public abstract class SpellCleanser<T extends Spell> implements Cleanser {
 		// If the string is a filter, we need to loop through all spells to find them.
 		if (FILTER_CHARS.matcher(string).find()) {
 			SpellFilter filter = SpellFilter.fromLegacyString(string);
-			for (Spell spell : SpellEngine.getSpellsOrdered()) {
+			for (Spell spell : SpellEngine.services().getSpellRegistry().getSpellsOrdered()) {
 				if (!getSpellClass().isInstance(spell)) continue;
 				if (!filter.check(spell)) continue;
 				spells.add(getSpellClass().cast(spell));
@@ -37,7 +37,7 @@ public abstract class SpellCleanser<T extends Spell> implements Cleanser {
 			return true;
 		}
 
-		Spell spell = SpellEngine.getSpellByInternalName(string);
+		Spell spell = SpellEngine.services().getSpellRegistry().getByInternalName(string);
 		if (!getSpellClass().isInstance(spell)) return false;
 		spells.add(getSpellClass().cast(spell));
 		return true;

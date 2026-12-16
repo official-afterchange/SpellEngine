@@ -48,14 +48,14 @@ class PluginLifecycleTest {
 
 		assertTrue(SpellEngine.isLoaded());
 		assertFalse(SpellEngine.isUnloading());
-		assertNotNull(SpellEngine.getSpellByInternalName("heal"));
-		assertNotNull(SpellEngine.getSpellByInternalName("invisibility"));
+		assertNotNull(SpellEngine.services().getSpellRegistry().getByInternalName("heal"));
+		assertNotNull(SpellEngine.services().getSpellRegistry().getByInternalName("invisibility"));
 	}
 
 	@Test
 	void hardCastBeforeLoadedIsRefused() {
 		PlayerMock player = server.addPlayer();
-		Spell spell = SpellEngine.getSpellByInternalName("heal");
+		Spell spell = SpellEngine.services().getSpellRegistry().getByInternalName("heal");
 		assertNotNull(spell);
 
 		SpellCastResult result = assertDoesNotThrow(() -> spell.hardCast(new SpellData(player)));
@@ -72,12 +72,12 @@ class PluginLifecycleTest {
 	@Test
 	void reloadKeepsTheSameSpells() {
 		server.getScheduler().performOneTick();
-		int spellCount = SpellEngine.spells().size();
+		int spellCount = SpellEngine.services().getSpellRegistry().getSpells().size();
 
 		reload();
 
 		assertTrue(SpellEngine.isLoaded());
-		assertEquals(spellCount, SpellEngine.spells().size());
+		assertEquals(spellCount, SpellEngine.services().getSpellRegistry().getSpells().size());
 	}
 
 	@Test
@@ -86,7 +86,7 @@ class PluginLifecycleTest {
 		PlayerMock player = server.addPlayer();
 		player.setOp(true);
 
-		Spell invisibility = SpellEngine.getSpellByInternalName("invisibility");
+		Spell invisibility = SpellEngine.services().getSpellRegistry().getByInternalName("invisibility");
 		assertNotNull(invisibility);
 		invisibility.hardCast(new SpellData(player));
 
@@ -97,7 +97,7 @@ class PluginLifecycleTest {
 	@Test
 	void reloadWithAnInvalidConfigFileKeepsWorking() throws IOException {
 		server.getScheduler().performOneTick();
-		int spellCount = SpellEngine.spells().size();
+		int spellCount = SpellEngine.services().getSpellRegistry().getSpells().size();
 
 		File general = new File(plugin.getDataFolder(), "general.yml");
 		byte[] validConfig = Files.readAllBytes(general.toPath());
@@ -106,7 +106,7 @@ class PluginLifecycleTest {
 		Files.writeString(general.toPath(), "debug: [unclosed\n");
 		assertDoesNotThrow(this::reload);
 		assertTrue(SpellEngine.isLoaded());
-		assertEquals(spellCount, SpellEngine.spells().size());
+		assertEquals(spellCount, SpellEngine.services().getSpellRegistry().getSpells().size());
 
 		Files.write(general.toPath(), validConfig);
 		assertDoesNotThrow(this::reload);

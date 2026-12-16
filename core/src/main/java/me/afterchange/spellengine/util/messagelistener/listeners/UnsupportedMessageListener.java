@@ -2,8 +2,8 @@ package me.afterchange.spellengine.util.messagelistener.listeners;
 
 import org.bukkit.entity.Player;
 
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.messagelistener.MessageListener;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 /**
  * Used when this server version cannot intercept chat packets: chat output is neither blocked nor recorded.
@@ -18,7 +18,7 @@ public class UnsupportedMessageListener implements MessageListener {
 		if (warned || (!data.blockChatOutput() && data.storeChatOutput() == null)) return;
 
 		warned = true;
-		SpellEngine.error("'block-chat-output' and 'store-chat-output' of ExternalCommandSpell are not supported on this server version.");
+		MagicLog.error("'block-chat-output' and 'store-chat-output' of ExternalCommandSpell are not supported on this server version.");
 	}
 
 	@Override

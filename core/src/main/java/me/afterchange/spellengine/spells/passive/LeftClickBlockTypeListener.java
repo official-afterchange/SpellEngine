@@ -13,10 +13,10 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerInteractEvent;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
 import me.afterchange.spellengine.util.item.ItemUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 // Trigger variable accepts a comma separated list of blocks to accept
 @Name("leftclickblocktype")
@@ -31,7 +31,7 @@ public class LeftClickBlockTypeListener extends PassiveListener {
 			s = s.trim();
 			Material m = ItemUtil.getMaterial(s);
 			if (m == null) {
-				SpellEngine.error("Invalid block type on leftclickblocktype trigger '" + s + "' on passive spell '" + passiveSpell.getInternalName() + "'");
+				MagicLog.error("Invalid block type on leftclickblocktype trigger '" + s + "' on passive spell '" + passiveSpell.getInternalName() + "'");
 				continue;
 			}
 

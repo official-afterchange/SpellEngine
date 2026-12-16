@@ -7,8 +7,8 @@ import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.util.TimeUtil;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.castmodifiers.Condition;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("uptime")
 public class UpTimeCondition extends Condition {
@@ -23,7 +23,7 @@ public class UpTimeCondition extends Condition {
 			ms = Integer.parseInt(var) * (int) TimeUtil.MILLISECONDS_PER_SECOND;
 			return true;
 		} catch (NumberFormatException e) {
-			DebugHandler.debugNumberFormat(e);
+			MagicLog.debugNumberFormat(e);
 			return false;
 		}
 	}

@@ -114,7 +114,7 @@ public class ProjectileTracker implements Runnable, Tracker {
 
 	@Override
 	public void initialize() {
-		zoneManager = SpellEngine.getNoMagicZoneManager();
+		zoneManager = SpellEngine.services().getNoMagicZoneManager();
 		startTime = System.currentTimeMillis();
 		taskId = MagicScheduler.runRepeating(this, 0, tickInterval);
 

@@ -8,8 +8,8 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.castmodifiers.Condition;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("lastdamagetype")
 public class LastDamageTypeCondition extends Condition {
@@ -24,7 +24,7 @@ public class LastDamageTypeCondition extends Condition {
 				return true;
 			}
 		}
-		DebugHandler.debugBadEnumValue(DamageCause.class, var);
+		MagicLog.badEnumValue(DamageCause.class, var);
 		return false;
 	}
 

@@ -36,6 +36,7 @@ import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 import me.afterchange.spellengine.variables.VariableMod;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class LoopSpell extends TargetedSpell implements TargetedEntitySpell, TargetedLocationSpell {
 
@@ -173,7 +174,7 @@ public class LoopSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 					String[] data = s.split(" ", 2);
 					variableModsLoop.put(data[0], new VariableMod(data[1]));
 				} catch (Exception e) {
-					SpellEngine.error("Invalid variable-mods-loop option for spell '" + internalName + "': " + s);
+					MagicLog.error("Invalid variable-mods-loop option for spell '" + internalName + "': " + s);
 				}
 			}
 
@@ -188,7 +189,7 @@ public class LoopSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 					String[] data = s.split(" ", 2);
 					variableModsTargetLoop.put(data[0], new VariableMod(data[1]));
 				} catch (Exception e) {
-					SpellEngine.error("Invalid variable-mods-target-loop option for spell '" + internalName + "': " + s);
+					MagicLog.error("Invalid variable-mods-target-loop option for spell '" + internalName + "': " + s);
 				}
 			}
 
@@ -368,7 +369,7 @@ public class LoopSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 			}
 
 			if (variableModsLoop != null && (!skipFirstVariableModsLoop || !firstIteration) && data.caster() instanceof Player playerCaster) {
-				VariableManager variableManager = SpellEngine.getVariableManager();
+				VariableManager variableManager = services.getVariableManager();
 
 				for (Map.Entry<String, VariableMod> entry : variableModsLoop.entries()) {
 					VariableMod mod = entry.getValue();
@@ -379,7 +380,7 @@ public class LoopSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 			}
 
 			if (variableModsTargetLoop != null && (!skipFirstVariableModsTargetLoop || !firstIteration) && data.target() instanceof Player playerTarget) {
-				VariableManager variableManager = SpellEngine.getVariableManager();
+				VariableManager variableManager = services.getVariableManager();
 
 				for (Map.Entry<String, VariableMod> entry : variableModsTargetLoop.entries()) {
 					VariableMod mod = entry.getValue();
@@ -493,7 +494,7 @@ public class LoopSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 		public void onDeath(PlayerDeathEvent event) {
 			UUID uuid = event.getEntity().getUniqueId();
 
-			for (Spell spell : SpellEngine.getSpellsOrdered()) {
+			for (Spell spell : SpellEngine.services().getSpellRegistry().getSpellsOrdered()) {
 				if (!(spell instanceof LoopSpell loopSpell)) continue;
 
 				Collection<Loop> loops = loopSpell.getActiveLoops().get(uuid);

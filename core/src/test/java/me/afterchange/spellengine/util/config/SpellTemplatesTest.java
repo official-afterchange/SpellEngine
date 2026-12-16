@@ -53,7 +53,7 @@ class SpellTemplatesTest extends SpellEngineTestBase {
 		""";
 
 	private static MagicConfig config() {
-		return SpellEngine.getMagicConfig();
+		return SpellEngine.services().getMagicConfig();
 	}
 
 	@Test
@@ -68,7 +68,7 @@ class SpellTemplatesTest extends SpellEngineTestBase {
 		assertEquals("fire-bolt in FF8000", spell("fire-bolt", Spell.class).getDescription());
 		assertTrue(spell("fire-bolt_hit", Spell.class).isHelperSpell());
 		assertNotNull(spell("fire-bolt_chain", Spell.class));
-		assertEquals(List.of(), SpellEngine.getUnknownOptions());
+		assertEquals(List.of(), SpellEngine.services().getUnknownOptions());
 	}
 
 	@Test
@@ -119,7 +119,7 @@ class SpellTemplatesTest extends SpellEngineTestBase {
 		assertEquals(0.8, config().getDouble("spells.wind-bolt.effects.charge.volume"));
 		assertEquals("block.note_block.pling", config().getString("spells.wind-bolt.effects.charge.sound", null));
 		assertFalse(config().contains("spells.wind-bolt.template"));
-		assertEquals(List.of(), SpellEngine.getUnknownOptions());
+		assertEquals(List.of(), SpellEngine.services().getUnknownOptions());
 	}
 
 	@Test
@@ -131,8 +131,8 @@ class SpellTemplatesTest extends SpellEngineTestBase {
 			""");
 
 		assertEquals("costs ${nothing}", spell("plain", Spell.class).getDescription());
-		assertNull(SpellEngine.getSpellByInternalName("bolt"));
-		assertNull(SpellEngine.getSpellByInternalName("templates"));
+		assertNull(SpellEngine.services().getSpellRegistry().getByInternalName("bolt"));
+		assertNull(SpellEngine.services().getSpellRegistry().getByInternalName("templates"));
 	}
 
 	@Test
@@ -208,9 +208,9 @@ class SpellTemplatesTest extends SpellEngineTestBase {
 			return null;
 		});
 
-		assertNull(SpellEngine.getSpellByInternalName("broken"));
-		assertNull(SpellEngine.getSpellByInternalName("unknown"));
-		assertNull(SpellEngine.getSpellByInternalName("looping"));
+		assertNull(SpellEngine.services().getSpellRegistry().getByInternalName("broken"));
+		assertNull(SpellEngine.services().getSpellRegistry().getByInternalName("unknown"));
+		assertNull(SpellEngine.services().getSpellRegistry().getByInternalName("looping"));
 		assertNotNull(spell("fine", Spell.class));
 		assertTrue(logged.stream().anyMatch(line -> line.contains("'broken'") && line.contains("'missing'")), "logged: " + logged);
 		assertTrue(logged.stream().anyMatch(line -> line.contains("'unknown'") && line.contains("unknown template 'nothing'")), "logged: " + logged);
@@ -236,7 +236,7 @@ class SpellTemplatesTest extends SpellEngineTestBase {
 		assertEquals("blue-fire-bolt in 0080FF", spell("blue-fire-bolt", Spell.class).getDescription());
 		assertEquals(List.of("magma_block"), config().getList("spells.blue-fire-bolt_hit.description", null));
 		assertFalse(config().contains("spells.fire-bolt.preset"));
-		assertEquals(List.of(), SpellEngine.getUnknownOptions());
+		assertEquals(List.of(), SpellEngine.services().getUnknownOptions());
 	}
 
 	@Test
@@ -250,7 +250,7 @@ class SpellTemplatesTest extends SpellEngineTestBase {
 			return null;
 		});
 
-		assertNull(SpellEngine.getSpellByInternalName("odd-bolt"));
+		assertNull(SpellEngine.services().getSpellRegistry().getByInternalName("odd-bolt"));
 		assertTrue(logged.stream().anyMatch(line -> line.contains("'odd-bolt'") && line.contains("no preset 'nothing'")), "logged: " + logged);
 	}
 
@@ -262,7 +262,7 @@ class SpellTemplatesTest extends SpellEngineTestBase {
 			""");
 
 		assertEquals(List.of(new UnknownOption("spells-test.yml", "templates.bolt.spells.${id}.cooldwn", false, "cooldown")),
-			SpellEngine.getUnknownOptions());
+			SpellEngine.services().getUnknownOptions());
 	}
 
 	private List<String> logged(Supplier<Void> action) {

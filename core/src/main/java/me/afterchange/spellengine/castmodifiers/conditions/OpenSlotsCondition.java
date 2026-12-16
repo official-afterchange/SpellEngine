@@ -9,8 +9,8 @@ import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.util.item.InventoryUtil;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.castmodifiers.conditions.util.OperatorCondition;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("openslots")
 public class OpenSlotsCondition extends OperatorCondition {
@@ -25,7 +25,7 @@ public class OpenSlotsCondition extends OperatorCondition {
 			slots = Integer.parseInt(var.substring(1));
 			return true;
 		} catch (NumberFormatException e) {
-			DebugHandler.debugNumberFormat(e);
+			MagicLog.debugNumberFormat(e);
 			return false;
 		}
 	}

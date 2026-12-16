@@ -31,9 +31,9 @@ public class SpellParser<C> implements ArgumentParser<C, Spell>, BlockingSuggest
 		ArgumentParseResult<String> result = stringParser.parse(context, input);
 
 		return result.parsedValue()
-			.map(SpellEngine::getSpellByName)
+			.map(SpellEngine.services().getSpellRegistry()::getByName)
 			.map(ArgumentParseResult::success)
-			.orElseGet(() -> ArgumentParseResult.failure(new GenericCommandException(SpellEngine.getSettings().getUnknownSpellMessage())));
+			.orElseGet(() -> ArgumentParseResult.failure(new GenericCommandException(SpellEngine.services().getSettings().getUnknownSpellMessage())));
 	}
 
 	@Override
@@ -42,7 +42,7 @@ public class SpellParser<C> implements ArgumentParser<C, Spell>, BlockingSuggest
 	}
 
 	public static <C> @NotNull List<@NotNull String> suggest() {
-		return SpellEngine.spells().stream()
+		return SpellEngine.services().getSpellRegistry().getSpells().stream()
 			.filter(Spell::canCastByCommand)
 			.map(spell -> ComponentUtil.getPlainString(ComponentUtil.getMiniMessage(spell.getName())))
 			.map(SpellParser::escapeIfRequired)
@@ -50,7 +50,7 @@ public class SpellParser<C> implements ArgumentParser<C, Spell>, BlockingSuggest
 	}
 
 	public static <C> @NotNull List<@NotNull String> suggest(@NotNull Predicate<Spell> predicate) {
-		return SpellEngine.spells().stream()
+		return SpellEngine.services().getSpellRegistry().getSpells().stream()
 			.filter(Spell::canCastByCommand)
 			.filter(predicate)
 			.map(spell -> ComponentUtil.getPlainString(ComponentUtil.getMiniMessage(spell.getName())))

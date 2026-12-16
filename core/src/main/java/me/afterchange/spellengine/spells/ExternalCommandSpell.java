@@ -27,6 +27,7 @@ import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 import me.afterchange.spellengine.util.entity.ValidTargetList;
 import me.afterchange.spellengine.util.text.MessageUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class ExternalCommandSpell extends TargetedSpell implements TargetedEntitySpell {
 
@@ -66,7 +67,7 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 		commandDelay = getConfigDataInt("command-delay", 0);
 
 		if (config.contains(internalKey + "temporary-op"))
-			SpellEngine.error("ExternalCommandSpell '" + internalName + "' uses 'temporary-op', which was removed: it made the player"
+			MagicLog.error("ExternalCommandSpell '" + internalName + "' uses 'temporary-op', which was removed: it made the player"
 				+ " an operator, and a crash at that moment left them one. Use 'temporary-permissions' with the permissions the commands need.");
 		blockChatOutput = getConfigDataBoolean("block-chat-output", false);
 		requirePlayerTarget = getConfigBoolean("require-player-target", false);
@@ -160,7 +161,7 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 			if (temporaryPermissions != null) {
 				for (String perm : temporaryPermissions) {
 					if (actualSender.hasPermission(perm)) continue;
-					actualSender.addAttachment(SpellEngine.plugin, perm.trim(), true, 5);
+					actualSender.addAttachment(SpellEngine.getInstance(), perm.trim(), true, 5);
 				}
 			}
 		}
@@ -212,7 +213,7 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 				if (sender instanceof Player player) stopListening(player);
 			}
 		} catch (Exception e) {
-			SpellEngine.error("ExternalCommandSpell '" + internalName + "' failed to run its commands.", e);
+			MagicLog.error("ExternalCommandSpell '" + internalName + "' failed to run its commands.", e);
 		}
 
 		// Effects
@@ -279,7 +280,7 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 				if (temporaryPermissions != null) {
 					for (String perm : temporaryPermissions) {
 						if (actualSender.hasPermission(perm)) continue;
-						actualSender.addAttachment(SpellEngine.plugin, perm, true, 5);
+						actualSender.addAttachment(SpellEngine.getInstance(), perm, true, 5);
 					}
 				}
 			}
@@ -321,7 +322,7 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 				}
 				if (sender instanceof Player player) stopListening(player);
 			} catch (Exception e) {
-				SpellEngine.error("ExternalCommandSpell '" + internalName + "' failed to run its commands.", e);
+				MagicLog.error("ExternalCommandSpell '" + internalName + "' failed to run its commands.", e);
 			}
 
 			// Graphical effect

@@ -27,7 +27,7 @@ class SpellRegistryTest extends SpellEngineTestBase {
 	@Test
 	void findsSpellsByEveryName() {
 		loadSpells(SPELLS);
-		SpellRegistry registry = SpellEngine.getSpellRegistry();
+		SpellRegistry registry = SpellEngine.services().getSpellRegistry();
 		Spell first = registry.getByInternalName("TEST-FIRST");
 
 		assertNotNull(first);
@@ -41,7 +41,7 @@ class SpellRegistryTest extends SpellEngineTestBase {
 	@Test
 	void groupsSpellsByTag() {
 		loadSpells(SPELLS);
-		SpellRegistry registry = SpellEngine.getSpellRegistry();
+		SpellRegistry registry = SpellEngine.services().getSpellRegistry();
 
 		Set<String> fire = registry.getSpellsByTag().get("testfire").stream().map(Spell::getInternalName).collect(Collectors.toSet());
 		assertEquals(Set.of("test-first", "test-second"), fire);
@@ -50,12 +50,12 @@ class SpellRegistryTest extends SpellEngineTestBase {
 	@Test
 	void eachLoadHasItsOwnRegistry() {
 		loadSpells(SPELLS);
-		SpellRegistry before = SpellEngine.getSpellRegistry();
+		SpellRegistry before = SpellEngine.services().getSpellRegistry();
 		reload();
 
-		assertNotSame(before, SpellEngine.getSpellRegistry());
+		assertNotSame(before, SpellEngine.services().getSpellRegistry());
 		assertTrue(before.isEmpty(), "the previous registry is cleared");
-		assertNotNull(SpellEngine.getSpellByInternalName("test-first"));
+		assertNotNull(SpellEngine.services().getSpellRegistry().getByInternalName("test-first"));
 	}
 
 	@Test

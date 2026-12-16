@@ -61,7 +61,7 @@ public class MobUtil {
 		}
 
 		receiver.playHurtAnimation(angle);
-		SpellEngine.getVolatileCodeHandler().playHurtSound(receiver);
+		SpellEngine.services().getVolatileCodeHandler().playHurtSound(receiver);
 	}
 
 	public static void forEachPassenger(Entity entity, Consumer<Entity> consumer) {

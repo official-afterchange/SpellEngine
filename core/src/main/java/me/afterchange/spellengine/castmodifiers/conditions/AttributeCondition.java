@@ -12,8 +12,8 @@ import org.bukkit.attribute.AttributeInstance;
 
 import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.util.entity.AttributeUtil;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.castmodifiers.conditions.util.OperatorCondition;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("attribute")
 public class AttributeCondition extends OperatorCondition {
@@ -39,7 +39,7 @@ public class AttributeCondition extends OperatorCondition {
 		try {
 			value = Double.parseDouble(number.substring(1));
 		} catch (NumberFormatException e) {
-			DebugHandler.debugNumberFormat(e);
+			MagicLog.debugNumberFormat(e);
 			return false;
 		}
 

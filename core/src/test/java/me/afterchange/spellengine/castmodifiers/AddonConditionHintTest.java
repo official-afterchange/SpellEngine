@@ -15,7 +15,7 @@ class AddonConditionHintTest extends SpellEngineTestBase {
 
 	@Test
 	void worldGuardConditionsNameTheAddon() {
-		ConditionManager manager = SpellEngine.getConditionManager();
+		ConditionManager manager = SpellEngine.services().getConditionManager();
 		assertNull(manager.getConditionByName("inregion"));
 		assertTrue(manager.getMissingAddonHint("inregion").contains("SpellEngineWorldGuard"));
 		assertTrue(manager.getMissingAddonHint("WorldGuardStateFlag").contains("SpellEngineWorldGuard"));
@@ -23,7 +23,7 @@ class AddonConditionHintTest extends SpellEngineTestBase {
 
 	@Test
 	void otherConditionsHaveNoHint() {
-		ConditionManager manager = SpellEngine.getConditionManager();
+		ConditionManager manager = SpellEngine.services().getConditionManager();
 		assertEquals("", manager.getMissingAddonHint("day"));
 		assertEquals("", manager.getMissingAddonHint("notacondition"));
 	}

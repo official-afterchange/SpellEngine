@@ -10,7 +10,7 @@ import org.jetbrains.annotations.Nullable;
 
 import org.bukkit.configuration.ConfigurationSection;
 
-import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 /**
  * A question asked in chat: the player's next chat message is the answer, stored in a variable once it is valid.
@@ -36,13 +36,13 @@ public record ChatPrompt(String prefix, String text, @Nullable String variable, 
 	@Nullable
 	public static ChatPrompt fromConfig(@Nullable ConfigurationSection section, String spellName) {
 		if (section == null) {
-			SpellEngine.error("ConversationSpell '" + spellName + "' has no 'conversation' section.");
+			MagicLog.error("ConversationSpell '" + spellName + "' has no 'conversation' section.");
 			return null;
 		}
 
 		ConfigurationSection promptSection = section.getConfigurationSection("first-prompt");
 		if (promptSection == null) {
-			SpellEngine.error("ConversationSpell '" + spellName + "' has no 'conversation.first-prompt' section.");
+			MagicLog.error("ConversationSpell '" + spellName + "' has no 'conversation.first-prompt' section.");
 			return null;
 		}
 
@@ -72,7 +72,7 @@ public record ChatPrompt(String prefix, String text, @Nullable String variable, 
 			case "regex" -> {
 				String regex = section.getString("regexp", "");
 				if (regex.isEmpty()) {
-					SpellEngine.error(error + "the regex prompt has no 'regexp'.");
+					MagicLog.error(error + "the regex prompt has no 'regexp'.");
 					return null;
 				}
 
@@ -80,14 +80,14 @@ public record ChatPrompt(String prefix, String text, @Nullable String variable, 
 					Pattern pattern = Pattern.compile(regex);
 					return input -> pattern.matcher(input).matches();
 				} catch (PatternSyntaxException e) {
-					SpellEngine.error(error + "invalid 'regexp' '" + regex + "': " + e.getDescription());
+					MagicLog.error(error + "invalid 'regexp' '" + regex + "': " + e.getDescription());
 					return null;
 				}
 			}
 			case "fixed-set" -> {
 				Set<String> options = new HashSet<>(section.getStringList("options"));
 				if (options.isEmpty()) {
-					SpellEngine.error(error + "the fixed-set prompt has no 'options'.");
+					MagicLog.error(error + "the fixed-set prompt has no 'options'.");
 					return null;
 				}
 				return options::contains;
@@ -98,13 +98,13 @@ public record ChatPrompt(String prefix, String text, @Nullable String variable, 
 				try {
 					enumClass = Class.forName(className);
 				} catch (ClassNotFoundException e) {
-					SpellEngine.error(error + "'enum-class' '" + className + "' was not found.");
+					MagicLog.error(error + "'enum-class' '" + className + "' was not found.");
 					return null;
 				}
 
 				Object[] constants = enumClass.getEnumConstants();
 				if (constants == null) {
-					SpellEngine.error(error + "'enum-class' '" + className + "' is not an enum.");
+					MagicLog.error(error + "'enum-class' '" + className + "' is not an enum.");
 					return null;
 				}
 
@@ -113,7 +113,7 @@ public record ChatPrompt(String prefix, String text, @Nullable String variable, 
 				return names::contains;
 			}
 			default -> {
-				SpellEngine.error(error + "invalid 'prompt-type' '" + type + "': use regex, fixed-set or enum.");
+				MagicLog.error(error + "invalid 'prompt-type' '" + type + "': use regex, fixed-set or enum.");
 				return null;
 			}
 		}

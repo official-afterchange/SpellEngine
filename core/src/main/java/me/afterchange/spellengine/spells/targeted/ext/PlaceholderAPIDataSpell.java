@@ -5,7 +5,6 @@ import org.bukkit.entity.Player;
 import me.clip.placeholderapi.PlaceholderAPI;
 
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
@@ -15,6 +14,7 @@ import me.afterchange.spellengine.util.config.DependsOn;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 import me.afterchange.spellengine.util.text.MessageUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @DependsOn("PlaceholderAPI")
 public class PlaceholderAPIDataSpell extends TargetedSpell implements TargetedEntitySpell {
@@ -42,15 +42,15 @@ public class PlaceholderAPIDataSpell extends TargetedSpell implements TargetedEn
 		super.initializeVariables();
 
 		if (variableName == null) {
-			SpellEngine.error("variable-name is null for '" + internalName + "'");
-			SpellEngine.error("In most cases, this should be set to the name of a string variable, but non string variables may work depending on values.");
+			MagicLog.error("variable-name is null for '" + internalName + "'");
+			MagicLog.error("In most cases, this should be set to the name of a string variable, but non string variables may work depending on values.");
 			return;
 		}
 
 		// You have to REALLY screw up for this to happen.
 		if (placeholderAPITemplate == null) {
-			SpellEngine.error("placeholderapi-template is null (you made it worse than the default) in '" + internalName + "'");
-			SpellEngine.error("This was probably because you put something similar to \"placeholderapi-template\" and did not specify a value.");
+			MagicLog.error("placeholderapi-template is null (you made it worse than the default) in '" + internalName + "'");
+			MagicLog.error("This was probably because you put something similar to \"placeholderapi-template\" and did not specify a value.");
 		}
 	}
 
@@ -87,7 +87,7 @@ public class PlaceholderAPIDataSpell extends TargetedSpell implements TargetedEn
 		value = PlaceholderAPI.setBracketPlaceholders(setTargetPlaceholders ? target : caster, value);
 		value = PlaceholderAPI.setPlaceholders(setTargetPlaceholders ? target : caster, value);
 
-		SpellEngine.getVariableManager().set(variableName, setTargetVariable ? target : caster, value);
+		services.getVariableManager().set(variableName, setTargetVariable ? target : caster, value);
 		playSpellEffects(caster, target, data);
 	}
 

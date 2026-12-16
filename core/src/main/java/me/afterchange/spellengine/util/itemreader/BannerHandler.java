@@ -14,9 +14,8 @@ import org.bukkit.block.banner.PatternType;
 import org.bukkit.inventory.meta.BannerMeta;
 import org.bukkit.configuration.ConfigurationSection;
 
-import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;
+import me.afterchange.spellengine.runtime.MagicLog;
 import static me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.PATTERNS;
 
 public class BannerHandler {
@@ -42,7 +41,7 @@ public class BannerHandler {
 				if (key != null) patternType = RegistryAccess.registryAccess().getRegistry(RegistryKey.BANNER_PATTERN).get(key);
 
 				if (patternType == null) {
-					SpellEngine.error("Invalid banner pattern type '" + args[0] + "' when parsing magic item.");
+					MagicLog.error("Invalid banner pattern type '" + args[0] + "' when parsing magic item.");
 					continue;
 				}
 			}
@@ -51,7 +50,7 @@ public class BannerHandler {
 			try {
 				dyeColor = DyeColor.valueOf(args[1].toUpperCase());
 			} catch (IllegalArgumentException e) {
-				DebugHandler.debugBadEnumValue(DyeColor.class, args[1]);
+				MagicLog.badEnumValue(DyeColor.class, args[1]);
 				continue;
 			}
 

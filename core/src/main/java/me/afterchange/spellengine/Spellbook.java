@@ -14,6 +14,7 @@ import me.afterchange.spellengine.util.compat.EventUtil;
 import me.afterchange.spellengine.events.SpellSelectionChangeEvent;
 import me.afterchange.spellengine.events.SpellSelectionChangedEvent;
 import me.afterchange.spellengine.util.entity.PlayerUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class Spellbook {
 
@@ -63,18 +64,22 @@ public class Spellbook {
 	// Set when save() is called before the stored spells are in: the spellbook is saved once they are.
 	private boolean saveWhenLoaded;
 
-	public Spellbook(Player player) {
+	// The services of the load this spellbook belongs to.
+	private final SpellEngineServices services;
+
+	public Spellbook(SpellEngineServices services, Player player) {
+		this.services = services;
 		this.player = player;
 		playerName = player.getName();
 		uniqueId = PlayerUtil.getUniqueId(player);
 
-		SpellEngine.debug(1, "Loading player spell list: " + playerName);
+		MagicLog.debug(1, "Loading player spell list: " + playerName);
 		load();
 	}
 
 	public void destroy() {
 		// Spells learned while the stored ones were loading would be lost: add them to the stored ones.
-		if (!loaded && saveWhenLoaded && player != null) SpellEngine.getStorageHandler().saveAddedBeforeLoad(this);
+		if (!loaded && saveWhenLoaded && player != null) services.getStorageHandler().saveAddedBeforeLoad(this);
 
 		loaded = false;
 		saveWhenLoaded = false;
@@ -92,7 +97,7 @@ public class Spellbook {
 	}
 
 	public void load() {
-		SpellEngine.debug("  Loading data for player '" + player.getName() + "'...");
+		MagicLog.debug("  Loading data for player '" + player.getName() + "'...");
 		loadFromStorage(this::finishLoad);
 	}
 
@@ -104,7 +109,7 @@ public class Spellbook {
 		loaded = false;
 		int generation = ++loadGeneration;
 
-		SpellEngine.getStorageHandler().load(this, () -> generation == loadGeneration && isCurrent(), () -> {
+		services.getStorageHandler().load(this, () -> generation == loadGeneration && isCurrent(), () -> {
 			loaded = true;
 			onLoaded.run();
 
@@ -115,32 +120,32 @@ public class Spellbook {
 	// A plugin reload replaces every spellbook without destroying the old ones.
 	private boolean isCurrent() {
 		if (player == null) return false;
-		Map<UUID, Spellbook> spellbooks = SpellEngine.getSpellbooks();
+		Map<UUID, Spellbook> spellbooks = services.getSpellbooks();
 		return spellbooks != null && spellbooks.get(player.getUniqueId()) == this;
 	}
 
 	private void finishLoad() {
 		// Lend all spells to ops, or if ignoring grant perms: they are not saved, so a player who loses op loses them
-		if ((SpellEngine.getSettings().ignoreGrantPerms() && SpellEngine.getSettings().ignoreGrantPermsFakeValue()) || (player.isOp() && SpellEngine.getSettings().grantOpsAllSpells())) {
-			SpellEngine.debug("  ...is Op, lending all spells...");
-			for (Spell spell : SpellEngine.getSpellsOrdered()) {
+		if ((services.getSettings().ignoreGrantPerms() && services.getSettings().ignoreGrantPermsFakeValue()) || (player.isOp() && services.getSettings().grantOpsAllSpells())) {
+			MagicLog.debug("  ...is Op, lending all spells...");
+			for (Spell spell : services.getSpellRegistry().getSpellsOrdered()) {
 				if (spell.isHelperSpell()) continue;
 				if (!spells.contains(spell)) addTemporarySpell(spell, SpellEngine.getInstance());
 			}
 		}
 
 		// Add spells granted by permissions
-		if (!SpellEngine.getSettings().ignoreGrantPerms()) addGrantedSpells();
+		if (!services.getSettings().ignoreGrantPerms()) addGrantedSpells();
 		removeUngrantedSpells();
 
 		// Sort spells or pre-select if just one
 		for (CastItem i : itemSpells.keySet()) {
 			List<Spell> spells = itemSpells.get(i);
-			if (spells.size() == 1 && !SpellEngine.getSettings().canCycleToNoSpell()) activeSpells.put(i, 0);
+			if (spells.size() == 1 && !services.getSettings().canCycleToNoSpell()) activeSpells.put(i, 0);
 			else Collections.sort(spells);
 		}
 
-		SpellEngine.debug("  ...done");
+		MagicLog.debug("  ...done");
 	}
 
 	/**
@@ -149,22 +154,22 @@ public class Spellbook {
 	 */
 	public void save() {
 		if (!loaded) {
-			SpellEngine.debug(1, "The spellbook of '" + playerName + "' will be saved once it is loaded.");
+			MagicLog.debug(1, "The spellbook of '" + playerName + "' will be saved once it is loaded.");
 			saveWhenLoaded = true;
 			return;
 		}
 
 		saveWhenLoaded = false;
-		SpellEngine.getStorageHandler().save(this);
+		services.getStorageHandler().save(this);
 	}
 
 	public void reload() {
-		SpellEngine.debug(1, "Reloading data for player '" + playerName + "'...");
+		MagicLog.debug(1, "Reloading data for player '" + playerName + "'...");
 		removeAllSpells();
 		// Granted and lent spells are not all stored: add them again, as on join.
 		loadFromStorage(() -> {
 			finishLoad();
-			SpellEngine.debug(1, "...done reloading data for player '" + playerName + "'.");
+			MagicLog.debug(1, "...done reloading data for player '" + playerName + "'.");
 		});
 	}
 
@@ -176,10 +181,10 @@ public class Spellbook {
 	}
 
 	public void addGrantedSpells() {
-		SpellEngine.debug( "  Adding granted spells...");
+		MagicLog.debug( "  Adding granted spells...");
 		boolean added = false;
-		for (Spell spell : SpellEngine.getSpellsOrdered()) {
-			SpellEngine.debug(3, "    ...checking spell '" + spell.getInternalName() + "'...");
+		for (Spell spell : services.getSpellRegistry().getSpellsOrdered()) {
+			MagicLog.debug(3, "    ...checking spell '" + spell.getInternalName() + "'...");
 			if (spell.isHelperSpell()) continue;
 			if (hasSpell(spell, false)) continue;
 			if (spell.isAlwaysGranted() || Perm.GRANT.has(player, spell)) {
@@ -194,13 +199,13 @@ public class Spellbook {
 	 * With {@code remove-ungranted-spells}, removes the spells whose grant permission the player lost.
 	 */
 	public void removeUngrantedSpells() {
-		if (!SpellEngine.getSettings().removeUngrantedSpells()) return;
+		if (!services.getSettings().removeUngrantedSpells()) return;
 
 		boolean removed = false;
 		for (Spell spell : new ArrayList<>(spells)) {
 			if (isStillGranted(spell)) continue;
 
-			SpellEngine.debug("Removing spell '" + spell.getInternalName() + "' from player '" + player.getName() + "': its grant permission is gone.");
+			MagicLog.debug("Removing spell '" + spell.getInternalName() + "' from player '" + player.getName() + "': its grant permission is gone.");
 			removeSpell(spell);
 			removed = true;
 		}
@@ -208,39 +213,39 @@ public class Spellbook {
 	}
 
 	private boolean isStillGranted(Spell spell) {
-		if (!SpellEngine.getSettings().removeUngrantedSpells()) return true;
+		if (!services.getSettings().removeUngrantedSpells()) return true;
 		if (spell.isHelperSpell() || spell.isAlwaysGranted() || isTemporary(spell)) return true;
 		return Perm.GRANT.has(player, spell);
 	}
 
 	public boolean canLearn(Spell spell) {
 		if (spell.isHelperSpell()) {
-			SpellEngine.debug("Cannot learn spell '" + spell.getName() + "' because it is a helper spell.");
+			MagicLog.debug("Cannot learn spell '" + spell.getName() + "' because it is a helper spell.");
 			return false;
 		}
 
 		if (cantLearn.contains(spell.getInternalName().toLowerCase())) {
-			SpellEngine.debug("Cannot learn spell '" + spell.getName() + "' because another spell precludes it.");
+			MagicLog.debug("Cannot learn spell '" + spell.getName() + "' because another spell precludes it.");
 			return false;
 		}
 
 		if (spell.getPrerequisites() != null) {
 			for (String spellName : spell.getPrerequisites()) {
-				Spell sp = SpellEngine.getSpellByInternalName(spellName);
+				Spell sp = services.getSpellRegistry().getByInternalName(spellName);
 				if (sp == null || !hasSpell(sp)) {
-					SpellEngine.debug("Cannot learn " + spell.getName() + " because the prerequisite of " + spellName + " has not been satisfied.");
+					MagicLog.debug("Cannot learn " + spell.getName() + " because the prerequisite of " + spellName + " has not been satisfied.");
 					return false;
 				}
 			}
 		}
 
-		SpellEngine.debug("Checking learn permissions for player '" + player.getName() + "'.");
+		MagicLog.debug("Checking learn permissions for player '" + player.getName() + "'.");
 		return Perm.LEARN.has(player, spell);
 	}
 
 	public boolean canCast(Spell spell) {
 		if (spell.isHelperSpell()) return true;
-		return SpellEngine.getSettings().hasCastPermsIgnored() || Perm.CAST.has(player, spell);
+		return services.getSettings().hasCastPermsIgnored() || Perm.CAST.has(player, spell);
 	}
 
 	public boolean canTeach(Spell spell) {
@@ -262,7 +267,7 @@ public class Spellbook {
 
 	public void addSpell(Spell spell, CastItem[] castItems) {
 		if (spell == null) return;
-		SpellEngine.debug(3, "    Added spell '" + spell.getInternalName() + "'.");
+		MagicLog.debug(3, "    Added spell '" + spell.getInternalName() + "'.");
 		spells.add(spell);
 
 		// Add cast items
@@ -275,10 +280,10 @@ public class Spellbook {
 				set.add(item);
 			}
 			customBindings.put(spell, set);
-		} else if (SpellEngine.getSettings().ignoreDefaultBindings()) return;
+		} else if (services.getSettings().ignoreDefaultBindings()) return;
 
 		for (CastItem item : items) {
-			SpellEngine.debug(3, "        Cast item: " + item + (castItems != null ? " (custom)" : " (default)"));
+			MagicLog.debug(3, "        Cast item: " + item + (castItems != null ? " (custom)" : " (default)"));
 			if (item == null) continue;
 			List<Spell> temp = itemSpells.get(item);
 			if (temp != null) {
@@ -288,15 +293,15 @@ public class Spellbook {
 			temp = new ArrayList<>();
 			temp.add(spell);
 			itemSpells.put(item, temp);
-			activeSpells.put(item, SpellEngine.getSettings().canCycleToNoSpell() ? -1 : 0);
+			activeSpells.put(item, services.getSettings().canCycleToNoSpell() ? -1 : 0);
 		}
 
 		// Remove any spells that this spell replaces
 		if (spell.getReplaces() != null) {
 			for (String spellName : spell.getReplaces()) {
-				Spell sp = SpellEngine.getSpellByInternalName(spellName);
+				Spell sp = services.getSpellRegistry().getByInternalName(spellName);
 				if (sp == null) continue;
-				SpellEngine.debug(3, "        Removing replaced spell '" + sp.getInternalName() + "'.");
+				MagicLog.debug(3, "        Removing replaced spell '" + sp.getInternalName() + "'.");
 				removeSpell(sp);
 			}
 		}
@@ -334,21 +339,21 @@ public class Spellbook {
 	}
 
 	public boolean hasSpell(Spell spell, boolean checkGranted) {
-		if (SpellEngine.getSettings().ignoreGrantPerms() && SpellEngine.getSettings().ignoreGrantPermsFakeValue()) return true;
+		if (services.getSettings().ignoreGrantPerms() && services.getSettings().ignoreGrantPermsFakeValue()) return true;
 		if (spells.contains(spell)) {
 			if (isStillGranted(spell)) return true;
 
-			SpellEngine.debug("Removing spell '" + spell.getInternalName() + "' from player '" + player.getName() + "': its grant permission is gone.");
+			MagicLog.debug("Removing spell '" + spell.getInternalName() + "' from player '" + player.getName() + "': its grant permission is gone.");
 			removeSpell(spell);
 			save();
 		}
 
-		if (checkGranted && !SpellEngine.getSettings().ignoreGrantPerms() && Perm.GRANT.has(player, spell)) {
-			SpellEngine.debug("Adding granted spell '" + spell.getName() + "' for player '" + player.getName() + "'.");
+		if (checkGranted && !services.getSettings().ignoreGrantPerms() && Perm.GRANT.has(player, spell)) {
+			MagicLog.debug("Adding granted spell '" + spell.getName() + "' for player '" + player.getName() + "'.");
 			addSpell(spell);
 			return true;
 		}
-		return SpellEngine.getSettings().areTempGrantPermsEnabled() && Perm.TEMPGRANT.has(player, spell);
+		return services.getSettings().areTempGrantPermsEnabled() && Perm.TEMPGRANT.has(player, spell);
 	}
 
 	protected CastItem getCastItemForCycling(ItemStack item) {
@@ -357,7 +362,7 @@ public class Spellbook {
 		else castItem = new CastItem(new ItemStack(Material.AIR));
 
 		List<Spell> spells = itemSpells.get(castItem);
-		if (spells != null && (spells.size() > 1 || (spells.size() == 1 && SpellEngine.getSettings().canCycleToNoSpell()))) return castItem;
+		if (spells != null && (spells.size() > 1 || (spells.size() == 1 && services.getSettings().canCycleToNoSpell()))) return castItem;
 		return null;
 	}
 
@@ -371,26 +376,26 @@ public class Spellbook {
 		Integer i = activeSpells.get(castItem); // Get the index of the active spell for the cast item
 		if (i == null) return null;
 		List<Spell> spells = itemSpells.get(castItem); // Get all the spells for the cast item
-		if (!(spells.size() > 1 || i.equals(-1) || SpellEngine.getSettings().canCycleToNoSpell() || SpellEngine.getSettings().showMessageOnCycle())) return null;
+		if (!(spells.size() > 1 || i.equals(-1) || services.getSettings().canCycleToNoSpell() || services.getSettings().showMessageOnCycle())) return null;
 		int count = 0;
 		SpellSelectionChangeEvent event;
 		while (count++ < spells.size()) {
 			i++;
 			if (i >= spells.size()) {
-				if (SpellEngine.getSettings().canCycleToNoSpell()) {
+				if (services.getSettings().canCycleToNoSpell()) {
 					event = new SpellSelectionChangeEvent(null, player, castItem, this);
 					EventUtil.call(event);
 					if (event.isCancelled()) return null;
 
 					activeSpells.put(castItem, -1);
 					EventUtil.call(new SpellSelectionChangedEvent(null, player, castItem, this));
-					MessageUtil.sendMessage(SpellEngine.getSettings().getSpellChangeEmptyMessage(), player, SpellEngine.NULL_ARGS);
+					MessageUtil.sendMessage(services.getSettings().getSpellChangeEmptyMessage(), player, SpellEngine.NULL_ARGS);
 					return null;
 				} else {
 					i = 0;
 				}
 			}
-			if (!SpellEngine.getSettings().cycleToCastableSpells() || canCast(spells.get(i))) {
+			if (!services.getSettings().cycleToCastableSpells() || canCast(spells.get(i))) {
 				event = new SpellSelectionChangeEvent(spells.get(i), player, castItem, this);
 				EventUtil.call(event);
 				if (event.isCancelled()) return null;
@@ -414,26 +419,26 @@ public class Spellbook {
 		if (i == null) return null;
 
 		List<Spell> spells = itemSpells.get(castItem); // Get all the spells for the cast item
-		if (spells.size() > 1 || i.equals(-1) || SpellEngine.getSettings().canCycleToNoSpell()) {
+		if (spells.size() > 1 || i.equals(-1) || services.getSettings().canCycleToNoSpell()) {
 			int count = 0;
 			SpellSelectionChangeEvent event;
 			while (count++ < spells.size()) {
 				i--;
 				if (i < 0) {
-					if (SpellEngine.getSettings().canCycleToNoSpell() && i == -1) {
+					if (services.getSettings().canCycleToNoSpell() && i == -1) {
 						event = new SpellSelectionChangeEvent(null, player, castItem, this);
 						EventUtil.call(event);
 						if (event.isCancelled()) return null;
 
 						activeSpells.put(castItem, -1);
 						EventUtil.call(new SpellSelectionChangedEvent(null, player, castItem, this));
-						MessageUtil.sendMessage(SpellEngine.getSettings().getSpellChangeEmptyMessage(), player, SpellEngine.NULL_ARGS);
+						MessageUtil.sendMessage(services.getSettings().getSpellChangeEmptyMessage(), player, SpellEngine.NULL_ARGS);
 						return null;
 					} else {
 						i = spells.size() - 1;
 					}
 				}
-				if (!SpellEngine.getSettings().cycleToCastableSpells() || canCast(spells.get(i))) {
+				if (!services.getSettings().cycleToCastableSpells() || canCast(spells.get(i))) {
 					event = new SpellSelectionChangeEvent(spells.get(i), player, castItem, this);
 					EventUtil.call(event);
 					if (event.isCancelled()) return null;
@@ -491,7 +496,7 @@ public class Spellbook {
 		if (bindList == null) {
 			bindList = new ArrayList<>();
 			itemSpells.put(castItem, bindList);
-			activeSpells.put(castItem, SpellEngine.getSettings().canCycleToNoSpell() ? -1 : 0);
+			activeSpells.put(castItem, services.getSettings().canCycleToNoSpell() ? -1 : 0);
 		}
 		bindList.add(spell);
 	}

@@ -9,7 +9,7 @@ public class MessageListenerFactory {
 	private MessageListenerFactory() {}
 
 	public static MessageListener create() {
-		ChatInterceptor interceptor = SpellEngine.getVolatileCodeHandler().getChatInterceptor();
+		ChatInterceptor interceptor = SpellEngine.services().getVolatileCodeHandler().getChatInterceptor();
 		if (interceptor != null) return new PacketMessageListener(interceptor);
 
 		// Unsupported server version: chat output can be neither blocked nor recorded.

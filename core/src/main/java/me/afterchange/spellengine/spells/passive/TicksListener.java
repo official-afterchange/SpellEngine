@@ -189,7 +189,7 @@ public class TicksListener extends PassiveListener {
 				passiveSpell.activate(entity);
 			}
 
-			SpellEngine.addProfile(profilingKey, System.nanoTime() - start);
+			SpellEngine.getInstance().getProfiler().add(profilingKey, System.nanoTime() - start);
 		}
 
 		public void turnOff() {

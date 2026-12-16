@@ -6,9 +6,9 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.FireworkEffectMeta;
 import org.bukkit.configuration.ConfigurationSection;
 
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;
 import me.afterchange.spellengine.util.text.ColorUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 import static me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.FIREWORK_EFFECT;
 
 public class FireworkEffectHandler {
@@ -58,7 +58,7 @@ public class FireworkEffectHandler {
 		try {
 			fireworkType = FireworkEffect.Type.valueOf(type);
 		} catch (IllegalArgumentException e) {
-			DebugHandler.debugBadEnumValue(FireworkEffect.Type.class, type);
+			MagicLog.badEnumValue(FireworkEffect.Type.class, type);
 			return;
 		}
 

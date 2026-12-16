@@ -6,9 +6,9 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.castmodifiers.conditions.util.OperatorCondition;
 import me.afterchange.spellengine.util.entity.MobUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("health")
 public class HealthCondition extends OperatorCondition {
@@ -30,7 +30,7 @@ public class HealthCondition extends OperatorCondition {
 			health = Integer.parseInt(number);
 			return true;
 		} catch (NumberFormatException e) {
-			DebugHandler.debugNumberFormat(e);
+			MagicLog.debugNumberFormat(e);
 			return false;
 		}
 	}

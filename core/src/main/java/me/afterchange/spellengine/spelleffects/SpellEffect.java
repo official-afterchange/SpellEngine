@@ -32,6 +32,8 @@ import me.afterchange.spellengine.util.TimeUtil;
 import me.afterchange.spellengine.util.entity.DelayableEntity;
 import me.afterchange.spellengine.util.world.Angle;
 import me.afterchange.spellengine.util.world.LocationUtil;
+import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.SpellEngineServices;
 
 /**
  * Annotations:
@@ -41,6 +43,9 @@ import me.afterchange.spellengine.util.world.LocationUtil;
  * </ul>
  */
 public abstract class SpellEffect {
+
+	// The services of the load this spell effect was made in: options, spells, spellbooks and managers.
+	protected final SpellEngineServices services = SpellEngine.services();
 
 	protected final Random random = ThreadLocalRandom.current();
 

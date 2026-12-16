@@ -17,7 +17,6 @@ import io.papermc.paper.event.entity.EntityMoveEvent;
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
@@ -28,6 +27,7 @@ import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.TimeUtil;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class StunSpell extends TargetedSpell implements TargetedEntitySpell {
 
@@ -58,7 +58,7 @@ public class StunSpell extends TargetedSpell implements TargetedEntitySpell {
 		super.initialize();
 
 		if ((stunBody.isConstant() && !stunBody.get()) && (stunMonitor.isConstant() && !stunMonitor.get())) {
-			SpellEngine.error("StunSpell '" + internalName + "' is not attempting to stun the body or the monitor.");
+			MagicLog.error("StunSpell '" + internalName + "' is not attempting to stun the body or the monitor.");
 			return;
 		}
 

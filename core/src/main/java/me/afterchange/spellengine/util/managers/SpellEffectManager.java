@@ -6,8 +6,8 @@ import java.util.HashMap;
 import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.DependsOn;
+import me.afterchange.spellengine.runtime.MagicLog;
 import me.afterchange.spellengine.spelleffects.*;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.spelleffects.effecttypes.*;
 
 public class SpellEffectManager {
@@ -45,7 +45,7 @@ public class SpellEffectManager {
 		try {
 			return clazz.getDeclaredConstructor().newInstance();
 		} catch (Exception e) {
-			DebugHandler.debugGeneral(e);
+			MagicLog.debugException(e);
 			return null;
 		}
 	}

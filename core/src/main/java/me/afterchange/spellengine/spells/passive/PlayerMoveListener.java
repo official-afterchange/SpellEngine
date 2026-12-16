@@ -8,9 +8,9 @@ import org.bukkit.event.player.PlayerMoveEvent;
 
 import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.util.world.LocationUtil;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("playermove")
 public class PlayerMoveListener extends PassiveListener {
@@ -23,7 +23,7 @@ public class PlayerMoveListener extends PassiveListener {
 		try {
 			tolerance = Double.parseDouble(var);
 		} catch (NumberFormatException e) {
-			DebugHandler.debugNumberFormat(e);
+			MagicLog.debugNumberFormat(e);
 		}
 	}
 

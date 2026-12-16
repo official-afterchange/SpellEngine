@@ -41,7 +41,7 @@ class IncantationTest extends SpellEngineTestBase {
 			""");
 		player = addCaster();
 		spell = spell("test-incanted", Spell.class);
-		SpellEngine.getSpellbook(player).addSpell(spell);
+		SpellEngine.services().getSpellbook(player).addSpell(spell);
 	}
 
 	@Test

@@ -20,7 +20,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.entity.EntityDamageEvent;
 
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.util.config.MagicConfig;
@@ -31,6 +30,8 @@ import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.spells.TargetedEntityFromLocationSpell;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
+import me.afterchange.spellengine.runtime.MagicLog;
+import me.afterchange.spellengine.runtime.MagicEvents;
 
 public class VelocitySpell extends InstantSpell implements TargetedEntitySpell, TargetedEntityFromLocationSpell {
 
@@ -66,7 +67,7 @@ public class VelocitySpell extends InstantSpell implements TargetedEntitySpell, 
 				try {
 					blockedDirections.add(Direction.valueOf(name.trim().toUpperCase(Locale.ROOT)));
 				} catch (IllegalArgumentException e) {
-					SpellEngine.error("VelocitySpell '" + internalName + "' has an invalid direction in 'blocked-directions': " + name);
+					MagicLog.error("VelocitySpell '" + internalName + "' has an invalid direction in 'blocked-directions': " + name);
 				}
 			}
 		}
@@ -164,7 +165,7 @@ public class VelocitySpell extends InstantSpell implements TargetedEntitySpell, 
 		public void start() {
 			if (taskId != -1) return;
 
-			SpellEngine.registerEvents(this);
+			MagicEvents.register(this);
 			taskId = MagicScheduler.runRepeating(this, 0, 1);
 		}
 
