@@ -6,6 +6,10 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
 
 ## [Unreleased]
 
+### Added
+- `TempoSpell`: `attack-speed-multiplier` slows down or speeds up how fast the target's attacks recharge, like
+  `speed-multiplier` for its movement (`1` by default: unchanged). Only players have an attack speed.
+
 ### Changed
 - For addons (breaking): what a load of SpellEngine makes (the options of `general.yml`, the spells, the spellbooks
   and the managers) is in a `SpellEngineServices`, from `SpellEngine.services()`, or `getServices()` and the

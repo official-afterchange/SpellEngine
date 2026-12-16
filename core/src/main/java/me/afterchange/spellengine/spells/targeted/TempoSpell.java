@@ -29,8 +29,9 @@ import me.afterchange.spellengine.util.entity.TargetInfo;
 
 /**
  * Changes the target's tempo for a while: below 1 it is slowed down, above 1 sped up. Its movement
- * ({@code speed-multiplier}) and its jumps, which keep their height but play in slow or fast motion
- * ({@code jump-multiplier}: jump strength times it, gravity times its square).
+ * ({@code speed-multiplier}), its jumps, which keep their height but play in slow or fast motion
+ * ({@code jump-multiplier}: jump strength times it, gravity times its square), and its attack speed
+ * ({@code attack-speed-multiplier}: how fast a player's attacks recharge, unchanged by default).
  * <p>
  * The camera is not changed: the client turns it from the mouse, so a server can only pull it back afterwards, which
  * shakes the view (tried: relative rotations sent back at the client's ping felt awful).
@@ -46,6 +47,7 @@ public class TempoSpell extends TargetedSpell implements TargetedEntitySpell {
 	private final ConfigData<Integer> duration;
 	private final ConfigData<Double> speedMultiplier;
 	private final ConfigData<Double> jumpMultiplier;
+	private final ConfigData<Double> attackSpeedMultiplier;
 	private final ConfigData<Boolean> powerAffectsDuration;
 
 	private int taskId = -1;
@@ -58,6 +60,7 @@ public class TempoSpell extends TargetedSpell implements TargetedEntitySpell {
 		duration = getConfigDataInt("duration", 100);
 		speedMultiplier = getConfigDataDouble("speed-multiplier", 0.4);
 		jumpMultiplier = getConfigDataDouble("jump-multiplier", 0.5);
+		attackSpeedMultiplier = getConfigDataDouble("attack-speed-multiplier", 1);
 		powerAffectsDuration = getConfigDataBoolean("power-affects-duration", true);
 	}
 
@@ -86,6 +89,7 @@ public class TempoSpell extends TargetedSpell implements TargetedEntitySpell {
 
 		double speed = Math.max(0, speedMultiplier.get(data));
 		double jump = Math.max(0, jumpMultiplier.get(data));
+		double attackSpeed = Math.max(0, attackSpeedMultiplier.get(data));
 
 		List<Attribute> changed = new ArrayList<>();
 		modify(target, Attribute.MOVEMENT_SPEED, speed, changed);
@@ -93,6 +97,8 @@ public class TempoSpell extends TargetedSpell implements TargetedEntitySpell {
 		// A slow-motion jump keeps its height: speed x jump, gravity x jump². With 0 (no jumps), gravity is kept,
 		// or the target would float.
 		if (jump > 0) modify(target, Attribute.GRAVITY, jump * jump, changed);
+		// Only players have it: their attacks recharge faster or slower. Mobs keep their attack rhythm.
+		modify(target, Attribute.ATTACK_SPEED, attackSpeed, changed);
 
 		changedEntities.put(target.getUniqueId(), new Changed(target, Bukkit.getCurrentTick() + ticks, changed));
 
