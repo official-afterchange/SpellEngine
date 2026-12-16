@@ -5,11 +5,9 @@ import org.jetbrains.annotations.NotNull;
 import java.io.File;
 import java.util.List;
 import java.util.Objects;
-import java.util.Scanner;
-import java.io.FileWriter;
 import java.util.ArrayList;
-import java.io.BufferedWriter;
-import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.nio.file.Files;
 
 import org.incendo.cloud.context.CommandInput;
 import org.incendo.cloud.context.CommandContext;
@@ -60,6 +58,8 @@ public class SpellbookSpell extends CommandSpell implements BlockingSuggestionPr
 	private List<String> bookSpells;
 	private List<Integer> bookUses;
 	private List<Location> bookLocations;
+	// Saved spellbooks in worlds that are not loaded, as read from the file: written back as they are.
+	private final List<String> unloadedSpellbooks = new ArrayList<>();
 
 	private Material spellbookBlock;
 
@@ -268,55 +268,70 @@ public class SpellbookSpell extends CommandSpell implements BlockingSuggestionPr
 		return suggestions;
 	}
 
+	private File spellbooksFile() {
+		return new File(SpellEngine.getInstance().getDataFolder(), "books.txt");
+	}
+
 	private void loadSpellbooks() {
+		unloadedSpellbooks.clear();
+		File file = spellbooksFile();
+		if (!file.exists()) return;
+
+		List<String> lines;
 		try {
-			Scanner scanner = new Scanner(new File(SpellEngine.getInstance().getDataFolder(), "books.txt"));
-			while (scanner.hasNext()) {
-				String line = scanner.nextLine();
-				if (line.isEmpty()) continue;
-				try {
-					String[] data = line.split(":");
+			lines = Files.readAllLines(file.toPath());
+		} catch (IOException e) {
+			MagicLog.error("SpellbookSpell '" + internalName + "' failed to read its spellbooks.", e);
+			return;
+		}
 
-					World world = Bukkit.getWorld(data[0]);
-					int x = Integer.parseInt(data[1]);
-					int y = Integer.parseInt(data[2]);
-					int z = Integer.parseInt(data[3]);
-					int uses = Integer.parseInt(data[5]);
+		for (String line : lines) {
+			if (line.isEmpty()) continue;
+			try {
+				String[] data = line.split(":");
 
-					bookLocations.add(new Location(world, x, y, z));
-					bookSpells.add(data[4]);
-					bookUses.add(uses);
-				} catch (Exception e) {
-					MagicLog.error("Failed to load spellbook with SpellbookSpell '" + internalName + "': " + line);
+				World world = Bukkit.getWorld(data[0]);
+				if (world == null) {
+					// Its world is not loaded (deleted, renamed, or loaded later): kept as it is, for when it is back.
+					unloadedSpellbooks.add(line);
+					continue;
 				}
+
+				int x = Integer.parseInt(data[1]);
+				int y = Integer.parseInt(data[2]);
+				int z = Integer.parseInt(data[3]);
+				int uses = Integer.parseInt(data[5]);
+
+				bookLocations.add(new Location(world, x, y, z));
+				bookSpells.add(data[4]);
+				bookUses.add(uses);
+			} catch (Exception e) {
+				MagicLog.error("Failed to load spellbook with SpellbookSpell '" + internalName + "': " + line);
 			}
-		} catch (FileNotFoundException e) {
-			//MagicLog.debugException(e);
 		}
 	}
 
 	private void saveSpellbooks() {
-		try {
-			BufferedWriter writer = new BufferedWriter(new FileWriter(new File(SpellEngine.getInstance().getDataFolder(), "books.txt"), false));
-			for (int i = 0; i < bookLocations.size(); i++) {
-				Location loc = bookLocations.get(i);
+		StringBuilder content = new StringBuilder();
+		for (int i = 0; i < bookLocations.size(); i++) {
+			Location loc = bookLocations.get(i);
+			if (loc.getWorld() == null) continue;
 
-				writer.append(loc.getWorld().getName())
-					.append(":")
-					.append(String.valueOf(loc.getBlockX()))
-					.append(":")
-					.append(String.valueOf(loc.getBlockY()))
-					.append(":")
-					.append(String.valueOf(loc.getBlockZ()))
-					.append(":")
-					.append(bookSpells.get(i))
-					.append(":")
-					.append(String.valueOf(bookUses.get(i)));
-				writer.newLine();
-			}
-			writer.close();
-		} catch (Exception e) {
-			MagicLog.error("Error saving spellbooks with SpellBookSpell: " + internalName);
+			content.append(loc.getWorld().getName())
+				.append(':').append(loc.getBlockX())
+				.append(':').append(loc.getBlockY())
+				.append(':').append(loc.getBlockZ())
+				.append(':').append(bookSpells.get(i))
+				.append(':').append(bookUses.get(i))
+				.append('\n');
+		}
+
+		for (String line : unloadedSpellbooks) content.append(line).append('\n');
+
+		try {
+			AtomicFile.write(spellbooksFile(), content.toString());
+		} catch (IOException e) {
+			MagicLog.error("Error saving spellbooks with SpellbookSpell: " + internalName, e);
 		}
 	}
 

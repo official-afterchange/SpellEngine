@@ -46,6 +46,14 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
   `debugIOException`...), `debugNumberFormat(...)`, `debugNull(...)` and `badEnumValue(...)` (`debugBadEnumValue`).
   `isNullCheckEnabled()` and `isSpellPreImpactEventCheckEnabled()` are `MagicLog.isDebug()`.
 
+### Fixed
+- `.instant.MarkSpell` and `.command.SpellbookSpell` no longer lose every saved mark or spellbook when one is in a world
+  that is not loaded (deleted, renamed or loaded later): saving failed after the file was emptied. Such an entry is now
+  kept as it is until its world is back, and the files are written to a temporary file first, so an error never
+  empties them.
+- `.command.KeybindSpell` keeps keybinds by player unique id instead of name, so they follow a player who changes name
+  and do not go to another one taking it. The files named after a player are moved the first time.
+
 ## [2.0.0] - 2026-12-15
 
 ### Changed

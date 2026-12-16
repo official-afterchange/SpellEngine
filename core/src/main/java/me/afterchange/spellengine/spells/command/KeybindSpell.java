@@ -70,9 +70,28 @@ public class KeybindSpell extends CommandSpell implements BlockingSuggestionProv
 		PlayerUtil.forEachPlayerOnline(this::loadKeybinds);
 	}
 
+	/**
+	 * The keybinds file of a player, named after their unique id: it follows them when they change their name.
+	 */
+	private static File keybindsFile(Player player) {
+		return new File(SpellEngine.getInstance().getDataFolder(), "spellbooks" + File.separator + "keybinds-" + player.getUniqueId() + ".txt");
+	}
+
+	/**
+	 * The file of a player's keybinds before 3.0.0, named after their name.
+	 */
+	private static File legacyKeybindsFile(Player player) {
+		return new File(SpellEngine.getInstance().getDataFolder(), "spellbooks" + File.separator + "keybinds-" + player.getName().toLowerCase() + ".txt");
+	}
+
 	private void loadKeybinds(Player player) {
-		File file = new File(SpellEngine.getInstance().getDataFolder(), "spellbooks" + File.separator + "keybinds-" + player.getName().toLowerCase() + ".txt");
-		if (!file.exists()) return;
+		File file = keybindsFile(player);
+		if (!file.exists()) {
+			// Moved to the unique id the first time: the player has the name of the file now, so it is theirs.
+			File legacy = legacyKeybindsFile(player);
+			if (!legacy.exists()) return;
+			if (!legacy.renameTo(file)) file = legacy;
+		}
 		try {
 			Keybinds keybinds = new Keybinds(player);
 			YamlConfiguration conf = new YamlConfiguration();
@@ -91,7 +110,7 @@ public class KeybindSpell extends CommandSpell implements BlockingSuggestionProv
 	}
 
 	private void saveKeybinds(Keybinds keybinds) {
-		File file = new File(SpellEngine.getInstance().getDataFolder(), "spellbooks" + File.separator + "keybinds-" + keybinds.player.getName().toLowerCase() + ".txt");
+		File file = keybindsFile(keybinds.player);
 		YamlConfiguration conf = new YamlConfiguration();
 		Spell[] binds = keybinds.keybinds;
 		for (int i = 0; i < binds.length; i++) {
@@ -99,7 +118,7 @@ public class KeybindSpell extends CommandSpell implements BlockingSuggestionProv
 			conf.set(i + "", binds[i].getInternalName());
 		}
 		try {
-			conf.save(file);
+			AtomicFile.write(file, conf.saveToString());
 		} catch (IOException e) {
 			MagicLog.log(Level.SEVERE, "Failed to save keybinds for " + keybinds.player.getName(), e);
 		}
