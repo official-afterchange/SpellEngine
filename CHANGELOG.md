@@ -47,6 +47,11 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
   `isNullCheckEnabled()` and `isSpellPreImpactEventCheckEnabled()` are `MagicLog.isDebug()`.
 
 ### Fixed
+- `.ExternalCommandSpell`: `command-to-block` blocks its commands. It compared each command with the whole list, so it
+  never blocked any. A command is matched by its name (blocking `home` blocks `/home` and `/home base`, not `/homes`),
+  with or without its `/` and in any case.
+- `.ExternalCommandSpell`: an error in its commands (such as an invalid `DELAY`) no longer leaves the chat of the player
+  blocked with `block-chat-output: true`.
 - `.targeted.DisarmSpell` with `dont-drop: true` no longer destroys the item it takes when SpellEngine reloads or stops,
   or when the target leaves, before the end of `disarm-duration`: the item is given back at once.
 - The `light` spell effect no longer leaves a light block on players' screens when SpellEngine reloads while it shows.
