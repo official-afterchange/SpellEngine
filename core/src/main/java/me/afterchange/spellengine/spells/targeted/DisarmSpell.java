@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.ArrayList;
 
 import org.bukkit.Material;
 import org.bukkit.entity.Item;
@@ -19,6 +20,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.event.entity.EntityPickupItemEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
@@ -31,13 +33,21 @@ import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
-import me.afterchange.spellengine.runtime.MagicEvents;
 
 public class DisarmSpell extends TargetedSpell implements TargetedEntitySpell {
 
+	// Dropped items only their owner can pick up. Kept across reloads, so the items on the ground stay protected.
 	private static final Map<Item, UUID> disarmedItems = new HashMap<>();
 	// Shared by every spell of this class: created by the first, disposed of when the last turns off.
-	private static final SharedResource<PickupListener> PICKUP_LISTENER = new SharedResource<>(listener -> HandlerList.unregisterAll(listener));
+	private static final SharedResource<PickupListener> PICKUP_LISTENER = new SharedResource<>(listener -> {
+		HandlerList.unregisterAll(listener);
+		// Items that despawned or were destroyed without being picked up.
+		disarmedItems.keySet().removeIf(item -> !item.isValid());
+	});
+
+	// Items taken with dont-drop, until they are given back: at the end of the duration, or at once when their owner
+	// leaves or the spell turns off (reload, server stop), so they are never lost.
+	private final Set<Disarmed> held = new HashSet<>();
 
 	private Set<MagicItemData> disarmable;
 
@@ -82,7 +92,18 @@ public class DisarmSpell extends TargetedSpell implements TargetedEntitySpell {
 
 	@Override
 	protected void turnOff() {
+		for (Disarmed disarmed : new ArrayList<>(held)) disarmed.giveBackNow();
+		held.clear();
+
 		PICKUP_LISTENER.release();
+	}
+
+	@EventHandler
+	public void onQuit(PlayerQuitEvent event) {
+		// Before the inventory is saved: given back later, the item would be lost.
+		for (Disarmed disarmed : new ArrayList<>(held)) {
+			if (disarmed.target.equals(event.getPlayer())) disarmed.giveBackNow();
+		}
 	}
 
 	@Override
@@ -117,21 +138,9 @@ public class DisarmSpell extends TargetedSpell implements TargetedEntitySpell {
 		}
 
 		setItemInHand(target, null);
-		MagicScheduler.runLater(() -> {
-			ItemStack inHand2 = getItemInHand(target);
-			if (inHand2 == null || inHand2.getType() == Material.AIR) {
-				setItemInHand(target, inHand);
-			} else if (target instanceof Player player) {
-				int slot = player.getInventory().firstEmpty();
-				if (slot >= 0) player.getInventory().setItem(slot, inHand);
-				else {
-					Item item = target.getWorld().dropItem(target.getLocation(), inHand);
-					item.setPickupDelay(0);
-
-					if (preventTheft.get(data)) disarmedItems.put(item, target.getUniqueId());
-				}
-			}
-		}, disarmDuration);
+		Disarmed disarmed = new Disarmed(target, inHand, preventTheft.get(data));
+		disarmed.taskId = MagicScheduler.runLater(disarmed::giveBack, disarmDuration);
+		held.add(disarmed);
 
 		playSpellEffects(data);
 
@@ -157,11 +166,51 @@ public class DisarmSpell extends TargetedSpell implements TargetedEntitySpell {
 		equip.setItemInMainHand(item);
 	}
 
-	private static class PickupListener implements Listener {
+	/**
+	 * An item taken from a target's hand with dont-drop, to give back.
+	 */
+	private final class Disarmed {
 
-		public PickupListener() {
-			MagicEvents.register(this);
+		private final LivingEntity target;
+		private final ItemStack item;
+		private final boolean preventTheft;
+		private int taskId;
+
+		private Disarmed(LivingEntity target, ItemStack item, boolean preventTheft) {
+			this.target = target;
+			this.item = item;
+			this.preventTheft = preventTheft;
 		}
+
+		private void giveBackNow() {
+			MagicScheduler.cancel(taskId);
+			giveBack();
+		}
+
+		/**
+		 * Puts the item back in the target's hand, or in its inventory if the hand is in use, or at its feet if full.
+		 */
+		private void giveBack() {
+			if (!held.remove(this)) return;
+
+			ItemStack inHand = getItemInHand(target);
+			if (inHand == null || inHand.getType() == Material.AIR) {
+				setItemInHand(target, item);
+			} else if (target instanceof Player player) {
+				int slot = player.getInventory().firstEmpty();
+				if (slot >= 0) player.getInventory().setItem(slot, item);
+				else {
+					Item dropped = target.getWorld().dropItem(target.getLocation(), item);
+					dropped.setPickupDelay(0);
+
+					if (preventTheft) disarmedItems.put(dropped, target.getUniqueId());
+				}
+			}
+		}
+
+	}
+
+	private static class PickupListener implements Listener {
 
 		@EventHandler(ignoreCancelled = true)
 		public void onItemPickup(EntityPickupItemEvent event) {

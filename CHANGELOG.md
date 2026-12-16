@@ -47,6 +47,9 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
   `isNullCheckEnabled()` and `isSpellPreImpactEventCheckEnabled()` are `MagicLog.isDebug()`.
 
 ### Fixed
+- `.targeted.DisarmSpell` with `dont-drop: true` no longer destroys the item it takes when SpellEngine reloads or stops,
+  or when the target leaves, before the end of `disarm-duration`: the item is given back at once.
+- The `light` spell effect no longer leaves a light block on players' screens when SpellEngine reloads while it shows.
 - `.instant.MarkSpell` and `.command.SpellbookSpell` no longer lose every saved mark or spellbook when one is in a world
   that is not loaded (deleted, renamed or loaded later): saving failed after the file was emptied. Such an entry is now
   kept as it is until its world is back, and the files are written to a temporary file first, so an error never
