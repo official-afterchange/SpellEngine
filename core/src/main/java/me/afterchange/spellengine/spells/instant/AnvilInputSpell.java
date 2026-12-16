@@ -18,7 +18,6 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.util.config.MagicConfig;
@@ -28,6 +27,7 @@ import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
 import me.afterchange.spellengine.variables.variabletypes.GlobalStringVariable;
 import me.afterchange.spellengine.variables.variabletypes.PlayerStringVariable;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @SuppressWarnings("UnstableApiUsage")
 public class AnvilInputSpell extends InstantSpell implements TargetedEntitySpell {
@@ -55,12 +55,12 @@ public class AnvilInputSpell extends InstantSpell implements TargetedEntitySpell
 		super.initializeVariables();
 
 		String variableName = getConfigString("variable-name", null);
-		Variable variable = SpellEngine.getVariableManager().getVariable(variableName);
+		Variable variable = services.getVariableManager().getVariable(variableName);
 		if (variable instanceof PlayerStringVariable || variable instanceof GlobalStringVariable) {
 			this.variable = variable;
 			return;
 		}
-		SpellEngine.error("AnvilInputSpell '" + internalName + "' has an invalid 'variable-name' defined!");
+		MagicLog.error("AnvilInputSpell '" + internalName + "' has an invalid 'variable-name' defined!");
 	}
 
 	@Override

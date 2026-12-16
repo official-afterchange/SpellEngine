@@ -20,10 +20,11 @@ import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.DependsOn;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.text.ComponentUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 /**
  * The spells of one load: created from the configuration, then found by internal name, in-game name, tag or
- * incantation. Get the current one with {@link SpellEngine#getSpellRegistry()}.
+ * incantation. Get the current one with {@link SpellEngineServices#getSpellRegistry()}.
  */
 public final class SpellRegistry {
 
@@ -53,7 +54,7 @@ public final class SpellRegistry {
 	 */
 	// DEBUG INFO: level 2, loaded spell spellName
 	void load(SpellEngine plugin, MagicConfig config) {
-		SpellEngine.log("Loading spells...");
+		MagicLog.log("Loading spells...");
 
 		long startTimePre = System.currentTimeMillis();
 
@@ -79,7 +80,7 @@ public final class SpellRegistry {
 
 			String className = config.getString("spells." + spellName + ".spell-class", "");
 			if (className == null || className.isEmpty()) {
-				SpellEngine.error("Spell '" + spellName + "' does not have a spell-class property");
+				MagicLog.error("Spell '" + spellName + "' does not have a spell-class property");
 				continue;
 			}
 
@@ -94,17 +95,17 @@ public final class SpellRegistry {
 			if (constructor == null) {
 				String missing = missingClasses.get(className);
 				if (missing != null) {
-					SpellEngine.error("Unable to load spell " + spellName + ": " + className + " needs a plugin that is not installed (missing class " + missing.replace('/', '.') + ")");
+					MagicLog.error("Unable to load spell " + spellName + ": " + className + " needs a plugin that is not installed (missing class " + missing.replace('/', '.') + ")");
 					continue;
 				}
 
 				String replacement = getReplacement(className);
 				if (replacement != null) {
-					SpellEngine.error("Unable to load spell " + spellName + ": " + className + " was removed in 2.0.0, use '" + replacement + "' (same options)");
+					MagicLog.error("Unable to load spell " + spellName + ": " + className + " was removed in 2.0.0, use '" + replacement + "' (same options)");
 					continue;
 				}
 
-				SpellEngine.error("Unable to load spell " + spellName + " (missing/malformed class " + className + ')');
+				MagicLog.error("Unable to load spell " + spellName + " (missing/malformed class " + className + ')');
 				continue;
 			}
 
@@ -112,14 +113,14 @@ public final class SpellRegistry {
 			try {
 				spell = constructor.newInstance(config, spellName);
 			} catch (Exception | LinkageError e) {
-				SpellEngine.error("Unable to load spell " + spellName + " (general error)", e);
+				MagicLog.error("Unable to load spell " + spellName + " (general error)", e);
 				continue;
 			}
 
 			spells.put(spellName.toLowerCase(), spell);
 			spellsOrdered.add(spell);
 
-			SpellEngine.debug(2, "Loaded spell: " + spellName);
+			MagicLog.debug(2, "Loaded spell: " + spellName);
 
 			long elapsed = System.currentTimeMillis() - startTime;
 			// The first load also pays for loading the classes, so only reloads are timed per spell.
@@ -127,10 +128,10 @@ public final class SpellRegistry {
 		}
 
 		long finalElapsed = System.currentTimeMillis() - startTimePre;
-		if (lastLoadTime != 0) SpellEngine.log("Spells loaded in " + finalElapsed + "ms (previous load: " + lastLoadTime + "ms)");
+		if (lastLoadTime != 0) MagicLog.log("Spells loaded in " + finalElapsed + "ms (previous load: " + lastLoadTime + "ms)");
 		lastLoadTime = finalElapsed;
 
-		SpellEngine.log("...spells loaded: " + spells.size());
+		MagicLog.log("...spells loaded: " + spells.size());
 	}
 
 	// When several class loaders have the class, the last one wins, as before 2.0.0.
@@ -182,7 +183,7 @@ public final class SpellRegistry {
 				spellsOrdered.remove(spell);
 				it.remove();
 
-				SpellEngine.error(spell.getClass().getSimpleName() + " '" + spell.getInternalName() + "' could not be loaded.");
+				MagicLog.error(spell.getClass().getSimpleName() + " '" + spell.getInternalName() + "' could not be loaded.");
 				continue;
 			}
 
@@ -255,7 +256,7 @@ public final class SpellRegistry {
 				urls[i + 1] = jars.get(i).toURI().toURL();
 			}
 		} catch (MalformedURLException e) {
-			SpellEngine.error("Failed to create the spell class loader.", e);
+			MagicLog.error("Failed to create the spell class loader.", e);
 			return null;
 		}
 		return new URLClassLoader(urls, parent);

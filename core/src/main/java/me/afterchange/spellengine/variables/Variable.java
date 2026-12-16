@@ -5,8 +5,13 @@ import org.bukkit.boss.BarStyle;
 import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.Objective;
 import org.bukkit.configuration.ConfigurationSection;
+import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.SpellEngineServices;
 
 public abstract class Variable {
+
+	// The services of the load this variable was made in: options, spells, spellbooks and managers.
+	protected final SpellEngineServices services = SpellEngine.services();
 
 	protected double defaultValue = 0;
 	protected String defaultStringValue = 0D + "";

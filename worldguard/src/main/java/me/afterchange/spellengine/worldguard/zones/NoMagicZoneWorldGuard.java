@@ -13,8 +13,8 @@ import com.sk89q.worldguard.protection.managers.RegionManager;
 import com.sk89q.worldguard.protection.regions.ProtectedRegion;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.config.DependsOn;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("worldguard")
 @DependsOn("WorldGuard")
@@ -32,12 +32,12 @@ public class NoMagicZoneWorldGuard extends NoMagicZone {
 	@Override
 	public boolean inZone(Location location) {
 		if (regionName == null) {
-			SpellEngine.error("Failed to access WorldGuard region - no region specified.");
+			MagicLog.error("Failed to access WorldGuard region - no region specified.");
 			return false;
 		}
 
 		if (worldName == null) {
-			SpellEngine.error("Failed to access WorldGuard region '" + regionName + "' - no world specified.");
+			MagicLog.error("Failed to access WorldGuard region '" + regionName + "' - no world specified.");
 			return false;
 		}
 
@@ -51,7 +51,7 @@ public class NoMagicZoneWorldGuard extends NoMagicZone {
 
 		ProtectedRegion region = regionManager == null ? null : regionManager.getRegion(regionName);
 		if (region == null) {
-			SpellEngine.error("Failed to access WorldGuard region '" + regionName + "' - no such region exists.");
+			MagicLog.error("Failed to access WorldGuard region '" + regionName + "' - no such region exists.");
 			return false;
 		}
 

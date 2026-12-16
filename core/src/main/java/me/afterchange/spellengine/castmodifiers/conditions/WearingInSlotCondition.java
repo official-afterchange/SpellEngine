@@ -16,11 +16,11 @@ import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.EquipmentSlotGroup;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.castmodifiers.Condition;
 import me.afterchange.spellengine.util.magicitems.MagicItems;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;
 import me.afterchange.spellengine.util.magicitems.MagicItemDataParser;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("wearinginslot")
 public class WearingInSlotCondition extends Condition {
@@ -56,7 +56,7 @@ public class WearingInSlotCondition extends Condition {
 			};
 
 			if (group == null) {
-				SpellEngine.error("Invalid equipment slot group '" + groupString + "'.");
+				MagicLog.error("Invalid equipment slot group '" + groupString + "'.");
 				return false;
 			}
 
@@ -87,7 +87,7 @@ public class WearingInSlotCondition extends Condition {
 
 			MagicItemData itemData = MagicItems.getMagicItemDataFromString(magicItemString);
 			if (itemData == null) {
-				SpellEngine.error("Invalid magic item '" + magicItemString + "'.");
+				MagicLog.error("Invalid magic item '" + magicItemString + "'.");
 				return false;
 			}
 

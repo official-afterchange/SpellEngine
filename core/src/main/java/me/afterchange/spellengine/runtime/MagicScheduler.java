@@ -23,7 +23,7 @@ public final class MagicScheduler {
 	 */
 	@NotNull
 	public static Runnable guard(@NotNull Runnable task) {
-		if (!SpellEngine.getSettings().errorLoggingEnabled()) return task;
+		if (!SpellEngine.services().getSettings().errorLoggingEnabled()) return task;
 		return () -> {
 			try {
 				task.run();

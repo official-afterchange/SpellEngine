@@ -190,7 +190,7 @@ class BuffSpellsTest extends SpellEngineTestBase {
 
 	@Test
 	void clarityMultipliesTheCostOfTheNextSpells() {
-		SpellEngine.getManaHandler().createManaBar(caster);
+		SpellEngine.services().getManaHandler().createManaBar(caster);
 		List<Integer> costs = new ArrayList<>();
 		server.getPluginManager().registerEvents(new Listener() {
 			@EventHandler(priority = EventPriority.MONITOR)
@@ -247,7 +247,7 @@ class BuffSpellsTest extends SpellEngineTestBase {
 
 		new SpellTargetEvent(spell("test-hit", Spell.class), new SpellData(zombie), caster).callEvent();
 
-		assertEquals("test-hit", SpellEngine.getVariableManager().getStringValue("last_impact", caster));
+		assertEquals("test-hit", SpellEngine.services().getVariableManager().getStringValue("last_impact", caster));
 	}
 
 	@Test

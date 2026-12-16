@@ -8,7 +8,6 @@ import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.castmodifiers.Condition;
 
 @Name("hasspell")
@@ -18,7 +17,7 @@ public class HasSpellCondition extends Condition {
 
 	@Override
 	public boolean initialize(@NotNull String var) {
-		spell = SpellEngine.getSpellByInternalName(var);
+		spell = services.getSpellRegistry().getByInternalName(var);
 		return spell != null;
 	}
 
@@ -38,7 +37,7 @@ public class HasSpellCondition extends Condition {
 	}
 
 	private boolean hasSpell(LivingEntity target) {
-		return target instanceof Player pl && SpellEngine.getSpellbook(pl).hasSpell(spell);
+		return target instanceof Player pl && services.getSpellbook(pl).hasSpell(spell);
 	}
 
 }

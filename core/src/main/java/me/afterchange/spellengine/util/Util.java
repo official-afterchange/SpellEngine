@@ -2,7 +2,7 @@ package me.afterchange.spellengine.util;
 
 import org.bukkit.Bukkit;
 
-import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class Util {
 
@@ -18,7 +18,7 @@ public class Util {
 		boolean all = true;
 		for (String plugin : plugins) {
 			if (Bukkit.getPluginManager().isPluginEnabled(plugin)) continue;
-			SpellEngine.error("Plugin '" + plugin + "' is not enabled.");
+			MagicLog.error("Plugin '" + plugin + "' is not enabled.");
 			all = false;
 		}
 		return all;

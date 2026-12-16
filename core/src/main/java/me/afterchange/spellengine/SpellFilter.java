@@ -9,6 +9,7 @@ import com.google.common.collect.ImmutableSet;
 import org.antlr.v4.runtime.*;
 
 import org.bukkit.configuration.ConfigurationSection;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 import me.afterchange.spellengine.util.grammars.*;
 
@@ -34,14 +35,14 @@ public class SpellFilter {
 			return;
 		}
 
-		Set<Spell> spells = hasAllowedSpells || hasAllowedTags ? new HashSet<>() : new HashSet<>(SpellEngine.getSpellsOrdered());
-		SetMultimap<String, Spell> spellsByTag = SpellEngine.getSpellRegistry().getSpellsByTag();
+		Set<Spell> spells = hasAllowedSpells || hasAllowedTags ? new HashSet<>() : new HashSet<>(SpellEngine.services().getSpellRegistry().getSpellsOrdered());
+		SetMultimap<String, Spell> spellsByTag = SpellEngine.services().getSpellRegistry().getSpellsByTag();
 
 		if (hasAllowedTags) {
 			for (String tag : allowedTags) {
 				Set<Spell> taggedSpells = spellsByTag.get(tag);
 				if (taggedSpells.isEmpty()) {
-					SpellEngine.error("Unused tag '" + tag + "' found in spell filter.");
+					MagicLog.error("Unused tag '" + tag + "' found in spell filter.");
 					continue;
 				}
 
@@ -53,7 +54,7 @@ public class SpellFilter {
 			for (String tag : disallowedTags) {
 				Set<Spell> taggedSpells = spellsByTag.get(tag);
 				if (taggedSpells.isEmpty()) {
-					SpellEngine.error("Unused tag '" + tag + "' found in spell filter.");
+					MagicLog.error("Unused tag '" + tag + "' found in spell filter.");
 					continue;
 				}
 
@@ -63,9 +64,9 @@ public class SpellFilter {
 
 		if (hasBlacklistedSpells) {
 			for (String spellName : blacklistedSpells) {
-				Spell spell = SpellEngine.getSpellByInternalName(spellName);
+				Spell spell = SpellEngine.services().getSpellRegistry().getByInternalName(spellName);
 				if (spell == null) {
-					SpellEngine.error("Invalid spell '" + spellName + "' found in spell filter.");
+					MagicLog.error("Invalid spell '" + spellName + "' found in spell filter.");
 					continue;
 				}
 
@@ -75,9 +76,9 @@ public class SpellFilter {
 
 		if (hasAllowedSpells) {
 			for (String spellName : allowedSpells) {
-				Spell spell = SpellEngine.getSpellByInternalName(spellName);
+				Spell spell = SpellEngine.services().getSpellRegistry().getByInternalName(spellName);
 				if (spell == null) {
-					SpellEngine.error("Invalid spell '" + spellName + "' found in spell filter.");
+					MagicLog.error("Invalid spell '" + spellName + "' found in spell filter.");
 					continue;
 				}
 
@@ -97,7 +98,7 @@ public class SpellFilter {
 	}
 
 	public Collection<Spell> getMatchingSpells() {
-		return spells != null ? spells : SpellEngine.getSpellsOrdered();
+		return spells != null ? spells : SpellEngine.services().getSpellRegistry().getSpellsOrdered();
 	}
 
 	public static SpellFilter fromConfig(ConfigurationSection config, String path) {
@@ -206,17 +207,17 @@ public class SpellFilter {
 			SpellFilterVisitorImpl visitor = new SpellFilterVisitorImpl(string);
 			Predicate<Spell> predicate = visitor.visit(parser.parse());
 
-			Set<Spell> spells = SpellEngine.getSpellsOrdered()
+			Set<Spell> spells = SpellEngine.services().getSpellRegistry().getSpellsOrdered()
 				.stream()
 				.filter(predicate)
 				.collect(ImmutableSet.toImmutableSet());
 
 			if (spells.isEmpty())
-				SpellEngine.error("Spell filter '" + string + "' matches no spells.");
+				MagicLog.error("Spell filter '" + string + "' matches no spells.");
 
 			return new SpellFilter(spells);
 		} catch (Exception e) {
-			SpellEngine.error("Encountered an error while parsing spell filter '" + string + "'", e);
+			MagicLog.error("Encountered an error while parsing spell filter '" + string + "'", e);
 
 			return new SpellFilter();
 		}

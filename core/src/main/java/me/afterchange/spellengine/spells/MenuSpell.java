@@ -42,6 +42,7 @@ import me.afterchange.spellengine.util.entity.TargetInfo;
 import me.afterchange.spellengine.util.text.MessageUtil;
 import me.afterchange.spellengine.util.entity.PlayerUtil;
 import me.afterchange.spellengine.util.text.ComponentUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class MenuSpell extends TargetedSpell implements TargetedEntitySpell, TargetedLocationSpell {
 
@@ -74,7 +75,7 @@ public class MenuSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 
 		Set<String> optionKeys = getConfigKeys("options");
 		if (optionKeys == null) {
-			SpellEngine.error("MenuSpell '" + spellName + "' has no menu options!");
+			MagicLog.error("MenuSpell '" + spellName + "' has no menu options!");
 			return;
 		}
 		int maxSlot = (getConfigInt("min-rows", 1) * 9) - 1;
@@ -87,14 +88,14 @@ public class MenuSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 			List<Integer> validSlots = new ArrayList<>();
 			for (int slot : slots) {
 				if (slot < 0 || slot > 53) {
-					SpellEngine.error("MenuSpell '" + internalName + "' a slot defined which is out of bounds for '" + optionName + "': " + slot);
+					MagicLog.error("MenuSpell '" + internalName + "' a slot defined which is out of bounds for '" + optionName + "': " + slot);
 					continue;
 				}
 				validSlots.add(slot);
 				if (slot > maxSlot) maxSlot = slot;
 			}
 			if (validSlots.isEmpty()) {
-				SpellEngine.error("MenuSpell '" + internalName + "' has no slots defined for: " + optionName);
+				MagicLog.error("MenuSpell '" + internalName + "' has no slots defined for: " + optionName);
 				continue;
 			}
 
@@ -104,26 +105,26 @@ public class MenuSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 			if (item == null) {
 				// If no items are defined, exit.
 				if (itemList == null) {
-					SpellEngine.error("MenuSpell '" + internalName + "' has no items defined for: " + optionName);
+					MagicLog.error("MenuSpell '" + internalName + "' has no items defined for: " + optionName);
 					continue;
 				}
 				// Otherwise process item list.
 				for (String itemName : itemList) {
 					MagicItem magicItem = MagicItems.getMagicItemFromString(itemName);
 					if (magicItem == null) {
-						SpellEngine.error("MenuSpell '" + internalName + "' has an invalid item listed in '" + optionName + "': " + itemName);
+						MagicLog.error("MenuSpell '" + internalName + "' has an invalid item listed in '" + optionName + "': " + itemName);
 						continue;
 					}
 					ItemStack itemStack = magicItem.getItemStack();
 					if (itemStack == null) {
-						SpellEngine.error("MenuSpell '" + internalName + "' has an invalid item listed in '" + optionName + "': " + itemName);
+						MagicLog.error("MenuSpell '" + internalName + "' has an invalid item listed in '" + optionName + "': " + itemName);
 						continue;
 					}
 					items.add(itemStack.clone());
 				}
 				// Skip if list was invalid.
 				if (items.isEmpty()) {
-					SpellEngine.error("MenuSpell '" + internalName + "' has no items defined for: " + optionName);
+					MagicLog.error("MenuSpell '" + internalName + "' has no items defined for: " + optionName);
 					continue;
 				}
 			}
@@ -147,14 +148,14 @@ public class MenuSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 			String modeString = getConfigString(path + "sort-mode", "none");
 			option.sortMode = Util.enumValueSafe(SortMode.class, modeString);
 			if (option.sortMode == null) {
-				SpellEngine.error("MenuSpell '" + internalName + "' has an invalid 'sort-mode' defined for '" + optionName + "': '" + modeString + "'. Falling back to 'none'.");
+				MagicLog.error("MenuSpell '" + internalName + "' has an invalid 'sort-mode' defined for '" + optionName + "': '" + modeString + "'. Falling back to 'none'.");
 				option.sortMode = SortMode.NONE;
 			}
 
 			options.put(optionName, option);
 		}
 		size = (int) Math.ceil((maxSlot + 1) / 9.0) * 9;
-		if (options.isEmpty()) SpellEngine.error("MenuSpell '" + spellName + "' has no menu options!");
+		if (options.isEmpty()) MagicLog.error("MenuSpell '" + spellName + "' has no menu options!");
 	}
 
 	@Override
@@ -302,7 +303,7 @@ public class MenuSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 			item = translateItem(opener, item, menu.data);
 
 			int quantity;
-			Variable variable = SpellEngine.getVariableManager().getVariable(option.quantity);
+			Variable variable = services.getVariableManager().getVariable(option.quantity);
 			if (variable == null) {
 				try {
 					quantity = Integer.parseInt(option.quantity);

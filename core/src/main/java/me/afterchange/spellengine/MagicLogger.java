@@ -17,13 +17,14 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.entity.LivingEntity;
 
 import me.afterchange.spellengine.runtime.ErrorReporter;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.events.SpellCastEvent;
 import me.afterchange.spellengine.events.SpellLearnEvent;
 import me.afterchange.spellengine.events.SpellCastedEvent;
 import me.afterchange.spellengine.events.SpellForgetEvent;
 import me.afterchange.spellengine.events.SpellTargetEvent;
 import me.afterchange.spellengine.events.SpellTargetLocationEvent;
+import me.afterchange.spellengine.runtime.MagicEvents;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @ApiStatus.Internal
 public class MagicLogger implements Listener {
@@ -36,7 +37,7 @@ public class MagicLogger implements Listener {
 		File file = new File(plugin.getDataFolder(), "log-" + System.currentTimeMillis() + ".txt");
 		try {
 			writer = new FileWriter(file, true);
-			SpellEngine.registerEvents(this);
+			MagicEvents.register(this);
 		} catch (IOException e) {
 			ErrorReporter.report(e);
 		}
@@ -140,7 +141,7 @@ public class MagicLogger implements Listener {
 		try {
 			writer.write('[' + dateFormat.format(new Date()) + "] " + string + '\n');
 		} catch (IOException e) {
-			DebugHandler.debugIOException(e);
+			MagicLog.debugException(e);
 		}
 	}
 	

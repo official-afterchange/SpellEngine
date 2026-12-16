@@ -10,7 +10,6 @@ import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
 
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedLocationSpell;
@@ -18,6 +17,7 @@ import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class TransmuteSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -37,7 +37,7 @@ public class TransmuteSpell extends TargetedSpell implements TargetedLocationSpe
 					BlockData data = Bukkit.createBlockData(s.toLowerCase());
 					blockTypes.add(data);
 				} catch (IllegalArgumentException e) {
-					SpellEngine.error("Invalid transmutable type '" + s + "' in TransmuteSpell '" + internalName + "'.");
+					MagicLog.error("Invalid transmutable type '" + s + "' in TransmuteSpell '" + internalName + "'.");
 				}
 			}
 		} else blockTypes.add(Material.IRON_BLOCK.createBlockData());

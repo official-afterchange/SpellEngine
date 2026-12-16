@@ -17,13 +17,14 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.InstantSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.runtime.MagicLog;
+import me.afterchange.spellengine.runtime.MagicEvents;
 
 public class FlightPathSpell extends InstantSpell {
 
@@ -102,7 +103,7 @@ public class FlightPathSpell extends InstantSpell {
 		private void init() {
 			if (initialized) return;
 			initialized = true;
-			SpellEngine.registerEvents(this);
+			MagicEvents.register(this);
 		}
 
 		private void cancel(Player player) {
@@ -195,7 +196,7 @@ public class FlightPathSpell extends InstantSpell {
 				sameLocCount++;
 			}
 			if (sameLocCount > 12) {
-				SpellEngine.error("Flight stuck '" + getInternalName() + "' at " + caster.getLocation());
+				MagicLog.error("Flight stuck '" + getInternalName() + "' at " + caster.getLocation());
 				cancel();
 				return;
 			}

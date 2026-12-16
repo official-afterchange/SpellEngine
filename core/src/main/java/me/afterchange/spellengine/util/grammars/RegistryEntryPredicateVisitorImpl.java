@@ -17,8 +17,8 @@ import io.papermc.paper.registry.tag.TagKey;
 import io.papermc.paper.registry.RegistryKey;
 import io.papermc.paper.registry.RegistryAccess;
 
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.RegistryEntryPredicate;
+import me.afterchange.spellengine.runtime.MagicLog;
 import me.afterchange.spellengine.util.grammars.RegistryEntryPredicateParser.*;
 
 public class RegistryEntryPredicateVisitorImpl<T extends Keyed> extends RegistryEntryPredicateBaseVisitor<Predicate<T>> {
@@ -75,7 +75,7 @@ public class RegistryEntryPredicateVisitorImpl<T extends Keyed> extends Registry
 
 			return entry -> tag.contains(TypedKey.create(registryKey, entry.key()));
 		} catch (InvalidKeyException | NoSuchElementException e) {
-			SpellEngine.error("Invalid tag '" + text + "' at line " + ctx.start.getLine() + " position " + ctx.start.getCharPositionInLine() + " of '" + RegistryEntryPredicate.getRegistryName(registryKey) + "' filter '" + originalText + "'.");
+			MagicLog.error("Invalid tag '" + text + "' at line " + ctx.start.getLine() + " position " + ctx.start.getCharPositionInLine() + " of '" + RegistryEntryPredicate.getRegistryName(registryKey) + "' filter '" + originalText + "'.");
 			return entry -> false;
 		}
 	}
@@ -86,7 +86,7 @@ public class RegistryEntryPredicateVisitorImpl<T extends Keyed> extends Registry
 
 		NamespacedKey key = NamespacedKey.fromString(text);
 		if (key == null || registry.get(key) == null) {
-			SpellEngine.error("Invalid entry '" + text + "' at line " + ctx.start.getLine() + " position " + ctx.start.getCharPositionInLine() + " of '" + RegistryEntryPredicate.getRegistryName(registryKey) + "' filter '" + originalText + "'.");
+			MagicLog.error("Invalid entry '" + text + "' at line " + ctx.start.getLine() + " position " + ctx.start.getCharPositionInLine() + " of '" + RegistryEntryPredicate.getRegistryName(registryKey) + "' filter '" + originalText + "'.");
 			return entry -> false;
 		}
 

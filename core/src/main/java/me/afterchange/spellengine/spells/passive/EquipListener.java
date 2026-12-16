@@ -15,12 +15,12 @@ import io.papermc.paper.event.entity.EntityEquipmentChangedEvent;
 import io.papermc.paper.event.entity.EntityEquipmentChangedEvent.EquipmentChange;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.util.magicitems.MagicItems;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
 import me.afterchange.spellengine.util.magicitems.MagicItemDataParser;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("equip")
 public class EquipListener extends PassiveListener {
@@ -36,7 +36,7 @@ public class EquipListener extends PassiveListener {
 
 			MagicItemData itemData = MagicItems.getMagicItemDataFromString(s);
 			if (itemData == null) {
-				SpellEngine.error("Invalid magic item '" + s + "' in equip trigger on passive spell '" + passiveSpell.getInternalName() + "'");
+				MagicLog.error("Invalid magic item '" + s + "' in equip trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 				continue;
 			}
 

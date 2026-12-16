@@ -5,11 +5,11 @@ import org.bukkit.Location;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.Subspell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.spells.InstantSpell;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class CastAtMarkSpell extends InstantSpell {
 
@@ -37,9 +37,9 @@ public class CastAtMarkSpell extends InstantSpell {
 
 		if (initialized) return;
 
-		Spell spell = SpellEngine.getSpellByInternalName(markSpellName);
+		Spell spell = services.getSpellRegistry().getByInternalName(markSpellName);
 		if (!(spell instanceof MarkSpell mark)) {
-			SpellEngine.error("CastAtMarkSpell '" + internalName + "' has an invalid mark-spell defined!");
+			MagicLog.error("CastAtMarkSpell '" + internalName + "' has an invalid mark-spell defined!");
 			return;
 		}
 		

@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 
 import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class ProjectileManagers {
 
@@ -15,8 +16,8 @@ public class ProjectileManagers {
 		try {
 			ret = clazz.getDeclaredConstructor().newInstance();
 		} catch (Exception exception) {
-			SpellEngine.debug(1, "Failed to instantiate ProjectileManager from class: " + clazz.getCanonicalName());
-			SpellEngine.debug(1, "Cause of failure: " + exception.getClass().getSimpleName() + ", " + exception.getMessage());
+			MagicLog.debug(1, "Failed to instantiate ProjectileManager from class: " + clazz.getCanonicalName());
+			MagicLog.debug(1, "Cause of failure: " + exception.getClass().getSimpleName() + ", " + exception.getMessage());
 		}
 		return ret;
 	}
@@ -31,8 +32,8 @@ public class ProjectileManagers {
 		// Make sure it isn't null
 		if (test == null) {
 			// It's null, so let's log it
-			SpellEngine.debug(1, "Could not register ProjectileManager class: " + clazz.getCanonicalName());
-			SpellEngine.debug(1, "Failure at this point is unexpected, please ensure you're using the latest version of SpellEngine available.");
+			MagicLog.debug(1, "Could not register ProjectileManager class: " + clazz.getCanonicalName());
+			MagicLog.debug(1, "Failure at this point is unexpected, please ensure you're using the latest version of SpellEngine available.");
 			// And we're done here
 			return;
 		}
@@ -42,8 +43,8 @@ public class ProjectileManagers {
 		if (!safe) {
 			// The handler's test determined incompatibility
 			// Log this
-			SpellEngine.debug(1, "Could not register ProjectileManager class: " + clazz.getCanonicalName());
-			SpellEngine.debug(1, "This is because the handler detected this version of Spigot/Minecraft is unsupported for its operations.");
+			MagicLog.debug(1, "Could not register ProjectileManager class: " + clazz.getCanonicalName());
+			MagicLog.debug(1, "This is because the handler detected this version of Spigot/Minecraft is unsupported for its operations.");
 			// And exit
 			return;
 		}

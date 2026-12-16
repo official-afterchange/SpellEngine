@@ -55,13 +55,13 @@ class ConsoleTargetTest extends SpellEngineTestBase {
 		PlayerMock bob = server.addPlayer("Bob");
 		PlayerMock bobby = server.addPlayer("Bobby");
 		Spell learned = spell("test-learned", Spell.class);
-		SpellEngine.getSpellbook(bob).addSpell(learned);
-		SpellEngine.getSpellbook(bobby).addSpell(learned);
+		SpellEngine.services().getSpellbook(bob).addSpell(learned);
+		SpellEngine.services().getSpellbook(bobby).addSpell(learned);
 
 		spell("test-forget", ForgetSpell.class).castFromConsole(console(), new String[] {"Bo", "test-learned"});
 
-		assertTrue(SpellEngine.getSpellbook(bob).hasSpell(learned, false));
-		assertTrue(SpellEngine.getSpellbook(bobby).hasSpell(learned, false));
+		assertTrue(SpellEngine.services().getSpellbook(bob).hasSpell(learned, false));
+		assertTrue(SpellEngine.services().getSpellbook(bobby).hasSpell(learned, false));
 	}
 
 	@Test
@@ -70,11 +70,11 @@ class ConsoleTargetTest extends SpellEngineTestBase {
 		PlayerMock bob = server.addPlayer("Bob");
 		server.addPlayer("Bobby");
 		Spell learned = spell("test-learned", Spell.class);
-		SpellEngine.getSpellbook(bob).addSpell(learned);
+		SpellEngine.services().getSpellbook(bob).addSpell(learned);
 
 		spell("test-forget", ForgetSpell.class).castFromConsole(console(), new String[] {"Bob", "test-learned"});
 
-		assertFalse(SpellEngine.getSpellbook(bob).hasSpell(learned, false));
+		assertFalse(SpellEngine.services().getSpellbook(bob).hasSpell(learned, false));
 	}
 
 	@Test
@@ -108,8 +108,8 @@ class ConsoleTargetTest extends SpellEngineTestBase {
 
 		spell("test-admin-teach", AdminTeachSpell.class).castFromConsole(console(), new String[] {"Bo", learned.getPermissionName()});
 
-		assertFalse(SpellEngine.getSpellbook(bob).hasSpell(learned, false));
-		assertFalse(SpellEngine.getSpellbook(bobby).hasSpell(learned, false));
+		assertFalse(SpellEngine.services().getSpellbook(bob).hasSpell(learned, false));
+		assertFalse(SpellEngine.services().getSpellbook(bobby).hasSpell(learned, false));
 	}
 
 	@Test
@@ -121,7 +121,7 @@ class ConsoleTargetTest extends SpellEngineTestBase {
 
 		spell("test-admin-teach", AdminTeachSpell.class).castFromConsole(console(), new String[] {"Bob", learned.getPermissionName()});
 
-		assertTrue(SpellEngine.getSpellbook(bob).hasSpell(learned, false));
+		assertTrue(SpellEngine.services().getSpellbook(bob).hasSpell(learned, false));
 	}
 
 	@Test

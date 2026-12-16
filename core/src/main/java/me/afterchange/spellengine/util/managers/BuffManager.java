@@ -20,6 +20,7 @@ import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.events.BuffEndEvent;
 import me.afterchange.spellengine.events.BuffStartEvent;
 import me.afterchange.spellengine.zones.NoMagicZoneManager;
+import me.afterchange.spellengine.runtime.MagicEvents;
 
 public class BuffManager {
 
@@ -68,7 +69,7 @@ public class BuffManager {
 
 		private BuffMonitor() {
 			task = MagicScheduler.runTimer(this, interval, interval);
-			SpellEngine.registerEvents(this);
+			MagicEvents.register(this);
 		}
 
 		public void stop() {
@@ -77,7 +78,7 @@ public class BuffManager {
 
 		@Override
 		public void run() {
-			NoMagicZoneManager zoneManager = SpellEngine.getNoMagicZoneManager();
+			NoMagicZoneManager zoneManager = SpellEngine.services().getNoMagicZoneManager();
 
 			for (Map.Entry<UUID, BuffSpell> entry : new HashSet<>(activeBuffs.entries())) {
 				UUID uuid = entry.getKey();

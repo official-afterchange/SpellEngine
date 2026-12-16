@@ -104,7 +104,7 @@ class TargetedDataSpellsTest extends SpellEngineTestBase {
 			""");
 
 		caster = addCaster();
-		variables = SpellEngine.getVariableManager();
+		variables = SpellEngine.services().getVariableManager();
 	}
 
 	private void castAt(String name, LivingEntity target) {

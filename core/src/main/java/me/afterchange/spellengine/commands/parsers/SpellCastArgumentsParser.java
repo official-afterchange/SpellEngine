@@ -86,7 +86,7 @@ public class SpellCastArgumentsParser implements ArgumentParser.FutureArgumentPa
 							return ArgumentParseResult.success(spellArguments.toArray(new String[0]));
 						}
 
-						List<Suggestion> suggestions = SpellEngine
+						List<Suggestion> suggestions = SpellEngine.getInstance()
 							.getCommandManager()
 							.suggestionProcessor()
 							.process(

@@ -11,10 +11,10 @@ import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.util.item.InventoryUtil;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.util.magicitems.MagicItems;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;
 import me.afterchange.spellengine.castmodifiers.conditions.util.OperatorCondition;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("hasitemamount")
 public class HasItemAmountCondition extends OperatorCondition {
@@ -32,7 +32,7 @@ public class HasItemAmountCondition extends OperatorCondition {
 		try {
 			amount = Integer.parseInt(args[0].substring(1));
 		} catch (NumberFormatException e) {
-			DebugHandler.debugNumberFormat(e);
+			MagicLog.debugNumberFormat(e);
 			return false;
 		}
 

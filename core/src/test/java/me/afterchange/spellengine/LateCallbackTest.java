@@ -75,13 +75,13 @@ class LateCallbackTest extends SpellEngineTestBase {
 		AsyncPlayerPreLoginEvent event = new AsyncPlayerPreLoginEvent("Alex", InetAddress.getLoopbackAddress(), UUID.randomUUID());
 
 		plugin.unload();
-		assertDoesNotThrow(() -> new MagicPlayerListener().onPreLogin(event));
+		assertDoesNotThrow(() -> new MagicPlayerListener(SpellEngine.services()).onPreLogin(event));
 		plugin.load();
 	}
 
 	@Test
 	void preloadingAfterTheStorageClosedIsNotAnError() {
-		StorageHandler storage = SpellEngine.getStorageHandler();
+		StorageHandler storage = SpellEngine.services().getStorageHandler();
 		List<LogRecord> errors = new ArrayList<>();
 		Handler handler = new Handler() {
 			@Override

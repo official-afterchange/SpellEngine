@@ -33,7 +33,7 @@ class ExternalCommandSpellTest extends SpellEngineTestBase {
 
 		assertFalse(player.isOp());
 		// The option is reported by its own error, not again as an unused option.
-		assertTrue(SpellEngine.getUnknownOptions().stream().noneMatch(option -> option.path().endsWith("temporary-op")));
+		assertTrue(SpellEngine.services().getUnknownOptions().stream().noneMatch(option -> option.path().endsWith("temporary-op")));
 	}
 
 

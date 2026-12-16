@@ -22,7 +22,7 @@ class SpellbookEffectTrackerTest extends SpellEngineTestBase {
 			    spell-class: ".buff.DummySpell"
 			""");
 		PlayerMock player = server.addPlayer();
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		Spellbook spellbook = SpellEngine.services().getSpellbook(player);
 		Spell spell = spell("test-spell", Spell.class);
 
 		spellbook.addSpell(spell);

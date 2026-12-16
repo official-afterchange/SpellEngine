@@ -11,8 +11,8 @@ import com.destroystokyo.paper.entity.ai.VanillaGoal;
 
 import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.runtime.MagicLog;
 import me.afterchange.spellengine.util.ai.goals.*;
-import me.afterchange.spellengine.handlers.DebugHandler;
 
 public class CustomGoalsManager {
 
@@ -61,7 +61,7 @@ public class CustomGoalsManager {
 		try {
 			return clazz.getDeclaredConstructor(Mob.class, SpellData.class).newInstance(mob, data);
 		} catch (Exception e) {
-			DebugHandler.debugGeneral(e);
+			MagicLog.debugException(e);
 			return null;
 		}
 	}

@@ -22,7 +22,6 @@ import com.destroystokyo.paper.event.entity.EntityRemoveFromWorldEvent;
 
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedLocationSpell;
@@ -31,6 +30,7 @@ import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.runtime.MagicEvents;
 
 public class LightningSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -63,7 +63,7 @@ public class LightningSpell extends TargetedSpell implements TargetedLocationSpe
 
 		LIGHTNING_LISTENER.acquire(() -> {
 			LightningListener listener = new LightningListener();
-			SpellEngine.registerEvents(listener);
+			MagicEvents.register(listener);
 			return listener;
 		});
 	}

@@ -3,8 +3,8 @@ package me.afterchange.spellengine.util.text;
 import java.util.regex.Pattern;
 
 import org.bukkit.Color;
+import me.afterchange.spellengine.runtime.MagicLog;
 
-import me.afterchange.spellengine.handlers.DebugHandler;
 
 public class ColorUtil {
 
@@ -18,7 +18,7 @@ public class ColorUtil {
 			int value = Integer.parseInt(working, 16);
 			return Color.fromRGB(value);
 		} catch (IllegalArgumentException e) {
-			if (debug) DebugHandler.debugIllegalArgumentException(e);
+			if (debug) MagicLog.debugException(e);
 			return null;
 		}
 	}
@@ -36,7 +36,7 @@ public class ColorUtil {
 			int value = Integer.parseUnsignedInt(hex, 16);
 			return Color.fromARGB(value);
 		} catch (IllegalArgumentException e) {
-			if (debug) DebugHandler.debugIllegalArgumentException(e);
+			if (debug) MagicLog.debugException(e);
 			return null;
 		}
 	}

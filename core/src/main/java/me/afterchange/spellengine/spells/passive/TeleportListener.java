@@ -10,9 +10,9 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.event.player.PlayerTeleportEvent.TeleportCause;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 // Optional trigger variable of comma separated list of teleport causes to accept
 @Name("teleport")
@@ -40,7 +40,7 @@ public class TeleportListener extends PassiveListener {
 				}
 
 				if (!found)
-					SpellEngine.error("Invalid teleport cause '" + s + "' in teleport trigger on passive spell '" + passiveSpell.getInternalName() + "'");
+					MagicLog.error("Invalid teleport cause '" + s + "' in teleport trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 			}
 		}
 	}

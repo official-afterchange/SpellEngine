@@ -11,7 +11,6 @@ import org.bukkit.util.NumberConversions;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.events.SpellTargetEvent;
@@ -23,6 +22,7 @@ import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 import me.afterchange.spellengine.util.world.LocationUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class AreaEffectSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -82,7 +82,7 @@ public class AreaEffectSpell extends TargetedSpell implements TargetedLocationSp
 		String prefix = "AreaEffectSpell '" + internalName + "' ";
 
 		if (spellNames == null || spellNames.isEmpty()) {
-			SpellEngine.error(prefix + "has no spells defined!");
+			MagicLog.error(prefix + "has no spells defined!");
 			return;
 		}
 
@@ -143,12 +143,12 @@ public class AreaEffectSpell extends TargetedSpell implements TargetedLocationSp
 		double cone = this.cone.get(data);
 		double horizontalCone = this.horizontalCone.get(data);
 
-		double vRadius = Math.min(this.vRadius.get(data), SpellEngine.getSettings().getGlobalRadius());
-		double hRadius = Math.min(this.hRadius.get(data), SpellEngine.getSettings().getGlobalRadius());
+		double vRadius = Math.min(this.vRadius.get(data), services.getSettings().getGlobalRadius());
+		double hRadius = Math.min(this.hRadius.get(data), services.getSettings().getGlobalRadius());
 		double hRadiusSquared = hRadius * hRadius;
 
-		double minVRadius = Math.min(this.minVRadius.get(data), SpellEngine.getSettings().getGlobalRadius());
-		double minHRadius = Math.min(this.minHRadius.get(data), SpellEngine.getSettings().getGlobalRadius());
+		double minVRadius = Math.min(this.minVRadius.get(data), services.getSettings().getGlobalRadius());
+		double minHRadius = Math.min(this.minHRadius.get(data), services.getSettings().getGlobalRadius());
 		double minHRadiusSquared = minHRadius * minHRadius;
 
 		if (validTargetList.canTargetOnlyCaster()) {

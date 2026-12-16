@@ -10,9 +10,9 @@ import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("inventoryaction")
 public class InventoryActionListener extends PassiveListener {
@@ -27,7 +27,7 @@ public class InventoryActionListener extends PassiveListener {
 				InventoryAction action = InventoryAction.valueOf(s.toUpperCase());
 				actions.add(action);
 			} catch (IllegalArgumentException e) {
-				SpellEngine.error("Invalid inventory action '" + s + "' in inventory trigger on passive spell '" + passiveSpell.getInternalName() + "'");
+				MagicLog.error("Invalid inventory action '" + s + "' in inventory trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 			}
 		}
 	}

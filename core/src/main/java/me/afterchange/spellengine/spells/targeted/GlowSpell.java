@@ -19,6 +19,7 @@ import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.util.glow.GlowManager;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class GlowSpell extends TargetedSpell implements TargetedEntitySpell {
 
@@ -43,11 +44,11 @@ public class GlowSpell extends TargetedSpell implements TargetedEntitySpell {
 		priority = getConfigDataInt("priority", 0);
 
 		GlowManager manager = GLOW_MANAGER.acquire(() -> {
-			GlowManager created = SpellEngine.getVolatileCodeHandler().getGlowManager();
+			GlowManager created = services.getVolatileCodeHandler().getGlowManager();
 			if (created != null) created.load();
 			return created;
 		});
-		if (manager == null) SpellEngine.error("GlowSpell '" + internalName + "' cannot work: glowing is not available on this server version.");
+		if (manager == null) MagicLog.error("GlowSpell '" + internalName + "' cannot work: glowing is not available on this server version.");
 	}
 
 	@Override

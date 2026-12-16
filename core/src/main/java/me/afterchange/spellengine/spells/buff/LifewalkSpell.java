@@ -13,11 +13,11 @@ import org.bukkit.entity.LivingEntity;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.item.ItemUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class LifewalkSpell extends BuffSpell {
 	
@@ -44,11 +44,11 @@ public class LifewalkSpell extends BuffSpell {
 				String[] string = str.split(" ");
 				Material material;
 				int chance = 0;
-				if (string.length < 2) SpellEngine.error("LifewalkSpell " + internalName + " has an invalid block defined");
+				if (string.length < 2) MagicLog.error("LifewalkSpell " + internalName + " has an invalid block defined");
 
 				material = ItemUtil.getMaterial(string[0]);
-				if (material == null) SpellEngine.error("LifewalkSpell " + internalName + " has an invalid block defined: " + string[0]);
-				if (string.length >= 2 && string[1] == null) SpellEngine.error("LifewalkSpell " + internalName + " has an invalid chance defined for block: " + string[0]);
+				if (material == null) MagicLog.error("LifewalkSpell " + internalName + " has an invalid block defined: " + string[0]);
+				if (string.length >= 2 && string[1] == null) MagicLog.error("LifewalkSpell " + internalName + " has an invalid chance defined for block: " + string[0]);
 				else if (string.length >= 2) chance = Integer.parseInt(string[1]);
 
 				if (material != null && chance > 0) blocks.put(material, chance);

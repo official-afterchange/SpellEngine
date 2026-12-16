@@ -9,8 +9,8 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.castmodifiers.Condition;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("overground")
 public class OverGroundCondition extends Condition {
@@ -22,7 +22,7 @@ public class OverGroundCondition extends Condition {
 		try {
 			depth = Integer.parseInt(var);
 		} catch (NumberFormatException e) {
-			DebugHandler.debugNumberFormat(e);
+			MagicLog.debugNumberFormat(e);
 			return false;
 		}
 

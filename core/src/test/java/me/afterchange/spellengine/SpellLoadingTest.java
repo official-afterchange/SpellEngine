@@ -20,8 +20,8 @@ class SpellLoadingTest extends SpellEngineTestBase {
 			    spell-class: ".buff.DummySpell"
 			""");
 
-		assertNull(SpellEngine.getSpellByInternalName("test-paste"));
-		assertNotNull(SpellEngine.getSpellByInternalName("test-after"));
+		assertNull(SpellEngine.services().getSpellRegistry().getByInternalName("test-paste"));
+		assertNotNull(SpellEngine.services().getSpellRegistry().getByInternalName("test-after"));
 	}
 
 }

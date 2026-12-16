@@ -76,7 +76,7 @@ public class UpdateChecker implements Listener {
 	 * Registers the join message and schedules the checks. Scheduled tasks and listeners end with the next unload.
 	 */
 	public void start() {
-		SpellEngine.registerEvents(this);
+		MagicEvents.register(this);
 		MagicScheduler.runRepeating(this::checkIfDue, FIRST_CHECK_DELAY_TICKS, CHECK_INTERVAL_TICKS);
 	}
 
@@ -94,7 +94,7 @@ public class UpdateChecker implements Listener {
 		latestTag.get().whenComplete((tag, error) -> {
 			// Offline, rate limited or GitHub down: try again at the next check.
 			if (error != null || tag == null) {
-				SpellEngine.debug("Could not check for SpellEngine updates: " + (error == null ? "no release found" : error.getMessage()));
+				MagicLog.debug("Could not check for SpellEngine updates: " + (error == null ? "no release found" : error.getMessage()));
 				return;
 			}
 
@@ -110,7 +110,7 @@ public class UpdateChecker implements Listener {
 		if (compareVersions(latest, currentVersion) <= 0 || latest.equals(newerVersion)) return;
 
 		newerVersion = latest;
-		SpellEngine.log("A new SpellEngine version is available: " + latest + " (this server runs " + currentVersion + "). Download it at " + RELEASES_URL);
+		MagicLog.log("A new SpellEngine version is available: " + latest + " (this server runs " + currentVersion + "). Download it at " + RELEASES_URL);
 
 		for (Player player : Bukkit.getOnlinePlayers())
 			if (Perm.UPDATE.has(player)) notify(player);

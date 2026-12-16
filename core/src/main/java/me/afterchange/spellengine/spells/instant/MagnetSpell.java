@@ -11,7 +11,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.LivingEntity;
 
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.InstantSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
@@ -62,7 +61,7 @@ public class MagnetSpell extends InstantSpell implements TargetedLocationSpell {
 
 		double radius = this.radius.get(data);
 		if (powerAffectsRadius.get(data)) radius *= data.power();
-		radius = Math.min(radius, SpellEngine.getSettings().getGlobalRadius());
+		radius = Math.min(radius, services.getSettings().getGlobalRadius());
 
 		boolean teleport = this.teleport.get(data);
 		boolean forcePickup = this.forcePickup.get(data);

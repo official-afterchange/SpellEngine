@@ -93,7 +93,7 @@ public class ResetCooldownCommand {
 
 		List<Spell> spells = context.optional(SPELL_KEY)
 			.map(Collections::singletonList)
-			.orElse(SpellEngine.getSpellsOrdered());
+			.orElse(SpellEngine.services().getSpellRegistry().getSpellsOrdered());
 
 		for (Spell spell : spells) {
 			if (entities == null) {

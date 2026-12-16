@@ -9,8 +9,8 @@ import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.util.world.LocationUtil;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.castmodifiers.Condition;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("testforblock")
 public class TestForBlockCondition extends Condition {
@@ -27,7 +27,7 @@ public class TestForBlockCondition extends Condition {
 
 			return location != null && blockData.getMaterial().isBlock();
 		} catch (Exception e) {
-			DebugHandler.debugGeneral(e);
+			MagicLog.debugException(e);
 			return false;
 		}
 	}

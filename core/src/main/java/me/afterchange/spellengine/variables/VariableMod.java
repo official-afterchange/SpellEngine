@@ -102,7 +102,7 @@ public class VariableMod {
 			LivingEntity owner = variableOwner == VariableOwner.CASTER ? data.caster() : data.target();
 			Player variableHolder = owner instanceof Player p ? p : null;
 
-			return SpellEngine.getVariableManager().getValue(modifyingVariableName, variableHolder) * negationFactor;
+			return SpellEngine.services().getVariableManager().getValue(modifyingVariableName, variableHolder) * negationFactor;
 		}
 
 		if (functionModifier != null) return functionModifier.get(data);

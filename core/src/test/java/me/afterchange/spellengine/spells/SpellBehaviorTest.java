@@ -116,7 +116,7 @@ class SpellBehaviorTest extends SpellEngineTestBase {
 
 	@Test
 	void manaGivesMana() {
-		ManaHandler mana = SpellEngine.getManaHandler();
+		ManaHandler mana = SpellEngine.services().getManaHandler();
 		mana.createManaBar(caster);
 		mana.setMana(caster, 10, ManaChangeReason.OTHER);
 

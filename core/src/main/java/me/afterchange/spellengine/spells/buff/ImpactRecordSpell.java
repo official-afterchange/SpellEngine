@@ -10,12 +10,12 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.entity.LivingEntity;
 
 import me.afterchange.spellengine.Spell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.SpellFilter;
 import me.afterchange.spellengine.events.SpellTargetEvent;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class ImpactRecordSpell extends BuffSpell {
 	
@@ -47,8 +47,8 @@ public class ImpactRecordSpell extends BuffSpell {
 	public void initializeVariables() {
 		super.initializeVariables();
 		
-		if (variableName == null || SpellEngine.getVariableManager().getVariable(variableName) == null) {
-			SpellEngine.error("ImpactRecordSpell '" + internalName + "' has an invalid variable-name defined!");
+		if (variableName == null || services.getVariableManager().getVariable(variableName) == null) {
+			MagicLog.error("ImpactRecordSpell '" + internalName + "' has an invalid variable-name defined!");
 			variableName = null;
 		}
 	}
@@ -86,7 +86,7 @@ public class ImpactRecordSpell extends BuffSpell {
 		if (!recordFilter.check(spell)) return;
 		
 		addUseAndChargeCost(playerTarget);
-		SpellEngine.getVariableManager().set(variableName, playerTarget, spell.getInternalName());
+		services.getVariableManager().set(variableName, playerTarget, spell.getInternalName());
 	}
 
 	public Set<UUID> getEntities() {

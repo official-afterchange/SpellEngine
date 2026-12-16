@@ -17,7 +17,6 @@ import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.*;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.InstantSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.events.PortalEnterEvent;
@@ -30,6 +29,8 @@ import me.afterchange.spellengine.SpellReagents;
 import me.afterchange.spellengine.util.SpellUtil;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.world.BoundingBox;
+import me.afterchange.spellengine.runtime.MagicLog;
+import me.afterchange.spellengine.runtime.MagicEvents;
 
 public class PortalSpell extends InstantSpell {
 
@@ -102,17 +103,17 @@ public class PortalSpell extends InstantSpell {
 	public void initialize() {
 		super.initialize();
 
-		Spell spell = SpellEngine.getSpellByInternalName(startMarkSpellName);
+		Spell spell = services.getSpellRegistry().getByInternalName(startMarkSpellName);
 		if (spell instanceof MarkSpell) startMark = (MarkSpell) spell;
-		else SpellEngine.error("PortalSpell '" + internalName + "' has an invalid mark-spell defined: '" + startMarkSpellName + "'.");
+		else MagicLog.error("PortalSpell '" + internalName + "' has an invalid mark-spell defined: '" + startMarkSpellName + "'.");
 
 		usingSecondMarkSpell = false;
 		if (!endMarkSpellName.isEmpty()) {
-			spell = SpellEngine.getSpellByInternalName(endMarkSpellName);
+			spell = services.getSpellRegistry().getByInternalName(endMarkSpellName);
 			if (spell instanceof MarkSpell) {
 				endMark = (MarkSpell) spell;
 				usingSecondMarkSpell = true;
-			} else SpellEngine.error("PortalSpell '" + internalName + "' has an invalid second-mark-spell defined: '" + endMarkSpellName + "'.");
+			} else MagicLog.error("PortalSpell '" + internalName + "' has an invalid second-mark-spell defined: '" + endMarkSpellName + "'.");
 		}
 	}
 
@@ -293,7 +294,7 @@ public class PortalSpell extends InstantSpell {
 
 		private void start() {
 			tpCooldowns = new HashMap<>();
-			SpellEngine.registerEvents(this);
+			MagicEvents.register(this);
 
 			tpCooldowns.put(data.caster().getUniqueId(), (long) (System.currentTimeMillis() + startTeleportCooldown.get(data) * 1000));
 

@@ -46,7 +46,7 @@ public class PacketMessageListener implements MessageListener {
 
 			// Called on the network thread: store the output on the main thread.
 			String output = recording.output();
-			MagicScheduler.runLater(() -> SpellEngine.getVariableManager().set(variable, player, output), 0);
+			MagicScheduler.runLater(() -> SpellEngine.services().getVariableManager().set(variable, player, output), 0);
 		});
 
 		// Sent after stopping, so it is not blocked itself.

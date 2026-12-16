@@ -9,10 +9,10 @@ import org.jetbrains.annotations.Nullable;
 
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.Subspell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellFilter;
 import me.afterchange.spellengine.util.entity.ValidTargetList;
 import me.afterchange.spellengine.util.config.ConfigReaderUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 import org.bukkit.configuration.ConfigurationSection;
 
@@ -45,7 +45,7 @@ public record Interaction(
 				String collisionName = splits[1];
 				Subspell collisionSpell = new Subspell(collisionName);
 				if (!collisionSpell.process()) {
-					SpellEngine.error(logPrefix + "has an invalid interaction because the collision spell '" + collisionName + "' is not a valid spell!");
+					MagicLog.error(logPrefix + "has an invalid interaction because the collision spell '" + collisionName + "' is not a valid spell!");
 					continue;
 				}
 
@@ -64,7 +64,7 @@ public record Interaction(
 			String collisionName = config.getString("collision-spell", "");
 			Subspell collisionSpell = collisionName.isEmpty() ? null : new Subspell(collisionName);
 			if (collisionSpell != null && !collisionSpell.process()) {
-				SpellEngine.error(logPrefix + "has an invalid interaction because their collision spell '" + collisionName + "' is not a valid spell!");
+				MagicLog.error(logPrefix + "has an invalid interaction because their collision spell '" + collisionName + "' is not a valid spell!");
 				continue;
 			}
 

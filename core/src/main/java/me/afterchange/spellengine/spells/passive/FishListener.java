@@ -12,10 +12,10 @@ import org.bukkit.event.player.PlayerFishEvent;
 import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.entity.MobUtil;
 import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 // Trigger variable can optionally include a comma-separated list of fish event states and entity types
 @Name("fish")
@@ -33,7 +33,7 @@ public class FishListener extends PassiveListener {
 			} catch (IllegalArgumentException e) {
 				EntityType type = MobUtil.getEntityType(val);
 				if (type == null) {
-					SpellEngine.error("Invalid fish event state or entity type '" + val
+					MagicLog.error("Invalid fish event state or entity type '" + val
 						+ "' in fish trigger on passive spell '" + passiveSpell.getName() + "'");
 					continue;
 				}

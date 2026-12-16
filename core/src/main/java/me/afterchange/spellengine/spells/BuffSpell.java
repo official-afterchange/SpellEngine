@@ -247,7 +247,7 @@ public abstract class BuffSpell extends TargetedSpell implements TargetedEntityS
 
 		playSpellEffectsBuff(data.target(), entity -> isActiveAndNotExpired((LivingEntity) entity), data);
 
-		BuffManager manager = SpellEngine.getBuffManager();
+		BuffManager manager = services.getBuffManager();
 		if (manager != null) manager.startBuff(data.target(), this);
 	}
 
@@ -349,7 +349,7 @@ public abstract class BuffSpell extends TargetedSpell implements TargetedEntityS
 		if (useCounter != null) useCounter.remove(entity.getUniqueId());
 		if (durationEndTime != null) durationEndTime.removeLong(entity.getUniqueId());
 
-		BuffManager manager = SpellEngine.getBuffManager();
+		BuffManager manager = services.getBuffManager();
 		if (manager != null && removeFromMap) manager.endBuff(entity, this);
 
 		turnOffBuff(entity);

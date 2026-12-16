@@ -9,7 +9,6 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.util.config.MagicConfig;
@@ -139,7 +138,7 @@ public class FlamewalkSpell extends BuffSpell {
 				playSpellEffects(EffectPosition.DELAYED, caster, data.spellData);
 
 				double radius = data.constantRadius ? data.radius : FlamewalkSpell.this.radius.get(data.spellData);
-				radius = Math.min(radius, SpellEngine.getSettings().getGlobalRadius());
+				radius = Math.min(radius, services.getSettings().getGlobalRadius());
 
 				for (Entity entity : caster.getNearbyEntities(radius, radius, radius)) {
 					if (!(entity instanceof LivingEntity target) || !validTargetList.canTarget(caster, target)) continue;

@@ -5,12 +5,11 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.configuration.ConfigurationSection;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("potion")
 public class PotionEffect extends SpellEffect {
@@ -36,11 +35,11 @@ public class PotionEffect extends SpellEffect {
 		try {
 			c = Integer.parseInt(color, 16);
 		} catch (NumberFormatException e) {
-			DebugHandler.debugNumberFormat(e);
+			MagicLog.debugNumberFormat(e);
 			return null;
 		}
 
-		SpellEngine.getVolatileCodeHandler().addPotionGraphicalEffect(le, c, duration.get(data));
+		services.getVolatileCodeHandler().addPotionGraphicalEffect(le, c, duration.get(data));
 		return null;
 	}
 

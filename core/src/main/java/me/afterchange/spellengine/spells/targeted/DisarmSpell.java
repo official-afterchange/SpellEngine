@@ -22,7 +22,6 @@ import org.bukkit.event.entity.EntityPickupItemEvent;
 
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.util.magicitems.MagicItems;
@@ -32,6 +31,7 @@ import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.runtime.MagicEvents;
 
 public class DisarmSpell extends TargetedSpell implements TargetedEntitySpell {
 
@@ -160,7 +160,7 @@ public class DisarmSpell extends TargetedSpell implements TargetedEntitySpell {
 	private static class PickupListener implements Listener {
 
 		public PickupListener() {
-			SpellEngine.registerEvents(this);
+			MagicEvents.register(this);
 		}
 
 		@EventHandler(ignoreCancelled = true)

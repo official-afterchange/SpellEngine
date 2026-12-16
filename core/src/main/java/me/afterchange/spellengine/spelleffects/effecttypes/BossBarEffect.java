@@ -13,7 +13,6 @@ import org.bukkit.configuration.ConfigurationSection;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.variables.Variable;
 import me.afterchange.spellengine.util.config.ConfigData;
@@ -116,9 +115,9 @@ public class BossBarEffect extends SpellEffect {
 		boolean remove = this.remove.get(data);
 
 		String namespaceKey = this.namespaceKey.get(data);
-		if (namespaceKey != null && !SpellEngine.getBossBarManager().isNamespaceKey(namespaceKey)) return;
+		if (namespaceKey != null && !services.getBossBarManager().isNamespaceKey(namespaceKey)) return;
 
-		Bar bar = SpellEngine.getBossBarManager().getBar(player, namespaceKey, !remove);
+		Bar bar = services.getBossBarManager().getBar(player, namespaceKey, !remove);
 		if (remove) {
 			if (bar != null) bar.remove();
 			return;
@@ -127,7 +126,7 @@ public class BossBarEffect extends SpellEffect {
 		double maxValue;
 		String maxVariable = this.maxVariable.get(data);
 		if (maxVariable != null) {
-			Variable maxVar = SpellEngine.getVariableManager().getVariable(maxVariable);
+			Variable maxVar = services.getVariableManager().getVariable(maxVariable);
 
 			if (maxVar != null) maxValue = maxVar.getValue(player);
 			else maxValue = this.maxValue.get(data);
@@ -136,7 +135,7 @@ public class BossBarEffect extends SpellEffect {
 		double progress;
 		String variable = this.variable.get(data);
 		if (variable != null) {
-			Variable var = SpellEngine.getVariableManager().getVariable(variable);
+			Variable var = services.getVariableManager().getVariable(variable);
 
 			if (var != null) progress = var.getValue(player) / maxValue;
 			else progress = this.progress.get(data);

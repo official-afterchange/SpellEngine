@@ -5,7 +5,7 @@ import java.util.ArrayList;
 
 import org.jetbrains.annotations.Nullable;
 
-import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.Recipe;
@@ -34,7 +34,7 @@ public class ShapelessRecipeFactory extends CraftingRecipeFactory {
 		}
 		else ingredients = config.getConfigurationSection(path);
 		if (ingredients == null) {
-			SpellEngine.error("No ingredients defined for custom shapeless recipe '%s'.".formatted(config.getName()));
+			MagicLog.error("No ingredients defined for custom shapeless recipe '%s'.".formatted(config.getName()));
 			return null;
 		}
 

@@ -21,12 +21,12 @@ import org.bukkit.configuration.ConfigurationSection;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.entity.EntityData;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 /**
  * A beam between two points, made of display entities stretched between them: sharper than a line of particles, and
@@ -209,7 +209,7 @@ public class BeamEffect extends SpellEffect {
 				if (entity == null) continue;
 
 				if (!(entity instanceof Display display)) {
-					SpellEngine.error("The beam effect needs a display entity, such as block_display or item_display.");
+					MagicLog.error("The beam effect needs a display entity, such as block_display or item_display.");
 					entity.remove();
 					continue;
 				}

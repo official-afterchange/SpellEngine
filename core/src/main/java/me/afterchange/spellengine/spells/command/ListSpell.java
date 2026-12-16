@@ -25,7 +25,6 @@ import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.Spellbook;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.PassiveSpell;
 import me.afterchange.spellengine.spells.CommandSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
@@ -74,12 +73,12 @@ public class ListSpell extends CommandSpell implements BlockingSuggestionProvide
 	public CastResult cast(SpellData data) {
 		if (!(data.caster() instanceof Player caster)) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
-		Spellbook spellbook = SpellEngine.getSpellbook(caster);
+		Spellbook spellbook = services.getSpellbook(caster);
 		ComponentLike extra = Component.space();
 		if (data.hasArgs() && spellbook.hasAdvancedPerm("list")) {
 			Player player = PlayerUtil.matchSinglePlayer(data.args()[0]);
 			if (player != null) {
-				spellbook = SpellEngine.getSpellbook(player);
+				spellbook = services.getSpellbook(player);
 
 				extra = Component.text()
 					.append(Component.text(" ("))
@@ -93,7 +92,7 @@ public class ListSpell extends CommandSpell implements BlockingSuggestionProvide
 		boolean onlyShowCastableSpells = this.onlyShowCastableSpells.get(data);
 		Spellbook finalSpellbook = spellbook;
 
-		List<Spell> spells = SpellEngine.getSpellsOrdered()
+		List<Spell> spells = services.getSpellRegistry().getSpellsOrdered()
 			.stream()
 			.filter(spell -> shouldListSpell(spell, finalSpellbook, onlyShowCastableSpells))
 			.sorted()
@@ -128,7 +127,7 @@ public class ListSpell extends CommandSpell implements BlockingSuggestionProvide
 	public boolean castFromConsole(CommandSender sender, String[] args) {
 		Component message;
 
-		Collection<Spell> spells = SpellEngine.spells();
+		Collection<Spell> spells = services.getSpellRegistry().getSpells();
 		if (args != null && args.length > 0) {
 			Player player = PlayerUtil.matchSinglePlayer(args[0]);
 			if (player == null) {
@@ -136,7 +135,7 @@ public class ListSpell extends CommandSpell implements BlockingSuggestionProvide
 				return true;
 			}
 
-			spells = SpellEngine.getSpellbook(player).getSpells();
+			spells = services.getSpellbook(player).getSpells();
 			message = Component.text(player.getName() + "'s spells: ");
 		} else message = Component.text("All spells: ");
 
@@ -159,7 +158,7 @@ public class ListSpell extends CommandSpell implements BlockingSuggestionProvide
 
 		CommandSender executor = Objects.requireNonNullElse(stack.getExecutor(), stack.getSender());
 		if (executor instanceof Player caster) {
-			Spellbook spellbook = SpellEngine.getSpellbook(caster);
+			Spellbook spellbook = services.getSpellbook(caster);
 			if (!spellbook.hasAdvancedPerm("list")) return Collections.emptyList();
 		} else if (!(executor instanceof ConsoleCommandSender)) return Collections.emptyList();
 

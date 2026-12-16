@@ -49,7 +49,7 @@ class PlayerNameSuggestionsTest extends SpellEngineTestBase {
 
 		PlayerMock bob = server.addPlayer("Bob");
 		server.addPlayer("Bobby");
-		SpellEngine.getSpellbook(bob).addSpell(spell("test-food", Spell.class));
+		SpellEngine.services().getSpellbook(bob).addSpell(spell("test-food", Spell.class));
 	}
 
 	@Test

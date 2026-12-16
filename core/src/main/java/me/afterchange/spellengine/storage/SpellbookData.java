@@ -13,6 +13,7 @@ import me.afterchange.spellengine.Spellbook;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.item.CastItem;
 import me.afterchange.spellengine.util.magicitems.MagicItemDataParser;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 /**
  * The saved part of a spellbook: its spells and their custom cast items, as plain strings.
@@ -85,7 +86,7 @@ public record SpellbookData(@NotNull List<Entry> entries) {
 	 */
 	public void applyTo(Spellbook spellbook) {
 		for (Entry entry : entries) {
-			Spell spell = SpellEngine.getSpellByInternalName(entry.spell());
+			Spell spell = SpellEngine.services().getSpellRegistry().getByInternalName(entry.spell());
 			if (spell == null) continue;
 
 			if (entry.castItems() == null || entry.castItems().isEmpty()) {
@@ -98,7 +99,7 @@ public record SpellbookData(@NotNull List<Entry> entries) {
 				try {
 					items.add(new CastItem(value));
 				} catch (Exception e) {
-					SpellEngine.error("Invalid cast item '" + value + "' in the spellbook of '" + spellbook.getPlayer().getName() + "'.", e);
+					MagicLog.error("Invalid cast item '" + value + "' in the spellbook of '" + spellbook.getPlayer().getName() + "'.", e);
 				}
 			}
 			spellbook.addSpell(spell, items.toArray(new CastItem[0]));

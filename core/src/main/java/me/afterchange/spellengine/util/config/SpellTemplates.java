@@ -6,9 +6,9 @@ import java.util.regex.Pattern;
 
 import org.bukkit.configuration.ConfigurationSection;
 
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.config.usage.ConfigUsage;
 import me.afterchange.spellengine.util.config.usage.TrackedYamlConfiguration;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 /**
  * Spell templates: a group of spells written once with {@code ${parameter}} holes, that a spell fills in.
@@ -70,24 +70,24 @@ public final class SpellTemplates {
 	public void add(TrackedYamlConfiguration file, String fileName) {
 		ConfigurationSection section = file.getConfigurationSection(SECTION);
 		if (section == null) {
-			SpellEngine.error("'" + SECTION + "' in " + fileName + " must be a section of templates.");
+			MagicLog.error("'" + SECTION + "' in " + fileName + " must be a section of templates.");
 			return;
 		}
 
 		for (String name : section.getKeys(false)) {
 			ConfigurationSection template = section.getConfigurationSection(name);
 			if (template == null) {
-				SpellEngine.error("Template '" + name + "' in " + fileName + " must be a section.");
+				MagicLog.error("Template '" + name + "' in " + fileName + " must be a section.");
 				continue;
 			}
 
 			ConfigurationSection spells = template.getConfigurationSection("spells");
 			if (spells == null) {
-				SpellEngine.error("Template '" + name + "' in " + fileName + " has no 'spells' section.");
+				MagicLog.error("Template '" + name + "' in " + fileName + " has no 'spells' section.");
 				continue;
 			}
 			if (!spells.contains(MAIN_SPELL, true)) {
-				SpellEngine.error("Template '" + name + "' in " + fileName + " has no \"" + MAIN_SPELL + "\" spell, the one a spell using it becomes.");
+				MagicLog.error("Template '" + name + "' in " + fileName + " has no \"" + MAIN_SPELL + "\" spell, the one a spell using it becomes.");
 				continue;
 			}
 
@@ -99,7 +99,7 @@ public final class SpellTemplates {
 
 			Template old = templates.put(name, new Template(name, defaults, presetMap, toMap(spells), file, fileName));
 			if (old != null && !old.fileName().equals(fileName))
-				SpellEngine.error("Template '" + name + "' is defined in " + old.fileName() + " and " + fileName + ": the one in " + fileName + " is used.");
+				MagicLog.error("Template '" + name + "' is defined in " + old.fileName() + " and " + fileName + ": the one in " + fileName + " is used.");
 		}
 	}
 
@@ -127,7 +127,7 @@ public final class SpellTemplates {
 			try {
 				instantiate(id, spell, new ArrayDeque<>(), created);
 			} catch (TemplateException e) {
-				SpellEngine.error("Spell '" + id + "' not loaded: " + e.getMessage());
+				MagicLog.error("Spell '" + id + "' not loaded: " + e.getMessage());
 				spells.set(id, null);
 				continue;
 			}
@@ -136,7 +136,7 @@ public final class SpellTemplates {
 				String name = entry.getKey();
 				Created spellCreated = entry.getValue();
 				if (!name.equals(id) && written.contains(name)) {
-					SpellEngine.error("Spell '" + id + "' creates the spell '" + name + "' from its template, but a spell of that name is"
+					MagicLog.error("Spell '" + id + "' creates the spell '" + name + "' from its template, but a spell of that name is"
 						+ " already written: the written one is kept.");
 					continue;
 				}

@@ -9,8 +9,8 @@ import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.DependsOn;
 import me.afterchange.spellengine.spells.passive.*;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class PassiveManager {
 
@@ -50,7 +50,7 @@ public class PassiveManager {
 		try {
 			return clazz.getDeclaredConstructor().newInstance();
 		} catch (Exception e) {
-			DebugHandler.debugGeneral(e);
+			MagicLog.debugException(e);
 			return null;
 		}
 	}

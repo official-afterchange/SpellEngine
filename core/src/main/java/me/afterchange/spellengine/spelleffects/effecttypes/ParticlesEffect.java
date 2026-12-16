@@ -20,7 +20,6 @@ import org.bukkit.Particle.DustTransition;
 import org.bukkit.configuration.ConfigurationSection;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.ParticleUtil;
 import me.afterchange.spellengine.util.config.ConfigData;
@@ -166,7 +165,7 @@ public class ParticlesEffect extends SpellEffect {
 	}
 
 	protected Object getParticleData(@NotNull Particle particle, @Nullable Entity entity, @NotNull Location location, @NotNull SpellData data) {
-		Object nmsData = SpellEngine.getVolatileCodeHandler().getVolatileParticleData(
+		Object nmsData = services.getVolatileCodeHandler().getVolatileParticleData(
 			particle,
 			() -> geyserWaterBlocks.get(data),
 			() -> geyserBurstImpulse.get(data)

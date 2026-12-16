@@ -20,7 +20,6 @@ import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.variables.*;
 import me.afterchange.spellengine.variables.meta.*;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.variables.variabletypes.*;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.TimeUtil;
@@ -31,6 +30,7 @@ import me.afterchange.spellengine.util.entity.AttributeUtil;
 import me.afterchange.spellengine.variables.VariableMod;
 import me.afterchange.spellengine.util.entity.PlayerUtil;
 import me.afterchange.spellengine.util.text.ComponentUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class VariableManager {
 
@@ -81,7 +81,7 @@ public class VariableManager {
 		try {
 			return clazz.getDeclaredConstructor().newInstance();
 		} catch (Exception e) {
-			DebugHandler.debugGeneral(e);
+			MagicLog.debugException(e);
 			return null;
 		}
 	}
@@ -215,7 +215,7 @@ public class VariableManager {
 
 			Variable variable = getVariableType(type);
 			if (variable == null) {
-				SpellEngine.error("Variable '" + var + "' has an invalid variable type defined: " + type);
+				MagicLog.error("Variable '" + var + "' has an invalid variable type defined: " + type);
 				continue;
 			}
 
@@ -252,34 +252,34 @@ public class VariableManager {
 						try {
 							bossBarStyle = BarStyle.valueOf(style.toUpperCase());
 						} catch (IllegalArgumentException ignored) {
-							SpellEngine.error("Variable '" + var + "' has an invalid bossBar style defined: '" + style + "'");
+							MagicLog.error("Variable '" + var + "' has an invalid bossBar style defined: '" + style + "'");
 						}
 					}
 					if (color != null) {
 						try {
 							bossBarColor = BarColor.valueOf(color.toUpperCase());
 						} catch (IllegalArgumentException ignored) {
-							SpellEngine.error("Variable '" + var + "' has an invalid bossBar color defined: '" + color + "'");
+							MagicLog.error("Variable '" + var + "' has an invalid bossBar color defined: '" + color + "'");
 						}
 					}
 					bossBarNamespaceKey = bossBar.getString("namespace-key");
-					if (bossBarNamespaceKey != null && !SpellEngine.getBossBarManager().isNamespaceKey(bossBarNamespaceKey)) {
-						SpellEngine.error("Variable '" + var + "' has an invalid bossBar namespace-key defined: '" + bossBarNamespaceKey + "'");
+					if (bossBarNamespaceKey != null && !SpellEngine.services().getBossBarManager().isNamespaceKey(bossBarNamespaceKey)) {
+						MagicLog.error("Variable '" + var + "' has an invalid bossBar namespace-key defined: '" + bossBarNamespaceKey + "'");
 						bossBarNamespaceKey = null;
 					}
 				}
 			}
 			if (bossBarStyle == null) bossBarStyle = BarStyle.SOLID;
 			if (bossBarColor == null) bossBarColor = BarColor.PURPLE;
-			if (bossBarNamespaceKey == null || bossBarNamespaceKey.isEmpty()) bossBarNamespaceKey = SpellEngine.getBossBarManager().getNamespaceKeyVariable();
+			if (bossBarNamespaceKey == null || bossBarNamespaceKey.isEmpty()) bossBarNamespaceKey = SpellEngine.services().getBossBarManager().getNamespaceKeyVariable();
 
 			variable.init(def, min, max, perm, objective, expBar, bossBarTitle, bossBarStyle, bossBarColor, bossBarNamespaceKey);
 			variable.loadExtraData(varSection);
 			variables.put(var, variable);
-			SpellEngine.debug(2, "Loaded variable " + var);
+			MagicLog.debug(2, "Loaded variable " + var);
 		}
 
-		SpellEngine.debug(1, variables.size() + " variables loaded!");
+		MagicLog.debug(1, variables.size() + " variables loaded!");
 
 		variables.putAll(getMetaVariables());
 
@@ -417,7 +417,7 @@ public class VariableManager {
 			double pct = var.getValue("") / var.getMaxValue();
 			for (Player pl : Bukkit.getOnlinePlayers()) {
 				if (pl == null || !pl.isValid()) continue;
-				BossBarManager.Bar bar = SpellEngine.getBossBarManager().getBar(pl, var.getBossBarNamespacedKey());
+				BossBarManager.Bar bar = SpellEngine.services().getBossBarManager().getBar(pl, var.getBossBarNamespacedKey());
 				if (bar == null) continue;
 				bar.set(var.getBossBarTitle(), pct, var.getBossBarStyle(), var.getBossBarColor());
 			}
@@ -426,7 +426,7 @@ public class VariableManager {
 		if (var instanceof PlayerVariable) {
 			Player pl = Bukkit.getPlayerExact(player);
 			if (pl == null) return;
-			BossBarManager.Bar bar = SpellEngine.getBossBarManager().getBar(pl, var.getBossBarNamespacedKey());
+			BossBarManager.Bar bar = SpellEngine.services().getBossBarManager().getBar(pl, var.getBossBarNamespacedKey());
 			if (bar == null) return;
 			bar.set(var.getBossBarTitle(), var.getValue(pl) / var.getMaxValue(), var.getBossBarStyle(), var.getBossBarColor());
 		}
@@ -460,7 +460,7 @@ public class VariableManager {
 					variable.parseAndSet("", s[1]);
 			}
 		} catch (Exception e) {
-			SpellEngine.error("Could not load the global variables.", e);
+			MagicLog.error("Could not load the global variables.", e);
 		}
 
 		dirtyGlobalVars = false;
@@ -501,7 +501,7 @@ public class VariableManager {
 				if (variable instanceof PlayerVariable && variable.isPermanent()) variable.parseAndSet(player, s[1]);
 			}
 		} catch (Exception e) {
-			SpellEngine.error("Could not load the variables of player '" + player + "'.", e);
+			MagicLog.error("Could not load the variables of player '" + player + "'.", e);
 		}
 
 		dirtyPlayerVars.remove(player);
@@ -541,7 +541,7 @@ public class VariableManager {
 	public void loadBossBars(Player player) {
 		for (Variable var : variables.values()) {
 			if (var.getBossBarTitle() == null) continue;
-			SpellEngine.getBossBarManager().getBar(player, var.getBossBarNamespacedKey()).set(var.getBossBarTitle(), var.getValue(player) / var.getMaxValue(), var.getBossBarStyle(), var.getBossBarColor());
+			SpellEngine.services().getBossBarManager().getBar(player, var.getBossBarNamespacedKey()).set(var.getBossBarTitle(), var.getValue(player) / var.getMaxValue(), var.getBossBarStyle(), var.getBossBarColor());
 		}
 	}
 

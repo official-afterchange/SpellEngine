@@ -2,7 +2,6 @@ package me.afterchange.spellengine.spells.targeted;
 
 import org.bukkit.configuration.MemoryConfiguration;
 import org.bukkit.configuration.ConfigurationSection;
-import me.afterchange.spellengine.SpellEngine;
 import org.bukkit.entity.LivingEntity;
 
 import me.afterchange.spellengine.PostCastAction;
@@ -13,6 +12,7 @@ import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.EntityData;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class ApplyEntityDataSpell extends TargetedSpell implements TargetedEntitySpell {
 
@@ -23,7 +23,7 @@ public class ApplyEntityDataSpell extends TargetedSpell implements TargetedEntit
 
 		ConfigurationSection entity = getConfigSection("entity");
 		if (entity == null) {
-			SpellEngine.error("ApplyEntityDataSpell '" + internalName + "' has no 'entity' section: it changes nothing.");
+			MagicLog.error("ApplyEntityDataSpell '" + internalName + "' has no 'entity' section: it changes nothing.");
 			entity = new MemoryConfiguration();
 		}
 		entityData = new EntityData(entity, true);

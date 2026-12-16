@@ -8,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.castmodifiers.conditions.util.OperatorCondition;
-import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("playercount")
 public class PlayerCountCondition extends OperatorCondition {
@@ -23,7 +23,7 @@ public class PlayerCountCondition extends OperatorCondition {
 			count = Integer.parseInt(var.substring(1));
 			return true;
 		} catch (NumberFormatException e) {
-			SpellEngine.error("Invalid player count '" + var.substring(1) + "' in 'playercount' condition.", e);
+			MagicLog.error("Invalid player count '" + var.substring(1) + "' in 'playercount' condition.", e);
 		}
 		return false;
 	}

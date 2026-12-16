@@ -10,6 +10,7 @@ import java.util.Collection;
 
 import java.nio.file.Files;
 import java.nio.charset.StandardCharsets;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 /**
  * Keeps spell cooldowns across a reload ({@code cooldowns-persist-through-reload}), in {@code cooldowns.txt}.
@@ -41,7 +42,7 @@ final class SavedCooldowns {
 		try {
 			Files.writeString(file.toPath(), builder, StandardCharsets.UTF_8);
 		} catch (IOException e) {
-			SpellEngine.error("Failed to save cooldowns to '" + FILE_NAME + "'.", e);
+			MagicLog.error("Failed to save cooldowns to '" + FILE_NAME + "'.", e);
 			file.delete();
 		}
 	}
@@ -62,11 +63,11 @@ final class SavedCooldowns {
 				long cooldown = Long.parseLong(data[2]);
 				if (cooldown <= now) continue;
 
-				Spell spell = SpellEngine.getSpellByInternalName(data[0]);
+				Spell spell = SpellEngine.services().getSpellRegistry().getByInternalName(data[0]);
 				if (spell != null) spell.setCooldownManually(UUID.fromString(data[1]), cooldown);
 			}
 		} catch (Exception e) {
-			SpellEngine.error("Failed to load saved cooldowns from '" + FILE_NAME + "'.", e);
+			MagicLog.error("Failed to load saved cooldowns from '" + FILE_NAME + "'.", e);
 		} finally {
 			file.delete();
 		}

@@ -29,14 +29,14 @@ class SpellbookGrantTest extends SpellEngineTestBase {
 		player.setOp(true);
 		reload();
 
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		Spellbook spellbook = SpellEngine.services().getSpellbook(player);
 		assertTrue(spellbook.hasSpell(spell("test-learned", Spell.class), false));
 		spellbook.save();
 
 		player.setOp(false);
 		reload();
 
-		assertFalse(SpellEngine.getSpellbook(player).hasSpell(spell("test-learned", Spell.class), false));
+		assertFalse(SpellEngine.services().getSpellbook(player).hasSpell(spell("test-learned", Spell.class), false));
 	}
 
 	@Test
@@ -46,7 +46,7 @@ class SpellbookGrantTest extends SpellEngineTestBase {
 		reload();
 
 		// Forgotten then taught: no longer lent, so it is saved.
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		Spellbook spellbook = SpellEngine.services().getSpellbook(player);
 		Spell learned = spell("test-learned", Spell.class);
 		spellbook.removeSpell(learned);
 		spellbook.addSpell(learned);
@@ -55,13 +55,13 @@ class SpellbookGrantTest extends SpellEngineTestBase {
 		player.setOp(false);
 		reload();
 
-		assertTrue(SpellEngine.getSpellbook(player).hasSpell(learned, false));
+		assertTrue(SpellEngine.services().getSpellbook(player).hasSpell(learned, false));
 	}
 
 	@Test
 	void forgettingAllSpellsKeepsAlwaysGrantedOnes() {
 		PlayerMock player = server.addPlayer();
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		Spellbook spellbook = SpellEngine.services().getSpellbook(player);
 		Spell granted = spell("test-granted", Spell.class);
 		Spell learned = spell("test-learned", Spell.class);
 		spellbook.addSpell(learned);

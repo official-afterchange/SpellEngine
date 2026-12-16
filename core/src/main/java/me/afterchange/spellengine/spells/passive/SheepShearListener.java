@@ -12,9 +12,9 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerShearEntityEvent;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 // Optional trigger variable that can either be set to a dye color to accept or "all"
 @Name("sheepshear")
@@ -30,7 +30,7 @@ public class SheepShearListener extends PassiveListener {
 				DyeColor color = DyeColor.valueOf(s.trim().toUpperCase());
 				dyeColors.add(color);
 			} catch (IllegalArgumentException e) {
-				SpellEngine.error("Invalid dye color '" + s + "' in sheepshear trigger on passive spell '" + passiveSpell.getInternalName() + "'");
+				MagicLog.error("Invalid dye color '" + s + "' in sheepshear trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 			}
 		}
 	}

@@ -10,10 +10,9 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.configuration.ConfigurationSection;
 
-import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;
 import me.afterchange.spellengine.util.entity.PotionUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 import static me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.*;
 
 public class PotionHandler {
@@ -49,7 +48,7 @@ public class PotionHandler {
 				potionMeta.setColor(c);
 				data.setAttribute(COLOR, c);
 			} catch (NumberFormatException e) {
-				DebugHandler.debugNumberFormat(e);
+				MagicLog.debugNumberFormat(e);
 			}
 		}
 
@@ -58,7 +57,7 @@ public class PotionHandler {
 
 			PotionType potionType = getPotionType(potionTypeString);
 			if (potionType == null) {
-				SpellEngine.error("Invalid potion type '" + potionTypeString + "' found while parsing magic item.");
+				MagicLog.error("Invalid potion type '" + potionTypeString + "' found while parsing magic item.");
 				return;
 			}
 

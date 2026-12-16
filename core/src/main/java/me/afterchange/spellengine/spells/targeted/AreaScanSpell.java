@@ -14,7 +14,6 @@ import de.slikey.effectlib.util.VectorUtils;
 
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.castmodifiers.ModifierSet;
@@ -27,6 +26,7 @@ import me.afterchange.spellengine.ModifierResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class AreaScanSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -107,7 +107,7 @@ public class AreaScanSpell extends TargetedSpell implements TargetedLocationSpel
 				try {
 					blocks.add(Bukkit.createBlockData(blockDataString));
 				} catch (IllegalArgumentException e) {
-					SpellEngine.error("Invalid block '" + blockDataString + "' in AreaScanSpell '" + internalName + "'.");
+					MagicLog.error("Invalid block '" + blockDataString + "' in AreaScanSpell '" + internalName + "'.");
 				}
 			}
 
@@ -122,7 +122,7 @@ public class AreaScanSpell extends TargetedSpell implements TargetedLocationSpel
 				try {
 					deniedBlocks.add(Bukkit.createBlockData(blockDataString));
 				} catch (IllegalArgumentException e) {
-					SpellEngine.error("Invalid denied block '" + blockDataString + "' in AreaScanSpell '" + internalName + "'.");
+					MagicLog.error("Invalid denied block '" + blockDataString + "' in AreaScanSpell '" + internalName + "'.");
 				}
 
 			}
@@ -211,13 +211,13 @@ public class AreaScanSpell extends TargetedSpell implements TargetedLocationSpel
 			zInnerRadius = Math.round(zInnerRadius * data.power());
 		}
 
-		xRadius = Math.min(xRadius, SpellEngine.getSettings().getGlobalRadius());
-		yRadius = Math.min(yRadius, SpellEngine.getSettings().getGlobalRadius());
-		zRadius = Math.min(zRadius, SpellEngine.getSettings().getGlobalRadius());
+		xRadius = Math.min(xRadius, services.getSettings().getGlobalRadius());
+		yRadius = Math.min(yRadius, services.getSettings().getGlobalRadius());
+		zRadius = Math.min(zRadius, services.getSettings().getGlobalRadius());
 
-		xInnerRadius = Math.min(xInnerRadius, SpellEngine.getSettings().getGlobalRadius());
-		yInnerRadius = Math.min(yInnerRadius, SpellEngine.getSettings().getGlobalRadius());
-		zInnerRadius = Math.min(zInnerRadius, SpellEngine.getSettings().getGlobalRadius());
+		xInnerRadius = Math.min(xInnerRadius, services.getSettings().getGlobalRadius());
+		yInnerRadius = Math.min(yInnerRadius, services.getSettings().getGlobalRadius());
+		zInnerRadius = Math.min(zInnerRadius, services.getSettings().getGlobalRadius());
 
 		int count = this.maxBlocks.get(data);
 		if (powerAffectsMaxBlocks.get(data)) count = Math.round(count * data.power());
@@ -236,7 +236,7 @@ public class AreaScanSpell extends TargetedSpell implements TargetedLocationSpel
 		boolean cull = xInnerRadius >= 0 && yInnerRadius >= 0 && zInnerRadius >= 0;
 		boolean boxCull = shape == Shape.BOX && cull;
 
-		VariableManager manager = SpellEngine.getVariableManager();
+		VariableManager manager = services.getVariableManager();
 		String playerCaster = data.caster() instanceof Player player ? player.getName() : null;
 
 		int minRadius = boxCull ? Math.min(xInnerRadius, Math.min(yInnerRadius, zInnerRadius)) : 0;

@@ -12,12 +12,12 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.event.enchantment.EnchantItemEvent;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.util.magicitems.MagicItems;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
 import me.afterchange.spellengine.util.magicitems.MagicItemDataParser;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("enchant")
 public class EnchantListener extends PassiveListener {
@@ -32,7 +32,7 @@ public class EnchantListener extends PassiveListener {
 		for (String item : var.split(MagicItemDataParser.DATA_REGEX)) {
 			MagicItemData itemData = MagicItems.getMagicItemDataFromString(item);
 			if (itemData == null) {
-				SpellEngine.error("Invalid magic item '" + item + "' in enchant trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
+				MagicLog.error("Invalid magic item '" + item + "' in enchant trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
 				continue;
 			}
 			items.add(itemData);

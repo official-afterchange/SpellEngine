@@ -650,7 +650,7 @@ public enum ModifierType {
 			LivingEntity owner = data.variableOwner == VariableOwner.CASTER ? spellData.caster() : spellData.target();
 			if (!(owner instanceof Player playerOwner)) return;
 
-			SpellEngine.getVariableManager().processVariableMods(data.variable, data.mod, playerOwner, spellData);
+			SpellEngine.services().getVariableManager().processVariableMods(data.variable, data.mod, playerOwner, spellData);
 		}
 
 		@Override
@@ -740,7 +740,7 @@ public enum ModifierType {
 
 			data.variableOwner = variableOwner;
 			data.mod = new VariableMod(splits[1]);
-			data.variable = SpellEngine.getVariableManager().getVariable(variableName);
+			data.variable = SpellEngine.services().getVariableManager().getVariable(variableName);
 			if (data.variable == null) data.invalidText = "Variable does not exist.";
 			return data;
 		}
@@ -775,7 +775,7 @@ public enum ModifierType {
 			if (!(spellData.caster() instanceof Player caster)) return;
 
 			String value = MessageUtil.doReplacements(data.value, spellData);
-			SpellEngine.getVariableManager().set(data.variable, caster, value);
+			SpellEngine.services().getVariableManager().set(data.variable, caster, value);
 		}
 
 		@Override
@@ -844,7 +844,7 @@ public enum ModifierType {
 			}
 
 			String[] splits = text.split(" ", 2);
-			data.variable = SpellEngine.getVariableManager().getVariable(splits[0]);
+			data.variable = SpellEngine.services().getVariableManager().getVariable(splits[0]);
 			if (data.variable == null) data.invalidText = "Variable does not exist.";
 			data.value = splits[1];
 			return data;

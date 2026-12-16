@@ -15,10 +15,10 @@ import org.jetbrains.annotations.NotNull;
 import net.kyori.adventure.text.Component;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.castmodifiers.Condition;
 import me.afterchange.spellengine.util.item.ItemUtil;
 import me.afterchange.spellengine.util.text.ComponentUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("holding")
 public class HoldingCondition extends Condition {
@@ -66,7 +66,7 @@ public class HoldingCondition extends Condition {
 			}
 			return true;
 		} catch (Exception e) {
-			DebugHandler.debugGeneral(e);
+			MagicLog.debugException(e);
 			return false;
 		}
 	}
@@ -100,7 +100,7 @@ public class HoldingCondition extends Condition {
 		try {
 			if (item.hasItemMeta() && item.getItemMeta().hasDisplayName()) name = item.getItemMeta().displayName();
 		} catch (Exception e) {
-			DebugHandler.debugGeneral(e);
+			MagicLog.debugException(e);
 		}
 		for (int i = 0; i < ids.length; i++) {
 			if (ids[i] == type && (!checkData[i] || datas[i] == durability) && (!checkName[i] || Objects.equals(names[i], name))) {

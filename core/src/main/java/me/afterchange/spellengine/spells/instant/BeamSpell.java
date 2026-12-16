@@ -12,7 +12,6 @@ import org.bukkit.entity.LivingEntity;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.InstantSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.events.SpellTargetEvent;
@@ -124,7 +123,7 @@ public class BeamSpell extends InstantSpell implements TargetedLocationSpell, Ta
 				error.formatted("spell-on-entity-location"),
 				true);
 
-		zoneManager = SpellEngine.getNoMagicZoneManager();
+		zoneManager = services.getNoMagicZoneManager();
 	}
 
 	@Override

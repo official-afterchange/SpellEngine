@@ -48,6 +48,8 @@ import me.afterchange.spellengine.util.TimeUtil;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.item.InventoryUtil;
 import me.afterchange.spellengine.util.text.ComponentUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
+import me.afterchange.spellengine.runtime.MagicEvents;
 
 public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, TargetedLocationSpell {
 
@@ -136,7 +138,7 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 
 					// checks if all brackets are properly closed
 					if (brackets != closedBrackets) {
-						SpellEngine.error("ConjureSpell '" + internalName + "' has an invalid item defined (e1): " + str);
+						MagicLog.error("ConjureSpell '" + internalName + "' has an invalid item defined (e1): " + str);
 						continue;
 					}
 
@@ -172,14 +174,14 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 
 					if (strItemData.startsWith("TOME:")) {
 						String[] tomeData = strItemData.split(":");
-						TomeSpell tomeSpell = (TomeSpell) SpellEngine.getSpellByInternalName(tomeData[1]);
-						Spell spell = SpellEngine.getSpellByInternalName(tomeData[2]);
+						TomeSpell tomeSpell = (TomeSpell) services.getSpellRegistry().getByInternalName(tomeData[1]);
+						Spell spell = services.getSpellRegistry().getByInternalName(tomeData[2]);
 						int uses = tomeData.length > 3 ? Integer.parseInt(tomeData[3].trim()) : -1;
 						itemTypes[i] = tomeSpell.createTome(spell, uses, null, SpellData.NULL);
 					} else if (strItemData.startsWith("SCROLL:")) {
 						String[] scrollData = strItemData.split(":");
-						ScrollSpell scrollSpell = (ScrollSpell) SpellEngine.getSpellByInternalName(scrollData[1]);
-						Spell spell = SpellEngine.getSpellByInternalName(scrollData[2]);
+						ScrollSpell scrollSpell = (ScrollSpell) services.getSpellRegistry().getByInternalName(scrollData[1]);
+						Spell spell = services.getSpellRegistry().getByInternalName(scrollData[2]);
 						int uses = scrollData.length > 3 ? Integer.parseInt(scrollData[3].trim()) : -1;
 						itemTypes[i] = scrollSpell.createScroll(spell, uses, null);
 					} else {
@@ -223,7 +225,7 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 					itemChances[i] = chance;
 
 				} catch (Exception e) {
-					SpellEngine.error("ConjureSpell '" + internalName + "' has specified invalid item (e2): " + itemList.get(i));
+					MagicLog.error("ConjureSpell '" + internalName + "' has specified invalid item (e2): " + itemList.get(i));
 					itemTypes[i] = null;
 				}
 			}
@@ -468,7 +470,7 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 		private static final NamespacedKey EXPIRES_AT = new NamespacedKey(SpellEngine.getInstance(), "conjure_expires_at");
 
 		private ExpirationHandler() {
-			SpellEngine.registerEvents(this);
+			MagicEvents.register(this);
 		}
 
 		private void addExpiresLine(ItemStack item, double expireHours) {

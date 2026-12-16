@@ -49,21 +49,21 @@ public class ProfileReportCommand {
 	}
 
 	private static void start(CommandContext<CommandSourceStack> context) {
-		SpellEngine.getProfiler().start();
+		SpellEngine.getInstance().getProfiler().start();
 		send(context.sender().getSender(), "Profiling started. Run /se profile report in a few minutes.");
 	}
 
 	private static void stop(CommandContext<CommandSourceStack> context) {
-		SpellEngine.getProfiler().stop();
+		SpellEngine.getInstance().getProfiler().stop();
 		send(context.sender().getSender(), "Profiling stopped. /se profile report shows what was measured.");
 	}
 
 	private static void report(CommandContext<CommandSourceStack> context) {
 		CommandSender sender = context.sender().getSender();
-		Profiler profiler = SpellEngine.getProfiler();
+		Profiler profiler = SpellEngine.getInstance().getProfiler();
 		boolean wasRunning = profiler.isRunning();
 
-		Profiler.Report report = SpellEngine.profilingReport();
+		Profiler.Report report = SpellEngine.getInstance().profilingReport();
 		if (report == null) {
 			sender.sendMessage(ComponentUtil.getMessageText(Component.text("Could not save the profiling report: see the console.", NamedTextColor.RED)));
 			return;

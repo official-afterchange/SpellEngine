@@ -12,7 +12,7 @@ class ExperienceBarManagerTest extends SpellEngineTestBase {
 
 	@Test
 	void onlyTheOwnerReleasesTheBar() {
-		ExperienceBarManager manager = SpellEngine.getExpBarManager();
+		ExperienceBarManager manager = SpellEngine.services().getExpBarManager();
 		PlayerMock player = server.addPlayer();
 		Object owner = new Object();
 
@@ -27,7 +27,7 @@ class ExperienceBarManagerTest extends SpellEngineTestBase {
 
 	@Test
 	void aBarHeldWhenThePlayerLeavesIsReleased() {
-		ExperienceBarManager manager = SpellEngine.getExpBarManager();
+		ExperienceBarManager manager = SpellEngine.services().getExpBarManager();
 		PlayerMock player = server.addPlayer();
 
 		manager.lock(player, new Object());

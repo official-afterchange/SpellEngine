@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.ArrayList;
 
 import org.jetbrains.annotations.NotNull;
+import me.afterchange.spellengine.runtime.MagicLog;
 
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.spells.targeted.cleanse.*;
 
 public class CleanserManager {
@@ -23,7 +23,7 @@ public class CleanserManager {
 				cleansers.add(clazz.getDeclaredConstructor().newInstance());
 			}
 		} catch (Exception e) {
-			DebugHandler.debugGeneral(e);
+			MagicLog.debugException(e);
 		}
 		return cleansers;
 	}

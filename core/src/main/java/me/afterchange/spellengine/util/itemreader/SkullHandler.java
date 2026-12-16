@@ -10,9 +10,9 @@ import org.bukkit.configuration.ConfigurationSection;
 import com.destroystokyo.paper.profile.PlayerProfile;
 import com.destroystokyo.paper.profile.ProfileProperty;
 
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;
 import me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute;
+import me.afterchange.spellengine.runtime.MagicLog;
 import static me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.TEXTURE;
 import static me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.SIGNATURE;
 import static me.afterchange.spellengine.util.magicitems.MagicItemData.MagicItemAttribute.SKULL_OWNER;
@@ -36,7 +36,7 @@ public class SkullHandler {
 			try {
 				uuid = UUID.fromString(uuidString);
 			} catch (IllegalArgumentException e) {
-				DebugHandler.debugIllegalArgumentException(e);
+				MagicLog.debugException(e);
 			}
 
 			data.setAttribute(MagicItemAttribute.UUID, uuid);

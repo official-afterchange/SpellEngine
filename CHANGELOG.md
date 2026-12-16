@@ -4,6 +4,44 @@ Every SpellEngine version, newest first. The format follows [Keep a Changelog](h
 versions follow [Semantic Versioning](https://semver.org) since `1.0.0` (see [Versions](README.md#versions)).
 Full notes, with links to the wiki, are on each [release](https://github.com/official-afterchange/SpellEngine/releases).
 
+## [Unreleased]
+
+### Changed
+- For addons (breaking): what a load of SpellEngine makes (the options of `general.yml`, the spells, the spellbooks
+  and the managers) is in a `SpellEngineServices`, from `SpellEngine.services()`, or `getServices()` and the
+  `services` field in a spell. Each load makes a new one. The static getters of `SpellEngine` are removed:
+  - `SpellEngine.getSettings()`, `getSpellbook(...)`, `getSpellbooks()`, `getSpellRegistry()`, `getManaHandler()`,
+    `setManaHandler(...)`, `getVariableManager()`, `getStorageHandler()`, `setStorageHandler(...)`,
+    `getStorageType()`, `createStorage(...)`, `getMagicConfig()`, `getUnknownOptions()`, `teachSpell(...)`, the
+    managers (`getBuffManager()`, `getNoMagicZoneManager()`, `getConditionManager()`, `getPassiveManager()`...) and
+    `getEffectManager()`, `setupEffectlib()`, `disposeEffectlib()`, `resetEffectlib()`: same names on
+    `SpellEngine.services()`.
+  - `SpellEngine.spells()`, `getSpellByInternalName(...)`, `getSpellByInGameName(...)`, `getSpellByName(...)` and
+    `getSpellsOrdered()`: `getSpells()`, `getByInternalName(...)`, `getByInGameName(...)`, `getByName(...)` and
+    `getSpellsOrdered()` of `SpellEngine.services().getSpellRegistry()`.
+  - `SpellEngine.log(...)`, `error(...)`, `debug(...)`, `isDebug()`, `setDebug(...)`, `getDebugLevel()` and
+    `setDebugLevel(...)`: `me.afterchange.spellengine.runtime.MagicLog`.
+  - `SpellEngine.registerEvents(...)`: `MagicEvents.register(...)` (`me.afterchange.spellengine.runtime`).
+  - `SpellEngine.getProfiler()`, `profilingReport()` and `getCommandManager()` are instance methods, from
+    `SpellEngine.getInstance()`. `addProfile(...)`, `hasProfilingEnabled()`, `getProfilingTotalTime()` and
+    `getProfilingRuns()` are removed: use the `Profiler`.
+  - The public field `SpellEngine.plugin` is private: use `SpellEngine.getInstance()`.
+- For addons (breaking): `new Spellbook(player)` becomes `new Spellbook(services, player)`, and the constructors of
+  `CastListener`, `MagicPlayerListener`, `MagicSpellListener`, `MagicChatListener`, `LeftClickListener`,
+  `RightClickListener`, `ConsumeListener` and `VariableListener` take the `SpellEngineServices` of their load.
+- For addons (breaking): what a load kept in static fields is in its `SpellEngineServices`, and goes with its unload:
+  - The magic items: `SpellEngine.services().getMagicItems()` (`MagicItems.getMagicItems()` still gives them).
+  - The recipes: `CustomRecipes` is no longer static, use `SpellEngine.services().getCustomRecipes()`.
+  - `ModifierSet.modifierListener`: `SpellEngine.services().getModifierListener()`. `ModifierSet.initializeModifierListeners()`
+    and `ModifierSet.unload()` are removed.
+  - `SpellAnimation.getAnimations()`: `SpellEngine.services().getAnimations()`.
+- For addons: `Condition`, `SpellEffect`, `PassiveListener`, `Variable` and `Subspell` have a `services` field, the
+  services of the load they were made in, like spells.
+- For addons (breaking): `me.afterchange.spellengine.handlers.DebugHandler` is removed, its methods are in `MagicLog`:
+  `debugException(...)` for the exceptions shown with `debug-exceptions` (`debugGeneral`, `debugIllegalArgumentException`,
+  `debugIOException`...), `debugNumberFormat(...)`, `debugNull(...)` and `badEnumValue(...)` (`debugBadEnumValue`).
+  `isNullCheckEnabled()` and `isSpellPreImpactEventCheckEnabled()` are `MagicLog.isDebug()`.
+
 ## [2.0.0] - 2026-12-15
 
 ### Changed

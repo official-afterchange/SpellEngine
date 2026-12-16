@@ -62,7 +62,7 @@ public final class ErrorReporter {
 		}
 
 		if (previous != null && previous.hidden > 0)
-			SpellEngine.getInstance().getLogger().warning("The next error also happened " + previous.hidden + " more time(s) in the minute after it was last logged.");
+			MagicLog.error("The next error also happened " + previous.hidden + " more time(s) in the minute after it was last logged.");
 
 		if (repeatedErrors.size() >= ERROR_REPEAT_MAX_TRACKED)
 			repeatedErrors.values().removeIf(error -> now - error.since >= ERROR_REPEAT_WINDOW_MILLIS);
@@ -83,7 +83,7 @@ public final class ErrorReporter {
 
 		SpellEngine plugin = SpellEngine.getInstance();
 
-		if (!SpellEngine.getSettings().errorLoggingEnabled()) {
+		if (!SpellEngine.services().getSettings().errorLoggingEnabled()) {
 			plugin.getLogger().log(Level.SEVERE, "AN EXCEPTION HAS OCCURED:", ex);
 			return;
 		}
@@ -117,7 +117,7 @@ public final class ErrorReporter {
 		}
 
 		// Delete old errors if the folder exceeds the limit.
-		int limit = SpellEngine.getSettings().getErrorLogLimit();
+		int limit = SpellEngine.services().getSettings().getErrorLogLimit();
 		if (limit > 0) {
 			try (Stream<Path> errorPaths = Files.list(folder.toPath())) {
 				errorPaths

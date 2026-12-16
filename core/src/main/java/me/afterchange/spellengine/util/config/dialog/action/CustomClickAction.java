@@ -106,7 +106,7 @@ public class CustomClickAction extends BuildContext<DialogAction> {
 				String varName = variableData.get(data);
 				if (key == null || varName == null) return null;
 
-				Variable variable = SpellEngine.getVariableManager().getVariable(varName);
+				Variable variable = SpellEngine.services().getVariableManager().getVariable(varName);
 				if (variable == null) {
 					debugger.cast("Invalid 'variable' defined at '" + path + "'.");
 					return null;
@@ -145,14 +145,14 @@ public class CustomClickAction extends BuildContext<DialogAction> {
 			}
 
 			if (variable instanceof GlobalStringVariable || variable instanceof PlayerStringVariable) {
-				SpellEngine.getVariableManager().set(variable, player, switch (tag) {
+				SpellEngine.services().getVariableManager().set(variable, player, switch (tag) {
 					case StringBinaryTag stringTag -> stringTag.value();
 					case ByteBinaryTag byteTag -> String.valueOf(byteTag.value() != 0);
 					case FloatBinaryTag floatTag -> String.valueOf(floatTag.value());
 					default -> throw new UnsupportedOperationException("Not supported yet.");
 				});
 			} else {
-				SpellEngine.getVariableManager().set(variable, player, switch (tag) {
+				SpellEngine.services().getVariableManager().set(variable, player, switch (tag) {
 					case StringBinaryTag stringTag -> NumberConversions.toDouble(stringTag.value());
 					case NumberBinaryTag numTag -> numTag.doubleValue();
 					default -> throw new UnsupportedOperationException("Not supported yet.");

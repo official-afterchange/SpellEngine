@@ -14,7 +14,6 @@ import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.*;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.magicitems.MagicItem;
 import me.afterchange.spellengine.util.magicitems.MagicItems;
 import me.afterchange.spellengine.CastResult;
@@ -50,7 +49,7 @@ public class OffhandCooldownSpell extends InstantSpell {
 	public void initialize() {
 		super.initialize();
 
-		spellToCheck = SpellEngine.getSpellByInternalName(spellToCheckName);
+		spellToCheck = services.getSpellRegistry().getByInternalName(spellToCheckName);
 		spellToCheckName = null;
 
 		if (spellToCheck == null || item == null) return;

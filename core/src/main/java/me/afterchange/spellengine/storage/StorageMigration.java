@@ -36,20 +36,20 @@ public final class StorageMigration {
 	 */
 	public static CompletableFuture<ImportResult> migrate(String sourceType) {
 		String type = sourceType.toLowerCase();
-		if (type.equals(SpellEngine.getStorageType()))
+		if (type.equals(SpellEngine.services().getStorageType()))
 			throw new IllegalArgumentException("Spellbooks are already stored with '" + type + "'.");
 
-		if (SpellEngine.getStorageType().equals("none"))
+		if (SpellEngine.services().getStorageType().equals("none"))
 			throw new IllegalStateException("Spellbooks are not saved (storage type 'none'): there is nowhere to copy them.");
 
-		if (!(SpellEngine.getStorageHandler() instanceof AsyncStorageHandler target))
+		if (!(SpellEngine.services().getStorageHandler() instanceof AsyncStorageHandler target))
 			throw new IllegalStateException("The storage in use is provided by another plugin and cannot import spellbooks.");
 
-		AsyncStorageHandler source = SpellEngine.createStorage(type);
+		AsyncStorageHandler source = SpellEngine.services().createStorage(type);
 
 		// Online players keep their spellbooks in memory: the imported spells are added there, then saved.
 		Map<StorageKey, Spellbook> online = new HashMap<>();
-		for (Spellbook spellbook : SpellEngine.getSpellbooks().values()) {
+		for (Spellbook spellbook : SpellEngine.services().getSpellbooks().values()) {
 			if (!spellbook.isLoaded() || spellbook.getPlayer() == null) continue;
 
 			StorageKey key = StorageKey.of(spellbook);
@@ -62,7 +62,7 @@ public final class StorageMigration {
 		return target.importFrom(source, online.keySet()).thenApplyAsync(result -> {
 			result.online().forEach((key, data) -> {
 				Spellbook spellbook = online.get(key);
-				if (spellbook.getPlayer() == null || SpellEngine.getSpellbooks().get(spellbook.getPlayer().getUniqueId()) != spellbook) return;
+				if (spellbook.getPlayer() == null || SpellEngine.services().getSpellbooks().get(spellbook.getPlayer().getUniqueId()) != spellbook) return;
 
 				data.applyTo(spellbook);
 				spellbook.save();

@@ -38,6 +38,7 @@ import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.MobUtil;
 import me.afterchange.spellengine.util.world.LocationUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class BlockBeamSpell extends InstantSpell implements TargetedLocationSpell, TargetedEntitySpell, TargetedEntityFromLocationSpell {
 
@@ -94,7 +95,7 @@ public class BlockBeamSpell extends InstantSpell implements TargetedLocationSpel
 		String item = getConfigString("block-type", "stone");
 		MagicItem magicItem = MagicItems.getMagicItemFromString(item);
 		if (magicItem != null && magicItem.getItemStack() != null) headItem = magicItem.getItemStack();
-		else SpellEngine.error("BlockBeamSpell '" + internalName + "' has an invalid 'block-type' defined!");
+		else MagicLog.error("BlockBeamSpell '" + internalName + "' has an invalid 'block-type' defined!");
 
 		relativeOffset = getConfigDataVector("relative-offset", new Vector(0, 0.5, 0));
 		targetRelativeOffset = getConfigDataVector("target-relative-offset", new Vector(0, 0.5, 0));
@@ -146,7 +147,7 @@ public class BlockBeamSpell extends InstantSpell implements TargetedLocationSpel
 				error.formatted("spell-on-hit-ground"),
 				true);
 		
-		zoneManager = SpellEngine.getNoMagicZoneManager();
+		zoneManager = services.getNoMagicZoneManager();
 	}
 
 	@Override

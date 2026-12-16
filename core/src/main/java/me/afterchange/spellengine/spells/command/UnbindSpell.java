@@ -22,7 +22,6 @@ import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.Spellbook;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.CommandSpell;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.commands.parsers.SpellParser;
@@ -32,6 +31,7 @@ import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.item.CastItem;
 import me.afterchange.spellengine.util.text.ComponentUtil;
 import me.afterchange.spellengine.util.text.TxtUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class UnbindSpell extends CommandSpell implements BlockingSuggestionProvider.Strings<CommandSourceStack> {
 
@@ -50,9 +50,9 @@ public class UnbindSpell extends CommandSpell implements BlockingSuggestionProvi
 		if (allowedSpellsNames != null && !allowedSpellsNames.isEmpty()) {
 			allowedSpells = new HashSet<>();
 			for (String n: allowedSpellsNames) {
-				Spell s = SpellEngine.getSpellByInternalName(n);
+				Spell s = services.getSpellRegistry().getByInternalName(n);
 				if (s != null) allowedSpells.add(s);
-				else SpellEngine.plugin.getLogger().warning("Invalid spell defined: " + n);
+				else MagicLog.error("Invalid spell defined: " + n);
 			}
 		}
 
@@ -73,7 +73,7 @@ public class UnbindSpell extends CommandSpell implements BlockingSuggestionProvi
 		}
 
 		CastItem item = new CastItem(caster.getEquipment().getItemInMainHand());
-		Spellbook spellbook = SpellEngine.getSpellbook(caster);
+		Spellbook spellbook = services.getSpellbook(caster);
 
 		if (data.args()[0] != null && data.args()[0].equalsIgnoreCase("*")) {
 			List<Spell> spells = new ArrayList<>();
@@ -94,7 +94,7 @@ public class UnbindSpell extends CommandSpell implements BlockingSuggestionProvi
 			return new CastResult(PostCastAction.NO_MESSAGES, data);
 		}
 
-		Spell spell = SpellEngine.getSpellByName(TxtUtil.arrayJoin(data.args(), ' '));
+		Spell spell = services.getSpellRegistry().getByName(TxtUtil.arrayJoin(data.args(), ' '));
 		if (spell == null) {
 			sendMessage(strNoSpell, caster, data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
@@ -135,7 +135,7 @@ public class UnbindSpell extends CommandSpell implements BlockingSuggestionProvi
 		CommandSender executor = Objects.requireNonNullElse(stack.getExecutor(), stack.getSender());
 		if (!(executor instanceof Player caster)) return Collections.emptyList();
 
-		Spellbook spellbook = SpellEngine.getSpellbook(caster);
+		Spellbook spellbook = services.getSpellbook(caster);
 		CastItem castItem = new CastItem(caster.getInventory().getItemInMainHand());
 
 		List<Spell> spells = spellbook.getItemSpells().get(castItem);

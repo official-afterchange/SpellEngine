@@ -7,13 +7,13 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Vehicle;
 
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.InstantSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class GateSpell extends InstantSpell {
 
@@ -40,7 +40,7 @@ public class GateSpell extends InstantSpell {
 		};
 
 		if (effectiveWorld == null) {
-			SpellEngine.error("GateSpell '" + internalName + "' has a non existent world defined!");
+			MagicLog.error("GateSpell '" + internalName + "' has a non existent world defined!");
 			sendMessage(strGateFailed, data.caster(), data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
@@ -81,22 +81,22 @@ public class GateSpell extends InstantSpell {
 		};
 
 		if (location == null) {
-			SpellEngine.error("GateSpell '" + internalName + "' has invalid coordinates defined!");
+			MagicLog.error("GateSpell '" + internalName + "' has invalid coordinates defined!");
 			sendMessage(strGateFailed, data.caster(), data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
-		SpellEngine.debug(3, "Gate location: " + location);
+		MagicLog.debug(3, "Gate location: " + location);
 
 		Block b = location.getBlock();
 		if (!b.isPassable() || !b.getRelative(0, 1, 0).isPassable()) {
-			SpellEngine.error("GateSpell '" + internalName + "' has landing spot blocked!");
+			MagicLog.error("GateSpell '" + internalName + "' has landing spot blocked!");
 			sendMessage(strGateFailed, data.caster(), data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 
 		Location from = data.caster().getLocation();
 		if (data.caster() instanceof Vehicle || !data.caster().isValid()) {
-			SpellEngine.error("GateSpell '" + internalName + "': teleport prevented!");
+			MagicLog.error("GateSpell '" + internalName + "': teleport prevented!");
 			sendMessage(strGateFailed, data.caster(), data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}

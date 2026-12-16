@@ -56,6 +56,8 @@ import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.EntityData;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 import me.afterchange.spellengine.util.entity.MobUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
+import me.afterchange.spellengine.runtime.MagicEvents;
 
 public class SpawnEntitySpell extends TargetedSpell implements TargetedLocationSpell, TargetedEntityFromLocationSpell {
 
@@ -231,7 +233,7 @@ public class SpawnEntitySpell extends TargetedSpell implements TargetedLocationS
 					ambient = split.length > 3 && split[3].equalsIgnoreCase("ambient");
 					potionEffects.add(new PotionEffect(type, duration, strength, ambient));
 				} catch (Exception e) {
-					SpellEngine.error("SpawnEntitySpell '" + spellName + "' has an invalid potion effect defined: " + data);
+					MagicLog.error("SpawnEntitySpell '" + spellName + "' has an invalid potion effect defined: " + data);
 				}
 			}
 		}
@@ -244,7 +246,7 @@ public class SpawnEntitySpell extends TargetedSpell implements TargetedLocationS
 		String prefix = "SpawnEntitySpell '" + internalName + "' has an invalid ";
 
 		if (entityData == null || entityData.getEntityType() == null) {
-			SpellEngine.error(prefix + "entity defined!");
+			MagicLog.error(prefix + "entity defined!");
 			entityData = null;
 		}
 
@@ -482,7 +484,7 @@ public class SpawnEntitySpell extends TargetedSpell implements TargetedLocationS
 
 			if (attackSpell != null) {
 				AttackMonitor monitor = new AttackMonitor(mob, data);
-				SpellEngine.registerEvents(monitor);
+				MagicEvents.register(monitor);
 
 				if (duration > 0) MagicScheduler.runLater(() -> HandlerList.unregisterAll(monitor), duration);
 			}

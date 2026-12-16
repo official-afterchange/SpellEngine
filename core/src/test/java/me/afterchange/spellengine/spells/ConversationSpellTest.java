@@ -82,7 +82,7 @@ class ConversationSpellTest extends SpellEngineTestBase {
 	}
 
 	private String answer() {
-		return SpellEngine.getVariableManager().getStringValue("answer", player);
+		return SpellEngine.services().getVariableManager().getStringValue("answer", player);
 	}
 
 	private List<String> messages() {

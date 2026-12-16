@@ -14,7 +14,6 @@ import org.bukkit.util.RayTraceResult;
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.compat.EventUtil;
 import me.afterchange.spellengine.util.config.ConfigData;
@@ -28,6 +27,7 @@ import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.world.BlockUtils;
 import me.afterchange.spellengine.util.item.ItemUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class MaterializeSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -72,7 +72,7 @@ public class MaterializeSpell extends TargetedSpell implements TargetedLocationS
 
 		String blockType = getConfigString("block-type", "stone");
 		material = ItemUtil.getMaterial(blockType);
-		if (material == null || !material.isBlock()) SpellEngine.error("MaterializeSpell '" + internalName + "' has an invalid block-type defined!");
+		if (material == null || !material.isBlock()) MagicLog.error("MaterializeSpell '" + internalName + "' has an invalid block-type defined!");
 
 		resetDelay = getConfigInt("reset-delay", 0);
 		falling = getConfigBoolean("falling", false);
@@ -113,7 +113,7 @@ public class MaterializeSpell extends TargetedSpell implements TargetedLocationS
 		hasMiddle = ((rowSize * columnSize) % 2) == 1;
 
 		if (!hasMiddle && patterns != null) {
-			SpellEngine.error("MaterializeSpell " + internalName + " is using a shape array without a geometrical center! A single block will spawn instead.");
+			MagicLog.error("MaterializeSpell " + internalName + " is using a shape array without a geometrical center! A single block will spawn instead.");
 		}
 
 		//After the reset-delay passes, we need to remove all the blocks that were materialized.

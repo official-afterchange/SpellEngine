@@ -45,7 +45,7 @@ class SpellCastingTest extends SpellEngineTestBase {
 			""");
 
 		caster = addCaster();
-		mana = SpellEngine.getManaHandler();
+		mana = SpellEngine.services().getManaHandler();
 		assertNotNull(mana, "the default configuration enables the mana system");
 		mana.createManaBar(caster);
 	}

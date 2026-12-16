@@ -73,11 +73,11 @@ public class ReloadCommands {
 		MultiplePlayerSelector selector = context.get(TARGET_PLAYERS_KEY);
 		Collection<Player> players = selector.values();
 
-		Map<UUID, Spellbook> spellBooks = SpellEngine.getSpellbooks();
+		Map<UUID, Spellbook> spellBooks = SpellEngine.services().getSpellbooks();
 		players.forEach(player -> {
 			Spellbook spellbook = spellBooks.computeIfPresent(player.getUniqueId(), (uuid, oldSpellbook) -> {
 				oldSpellbook.destroy();
-				return new Spellbook(player);
+				return new Spellbook(SpellEngine.services(), player);
 			});
 
 			new SpellbookReloadEvent(player, spellbook).callEvent();
@@ -111,7 +111,7 @@ public class ReloadCommands {
 	}
 
 	private static void reloadEffectLib(CommandContext<CommandSourceStack> context) {
-		SpellEngine.resetEffectlib();
+		SpellEngine.services().resetEffectlib();
 		context.sender().getSender().sendMessage(ComponentUtil.getMessageText(Component.text("EffectLib reloaded.")));
 	}
 

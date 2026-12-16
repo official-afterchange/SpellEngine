@@ -8,7 +8,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.configuration.ConfigurationSection;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
@@ -19,6 +18,7 @@ import me.afterchange.spellengine.util.magicitems.MagicItems;
 import io.papermc.paper.advancement.AdvancementDisplay.Frame;
 import me.afterchange.spellengine.util.entity.PlayerUtil;
 import me.afterchange.spellengine.util.text.ComponentUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("toast")
 public class ToastEffect extends SpellEffect {
@@ -41,7 +41,7 @@ public class ToastEffect extends SpellEffect {
 			ItemStack item = magicItem.getItemStack();
 			icon = item.isEmpty() ? null : item;
 		}
-		if (icon == null) SpellEngine.error("Invalid toast effect icon specified: '" + magicItemString + "'");
+		if (icon == null) MagicLog.error("Invalid toast effect icon specified: '" + magicItemString + "'");
 
 		broadcast = ConfigDataUtil.getBoolean(config, "broadcast", false);
 		useViewerAsTarget = ConfigDataUtil.getBoolean(config, "use-viewer-as-target", false);
@@ -63,7 +63,7 @@ public class ToastEffect extends SpellEffect {
 		if (useViewerAsDefault.get(data)) data = data.recipient(player);
 
 		Component textComponent = ComponentUtil.getMiniMessage(text, data.recipient(), data);
-		SpellEngine.getVolatileCodeHandler().sendToastEffect(player, icon, frame.get(data), textComponent);
+		services.getVolatileCodeHandler().sendToastEffect(player, icon, frame.get(data), textComponent);
 	}
 
 }

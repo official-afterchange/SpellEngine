@@ -25,6 +25,7 @@ import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.Spellbook;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.entity.PlayerUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 /**
  * Storage that reads and writes on its own thread, so the main thread does no I/O.
@@ -57,7 +58,7 @@ public abstract class AsyncStorageHandler extends StorageHandler {
 
 		public static StorageKey of(Spellbook spellbook) {
 			Player player = spellbook.getPlayer();
-			String world = SpellEngine.getSettings().arePlayerSpellsSeparatedPerWorld() ? player.getWorld().getName() : "";
+			String world = SpellEngine.services().getSettings().arePlayerSpellsSeparatedPerWorld() ? player.getWorld().getName() : "";
 			return new StorageKey(PlayerUtil.getUniqueId(player), world, player.getName());
 		}
 
@@ -123,7 +124,7 @@ public abstract class AsyncStorageHandler extends StorageHandler {
 	@Override
 	public void preload(UUID uuid, String playerName) {
 		// The world is not known before the player joins.
-		if (SpellEngine.getSettings().arePlayerSpellsSeparatedPerWorld()) return;
+		if (SpellEngine.services().getSettings().arePlayerSpellsSeparatedPerWorld()) return;
 
 		long now = System.currentTimeMillis();
 		preloaded.values().removeIf(entry -> now - entry.time() > PRELOAD_LIFETIME_MILLIS);
@@ -197,7 +198,7 @@ public abstract class AsyncStorageHandler extends StorageHandler {
 		executor.execute(() -> {
 			try {
 				write(key, data);
-				SpellEngine.debug("Saved spellbook for player '" + key.playerName() + "'.");
+				MagicLog.debug("Saved spellbook for player '" + key.playerName() + "'.");
 			} catch (Exception e) {
 				logError("Could not save the spellbook of player '" + key.playerName() + "'", e);
 			}

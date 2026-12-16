@@ -42,6 +42,7 @@ import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.PlayerUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class KeybindSpell extends CommandSpell implements BlockingSuggestionProvider.Strings<CommandSourceStack> {
 
@@ -70,7 +71,7 @@ public class KeybindSpell extends CommandSpell implements BlockingSuggestionProv
 	}
 
 	private void loadKeybinds(Player player) {
-		File file = new File(SpellEngine.plugin.getDataFolder(), "spellbooks" + File.separator + "keybinds-" + player.getName().toLowerCase() + ".txt");
+		File file = new File(SpellEngine.getInstance().getDataFolder(), "spellbooks" + File.separator + "keybinds-" + player.getName().toLowerCase() + ".txt");
 		if (!file.exists()) return;
 		try {
 			Keybinds keybinds = new Keybinds(player);
@@ -79,18 +80,18 @@ public class KeybindSpell extends CommandSpell implements BlockingSuggestionProv
 			for (String key : conf.getKeys(false)) {
 				int slot = Integer.parseInt(key);
 				String spellName = conf.getString(key, "");
-				Spell spell = SpellEngine.getSpellByInternalName(spellName);
+				Spell spell = services.getSpellRegistry().getByInternalName(spellName);
 				if (spell != null) keybinds.setKeybind(slot, spell);
 			}
 			playerKeybinds.put(player.getName(), keybinds);
 		} catch (Exception e) {
-			SpellEngine.plugin.getLogger().log(Level.SEVERE, "Failed to load player keybinds for " + player.getName(), e);
+			MagicLog.log(Level.SEVERE, "Failed to load player keybinds for " + player.getName(), e);
 		}
 
 	}
 
 	private void saveKeybinds(Keybinds keybinds) {
-		File file = new File(SpellEngine.plugin.getDataFolder(), "spellbooks" + File.separator + "keybinds-" + keybinds.player.getName().toLowerCase() + ".txt");
+		File file = new File(SpellEngine.getInstance().getDataFolder(), "spellbooks" + File.separator + "keybinds-" + keybinds.player.getName().toLowerCase() + ".txt");
 		YamlConfiguration conf = new YamlConfiguration();
 		Spell[] binds = keybinds.keybinds;
 		for (int i = 0; i < binds.length; i++) {
@@ -100,7 +101,7 @@ public class KeybindSpell extends CommandSpell implements BlockingSuggestionProv
 		try {
 			conf.save(file);
 		} catch (IOException e) {
-			SpellEngine.plugin.getLogger().log(Level.SEVERE, "Failed to save keybinds for " + keybinds.player.getName(), e);
+			MagicLog.log(Level.SEVERE, "Failed to save keybinds for " + keybinds.player.getName(), e);
 		}
 	}
 
@@ -135,8 +136,8 @@ public class KeybindSpell extends CommandSpell implements BlockingSuggestionProv
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 
-		Spell spell = SpellEngine.getSpellByName(data.args()[0]);
-		if (spell == null || !SpellEngine.getSpellbook(caster).hasSpell(spell)) {
+		Spell spell = services.getSpellRegistry().getByName(data.args()[0]);
+		if (spell == null || !services.getSpellbook(caster).hasSpell(spell)) {
 			caster.sendMessage("No spell.");
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
@@ -226,14 +227,14 @@ public class KeybindSpell extends CommandSpell implements BlockingSuggestionProv
 			if (spell == null) return;
 			ItemStack spellIcon = spell.getSpellIcon();
 			if (spellIcon == null && defaultSpellIcon != null) spellIcon = defaultSpellIcon;
-			SpellEngine.getVolatileCodeHandler().sendFakeSlotUpdate(player, slot, spellIcon);
+			services.getVolatileCodeHandler().sendFakeSlotUpdate(player, slot, spellIcon);
 		}
 
 		private void select(int slot) {
 			Spell spell = keybinds[slot];
 			if (spell == null) return;
 			if (wandItem == null) return;
-			SpellEngine.getVolatileCodeHandler().sendFakeSlotUpdate(player, slot, wandItem);
+			services.getVolatileCodeHandler().sendFakeSlotUpdate(player, slot, wandItem);
 		}
 
 		private boolean hasKeybind(int slot) {
@@ -253,14 +254,14 @@ public class KeybindSpell extends CommandSpell implements BlockingSuggestionProv
 
 		private void clearKeybind(int slot) {
 			keybinds[slot] = null;
-			SpellEngine.getVolatileCodeHandler().sendFakeSlotUpdate(player, slot, null);
+			services.getVolatileCodeHandler().sendFakeSlotUpdate(player, slot, null);
 		}
 
 		private void clearKeybinds() {
 			for (int i = 0; i < keybinds.length; i++) {
 				if (keybinds[i] == null) continue;
 				keybinds[i] = null;
-				SpellEngine.getVolatileCodeHandler().sendFakeSlotUpdate(player, i, null);
+				services.getVolatileCodeHandler().sendFakeSlotUpdate(player, i, null);
 			}
 		}
 

@@ -10,7 +10,6 @@ import org.bukkit.block.structure.StructureRotation;
 
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedLocationSpell;
@@ -20,6 +19,7 @@ import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 import me.afterchange.spellengine.util.world.LocationUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class StructureSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -78,13 +78,13 @@ public class StructureSpell extends TargetedSpell implements TargetedLocationSpe
 			// Reported below.
 		}
 		if (key == null) {
-			SpellEngine.error("StructureSpell '" + internalName + "' has an invalid 'structure' key: '" + keyString + "'.");
+			MagicLog.error("StructureSpell '" + internalName + "' has an invalid 'structure' key: '" + keyString + "'.");
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 
 		Structure structure = Bukkit.getStructureManager().loadStructure(key);
 		if (structure == null) {
-			SpellEngine.error("StructureSpell '" + internalName + "' could not find structure '" + key + "'.");
+			MagicLog.error("StructureSpell '" + internalName + "' could not find structure '" + key + "'.");
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 

@@ -10,13 +10,12 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
-import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.handlers.PotionEffectHandler;
 import me.afterchange.spellengine.util.BooleanUtils;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;
 import me.afterchange.spellengine.util.config.ConfigReaderUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class PotionUtil {
 
@@ -29,7 +28,7 @@ public class PotionUtil {
 		PotionEffectType type = PotionEffectHandler.getPotionEffectType(data[0]);
 
 		if (type == null) {
-			SpellEngine.error('\'' + data[0] + "' could not be connected to a potion effect type");
+			MagicLog.error('\'' + data[0] + "' could not be connected to a potion effect type");
 			return null;
 		}
 
@@ -38,7 +37,7 @@ public class PotionUtil {
 			try {
 				amplifier = Integer.parseInt(data[1]);
 			} catch (NumberFormatException ex) {
-				DebugHandler.debugNumberFormat(ex);
+				MagicLog.debugNumberFormat(ex);
 			}
 		}
 
@@ -47,7 +46,7 @@ public class PotionUtil {
 			try {
 				duration = Integer.parseInt(data[2]);
 			} catch (NumberFormatException ex) {
-				DebugHandler.debugNumberFormat(ex);
+				MagicLog.debugNumberFormat(ex);
 			}
 		}
 
@@ -66,7 +65,7 @@ public class PotionUtil {
 		PotionEffectType t = PotionEffectHandler.getPotionEffectType(data[0]);
 
 		if (t == null) {
-			SpellEngine.error('\'' + data[0] + "' could not be connected to a potion effect type");
+			MagicLog.error('\'' + data[0] + "' could not be connected to a potion effect type");
 			return null;
 		}
 
@@ -75,7 +74,7 @@ public class PotionUtil {
 			try {
 				duration = Integer.parseInt(data[1]);
 			} catch (NumberFormatException ex) {
-				DebugHandler.debugNumberFormat(ex);
+				MagicLog.debugNumberFormat(ex);
 			}
 		}
 		return new PotionEffect(t, duration, 0, true);
@@ -98,7 +97,7 @@ public class PotionUtil {
 
 				PotionEffectType type = PotionEffectHandler.getPotionEffectType(data[0]);
 				if (type == null) {
-					SpellEngine.error("Invalid potion effect string '" + potionEffectString + "'" + (internalName == null ? "" : " in spell '" + internalName + "'."));
+					MagicLog.error("Invalid potion effect string '" + potionEffectString + "'" + (internalName == null ? "" : " in spell '" + internalName + "'."));
 					continue;
 				}
 
@@ -107,7 +106,7 @@ public class PotionUtil {
 					try {
 						duration = Integer.parseInt(data[1]);
 					} catch (NumberFormatException e) {
-						SpellEngine.error("Invalid duration '" + duration + "' in potion effect string '" + potionEffectString + "'" + (internalName == null ? "" : " in spell '" + internalName + "'."));
+						MagicLog.error("Invalid duration '" + duration + "' in potion effect string '" + potionEffectString + "'" + (internalName == null ? "" : " in spell '" + internalName + "'."));
 						continue;
 					}
 				}
@@ -117,7 +116,7 @@ public class PotionUtil {
 					try {
 						strength = Integer.parseInt(data[2]);
 					} catch (NumberFormatException e) {
-						SpellEngine.error("Invalid strength '" + strength + "' in potion effect string '" + potionEffectString + "'" + (internalName == null ? "" : " in spell '" + internalName + "'."));
+						MagicLog.error("Invalid strength '" + strength + "' in potion effect string '" + potionEffectString + "'" + (internalName == null ? "" : " in spell '" + internalName + "'."));
 						continue;
 					}
 				}
@@ -127,7 +126,7 @@ public class PotionUtil {
 				boolean icon = data.length < 6 || Boolean.parseBoolean(data[5]);
 
 				if (data.length > 6)
-					SpellEngine.error("Trailing data found in potion effect string '" + potionEffectString + "'" + (internalName == null ? "" : " in spell '" + internalName + "'."));
+					MagicLog.error("Trailing data found in potion effect string '" + potionEffectString + "'" + (internalName == null ? "" : " in spell '" + internalName + "'."));
 
 				if (spellPowerAffectsDuration || spellPowerAffectsStrength) {
 					int finalDuration = duration;

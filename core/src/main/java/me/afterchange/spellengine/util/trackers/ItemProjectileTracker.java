@@ -93,7 +93,7 @@ public class ItemProjectileTracker implements Runnable, Tracker {
 
 	@Override
 	public void initialize() {
-		zoneManager = SpellEngine.getNoMagicZoneManager();
+		zoneManager = SpellEngine.services().getNoMagicZoneManager();
 
 		//relativeOffset
 		startLocation.add(0, relativeOffset.getY(), 0);

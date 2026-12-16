@@ -64,7 +64,7 @@ public abstract class SpellEngineTestBase {
 	}
 
 	protected <T extends Spell> T spell(String internalName, Class<T> type) {
-		Spell spell = SpellEngine.getSpellByInternalName(internalName);
+		Spell spell = SpellEngine.services().getSpellRegistry().getByInternalName(internalName);
 		assertNotNull(spell, "spell '" + internalName + "' was not loaded");
 		return type.cast(spell);
 	}

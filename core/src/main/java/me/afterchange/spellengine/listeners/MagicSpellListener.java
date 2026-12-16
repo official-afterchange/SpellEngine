@@ -14,17 +14,25 @@ import org.bukkit.event.inventory.InventoryPickupItemEvent;
 
 import me.afterchange.spellengine.Perm;
 import me.afterchange.spellengine.Spell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.entity.EntityData;
 import me.afterchange.spellengine.events.SpellTargetEvent;
 import me.afterchange.spellengine.zones.NoMagicZoneManager;
 import me.afterchange.spellengine.spelleffects.effecttypes.*;
 import me.afterchange.spellengine.events.ParticleProjectileHitEvent;
 import me.afterchange.spellengine.util.entity.MobUtil;
+import me.afterchange.spellengine.SpellEngineServices;
 
 public class MagicSpellListener implements Listener {
 
-	private final NoMagicZoneManager noMagicZoneManager = SpellEngine.getNoMagicZoneManager();
+	// The services of the load that registered this listener.
+	private final SpellEngineServices services;
+
+	private final NoMagicZoneManager noMagicZoneManager;
+
+	public MagicSpellListener(SpellEngineServices services) {
+		this.services = services;
+		noMagicZoneManager = services.getNoMagicZoneManager();
+	}
 
 	@EventHandler
 	public void onSpellTarget(SpellTargetEvent event) {

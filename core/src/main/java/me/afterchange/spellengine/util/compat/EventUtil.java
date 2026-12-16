@@ -18,7 +18,7 @@ public class EventUtil {
 	}
 	
 	public static void register(Listener listener) {
-		register(listener, SpellEngine.plugin);
+		register(listener, SpellEngine.getInstance());
 	}
 	
 }

@@ -29,6 +29,7 @@ import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.world.LocationUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 /**
  * Marks where the caster is. {@code .targeted.MarkSpell} marks the entity the caster looks at instead.
@@ -53,7 +54,7 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 		marks = new HashMap<>();
 
 		if (configKeyExists("mark-entities"))
-			SpellEngine.error("MarkSpell '" + internalName + "': 'mark-entities' was removed in 2.0.0. Use '.targeted.MarkSpell', which marks the entity the caster looks at.");
+			MagicLog.error("MarkSpell '" + internalName + "': 'mark-entities' was removed in 2.0.0. Use '.targeted.MarkSpell', which marks the entity the caster looks at.");
 		permanentMarks = getConfigBoolean("permanent-marks", true);
 		enableDefaultMarks = getConfigBoolean("enable-default-marks", false);
 		useAsRespawnLocation = getConfigBoolean("use-as-respawn-location", false);
@@ -61,8 +62,8 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 		if (enableDefaultMarks) {
 			defaultMark = LocationUtil.fromString(getConfigString("default-mark", "world,0,0,0"));
 			if (defaultMark == null) {
-				SpellEngine.error("MarkSpell '" + internalName + "' has an invalid default-mark defined!");
-				SpellEngine.error("Invalid default mark on MarkSpell '" + spellName + '\'');
+				MagicLog.error("MarkSpell '" + internalName + "' has an invalid default-mark defined!");
+				MagicLog.error("Invalid default mark on MarkSpell '" + spellName + '\'');
 			}
 		}
 
@@ -176,7 +177,7 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 
 	private void loadMarks() {
 		try {
-			Scanner scanner = new Scanner(new File(SpellEngine.plugin.getDataFolder(), "marks-" + internalName + ".txt"));
+			Scanner scanner = new Scanner(new File(SpellEngine.getInstance().getDataFolder(), "marks-" + internalName + ".txt"));
 			while (scanner.hasNext()) {
 				String line = scanner.nextLine();
 				if (!line.isEmpty()) {
@@ -195,13 +196,13 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 						if (data.length > 7) entityMarks.put(uuid, UUID.fromString(data[7]));
 						playerMarks.add(uuid);
 					} catch (Exception e) {
-						SpellEngine.error("MarkSpell '" + internalName + "' failed to load mark: " + line);
+						MagicLog.error("MarkSpell '" + internalName + "' failed to load mark: " + line);
 					}
 				}
 			}
 			scanner.close();
 		} catch (Exception e) {
-			SpellEngine.debug("Failed to load marks file (does it exist?) " + e.getCause() + " " + e.getMessage());
+			MagicLog.debug("Failed to load marks file (does it exist?) " + e.getCause() + " " + e.getMessage());
 		}
 	}
 
@@ -215,7 +216,7 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 
 	private void saveMarks() {
 		try {
-			BufferedWriter writer = new BufferedWriter(new FileWriter(new File(SpellEngine.plugin.getDataFolder(), "marks-" + internalName + ".txt"), false));
+			BufferedWriter writer = new BufferedWriter(new FileWriter(new File(SpellEngine.getInstance().getDataFolder(), "marks-" + internalName + ".txt"), false));
 			for (Map.Entry<UUID, Location> entry : marks.entrySet()) {
 				UUID uuid = entry.getKey();
 				// For a mark on an entity, its last known location, then the entity.
@@ -244,7 +245,7 @@ public class MarkSpell extends InstantSpell implements TargetedLocationSpell {
 			}
 			writer.close();
 		} catch (Exception e) {
-			SpellEngine.error("Error saving marks with MarkSpell: " + internalName);
+			MagicLog.error("Error saving marks with MarkSpell: " + internalName);
 		}
 	}
 

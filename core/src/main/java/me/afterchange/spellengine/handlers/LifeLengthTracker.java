@@ -12,9 +12,9 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.TimeUtil;
 import me.afterchange.spellengine.util.entity.PlayerUtil;
+import me.afterchange.spellengine.runtime.MagicEvents;
 
 public class LifeLengthTracker implements Listener {
 
@@ -23,7 +23,7 @@ public class LifeLengthTracker implements Listener {
 
 	public LifeLengthTracker() {
 		PlayerUtil.forEachPlayerOnline(player -> lastSpawnMillis.put(player.getUniqueId(), System.currentTimeMillis()));
-		SpellEngine.registerEvents(this);
+		MagicEvents.register(this);
 	}
 
 	public int getCurrentLifeLength(Player player) {

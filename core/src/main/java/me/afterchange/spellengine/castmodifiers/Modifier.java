@@ -39,7 +39,7 @@ public class Modifier implements IModifier {
 	}
 
 	public boolean process(String string) {
-		if (SpellEngine.getConditionManager() == null) return false;
+		if (SpellEngine.services().getConditionManager() == null) return false;
 
 		String[] s = MODIFIER_STR_FAILED_PATTERN.split(string);
 		if (s == null || s.length == 0) return false;
@@ -53,7 +53,7 @@ public class Modifier implements IModifier {
 			data[0] = data[0].substring(1);
 		}
 
-		condition = SpellEngine.getConditionManager().getConditionByName(data[0].replace("_", ""));
+		condition = SpellEngine.services().getConditionManager().getConditionByName(data[0].replace("_", ""));
 		if (condition == null) return false;
 
 		// Get type and vars

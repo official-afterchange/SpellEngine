@@ -12,7 +12,6 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.util.config.ConfigData;
@@ -20,6 +19,7 @@ import me.afterchange.spellengine.util.config.ConfigDataUtil;
 import me.afterchange.spellengine.util.magicitems.MagicItems;
 import me.afterchange.spellengine.util.magicitems.MagicItemData;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("inventoryclick")
 public class InventoryClickListener extends PassiveListener {
@@ -42,7 +42,7 @@ public class InventoryClickListener extends PassiveListener {
 				InventoryAction invAction = InventoryAction.valueOf(splits[0].toUpperCase());
 				action = data -> invAction;
 			} catch (IllegalArgumentException e) {
-				SpellEngine.error("Invalid inventory action '" + splits[0] + "' in 'inventoryclick' trigger on PassiveSpell '" + passiveSpell.getInternalName() + "'");
+				MagicLog.error("Invalid inventory action '" + splits[0] + "' in 'inventoryclick' trigger on PassiveSpell '" + passiveSpell.getInternalName() + "'");
 			}
 		}
 
@@ -50,7 +50,7 @@ public class InventoryClickListener extends PassiveListener {
 			itemCurrent = MagicItems.getMagicItemDataFromString(splits[1]);
 
 			if (itemCurrent == null) {
-				SpellEngine.error("Invalid magic item '" + splits[1] + "' in 'inventoryclick' trigger on PassiveSpell '" + passiveSpell.getInternalName() + "'");
+				MagicLog.error("Invalid magic item '" + splits[1] + "' in 'inventoryclick' trigger on PassiveSpell '" + passiveSpell.getInternalName() + "'");
 			}
 		}
 
@@ -58,7 +58,7 @@ public class InventoryClickListener extends PassiveListener {
 			itemCursor = MagicItems.getMagicItemDataFromString(splits[2]);
 
 			if (itemCursor == null) {
-				SpellEngine.error("Invalid magic item '" + splits[2] + "' in 'inventoryclick' trigger on PassiveSpell '" + passiveSpell.getInternalName() + "'");
+				MagicLog.error("Invalid magic item '" + splits[2] + "' in 'inventoryclick' trigger on PassiveSpell '" + passiveSpell.getInternalName() + "'");
 			}
 		}
 	}
@@ -72,21 +72,21 @@ public class InventoryClickListener extends PassiveListener {
 		String hotbarString = config.getString("hotbar-item");
 		itemHotbar = MagicItems.getMagicItemDataFromString(hotbarString);
 		if (hotbarString != null && itemHotbar == null) {
-			SpellEngine.error("Invalid 'hotbar-item' Magic Item specified in 'inventoryclick' trigger on PassiveSpell '" + passiveSpell.getInternalName() + "': " + hotbarString);
+			MagicLog.error("Invalid 'hotbar-item' Magic Item specified in 'inventoryclick' trigger on PassiveSpell '" + passiveSpell.getInternalName() + "': " + hotbarString);
 			return false;
 		}
 
 		String currentString = config.getString("current-item");
 		itemCurrent = MagicItems.getMagicItemDataFromString(currentString);
 		if (currentString != null && itemCurrent == null) {
-			SpellEngine.error("Invalid 'current-item' Magic Item specified in 'inventoryclick' trigger on PassiveSpell '" + passiveSpell.getInternalName() + "': " + currentString);
+			MagicLog.error("Invalid 'current-item' Magic Item specified in 'inventoryclick' trigger on PassiveSpell '" + passiveSpell.getInternalName() + "': " + currentString);
 			return false;
 		}
 
 		String cursorString = config.getString("cursor-item");
 		itemCursor = MagicItems.getMagicItemDataFromString(cursorString);
 		if (cursorString != null && itemCursor == null) {
-			SpellEngine.error("Invalid 'cursor-item' Magic Item specified in 'inventoryclick' trigger on PassiveSpell '" + passiveSpell.getInternalName() + "': " + cursorString);
+			MagicLog.error("Invalid 'cursor-item' Magic Item specified in 'inventoryclick' trigger on PassiveSpell '" + passiveSpell.getInternalName() + "': " + cursorString);
 			return false;
 		}
 

@@ -9,7 +9,6 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.inventory.ItemStack;
 
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedLocationSpell;
@@ -19,6 +18,7 @@ import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 import me.afterchange.spellengine.util.world.BlockUtils;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class ZapSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -43,7 +43,7 @@ public class ZapSpell extends TargetedSpell implements TargetedLocationSpell {
 					BlockData bd = Bukkit.createBlockData(s.toLowerCase());
 					allowedBlockTypes.add(bd);
 				} catch (IllegalArgumentException e) {
-					SpellEngine.error("Invalid allowed block type '" + s + "' in ZapSpell '" + internalName + "'.");
+					MagicLog.error("Invalid allowed block type '" + s + "' in ZapSpell '" + internalName + "'.");
 				}
 			}
 		} else allowedBlockTypes = null;
@@ -56,7 +56,7 @@ public class ZapSpell extends TargetedSpell implements TargetedLocationSpell {
 					BlockData bd = Bukkit.createBlockData(s.toLowerCase());
 					disallowedBlockTypes.add(bd);
 				} catch (IllegalArgumentException e) {
-					SpellEngine.error("Invalid disallowed block type '" + s + "' in ZapSpell '" + internalName + "'.");
+					MagicLog.error("Invalid disallowed block type '" + s + "' in ZapSpell '" + internalName + "'.");
 				}
 			}
 		} else disallowedBlockTypes = null;

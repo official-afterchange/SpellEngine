@@ -19,7 +19,7 @@ import me.afterchange.spellengine.util.text.ComponentUtil;
 
 /**
  * The options of general.yml (and mana.yml's enable-mana-system), read once per load.
- * Get the current ones with {@link me.afterchange.spellengine.SpellEngine#getSettings()}.
+ * Get the current ones with {@link me.afterchange.spellengine.SpellEngineServices#getSettings()}.
  */
 public final class GeneralSettings {
 

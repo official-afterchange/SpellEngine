@@ -35,10 +35,10 @@ import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.util.config.MagicConfig;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.util.magicitems.MagicItem;
 import me.afterchange.spellengine.util.magicitems.MagicItems;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class ArmorSpell extends BuffSpell {
 
@@ -86,11 +86,7 @@ public class ArmorSpell extends BuffSpell {
 
 		ItemStack item = magicItem.getItemStack();
 		if (item == null) {
-			if (DebugHandler.isNullCheckEnabled()) {
-				NullPointerException e = new NullPointerException("ItemStack is null");
-				e.fillInStackTrace();
-				DebugHandler.nullCheck(e);
-			}
+			if (MagicLog.isDebug()) MagicLog.error("ItemStack is null", new NullPointerException("ItemStack is null"));
 			return null;
 		}
 

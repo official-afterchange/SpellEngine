@@ -11,7 +11,6 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent.DamageCause;
 
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.TargetedSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spells.TargetedLocationSpell;
@@ -77,7 +76,7 @@ public class ExplodeSpell extends TargetedSpell implements TargetedLocationSpell
 		Location location = data.location();
 
 		if (simulateTnt.get(data)) {
-			boolean cancelled = SpellEngine.getVolatileCodeHandler().simulateTnt(location, data.caster(), explosionSize, addFire.get(data));
+			boolean cancelled = services.getVolatileCodeHandler().simulateTnt(location, data.caster(), explosionSize, addFire.get(data));
 			if (cancelled) {
 				if (!ignoreCancelled) return noTarget(data);
 				return new CastResult(PostCastAction.HANDLE_NORMALLY, data);

@@ -11,6 +11,7 @@ import me.afterchange.spellengine.runtime.ErrorReporter;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.config.usage.ConfigUsage;
 import me.afterchange.spellengine.util.config.usage.TrackedYamlConfiguration;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -49,7 +50,7 @@ public class MagicConfig {
 					generalConfig.load(generalConfigFile);
 					copyFile(generalConfig, "general.yml", "general");
 				} catch (Exception e) {
-					SpellEngine.error("Error loading config file general.yml");
+					MagicLog.error("Error loading config file general.yml");
 					ErrorReporter.report(e);
 				}
 			}
@@ -62,7 +63,7 @@ public class MagicConfig {
 					manaConfig.load(manaConfigFile);
 					copyFile(manaConfig, "mana.yml", "mana");
 				} catch (Exception e) {
-					SpellEngine.error("Error loading config file mana.yml");
+					MagicLog.error("Error loading config file mana.yml");
 					ErrorReporter.report(e);
 				}
 			}
@@ -75,7 +76,7 @@ public class MagicConfig {
 					zonesConfig.load(zonesConfigFile);
 					copyFile(zonesConfig, "zones.yml", "no-magic-zones");
 				} catch (Exception e) {
-					SpellEngine.error("Error loading config file zones.yml");
+					MagicLog.error("Error loading config file zones.yml");
 					ErrorReporter.report(e);
 				}
 			}
@@ -88,7 +89,7 @@ public class MagicConfig {
 				try {
 					defaultSpellConfig.load(defaultsConfigFile);
 				} catch (Exception e) {
-					SpellEngine.error("Error loading config file defaults.yml");
+					MagicLog.error("Error loading config file defaults.yml");
 					ErrorReporter.report(e);
 				}
 			}
@@ -161,7 +162,7 @@ public class MagicConfig {
 				usage.resume();
 			}
 		} catch (Exception e) {
-			SpellEngine.error("Error loading config file " + spellConfigFile.getName());
+			MagicLog.error("Error loading config file " + spellConfigFile.getName());
 			ErrorReporter.report(e);
 		}
 	}
@@ -249,7 +250,7 @@ public class MagicConfig {
 					usage.resume();
 				}
 			} catch (Exception e) {
-				SpellEngine.error("Error reading spell config file: " + file.getName(), e);
+				MagicLog.error("Error reading spell config file: " + file.getName(), e);
 			}
 		}
 	}

@@ -6,7 +6,6 @@ import org.bukkit.entity.LivingEntity;
 
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.InstantSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.events.SpellTargetEvent;
@@ -40,7 +39,7 @@ public class ForcepushSpell extends InstantSpell {
 
 	@Override
 	public CastResult cast(SpellData data) {
-		double radius = Math.min(this.radius.get(data), SpellEngine.getSettings().getGlobalRadius());
+		double radius = Math.min(this.radius.get(data), services.getSettings().getGlobalRadius());
 
 		Vector casterLoc = data.caster().getLocation().toVector();
 		for (Entity entity : data.caster().getNearbyEntities(radius, radius, radius)) {

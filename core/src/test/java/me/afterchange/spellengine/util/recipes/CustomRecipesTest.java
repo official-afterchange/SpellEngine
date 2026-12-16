@@ -53,9 +53,11 @@ class CustomRecipesTest extends SpellEngineTestBase {
 		};
 	}
 
+	private final CustomRecipes recipes = new CustomRecipes();
+
 	@AfterEach
 	void clear() {
-		CustomRecipes.clearRecipes();
+		recipes.clearRecipes();
 	}
 
 	@Test
@@ -74,7 +76,7 @@ class CustomRecipesTest extends SpellEngineTestBase {
 		assertTrue(brewing.getInput().test(new ItemStack(Material.IRON_INGOT)));
 		assertTrue(brewing.getIngredient().test(new ItemStack(Material.REDSTONE)));
 
-		CustomRecipes.clearRecipes();
+		recipes.clearRecipes();
 		assertNull(Bukkit.getRecipe(key("test-potion")));
 	}
 
@@ -107,13 +109,13 @@ class CustomRecipesTest extends SpellEngineTestBase {
 			    ingredient: redstone
 			""");
 
-		assertTrue(CustomRecipes.getRecipes().isEmpty());
+		assertTrue(recipes.getRecipes().isEmpty());
 	}
 
-	private static void load(String yaml) throws InvalidConfigurationException {
+	private void load(String yaml) throws InvalidConfigurationException {
 		YamlConfiguration config = new YamlConfiguration();
 		config.loadFromString(yaml);
-		CustomRecipes.load(config);
+		recipes.load(config);
 	}
 
 	private static NamespacedKey key(String name) {

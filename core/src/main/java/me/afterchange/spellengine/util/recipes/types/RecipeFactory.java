@@ -28,6 +28,7 @@ import me.afterchange.spellengine.util.config.ConfigReaderUtil;
 import me.afterchange.spellengine.util.magicitems.MagicItem;
 import me.afterchange.spellengine.util.magicitems.MagicItems;
 import me.afterchange.spellengine.util.recipes.wrapper.CustomRecipe;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public abstract class RecipeFactory<R extends CustomRecipe> {
 
@@ -49,13 +50,13 @@ public abstract class RecipeFactory<R extends CustomRecipe> {
 		String keyString = config.getString("namespaced-key", config.getString("namespace-key", config.getName()));
 		NamespacedKey key = NamespacedKey.fromString(keyString, SpellEngine.getInstance());
 		if (key == null) {
-			SpellEngine.error("Invalid 'namespaced-key' on custom recipe '%s': %s".formatted(config.getName(), keyString));
+			MagicLog.error("Invalid 'namespaced-key' on custom recipe '%s': %s".formatted(config.getName(), keyString));
 			return null;
 		}
 
 		MagicItem magicItem = getMagicItem(config.get("result"));
 		if (magicItem == null) {
-			SpellEngine.error("Invalid magic item defined for 'result' on custom recipe '%s'.".formatted(config.getName()));
+			MagicLog.error("Invalid magic item defined for 'result' on custom recipe '%s'.".formatted(config.getName()));
 			return null;
 		}
 		ItemStack result = magicItem.getItemStack().clone();
@@ -77,7 +78,7 @@ public abstract class RecipeFactory<R extends CustomRecipe> {
 
 			MagicItem magicItem = getMagicItem(object);
 			if (magicItem == null || magicItem.getItemStack() == null) {
-				SpellEngine.error("Invalid magic item defined for '%s' on custom recipe '%s'.".formatted(path, config.getName()));
+				MagicLog.error("Invalid magic item defined for '%s' on custom recipe '%s'.".formatted(path, config.getName()));
 				return null;
 			}
 			return RecipeChoice.exactChoice(getItalicVariants(magicItem.getItemStack()));
@@ -97,13 +98,13 @@ public abstract class RecipeFactory<R extends CustomRecipe> {
 			}
 
 			if (!materials.isEmpty()) {
-				SpellEngine.error("Invalid entry on custom recipe '%s' at index %d of '%s' - you cannot mix material tags and item-based recipe choices together.".formatted(config.getName(), i, path));
+				MagicLog.error("Invalid entry on custom recipe '%s' at index %d of '%s' - you cannot mix material tags and item-based recipe choices together.".formatted(config.getName(), i, path));
 				return null;
 			}
 
 			MagicItem magicItem = getMagicItem(object);
 			if (magicItem == null || magicItem.getItemStack() == null) {
-				SpellEngine.error("Invalid magic item listed on custom recipe '%s' at index %d of '%s'.".formatted(config.getName(), i, path));
+				MagicLog.error("Invalid magic item listed on custom recipe '%s' at index %d of '%s'.".formatted(config.getName(), i, path));
 				return null;
 			}
 			items.addAll(getItalicVariants(magicItem.getItemStack()));
@@ -152,7 +153,7 @@ public abstract class RecipeFactory<R extends CustomRecipe> {
 			if (tag != null) return tag;
 		}
 
-		SpellEngine.error("Invalid material tag '%s' on option '%s' of custom recipe '%s'.".formatted(tagName, path, config.getName()));
+		MagicLog.error("Invalid material tag '%s' on option '%s' of custom recipe '%s'.".formatted(tagName, path, config.getName()));
 		return null;
 	}
 
@@ -163,7 +164,7 @@ public abstract class RecipeFactory<R extends CustomRecipe> {
 		E value = Util.enumValueSafe(enumClass, received);
 		if (value != null) return value;
 
-		SpellEngine.error("Invalid %s '%s' for option '%s' on custom recipe '%s'.".formatted(enumClass.getSimpleName(), received, path, config.getName()));
+		MagicLog.error("Invalid %s '%s' for option '%s' on custom recipe '%s'.".formatted(enumClass.getSimpleName(), received, path, config.getName()));
 		return null;
 	}
 

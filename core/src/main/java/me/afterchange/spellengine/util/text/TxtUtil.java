@@ -34,9 +34,9 @@ public class TxtUtil {
 	public static List<String> tabCompleteSpellName(CommandSender sender) {
 		List<Spell> spells;
 		if (sender instanceof ConsoleCommandSender) {
-			spells = SpellEngine.getSpellsOrdered();
+			spells = SpellEngine.services().getSpellRegistry().getSpellsOrdered();
 		} else if (sender instanceof Player player) {
-			spells = new ArrayList<>(SpellEngine.getSpellbook(player).getSpells());
+			spells = new ArrayList<>(SpellEngine.services().getSpellbook(player).getSpells());
 		} else return null;
 
 		boolean added;
@@ -46,7 +46,7 @@ public class TxtUtil {
 			if (!spell.canCastByCommand()) continue;
 
 			added = false;
-			if (SpellEngine.getSettings().tabCompleteInternalNames()) {
+			if (SpellEngine.services().getSettings().tabCompleteInternalNames()) {
 				options.add(spell.getInternalName());
 				added = true;
 			}

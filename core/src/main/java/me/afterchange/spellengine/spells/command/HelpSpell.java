@@ -18,7 +18,6 @@ import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.Spellbook;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.CommandSpell;
 import me.afterchange.spellengine.commands.parsers.SpellParser;
 import me.afterchange.spellengine.CastResult;
@@ -52,8 +51,8 @@ public class HelpSpell extends CommandSpell implements BlockingSuggestionProvide
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 
-		Spell spell = SpellEngine.getSpellByName(TxtUtil.arrayJoin(data.args(), ' '));
-		Spellbook spellbook = SpellEngine.getSpellbook(caster);
+		Spell spell = services.getSpellRegistry().getByName(TxtUtil.arrayJoin(data.args(), ' '));
+		Spellbook spellbook = services.getSpellbook(caster);
 
 		// Only the spells the player knows, never the internal helper spells (ops know every spell).
 		if (spell == null || spell.isHelperSpell() || !spellbook.hasSpell(spell)) {
@@ -82,8 +81,8 @@ public class HelpSpell extends CommandSpell implements BlockingSuggestionProvide
 		CommandSender executor = Objects.requireNonNullElse(stack.getExecutor(), stack.getSender());
 		if (!(executor instanceof Player caster)) return Collections.emptyList();
 
-		Spellbook spellbook = SpellEngine.getSpellbook(caster);
-		return SpellEngine.spells().stream()
+		Spellbook spellbook = services.getSpellbook(caster);
+		return services.getSpellRegistry().getSpells().stream()
 			.filter(spell -> !spell.isHelperSpell() && spellbook.hasSpell(spell))
 			.map(spell -> SpellParser.escapeIfRequired(ComponentUtil.getPlainString(ComponentUtil.getMiniMessage(spell.getName()))))
 			.toList();

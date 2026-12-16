@@ -11,9 +11,9 @@ import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.bukkit.event.entity.EntityRegainHealthEvent.RegainReason;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("regainhealth")
 public class RegainHealthListener extends PassiveListener {
@@ -27,7 +27,7 @@ public class RegainHealthListener extends PassiveListener {
 			try {
 				reasons.add(RegainReason.valueOf(datum.toUpperCase()));
 			} catch (IllegalArgumentException e) {
-				SpellEngine.error("Invalid health regain reason '" + datum + "' in regainhealth trigger on passive spell '" + passiveSpell.getName() + "'");
+				MagicLog.error("Invalid health regain reason '" + datum + "' in regainhealth trigger on passive spell '" + passiveSpell.getName() + "'");
 			}
 		}
 	}

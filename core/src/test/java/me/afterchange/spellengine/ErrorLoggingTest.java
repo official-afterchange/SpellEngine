@@ -60,7 +60,7 @@ class ErrorLoggingTest extends SpellEngineTestBase {
 
 	@Test
 	void theFolderKeepsAtMostTheLimit() throws IOException, InterruptedException {
-		assertEquals(100, SpellEngine.getSettings().getErrorLogLimit(), "the default limit");
+		assertEquals(100, SpellEngine.services().getSettings().getErrorLogLimit(), "the default limit");
 
 		File general = new File(plugin.getDataFolder(), "general.yml");
 		Files.writeString(general.toPath(), Files.readString(general.toPath()).replace("error-log-limit: 100", "error-log-limit: 2"));

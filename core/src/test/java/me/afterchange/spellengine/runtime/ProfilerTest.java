@@ -17,9 +17,9 @@ class ProfilerTest extends SpellEngineTestBase {
 
 	@Test
 	void noFileIsWrittenWhenNothingWasMeasured() {
-		SpellEngine.getProfiler().stop();
+		SpellEngine.getInstance().getProfiler().stop();
 
-		Profiler.Report report = SpellEngine.profilingReport();
+		Profiler.Report report = SpellEngine.getInstance().profilingReport();
 
 		assertNotNull(report);
 		assertTrue(report.entries().isEmpty());

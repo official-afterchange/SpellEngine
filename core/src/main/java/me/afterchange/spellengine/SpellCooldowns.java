@@ -15,6 +15,7 @@ import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 /**
  * The cooldowns of one spell: per caster, server-wide (server-cooldown), with charges, and the cooldowns it starts on
@@ -157,13 +158,13 @@ public final class SpellCooldowns {
 			if (object instanceof String s) {
 				String[] data = s.split(" ");
 				if (data.length != 2) {
-					SpellEngine.error("Invalid shared cooldown '" + s + "' on spell '" + internalName + "'.");
+					MagicLog.error("Invalid shared cooldown '" + s + "' on spell '" + internalName + "'.");
 					continue;
 				}
 
-				Spell other = SpellEngine.getSpellByInternalName(data[0]);
+				Spell other = SpellEngine.services().getSpellRegistry().getByInternalName(data[0]);
 				if (other == null) {
-					SpellEngine.error("Invalid spell '" + data[0] + "' in shared cooldown '" + s + "' on spell '" + internalName + "'.");
+					MagicLog.error("Invalid spell '" + data[0] + "' in shared cooldown '" + s + "' on spell '" + internalName + "'.");
 					continue;
 				}
 
@@ -171,7 +172,7 @@ public final class SpellCooldowns {
 				try {
 					cooldown = Float.parseFloat(data[1]);
 				} catch (NumberFormatException e) {
-					SpellEngine.error("Invalid cooldown '" + data[1] + "' in shared cooldown '" + s + "' on spell '" + internalName + "'.");
+					MagicLog.error("Invalid cooldown '" + data[1] + "' in shared cooldown '" + s + "' on spell '" + internalName + "'.");
 					continue;
 				}
 
@@ -183,7 +184,7 @@ public final class SpellCooldowns {
 				ConfigurationSection section = ConfigReaderUtil.mapToSection(map);
 
 				if (!section.isString("filter") && !section.isConfigurationSection("filter")) {
-					SpellEngine.error("No 'filter' specified in shared cooldown on spell '" + internalName + "'.");
+					MagicLog.error("No 'filter' specified in shared cooldown on spell '" + internalName + "'.");
 					continue;
 				}
 
@@ -191,7 +192,7 @@ public final class SpellCooldowns {
 
 				ConfigData<Float> cooldown = ConfigDataUtil.getFloat(section, "cooldown");
 				if (cooldown.isNull()) {
-					SpellEngine.error("Invalid or no 'cooldown' specified in shared cooldown on spell '" + internalName + "'.");
+					MagicLog.error("Invalid or no 'cooldown' specified in shared cooldown on spell '" + internalName + "'.");
 					continue;
 				}
 
@@ -199,7 +200,7 @@ public final class SpellCooldowns {
 				continue;
 			}
 
-			SpellEngine.error("Invalid shared cooldown '" + object + "' on spell '" + internalName + "'.");
+			MagicLog.error("Invalid shared cooldown '" + object + "' on spell '" + internalName + "'.");
 		}
 	}
 

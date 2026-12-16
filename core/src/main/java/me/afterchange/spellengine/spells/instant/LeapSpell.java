@@ -17,7 +17,6 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Subspell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.InstantSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
@@ -27,6 +26,7 @@ import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.world.LocationUtil;
+import me.afterchange.spellengine.runtime.MagicEvents;
 
 public class LeapSpell extends InstantSpell {
 
@@ -93,7 +93,7 @@ public class LeapSpell extends InstantSpell {
 		v = LocationUtil.makeFinite(v);
 
 		if (clientOnly.get(data) && data.caster() instanceof Player caster) {
-			SpellEngine.getVolatileCodeHandler().setClientVelocity(caster, v);
+			services.getVolatileCodeHandler().setClientVelocity(caster, v);
 		} else {
 			if (addVelocityInstead.get(data)) data.caster().setVelocity(data.caster().getVelocity().add(v));
 			else data.caster().setVelocity(v);
@@ -144,7 +144,7 @@ public class LeapSpell extends InstantSpell {
 		public void start() {
 			if (taskId != -1) return;
 
-			SpellEngine.registerEvents(this);
+			MagicEvents.register(this);
 			taskId = MagicScheduler.runRepeating(this, 0, 1);
 		}
 

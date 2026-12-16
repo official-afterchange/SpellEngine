@@ -14,7 +14,7 @@ import io.papermc.paper.registry.tag.TagKey;
 import io.papermc.paper.registry.RegistryKey;
 
 import me.afterchange.spellengine.Spell;
-import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class ValidTargetList {
 	
@@ -150,7 +150,7 @@ public class ValidTargetList {
 						}
 					}
 
-					SpellEngine.error("Spell '" + spell.getInternalName() + "' has an invalid target type defined: " + s);
+					MagicLog.error("Spell '" + spell.getInternalName() + "' has an invalid target type defined: " + s);
 				}
 			}
 

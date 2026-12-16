@@ -31,6 +31,7 @@ import me.afterchange.spellengine.events.SpellTargetLocationEvent;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class PulserSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -102,7 +103,7 @@ public class PulserSpell extends TargetedSpell implements TargetedLocationSpell 
 			prefix + "an invalid spell-on-break defined!",
 			true);
 
-		if (spells.isEmpty()) SpellEngine.error(prefix + "no spells defined!");
+		if (spells.isEmpty()) MagicLog.error(prefix + "no spells defined!");
 	}
 
 	@Override

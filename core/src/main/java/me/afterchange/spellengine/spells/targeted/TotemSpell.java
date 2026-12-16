@@ -33,6 +33,7 @@ import me.afterchange.spellengine.events.SpellTargetLocationEvent;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class TotemSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -177,7 +178,7 @@ public class TotemSpell extends TargetedSpell implements TargetedLocationSpell {
 			prefix + "spell-on-spawn: '" + spellOnSpawnName + "' defined!",
 			true);
 
-		if (spells.isEmpty()) SpellEngine.error("TotemSpell '" + internalName + "' has no spells defined!");
+		if (spells.isEmpty()) MagicLog.error("TotemSpell '" + internalName + "' has no spells defined!");
 	}
 
 	@Override

@@ -50,13 +50,13 @@ class SpellbookStorageTest extends SpellEngineTestBase {
 
 	@Test
 	void txtIsTheDefault() {
-		assertInstanceOf(TXTFileStorage.class, SpellEngine.getStorageHandler());
+		assertInstanceOf(TXTFileStorage.class, SpellEngine.services().getStorageHandler());
 	}
 
 	@Test
 	void txtKeepsSpellsAndCastItemsAcrossReloads() {
 		PlayerMock player = server.addPlayer();
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		Spellbook spellbook = SpellEngine.services().getSpellbook(player);
 		assertTrue(spellbook.isLoaded());
 
 		spellbook.addSpell(spell("test-fireball"), blazeRod());
@@ -65,7 +65,7 @@ class SpellbookStorageTest extends SpellEngineTestBase {
 
 		reload();
 
-		Spellbook reloaded = SpellEngine.getSpellbook(player);
+		Spellbook reloaded = SpellEngine.services().getSpellbook(player);
 		assertEquals(Map.of("test-fireball", blazeRod().toString(), "test-heal", ""), contents(reloaded));
 	}
 
@@ -88,7 +88,7 @@ class SpellbookStorageTest extends SpellEngineTestBase {
 	@Test
 	void temporarySpellsAreNotSaved() {
 		PlayerMock player = server.addPlayer();
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		Spellbook spellbook = SpellEngine.services().getSpellbook(player);
 
 		spellbook.addSpell(spell("test-heal"));
 		spellbook.addTemporarySpell(spell("test-fireball"), plugin);
@@ -100,7 +100,7 @@ class SpellbookStorageTest extends SpellEngineTestBase {
 	void unknownStorageTypeFallsBackToTxt() {
 		setStorage("type: nonsense");
 
-		assertInstanceOf(TXTFileStorage.class, SpellEngine.getStorageHandler());
+		assertInstanceOf(TXTFileStorage.class, SpellEngine.services().getStorageHandler());
 	}
 
 	@Test
@@ -108,16 +108,16 @@ class SpellbookStorageTest extends SpellEngineTestBase {
 		editGeneral("table-prefix: spellengine_", "table-prefix: 'bad; DROP TABLE x'");
 		setStorage("type: sqlite");
 
-		assertInstanceOf(TXTFileStorage.class, SpellEngine.getStorageHandler());
+		assertInstanceOf(TXTFileStorage.class, SpellEngine.services().getStorageHandler());
 	}
 
 	@Test
 	void sqliteLoadsOffTheMainThreadThenKeepsSpells() throws Exception {
 		setStorage("type: sqlite");
-		DatabaseStorage storage = assertInstanceOf(DatabaseStorage.class, SpellEngine.getStorageHandler());
+		DatabaseStorage storage = assertInstanceOf(DatabaseStorage.class, SpellEngine.services().getStorageHandler());
 
 		PlayerMock player = server.addPlayer();
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		Spellbook spellbook = SpellEngine.services().getSpellbook(player);
 		awaitStorage(storage);
 		assertTrue(spellbook.isLoaded());
 
@@ -129,10 +129,10 @@ class SpellbookStorageTest extends SpellEngineTestBase {
 		assertEquals(List.of("test-fireball", "test-heal"), testSpells(storage.read(AsyncStorageHandler.StorageKey.of(player.getUniqueId(), player.getName()))));
 
 		reload();
-		storage = (DatabaseStorage) SpellEngine.getStorageHandler();
+		storage = (DatabaseStorage) SpellEngine.services().getStorageHandler();
 		awaitStorage(storage);
 
-		Spellbook reloaded = SpellEngine.getSpellbook(player);
+		Spellbook reloaded = SpellEngine.services().getSpellbook(player);
 		assertTrue(reloaded.isLoaded());
 		assertEquals(Map.of("test-fireball", blazeRod().toString(), "test-heal", ""), contents(reloaded));
 	}
@@ -140,10 +140,10 @@ class SpellbookStorageTest extends SpellEngineTestBase {
 	@Test
 	void sqliteSavesReplaceTheStoredSpells() throws Exception {
 		setStorage("type: sqlite");
-		DatabaseStorage storage = (DatabaseStorage) SpellEngine.getStorageHandler();
+		DatabaseStorage storage = (DatabaseStorage) SpellEngine.services().getStorageHandler();
 
 		PlayerMock player = server.addPlayer();
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		Spellbook spellbook = SpellEngine.services().getSpellbook(player);
 		awaitStorage(storage);
 
 		spellbook.addSpell(spell("test-fireball"));
@@ -173,10 +173,10 @@ class SpellbookStorageTest extends SpellEngineTestBase {
 		};
 		DatabaseStorage storage = new DatabaseStorage(plugin, broken, "");
 		storage.initialize();
-		SpellEngine.setStorageHandler(storage);
+		SpellEngine.services().setStorageHandler(storage);
 
 		PlayerMock player = server.addPlayer();
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		Spellbook spellbook = SpellEngine.services().getSpellbook(player);
 		awaitStorage(storage);
 		assertFalse(spellbook.isLoaded());
 		int attemptsAfterLoad = connectionAttempts.get();
@@ -191,10 +191,10 @@ class SpellbookStorageTest extends SpellEngineTestBase {
 	@Test
 	void aLoadFinishingAfterTheQuitIsIgnored() throws Exception {
 		setStorage("type: sqlite");
-		DatabaseStorage storage = (DatabaseStorage) SpellEngine.getStorageHandler();
+		DatabaseStorage storage = (DatabaseStorage) SpellEngine.services().getStorageHandler();
 
 		PlayerMock player = server.addPlayer();
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		Spellbook spellbook = SpellEngine.services().getSpellbook(player);
 		player.disconnect();
 
 		awaitStorage(storage);
@@ -206,20 +206,20 @@ class SpellbookStorageTest extends SpellEngineTestBase {
 	@Test
 	void spellsLearnedWhileLoadingAreSavedWhenThePlayerQuitsFirst() throws Exception {
 		setStorage("type: sqlite");
-		DatabaseStorage storage = (DatabaseStorage) SpellEngine.getStorageHandler();
+		DatabaseStorage storage = (DatabaseStorage) SpellEngine.services().getStorageHandler();
 
 		PlayerMock player = server.addPlayer();
 		awaitStorage(storage);
 		AsyncStorageHandler.StorageKey key = AsyncStorageHandler.StorageKey.of(player.getUniqueId(), player.getName());
-		SpellEngine.getSpellbook(player).addSpell(spell("test-fireball"));
-		SpellEngine.getSpellbook(player).save();
+		SpellEngine.services().getSpellbook(player).addSpell(spell("test-fireball"));
+		SpellEngine.services().getSpellbook(player).save();
 
 		// After a reload, the spellbook of an online player is read on the storage thread, and added on the
 		// main thread: no tick runs, so the player quits before the stored spells are in.
 		plugin.unload();
 		plugin.load();
-		storage = (DatabaseStorage) SpellEngine.getStorageHandler();
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		storage = (DatabaseStorage) SpellEngine.services().getStorageHandler();
+		Spellbook spellbook = SpellEngine.services().getSpellbook(player);
 		assertFalse(spellbook.isLoaded());
 		spellbook.addSpell(spell("test-heal"));
 		spellbook.save();

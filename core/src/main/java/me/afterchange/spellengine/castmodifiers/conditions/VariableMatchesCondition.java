@@ -9,7 +9,6 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.castmodifiers.Condition;
 
 @Name("variablematches")
@@ -45,8 +44,8 @@ public class VariableMatchesCondition extends Condition {
 		if (target instanceof Player t) name = t.getName();
 		// Check against normal (default)
 		return Objects.equals(
-				SpellEngine.getVariableManager().getStringValue(variable, pl),
-				SpellEngine.getVariableManager().getStringValue(variable, name)
+				services.getVariableManager().getStringValue(variable, pl),
+				services.getVariableManager().getStringValue(variable, name)
 		);
 	}
 

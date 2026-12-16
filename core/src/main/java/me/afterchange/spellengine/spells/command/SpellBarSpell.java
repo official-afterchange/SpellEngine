@@ -69,6 +69,7 @@ import me.afterchange.spellengine.util.magicitems.MagicItem;
 import me.afterchange.spellengine.util.magicitems.MagicItems;
 import me.afterchange.spellengine.volatilecode.HotbarOverride;
 import me.afterchange.spellengine.util.text.ComponentUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 /**
  * A spell bar: a mode that shows the spells a player assigned, in place of their hotbar.
@@ -126,7 +127,7 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 
 		ItemStack toggle = createItem("toggle-item", "nether_star");
 		if (toggle == null) {
-			SpellEngine.error("SpellBarSpell '" + internalName + "' has an invalid 'toggle-item' defined!");
+			MagicLog.error("SpellBarSpell '" + internalName + "' has an invalid 'toggle-item' defined!");
 			toggle = new ItemStack(Material.NETHER_STAR);
 		}
 		toggle.editMeta(meta -> meta.getPersistentDataContainer().set(TOGGLE_KEY, PersistentDataType.STRING, internalName));
@@ -287,8 +288,8 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 		String name = getAssignments(player)[slot];
 		if (name == null) return null;
 
-		Spell spell = SpellEngine.getSpellByInternalName(name);
-		if (spell == null || !SpellEngine.getSpellbook(player).hasSpell(spell)) return null;
+		Spell spell = services.getSpellRegistry().getByInternalName(name);
+		if (spell == null || !services.getSpellbook(player).hasSpell(spell)) return null;
 
 		return spell;
 	}
@@ -308,7 +309,7 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 	}
 
 	private boolean knowsSpell(Player player) {
-		return SpellEngine.getSpellbook(player).hasSpell(this);
+		return services.getSpellbook(player).hasSpell(this);
 	}
 
 	// Toggling
@@ -360,14 +361,14 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 	}
 
 	private static void clearOverride(Player player) {
-		HotbarOverride override = SpellEngine.getVolatileCodeHandler().getHotbarOverride();
+		HotbarOverride override = SpellEngine.services().getVolatileCodeHandler().getHotbarOverride();
 		if (override != null) override.clear(player);
 	}
 
 	// Display
 
 	private void sendBar(Player player) {
-		var handler = SpellEngine.getVolatileCodeHandler();
+		var handler = services.getVolatileCodeHandler();
 
 		ItemStack[] items = new ItemStack[BAR_SIZE];
 		items[0] = getFirstSlotItem(player);
@@ -474,7 +475,7 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 			for (int slot = 1; slot < BAR_SIZE; slot++)
 				names[slot] = section.getString(String.valueOf(slot));
 		} catch (Exception e) {
-			SpellEngine.getInstance().getLogger().log(Level.SEVERE, "Failed to load the spell bar of " + player.getName(), e);
+			MagicLog.log(Level.SEVERE, "Failed to load the spell bar of " + player.getName(), e);
 		}
 
 		return names;
@@ -497,7 +498,7 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 
 			config.save(file);
 		} catch (Exception e) {
-			SpellEngine.getInstance().getLogger().log(Level.SEVERE, "Failed to save the spell bar of " + player.getName(), e);
+			MagicLog.log(Level.SEVERE, "Failed to save the spell bar of " + player.getName(), e);
 		}
 	}
 
@@ -511,10 +512,10 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 
 	private List<Spell> getMenuSpells(Player player) {
 		// Through hasSpell: spells given by permission are only added to the spellbook when checked.
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
+		Spellbook spellbook = services.getSpellbook(player);
 
 		List<Spell> spells = new ArrayList<>();
-		for (Spell spell : SpellEngine.getSpellsOrdered()) {
+		for (Spell spell : services.getSpellRegistry().getSpellsOrdered()) {
 			if (spell.canCastWithItem() && !spell.isHelperSpell() && spellbook.hasSpell(spell)) spells.add(spell);
 		}
 

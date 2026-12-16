@@ -41,8 +41,8 @@ class ExactPlayerLookupTest extends SpellEngineTestBase {
 
 	@Test
 	void distanceVariableOfAnOfflinePlayerIsNotAnotherPlayers() {
-		double bobbyDistance = SpellEngine.getVariableManager().getValue("distance", "Bobby");
-		double bobDistance = SpellEngine.getVariableManager().getValue("distance", "Bob");
+		double bobbyDistance = SpellEngine.services().getVariableManager().getValue("distance", "Bobby");
+		double bobDistance = SpellEngine.services().getVariableManager().getValue("distance", "Bob");
 
 		assertEquals(30, bobbyDistance, 0.5);
 		assertNotEquals(bobbyDistance, bobDistance, "Bob is not Bobby");

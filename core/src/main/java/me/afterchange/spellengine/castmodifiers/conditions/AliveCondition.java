@@ -7,9 +7,8 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
-import me.afterchange.spellengine.handlers.DebugHandler;
 import me.afterchange.spellengine.castmodifiers.conditions.util.OperatorCondition;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("alive")
 public class AliveCondition extends OperatorCondition {
@@ -24,7 +23,7 @@ public class AliveCondition extends OperatorCondition {
 			time = Integer.parseInt(var.substring(1));
 			return true;
 		} catch (NumberFormatException e) {
-			DebugHandler.debugNumberFormat(e);
+			MagicLog.debugNumberFormat(e);
 			return false;
 		}
 	}
@@ -46,7 +45,7 @@ public class AliveCondition extends OperatorCondition {
 
 	private boolean alive(LivingEntity target) {
 		if (!(target instanceof Player p)) return false;
-		return compare(SpellEngine.getLifeLengthTracker().getCurrentLifeLength(p), time);
+		return compare(services.getLifeLengthTracker().getCurrentLifeLength(p), time);
 	}
 
 }

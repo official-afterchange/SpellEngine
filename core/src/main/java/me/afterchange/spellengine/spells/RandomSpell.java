@@ -6,12 +6,12 @@ import java.util.ArrayList;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.SpellCastResult;
 import me.afterchange.spellengine.Subspell;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.castmodifiers.ModifierSet;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class RandomSpell extends InstantSpell {
 
@@ -49,7 +49,7 @@ public class RandomSpell extends InstantSpell {
 			}
 
 			if (spell.process() && weight > 0) options.add(new SpellOption(spell, weight));
-			else SpellEngine.error("Invalid spell option on RandomSpell '" + internalName + "': " + s);
+			else MagicLog.error("Invalid spell option on RandomSpell '" + internalName + "': " + s);
 		}
 		
 		rawOptions.clear();

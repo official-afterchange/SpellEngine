@@ -50,6 +50,7 @@ import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.text.RegexUtil;
 import me.afterchange.spellengine.util.item.ItemUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 // Advanced perm is for being able to destroy spellbooks
 // Op is currently required for using the reload
@@ -87,7 +88,7 @@ public class SpellbookSpell extends CommandSpell implements BlockingSuggestionPr
 		String spellbookBlockName = getConfigString("spellbook-block", "bookshelf");
 		spellbookBlock = ItemUtil.getMaterial(spellbookBlockName);
 		if (spellbookBlock == null || !spellbookBlock.isBlock()) {
-			SpellEngine.error("SpellbookSpell '" + internalName + "' has an invalid spellbook-block defined!");
+			MagicLog.error("SpellbookSpell '" + internalName + "' has an invalid spellbook-block defined!");
 			spellbookBlock = null;
 		}
 
@@ -127,14 +128,14 @@ public class SpellbookSpell extends CommandSpell implements BlockingSuggestionPr
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
-		Spell spell = SpellEngine.getSpellByName(data.args()[0]);
+		Spellbook spellbook = services.getSpellbook(player);
+		Spell spell = services.getSpellRegistry().getByName(data.args()[0]);
 		if (spell == null || !spellbook.hasSpell(spell)) {
 			sendMessage(strNoSpell, player, data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 
-		if (!SpellEngine.getSpellbook(player).canTeach(spell)) {
+		if (!services.getSpellbook(player).canTeach(spell)) {
 			sendMessage(strCantTeach, player, data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
@@ -200,8 +201,8 @@ public class SpellbookSpell extends CommandSpell implements BlockingSuggestionPr
 		event.setCancelled(true);
 		Player player = event.getPlayer();
 		int i = bookLocations.indexOf(loc);
-		Spellbook spellbook = SpellEngine.getSpellbook(player);
-		Spell spell = SpellEngine.getSpellByInternalName(bookSpells.get(i));
+		Spellbook spellbook = services.getSpellbook(player);
+		Spell spell = services.getSpellRegistry().getByInternalName(bookSpells.get(i));
 		if (spell == null) {
 			sendMessage(strLearnError, player, SpellData.NULL);
 			return;
@@ -260,7 +261,7 @@ public class SpellbookSpell extends CommandSpell implements BlockingSuggestionPr
 		if (executor.isOp()) suggestions.add("reload");
 
 		if (executor instanceof Player player) {
-			Spellbook spellbook = SpellEngine.getSpellbook(player);
+			Spellbook spellbook = services.getSpellbook(player);
 			suggestions.addAll(OwnedSpellParser.suggest(player, spellbook::canTeach));
 		}
 
@@ -269,7 +270,7 @@ public class SpellbookSpell extends CommandSpell implements BlockingSuggestionPr
 
 	private void loadSpellbooks() {
 		try {
-			Scanner scanner = new Scanner(new File(SpellEngine.plugin.getDataFolder(), "books.txt"));
+			Scanner scanner = new Scanner(new File(SpellEngine.getInstance().getDataFolder(), "books.txt"));
 			while (scanner.hasNext()) {
 				String line = scanner.nextLine();
 				if (line.isEmpty()) continue;
@@ -286,17 +287,17 @@ public class SpellbookSpell extends CommandSpell implements BlockingSuggestionPr
 					bookSpells.add(data[4]);
 					bookUses.add(uses);
 				} catch (Exception e) {
-					SpellEngine.error("Failed to load spellbook with SpellbookSpell '" + internalName + "': " + line);
+					MagicLog.error("Failed to load spellbook with SpellbookSpell '" + internalName + "': " + line);
 				}
 			}
 		} catch (FileNotFoundException e) {
-			//DebugHandler.debugFileNotFoundException(e);
+			//MagicLog.debugException(e);
 		}
 	}
 
 	private void saveSpellbooks() {
 		try {
-			BufferedWriter writer = new BufferedWriter(new FileWriter(new File(SpellEngine.plugin.getDataFolder(), "books.txt"), false));
+			BufferedWriter writer = new BufferedWriter(new FileWriter(new File(SpellEngine.getInstance().getDataFolder(), "books.txt"), false));
 			for (int i = 0; i < bookLocations.size(); i++) {
 				Location loc = bookLocations.get(i);
 
@@ -315,7 +316,7 @@ public class SpellbookSpell extends CommandSpell implements BlockingSuggestionPr
 			}
 			writer.close();
 		} catch (Exception e) {
-			SpellEngine.error("Error saving spellbooks with SpellBookSpell: " + internalName);
+			MagicLog.error("Error saving spellbooks with SpellBookSpell: " + internalName);
 		}
 	}
 

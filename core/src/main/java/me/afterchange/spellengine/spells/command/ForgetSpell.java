@@ -21,7 +21,6 @@ import me.afterchange.spellengine.Perm;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.Spellbook;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.CommandSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.events.SpellForgetEvent;
@@ -73,7 +72,7 @@ public class ForgetSpell extends CommandSpell implements BlockingSuggestionProvi
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 
-		Spellbook casterSpellbook = SpellEngine.getSpellbook(caster);
+		Spellbook casterSpellbook = services.getSpellbook(caster);
 
 		Player target;
 		if (data.args().length == 1 && allowSelfForget.get(data)) target = caster;
@@ -93,7 +92,7 @@ public class ForgetSpell extends CommandSpell implements BlockingSuggestionProvi
 		boolean all = false;
 		Spell spell = null;
 		if (spellName.equals("*")) all = true;
-		else spell = SpellEngine.getSpellByName(spellName);
+		else spell = services.getSpellRegistry().getByName(spellName);
 
 		if (spell == null && !all) {
 			sendMessage(strNoSpell, caster, data);
@@ -105,7 +104,7 @@ public class ForgetSpell extends CommandSpell implements BlockingSuggestionProvi
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 
-		Spellbook targetSpellbook = SpellEngine.getSpellbook(target);
+		Spellbook targetSpellbook = services.getSpellbook(target);
 		if (!all && !targetSpellbook.hasSpell(spell)) {
 			sendMessage(strDoesntKnow, caster, data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
@@ -154,14 +153,14 @@ public class ForgetSpell extends CommandSpell implements BlockingSuggestionProvi
 		Spell spell = null;
 		boolean all = false;
 		if (args[1].equals("*")) all = true;
-		else spell = SpellEngine.getSpellByName(args[1]);
+		else spell = services.getSpellRegistry().getByName(args[1]);
 
 		if (spell == null && !all) {
 			sender.sendMessage(strNoSpell);
 			return false;
 		}
 
-		Spellbook targetSpellbook = SpellEngine.getSpellbook(target);
+		Spellbook targetSpellbook = services.getSpellbook(target);
 		if (!all && !targetSpellbook.hasSpell(spell)) {
 			sender.sendMessage(strDoesntKnow);
 			return false;
@@ -170,7 +169,7 @@ public class ForgetSpell extends CommandSpell implements BlockingSuggestionProvi
 		SpellForgetEvent forgetEvent = new SpellForgetEvent(spell, target);
 		if (!forgetEvent.callEvent()) return false;
 
-		String consoleName = SpellEngine.getSettings().getConsoleName();
+		String consoleName = services.getSettings().getConsoleName();
 		String targetDisplayName = ComponentUtil.getStrictString(target.displayName());
 		if (!all) {
 			targetSpellbook.removeSpell(spell);

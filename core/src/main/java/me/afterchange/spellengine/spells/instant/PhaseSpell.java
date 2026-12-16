@@ -10,13 +10,13 @@ import org.bukkit.util.BlockIterator;
 
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
-import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.spells.InstantSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.item.ItemUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 public class PhaseSpell extends InstantSpell {
 
@@ -47,7 +47,7 @@ public class PhaseSpell extends InstantSpell {
 		for (String mat : matList) {
 			Material material = ItemUtil.getMaterial(mat);
 			if (material == null) {
-				SpellEngine.error("PhaseSpell has an invalid material specified on '" + path + "': " + mat);
+				MagicLog.error("PhaseSpell has an invalid material specified on '" + path + "': " + mat);
 				continue;
 			}
 			materials.add(material);
