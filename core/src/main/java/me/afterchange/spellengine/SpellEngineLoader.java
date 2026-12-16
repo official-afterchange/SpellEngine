@@ -266,7 +266,7 @@ final class SpellEngineLoader {
 
 		variables.loadVariables(section);
 
-		services.spellRegistry.getSpells().forEach(Spell::initializeVariables);
+		services.spellRegistry.forEachSpell("load its variables", Spell::initializeVariables);
 
 		if (!variables.getVariables().isEmpty()) MagicEvents.register(new VariableListener(services));
 
@@ -282,7 +282,7 @@ final class SpellEngineLoader {
 
 		Bukkit.getPluginManager().callEvent(new SpellEffectsLoadingEvent(plugin, effects));
 
-		services.spellRegistry.getSpells().forEach(Spell::initializeSpellEffects);
+		services.spellRegistry.forEachSpell("load its spell effects", Spell::initializeSpellEffects);
 
 		MagicLog.log("...spell effect types loaded: " + effects.getSpellEffects().size());
 	}
@@ -294,7 +294,7 @@ final class SpellEngineLoader {
 
 		Bukkit.getPluginManager().callEvent(new ConditionsLoadingEvent(plugin, conditions));
 
-		services.spellRegistry.getSpells().forEach(Spell::initializeModifiers);
+		services.spellRegistry.forEachSpell("load its modifiers", Spell::initializeModifiers);
 
 		if (services.settings.isManaSystemEnabled()) {
 			// Mana bar conditions, then the mana bars of the online players.
@@ -315,9 +315,9 @@ final class SpellEngineLoader {
 
 		Bukkit.getPluginManager().callEvent(new PassiveListenersLoadingEvent(plugin, passives));
 
-		for (Spell spell : services.spellRegistry.getSpells()) {
+		services.spellRegistry.forEachSpell("load its triggers", spell -> {
 			if (spell instanceof PassiveSpell passive) passive.initializeListeners();
-		}
+		});
 
 		MagicLog.log("...passive listeners loaded: " + passives.getListeners().size());
 	}

@@ -38,21 +38,28 @@ public class RandomSpell extends InstantSpell {
 		super.initialize();
 		
 		options = new RandomOptionSet();
+		if (rawOptions == null || rawOptions.isEmpty()) {
+			MagicLog.error("RandomSpell '" + internalName + "' has no 'spells' to choose from: write them as '<spell> <weight>'.");
+			rawOptions = null;
+			return;
+		}
+
 		for (String s : rawOptions) {
-			String[] split = s.split(" ");
+			String[] split = s.trim().split(" +");
 			Subspell spell = new Subspell(split[0]);
 			int weight = 0;
-			try {
-				weight = Integer.parseInt(split[1]);
-			} catch (NumberFormatException e) {
-				// No op
+			if (split.length > 1) {
+				try {
+					weight = Integer.parseInt(split[1]);
+				} catch (NumberFormatException e) {
+					// Reported below.
+				}
 			}
 
 			if (spell.process() && weight > 0) options.add(new SpellOption(spell, weight));
-			else MagicLog.error("Invalid spell option on RandomSpell '" + internalName + "': " + s);
+			else MagicLog.error("Invalid spell option on RandomSpell '" + internalName + "': " + s + " (expected '<spell> <weight>', with a weight above 0)");
 		}
-		
-		rawOptions.clear();
+
 		rawOptions = null;
 	}
 

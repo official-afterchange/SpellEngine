@@ -42,6 +42,13 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
   `debugIOException`...), `debugNumberFormat(...)`, `debugNull(...)` and `badEnumValue(...)` (`debugBadEnumValue`).
   `isNullCheckEnabled()` and `isSpellPreImpactEventCheckEnabled()` are `MagicLog.isDebug()`.
 
+### Fixed
+- One spell failing to initialize (such as a `.RandomSpell` without `spells`) no longer stops the whole load: the
+  spells after it, the variables, spell effects, conditions and passive triggers were not loaded, and SpellEngine
+  stayed unloaded. The spell is reported with its error, and the others load. A spell failing to turn off no longer
+  stops the unload either.
+- `.RandomSpell` reports a missing `spells` list and an option without a weight instead of failing.
+
 ## [2.0.0] - 2026-12-15
 
 ### Changed
