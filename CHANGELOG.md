@@ -42,6 +42,13 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
   `debugIOException`...), `debugNumberFormat(...)`, `debugNull(...)` and `badEnumValue(...)` (`debugBadEnumValue`).
   `isNullCheckEnabled()` and `isSpellPreImpactEventCheckEnabled()` are `MagicLog.isDebug()`.
 
+### Fixed
+- `.ExternalCommandSpell`: `command-to-block` blocks its commands. It compared each command with the whole list, so it
+  never blocked any. A command is matched by its name (blocking `home` blocks `/home` and `/home base`, not `/homes`),
+  with or without its `/` and in any case.
+- `.ExternalCommandSpell`: an error in its commands (such as an invalid `DELAY`) no longer leaves the chat of the player
+  blocked with `block-chat-output: true`.
+
 ## [2.0.0] - 2026-12-15
 
 ### Changed

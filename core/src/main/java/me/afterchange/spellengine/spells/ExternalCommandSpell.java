@@ -2,6 +2,7 @@ package me.afterchange.spellengine.spells;
 
 import me.afterchange.spellengine.util.SharedResource;
 import java.util.List;
+import java.util.Locale;
 
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -167,9 +168,11 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 		}
 
 		// Perform commands
+		Player listening = null;
 		try {
 			if (commandToExecute != null && !commandToExecute.isEmpty()) {
 				if (sender instanceof Player player) {
+					listening = player;
 					ListenerData listenerData = new ListenerData(
 							blockChatOutput.get(data),
 							strBlockedOutput.get(data),
@@ -210,10 +213,12 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 						Bukkit.dispatchCommand(actualSender, comm);
 					}
 				}
-				if (sender instanceof Player player) stopListening(player);
 			}
 		} catch (Exception e) {
 			MagicLog.error("ExternalCommandSpell '" + internalName + "' failed to run its commands.", e);
+		} finally {
+			// Even after an error: the player's chat would otherwise stay blocked.
+			if (listening != null) stopListening(listening);
 		}
 
 		// Effects
@@ -232,11 +237,13 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 		if (event.getPlayer().isOp()) return;
 		if (commandToBlock == null) return;
 		if (commandToBlock.isEmpty()) return;
-		String msg = event.getMessage();
+		String msg = event.getMessage().toLowerCase(Locale.ROOT);
 		for (String comm : commandToBlock) {
-			comm = comm.trim();
+			comm = comm.trim().toLowerCase(Locale.ROOT);
+			if (comm.startsWith("/")) comm = comm.substring(1);
 			if (comm.isEmpty()) continue;
-			if (!msg.startsWith("/" + commandToBlock)) continue;
+			// The command itself, not another one starting with its name (blocking "home" keeps "/homes").
+			if (!msg.equals("/" + comm) && !msg.startsWith("/" + comm + " ")) continue;
 
 			event.setCancelled(true);
 			sendMessage(strCantUseCommand, event.getPlayer(), SpellData.NULL);
