@@ -11,6 +11,9 @@ on:
 permissions:
   contents: write
 
+env:
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:+UseG1GC -Dfile.encoding=UTF-8"
+
 jobs:
   release:
     name: Build and upload jars
@@ -32,7 +35,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Build jars
-        run: ./gradlew "-Pversion=${{github.event.release.tag_name}}" assemble
+        run: ./gradlew "-Pversion=${{github.event.release.tag_name}}" assemble --parallel
 
       - name: Upload jars to the release
         env:
