@@ -6,9 +6,11 @@ import java.io.IOException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Pattern;
+import java.util.function.LongSupplier;
 
 import org.jetbrains.annotations.Nullable;
 
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.configuration.ConfigurationSection;
@@ -31,10 +33,19 @@ public final class TeamManager {
 	private final Map<String, Team> teams = new TreeMap<>();
 	private final Map<UUID, String> members = new HashMap<>();
 
+	// When each player last changed team, since the server started.
+	private final Map<UUID, Long> lastChange = new HashMap<>();
+	private long changeCooldown;
+	private LongSupplier clock = System::currentTimeMillis;
+
 	TeamManager(Logger logger, File configFile, File membersFile) {
 		this.logger = logger;
 		this.configFile = configFile;
 		this.membersFile = membersFile;
+	}
+
+	void setClock(LongSupplier clock) {
+		this.clock = clock;
 	}
 
 	/**
@@ -44,6 +55,8 @@ public final class TeamManager {
 	 */
 	void load(YamlConfiguration config) {
 		this.config = config;
+
+		changeCooldown = Math.max(0, config.getLong("change-cooldown", 60)) * 1000;
 
 		teams.clear();
 		ConfigurationSection section = config.getConfigurationSection("teams");
@@ -58,6 +71,10 @@ public final class TeamManager {
 				}
 				if (teamSection == null) {
 					logger.warning("Team '" + key + "' is skipped: it is not a section.");
+					continue;
+				}
+				if (teams.containsKey(name)) {
+					logger.warning("Team '" + key + "' is skipped: team names ignore case, and '" + name + "' is already a team.");
 					continue;
 				}
 
@@ -125,6 +142,9 @@ public final class TeamManager {
 	 * Deletes a team, takes its members out and removes it from the allies of the others.
 	 */
 	void deleteTeam(Team team) {
+		for (UUID member : getMembers(team))
+			new TeamChangeEvent(Bukkit.getOfflinePlayer(member), team, null, TeamChangeEvent.Cause.DELETE).callEvent();
+
 		teams.remove(team.getName());
 		for (Team other : teams.values()) other.removeAlly(team.getName());
 		members.values().removeIf(team.getName()::equals);
@@ -180,14 +200,38 @@ public final class TeamManager {
 	}
 
 	/**
-	 * Puts a player in a team, or in none, and saves members.yml.
+	 * Puts a player in a team, or in none, and saves members.yml. Calls a {@link TeamChangeEvent} first.
 	 *
 	 * @param team the team, or null to take the player out of their team
+	 * @return whether the player is now in that team: false if the event was cancelled
 	 */
-	void setTeam(UUID player, @Nullable Team team) {
+	public boolean setTeam(UUID player, @Nullable Team team) {
+		return setTeam(player, team, TeamChangeEvent.Cause.PLUGIN);
+	}
+
+	boolean setTeam(UUID player, @Nullable Team team, TeamChangeEvent.Cause cause) {
+		if (team != null && teams.get(team.getName()) != team) throw new IllegalArgumentException("Team '" + team.getName() + "' is not loaded");
+
+		Team oldTeam = getTeam(player);
+		if (oldTeam == team) return true;
+
+		if (!new TeamChangeEvent(Bukkit.getOfflinePlayer(player), oldTeam, team, cause).callEvent()) return false;
+
 		if (team == null) members.remove(player);
 		else members.put(player, team.getName());
+		lastChange.put(player, clock.getAsLong());
 		saveMembers();
+		return true;
+	}
+
+	/**
+	 * @return in milliseconds, how long the player must still wait to join a team themselves, with /seteams join:
+	 * {@code change-cooldown} after their last change of team. 0 if they can.
+	 */
+	public long getRemainingCooldown(UUID player) {
+		Long last = lastChange.get(player);
+		if (last == null || changeCooldown <= 0) return 0;
+		return Math.max(0, last + changeCooldown - clock.getAsLong());
 	}
 
 	// Rules

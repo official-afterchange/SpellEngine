@@ -9,8 +9,24 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
 ### Added
 - `TempoSpell`: `attack-speed-multiplier` slows down or speeds up how fast the target's attacks recharge, like
   `speed-multiplier` for its movement (`1` by default: unchanged). Only players have an attack speed.
+- Teams addon: spell conditions `inteam <team>` (`inteam *` for any team), `sameteam` and `allyteam`.
+- Teams addon: `change-cooldown` (`60` seconds by default) is how long a player waits after joining or leaving a team
+  before they can `/seteams join` one again, so they cannot switch to the enemy team in a fight. Admins and
+  `/seteams add` are not held by it.
+- Teams addon, for addons: `TeamChangeEvent` is called before a player joins, leaves or changes team, with its cause.
+  Cancelling it keeps the player in their team, except when the team is deleted. `TeamManager` (from
+  `SpellEngineTeams.teams()`) gives the teams, the team of a player, and `setTeam(...)`.
 
 ### Changed
+- Teams addon (breaking): rewritten. Players are put in a team with `/seteams join` (the team must be `open`, or they
+  need `spellengineteams.join.<team>`) or by an admin with `/seteams add`, and their team is saved in `members.yml`,
+  instead of coming from a permission. The options `use-cache`, `clear-cache-on-death`, `permission`, `can-target` and
+  `cant-target` are removed: old configs are to be written again. Teams have `display-name`, `friendly-fire`, `open`
+  and `allies` (an alliance counts both ways). A harmful spell spares teammates (unless `friendly-fire`) and allies, a
+  beneficial spell only skips enemies. `/seteams` (alias of `/spellengineteams`) has `list`, `info`, `join` and `leave`
+  for everyone (`spellengineteams.use`), and `create`, `delete`, `add`, `remove`, `set`, `ally`, `unally` and `reload`
+  for admins (`spellengineteams.manage`); changes are saved in `config.yml` at once. The messages are in `config.yml`,
+  in MiniMessage.
 - For addons (breaking): what a load of SpellEngine makes (the options of `general.yml`, the spells, the spellbooks
   and the managers) is in a `SpellEngineServices`, from `SpellEngine.services()`, or `getServices()` and the
   `services` field in a spell. Each load makes a new one. The static getters of `SpellEngine` are removed:
@@ -66,6 +82,11 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
   empties them.
 - `.command.KeybindSpell` keeps keybinds by player unique id instead of name, so they follow a player who changes name
   and do not go to another one taking it. The files named after a player are moved the first time.
+- `.buff.WindwalkSpell` gives the old fly speed back when it ends by running out of uses or cost: the player kept the
+  spell's `fly-speed`. With several players, the max altitude and the cost are applied to each of them again: one
+  player near the ground stopped them for the others. A recast applies the new fly speed at once.
+- Teams addon: a beneficial spell is no longer blocked on players without a team, nor on teammates of a team with
+  friendly fire. Operators are no longer put in the first team.
 
 ## [2.0.0] - 2026-12-15
 

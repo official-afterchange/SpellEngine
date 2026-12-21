@@ -152,8 +152,31 @@ final class TeamsCommand implements CommandExecutor, TabCompleter {
 			return;
 		}
 
-		teams().setTeam(player.getUniqueId(), team);
+		long cooldown = player.hasPermission(MANAGE_PERMISSION) ? 0 : teams().getRemainingCooldown(player.getUniqueId());
+		if (cooldown > 0) {
+			messages().send(sender, "change-cooldown", Placeholder.unparsed("time", formatTime(cooldown)));
+			return;
+		}
+
+		if (!teams().setTeam(player.getUniqueId(), team, TeamChangeEvent.Cause.JOIN)) {
+			messages().send(sender, "change-cancelled");
+			return;
+		}
 		messages().send(sender, "joined", team(team));
+	}
+
+	/**
+	 * @return the time, rounded up to the second: "45s", "2m 5s", "1h 3m 20s"
+	 */
+	static String formatTime(long millis) {
+		long seconds = (millis + 999) / 1000;
+		long hours = seconds / 3600, minutes = seconds % 3600 / 60;
+		seconds %= 60;
+
+		StringBuilder time = new StringBuilder();
+		if (hours > 0) time.append(hours).append("h ");
+		if (hours > 0 || minutes > 0) time.append(minutes).append("m ");
+		return time.append(seconds).append('s').toString();
 	}
 
 	private boolean canJoin(Player player, Team team) {
@@ -172,7 +195,10 @@ final class TeamsCommand implements CommandExecutor, TabCompleter {
 			return;
 		}
 
-		teams().setTeam(player.getUniqueId(), null);
+		if (!teams().setTeam(player.getUniqueId(), null, TeamChangeEvent.Cause.LEAVE)) {
+			messages().send(sender, "change-cancelled");
+			return;
+		}
 		messages().send(sender, "left", team(team));
 	}
 
@@ -227,7 +253,10 @@ final class TeamsCommand implements CommandExecutor, TabCompleter {
 		Team team = findTeam(sender, args[1]);
 		if (team == null) return;
 
-		teams().setTeam(player.getUniqueId(), team);
+		if (!teams().setTeam(player.getUniqueId(), team, TeamChangeEvent.Cause.ADD)) {
+			messages().send(sender, "change-cancelled");
+			return;
+		}
 		messages().send(sender, "added", team(team), Placeholder.unparsed("player", name(player, args[0])));
 		if (player.getPlayer() != null && player.getPlayer() != sender)
 			messages().send(player.getPlayer(), "joined", team(team));
@@ -248,7 +277,10 @@ final class TeamsCommand implements CommandExecutor, TabCompleter {
 			return;
 		}
 
-		teams().setTeam(player.getUniqueId(), null);
+		if (!teams().setTeam(player.getUniqueId(), null, TeamChangeEvent.Cause.REMOVE)) {
+			messages().send(sender, "change-cancelled");
+			return;
+		}
 		messages().send(sender, "removed", team(team), Placeholder.unparsed("player", name(player, args[0])));
 		if (player.getPlayer() != null && player.getPlayer() != sender)
 			messages().send(player.getPlayer(), "left", team(team));

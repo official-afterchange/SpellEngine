@@ -17,6 +17,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Zombie;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.event.Listener;
+import org.bukkit.event.EventHandler;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 import net.kyori.adventure.text.Component;
@@ -57,6 +59,9 @@ class SpellEngineTeamsTest {
 	private SpellEngineTeams plugin;
 	private TeamManager teams;
 
+	// The clock of the change cooldown, in milliseconds.
+	private long now = 1_000_000;
+
 	private Spell harmful;
 	private Spell beneficial;
 
@@ -67,6 +72,7 @@ class SpellEngineTeamsTest {
 		spellEngine = MockBukkit.loadWith(SpellEngine.class, pluginYml(SpellEngine.class));
 		plugin = MockBukkit.loadWith(SpellEngineTeams.class, pluginYml(SpellEngineTeams.class));
 		teams = plugin.getTeamManager();
+		teams.setClock(() -> now);
 
 		Files.writeString(new File(spellEngine.getDataFolder(), "spells-test.yml").toPath(), """
 			test-harmful:
@@ -348,6 +354,7 @@ class SpellEngineTeamsTest {
 		assertEquals(List.of("You are already in team Red."), command(player, "join", "red"));
 
 		player.addAttachment(plugin, TeamsCommand.JOIN_PERMISSION + "blue", true);
+		now += 60_000;
 		command(player, "join", "blue");
 		assertEquals("blue", teams.getTeam(player).getName(), "one team at a time");
 
@@ -418,6 +425,140 @@ class SpellEngineTeamsTest {
 		command(player, "leave");
 		assertEquals(List.of(), command(player, "leave"), "an empty message is not sent");
 		assertEquals(List.of("There is no team 'x'."), command(player, "join", "x"), "the others stay");
+	}
+
+	@Test
+	void playersWaitTheCooldownBeforeJoiningAnotherTeam() {
+		PlayerMock player = player();
+		player.addAttachment(plugin, TeamsCommand.JOIN_PERMISSION + "blue", true);
+
+		command(player, "join", "red");
+		assertEquals(List.of("You changed team not long ago: you can join a team again in 1m 0s."), command(player, "join", "blue"));
+		assertEquals("red", teams.getTeam(player).getName());
+
+		now += 59_500;
+		assertEquals(List.of("You changed team not long ago: you can join a team again in 1s."), command(player, "join", "blue"));
+
+		now += 500;
+		assertEquals(List.of("You are now in team blue."), command(player, "join", "blue"));
+
+		assertEquals(List.of("You left team blue."), command(player, "leave"), "leaving is never held");
+		assertNull(teams.getTeam(player));
+		assertEquals(List.of("You changed team not long ago: you can join a team again in 1m 0s."), command(player, "join", "red"));
+		assertNull(teams.getTeam(player), "leaving starts the cooldown too");
+	}
+
+	@Test
+	void adminsAndAddAreNotHeldByTheCooldown() {
+		PlayerMock admin = admin();
+		PlayerMock player = player();
+
+		command(admin, "join", "red");
+		assertEquals(List.of("You are now in team blue."), command(admin, "join", "blue"));
+
+		command(player, "join", "red");
+		command(admin, "add", player.getName(), "orange");
+		assertEquals("orange", teams.getTeam(player).getName());
+	}
+
+	@Test
+	void aCooldownOfZeroTurnsItOff() {
+		writeConfig(TEAMS + "change-cooldown: 0\n");
+		PlayerMock player = player();
+
+		command(player, "join", "red");
+		command(player, "leave");
+		assertEquals(List.of("You are now in team Red."), command(player, "join", "red"));
+	}
+
+	@Test
+	void formatsTheTimeLeft() {
+		assertEquals("1s", TeamsCommand.formatTime(1));
+		assertEquals("45s", TeamsCommand.formatTime(45_000));
+		assertEquals("2m 5s", TeamsCommand.formatTime(125_000));
+		assertEquals("1h 0m 20s", TeamsCommand.formatTime(3_620_000));
+	}
+
+	// Event
+
+	private final List<TeamChangeEvent> events = new ArrayList<>();
+
+	private void listenToChanges(boolean cancel) {
+		server.getPluginManager().registerEvents(new Listener() {
+			@EventHandler
+			public void onChange(TeamChangeEvent event) {
+				events.add(event);
+				event.setCancelled(cancel);
+			}
+		}, plugin);
+	}
+
+	@Test
+	void changesCallTheEvent() {
+		listenToChanges(false);
+		PlayerMock player = player();
+
+		command(player, "join", "red");
+		command(admin(), "add", player.getName(), "blue");
+
+		assertEquals(2, events.size());
+		TeamChangeEvent join = events.get(0);
+		assertEquals(TeamChangeEvent.Cause.JOIN, join.getCause());
+		assertEquals(player.getUniqueId(), join.getPlayer().getUniqueId());
+		assertNull(join.getOldTeam());
+		assertEquals("red", join.getNewTeam().getName());
+
+		TeamChangeEvent add = events.get(1);
+		assertEquals(TeamChangeEvent.Cause.ADD, add.getCause());
+		assertEquals("red", add.getOldTeam().getName());
+		assertEquals("blue", add.getNewTeam().getName());
+
+		events.clear();
+		command(admin(), "add", player.getName(), "blue");
+		assertTrue(events.isEmpty(), "no event when nothing changes");
+	}
+
+	@Test
+	void cancellingTheEventKeepsThePlayerInTheirTeam() {
+		PlayerMock player = player("red");
+		listenToChanges(true);
+
+		assertEquals(List.of("The team change was cancelled."), command(player, "leave"));
+		assertEquals(List.of("The team change was cancelled."), command(admin(), "remove", player.getName()));
+		assertFalse(teams.setTeam(player.getUniqueId(), teams.getTeam("blue")));
+		assertEquals("red", teams.getTeam(player).getName());
+		assertEquals(TeamChangeEvent.Cause.PLUGIN, events.getLast().getCause());
+
+		plugin.reload();
+		assertEquals("red", teams.getTeam(player).getName(), "nothing was saved");
+	}
+
+	@Test
+	void deletingATeamCannotBeCancelled() {
+		PlayerMock player = player("red");
+		listenToChanges(true);
+
+		command(admin(), "delete", "red");
+		assertNull(teams.getTeam(player));
+
+		TeamChangeEvent delete = events.getLast();
+		assertEquals(TeamChangeEvent.Cause.DELETE, delete.getCause());
+		assertFalse(delete.isCancellable());
+		assertNull(delete.getNewTeam());
+	}
+
+	@Test
+	void teamNamesIgnoreCase() {
+		writeConfig("""
+			teams:
+			    Red:
+			        open: true
+			    red:
+			        open: false
+			""");
+
+		assertEquals(1, teams.getTeams().size());
+		assertTrue(teams.getTeam("RED").isOpen(), "the first one is kept");
 	}
 
 	@Test
