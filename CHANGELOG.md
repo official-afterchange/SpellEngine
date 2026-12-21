@@ -4,7 +4,7 @@ Every SpellEngine version, newest first. The format follows [Keep a Changelog](h
 versions follow [Semantic Versioning](https://semver.org) since `1.0.0` (see [Versions](README.md#versions)).
 Full notes, with links to the wiki, are on each [release](https://github.com/official-afterchange/SpellEngine/releases).
 
-## [Unreleased]
+## [3.0.0] - 2026-12-21
 
 ### Added
 - `TempoSpell`: `attack-speed-multiplier` slows down or speeds up how fast the target's attacks recharge, like
@@ -324,6 +324,7 @@ commands, `spellengine.` permissions.
 ### Removed
 - MagicXP, `ConjureFireworkSpell`, the Factions, Shop, Memory and Towny addons, deprecated options and Java API.
 
+[3.0.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/3.0.0
 [2.0.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/2.0.0
 [1.1.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.1.0
 [1.0.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.0.0
