@@ -2,19 +2,21 @@ name: SpellEngineTeams
 version: $version
 main: me.afterchange.spellengine.teams.SpellEngineTeams
 api-version: "26.2"
-description: "SpellEngine addon: teams, with friendly fire and targeting rules between them."
+description: "SpellEngine addon: teams for spells, with friendly fire, allies and team conditions."
 website: https://github.com/official-afterchange/SpellEngine/wiki/Teams-Addon
 authors: [afterchange, nisovin, TheComputerGeek2]
 depend: [SpellEngine]
 commands:
     spellengineteams:
-        usage: |
-            /<command> <create|new|make> <teamname> - makes a new team
-            /<command> list - lists the existing teams
-            /<command> <info|about> <name> - shows setup information about a team
-        permission: spellengineteams.manage
-        description: Base command for team management.
+        aliases: [seteams]
+        usage: /<command> <list|info|join|leave|create|delete|add|remove|set|ally|unally|reload>
+        description: Join, leave and manage the SpellEngine teams.
 permissions:
+    spellengineteams.use:
+        default: true
+        description: List the teams, see their info, and join or leave them.
     spellengineteams.manage:
         default: op
-        description: Manage teams from in game.
+        description: Create, delete and change teams, put players in them, and reload.
+        children:
+            spellengineteams.use: true

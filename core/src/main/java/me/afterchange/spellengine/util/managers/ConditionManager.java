@@ -36,7 +36,10 @@ public class ConditionManager {
 		"inregion", "SpellEngineWorldGuard",
 		"worldguardmembership", "SpellEngineWorldGuard",
 		"worldguardbooleanflag", "SpellEngineWorldGuard",
-		"worldguardstateflag", "SpellEngineWorldGuard"
+		"worldguardstateflag", "SpellEngineWorldGuard",
+		"inteam", "SpellEngineTeams",
+		"sameteam", "SpellEngineTeams",
+		"allyteam", "SpellEngineTeams"
 	);
 
 	/**

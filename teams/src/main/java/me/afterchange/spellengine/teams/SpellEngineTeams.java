@@ -1,153 +1,103 @@
 package me.afterchange.spellengine.teams;
 
 import java.io.File;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.TreeSet;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 
-import me.afterchange.spellengine.util.compat.EventUtil;
-import org.bukkit.configuration.Configuration;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.HandlerList;
+import org.bukkit.command.PluginCommand;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.PlayerDeathEvent;
-import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.plugin.Plugin;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.configuration.file.YamlConfiguration;
 
-import me.afterchange.spellengine.events.SpellEngineLoadedEvent;
 import me.afterchange.spellengine.events.SpellTargetEvent;
-import me.afterchange.spellengine.runtime.MagicLog;
+import me.afterchange.spellengine.events.ConditionsLoadingEvent;
+import me.afterchange.spellengine.util.managers.ConditionManager;
+import me.afterchange.spellengine.teams.conditions.InTeamCondition;
+import me.afterchange.spellengine.teams.conditions.AllyTeamCondition;
+import me.afterchange.spellengine.teams.conditions.SameTeamCondition;
 
+/**
+ * Teams for SpellEngine spells: harmful spells spare teammates and allies, beneficial spells skip enemies.
+ */
 public class SpellEngineTeams extends JavaPlugin implements Listener {
 
-	private boolean useCache;
-	private boolean clearCacheOnDeath;
-	
-	private List<Team> teams;
-	private Map<String, Team> teamNames;
-	private Map<String, Team> playerTeams;
-	
+	private static SpellEngineTeams instance;
+
+	private TeamManager teamManager;
+	private Messages messages;
+
 	@Override
 	public void onEnable() {
-		// Setup containers
-		this.teams = new ArrayList<>();
-		this.teamNames = new HashMap<>();
-		this.playerTeams = new HashMap<>();
-		
-		// Get config
-		File file = new File(getDataFolder(), "config.yml");
-		if (!file.exists()) saveDefaultConfig();
-		reloadConfig();
-		Configuration config = getConfig();
-		
-		// Get config
-		this.useCache = config.getBoolean("use-cache", true);
-		this.clearCacheOnDeath = config.getBoolean("clear-cache-on-death", false);
-		
-		// Setup teams
-		MagicLog.debug(1, "Loading teams...");
-		Set<String> teamKeys = config.getConfigurationSection("teams").getKeys(false);
-		for (String name : teamKeys) {
-			Team team = new Team(config.getConfigurationSection("teams." + name), name);
-			this.teams.add(team);
-			this.teamNames.put(name, team);
-			MagicLog.debug(2, "    Team " + name + " loaded");
+		instance = this;
+		teamManager = new TeamManager(getLogger(), new File(getDataFolder(), "config.yml"), new File(getDataFolder(), "members.yml"));
+		reload();
+
+		PluginCommand command = getCommand("spellengineteams");
+		if (command != null) {
+			TeamsCommand executor = new TeamsCommand(this);
+			command.setExecutor(executor);
+			command.setTabCompleter(executor);
 		}
-		for (Team team : this.teams) {
-			team.initialize(this);
-		}
-		getCommand("spellengineteams").setExecutor(new SpellEngineTeamsCommand(this));
-		
-		// Register events
-		EventUtil.register(this, this);
+
+		// SpellEngine loads its conditions a tick after it is enabled, and on each /se reload.
+		getServer().getPluginManager().registerEvents(this, this);
 	}
-	
+
+	/**
+	 * Reads config.yml and members.yml again.
+	 */
+	public void reload() {
+		saveDefaultConfig();
+
+		// Read without the jar's defaults: a team deleted from the file must stay deleted.
+		YamlConfiguration config = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "config.yml"));
+		teamManager.load(config);
+		messages = new Messages(config, defaultConfig());
+	}
+
+	private YamlConfiguration defaultConfig() {
+		InputStream stream = getResource("config.yml");
+		if (stream == null) return new YamlConfiguration();
+		return YamlConfiguration.loadConfiguration(new InputStreamReader(stream, StandardCharsets.UTF_8));
+	}
+
+	@EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+	public void onSpellTarget(SpellTargetEvent event) {
+		if (teamManager.isBlocked(event.getCaster(), event.getTarget(), event.getSpell().isBeneficial()))
+			event.setCancelled(true);
+	}
+
+	@EventHandler
+	public void onConditionsLoading(ConditionsLoadingEvent event) {
+		ConditionManager manager = event.getConditionManager();
+		manager.addCondition(InTeamCondition.class);
+		manager.addCondition(SameTeamCondition.class);
+		manager.addCondition(AllyTeamCondition.class);
+	}
+
+	public TeamManager getTeamManager() {
+		return teamManager;
+	}
+
+	Messages getMessages() {
+		return messages;
+	}
+
 	@Override
 	public void onDisable() {
-		this.teams = null;
-		this.teamNames = null;
-		this.playerTeams = null;
-		getCommand("spellengineteams").setExecutor(null);
-		HandlerList.unregisterAll((Plugin)this);
+		if (instance == this) instance = null;
 	}
-	
-	@EventHandler(ignoreCancelled=true)
-	public void onSpellTarget(SpellTargetEvent event) {
-		LivingEntity caster = event.getCaster();
-		if (caster == null) return;
-		if (!(event.getTarget() instanceof Player)) return;
-		// Teams are about other players: a spell cast on oneself (target-self) is never blocked.
-		if (caster.equals(event.getTarget())) return;
-		
-		boolean beneficial = event.getSpell().isBeneficial();
-		if (!canTarget(caster, (Player)event.getTarget())) {
-			if (!beneficial) event.setCancelled(true);
-		} else {
-			if (beneficial) event.setCancelled(true);
-		}
+
+	/**
+	 * @return the team manager of the enabled addon
+	 * @throws IllegalStateException if the addon is not enabled
+	 */
+	public static TeamManager teams() {
+		if (instance == null) throw new IllegalStateException("SpellEngineTeams is not enabled");
+		return instance.getTeamManager();
 	}
-	
-	@EventHandler
-	public void onSpellEngineLoad(SpellEngineLoadedEvent event) {
-		onDisable();
-		onEnable();
-	}
-	
-	@EventHandler
-	public void onPlayerJoin(PlayerJoinEvent event) {
-		if (this.useCache) {
-			this.playerTeams.remove(event.getPlayer().getName());
-		}
-	}
-	
-	@EventHandler
-	public void onPlayerDeath(PlayerDeathEvent event) {
-		if (this.useCache && this.clearCacheOnDeath) {
-			this.playerTeams.remove(event.getEntity().getName());
-		}
-	}
-	
-	public Team getTeam(LivingEntity livingEntity) {
-		String playerName = livingEntity.getName();
-		if (this.useCache) {
-			Team team = this.playerTeams.get(playerName);
-			if (team != null) return team;
-		}
-		for (Team team : this.teams) {
-			if (team.inTeam(livingEntity)) {
-				if (this.useCache) this.playerTeams.put(playerName, team);
-				return team;
-			}
-		}
-		return null;
-	}
-	
-	public boolean canTarget(LivingEntity caster, Player target) {
-		Team casterTeam = getTeam(caster);
-		Team targetTeam = getTeam(target);
-		
-		// Allow targeting if one of the players is not in a team
-		if (casterTeam == null || targetTeam == null) return true;
-		
-		// If same team, check friendly fire
-		if (casterTeam == targetTeam) return casterTeam.allowFriendlyFire();
-		
-		// Otherwise check if can target
-		return casterTeam.canTarget(targetTeam);
-	}
-	
-	public Team getTeamByName(String name) {
-		return this.teamNames.get(name);
-	}
-	
-	public Set<String> getTeamNames() {
-		return new TreeSet<>(this.teamNames.keySet());
-	}
-	
+
 }
