@@ -196,6 +196,12 @@ public class VolatileCodeLatest extends VolatileCodeHandle {
 	}
 
 	@Override
+	public void rotateCamera(Player player, float yaw, float pitch) {
+		// Relative: the client adds the angles to its own rotation, without a teleport.
+		((CraftPlayer) player).getHandle().forceSetRotation(yaw, true, pitch, true);
+	}
+
+	@Override
 	public void playHurtSound(LivingEntity entity) {
 		var nmsEntity = ((CraftLivingEntity) entity).getHandle();
 		var sound = nmsEntity.getHurtSound(nmsEntity.damageSources().generic());

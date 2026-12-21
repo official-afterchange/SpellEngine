@@ -40,8 +40,12 @@ public class LockOnSpell extends TargetedSpell implements TargetedEntitySpell {
 	private final ConfigData<Double> maxAngle;
 	private final ConfigData<Double> maxDistance;
 	private final ConfigData<Integer> loseSightTime;
+	private final ConfigData<Integer> relockTime;
+	private final ConfigData<Double> relockAngle;
 	private final ConfigData<Integer> duration;
 	private final ConfigData<Boolean> cameraFollow;
+	private final ConfigData<Double> cameraSpeed;
+	private final ConfigData<Double> cameraDeadZone;
 	private final ConfigData<Boolean> glow;
 	private final ConfigData<NamedTextColor> glowColor;
 
@@ -59,8 +63,12 @@ public class LockOnSpell extends TargetedSpell implements TargetedEntitySpell {
 		maxAngle = getConfigDataDouble("max-angle", 30);
 		maxDistance = getConfigDataDouble("max-distance", 32);
 		loseSightTime = getConfigDataInt("lose-sight-time", 40);
+		relockTime = getConfigDataInt("relock-time", 200);
+		relockAngle = getConfigDataDouble("relock-angle", 50);
 		duration = getConfigDataInt("duration", 0);
 		cameraFollow = getConfigDataBoolean("camera-follow", true);
+		cameraSpeed = getConfigDataDouble("camera-speed", 0.35);
+		cameraDeadZone = getConfigDataDouble("camera-dead-zone", 2);
 		glow = getConfigDataBoolean("glow", true);
 		glowColor = getConfigDataNamedTextColor("glow-color", NamedTextColor.RED);
 
@@ -83,6 +91,7 @@ public class LockOnSpell extends TargetedSpell implements TargetedEntitySpell {
 		if (manager == null) return noTarget(data);
 
 		LivingEntity caster = data.caster();
+		// A lost target can be locked again by hand: only the target in view is skipped.
 		LivingEntity current = manager.getTarget(caster);
 
 		TargetInfo<LivingEntity> info = findTarget(data, current);
@@ -90,7 +99,7 @@ public class LockOnSpell extends TargetedSpell implements TargetedEntitySpell {
 
 		if (info.noTarget()) {
 			// Cast again with no other target in view: let go.
-			if (current != null && manager.unlock(caster, Reason.RELEASED)) return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
+			if (manager.unlock(caster, Reason.RELEASED)) return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
 			return noTarget(info);
 		}
 
@@ -104,30 +113,59 @@ public class LockOnSpell extends TargetedSpell implements TargetedEntitySpell {
 
 		LivingEntity caster = data.caster(), target = data.target();
 
+		boolean glow = this.glow.get(data);
+		NamedTextColor glowColor = this.glowColor.get(data);
+
 		LockOnManager.Settings settings = new LockOnManager.Settings(
 			maxDistance.get(data),
 			Math.max(0, loseSightTime.get(data)),
+			Math.max(0, relockTime.get(data)),
+			relockAngle.get(data),
 			Math.max(0, duration.get(data)),
 			cameraFollow.get(data) && caster instanceof Player,
-			(lock, reason) -> onUnlock(lock, reason, data)
-		);
-		manager.lock(caster, target, settings, this);
+			cameraSpeed.get(data),
+			Math.max(0, cameraDeadZone.get(data)),
+			new LockOnManager.Handler() {
+				@Override
+				public void onEnd(Lock lock, Reason reason) {
+					onUnlock(lock, reason, data);
+				}
 
-		if (glow.get(data) && caster instanceof Player player) {
-			GlowManager glowManager = glow();
-			if (glowManager != null) glowManager.applyGlow(player, target, glowKey(caster), glowColor.get(data), 100, 0);
-		}
+				@Override
+				public void onLost(Lock lock, Reason reason) {
+					removeGlow(lock);
+				}
+
+				@Override
+				public void onRelock(Lock lock) {
+					if (glow) applyGlow(lock, glowColor);
+				}
+			}
+		);
+		Lock lock = manager.lock(caster, target, settings, this);
+		if (glow) applyGlow(lock, glowColor);
 
 		if (spellOnLock != null) spellOnLock.subcast(data);
 		playSpellEffects(data);
 		return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
 	}
 
+	private void applyGlow(Lock lock, NamedTextColor color) {
+		if (!(lock.getCaster() instanceof Player player)) return;
+
+		GlowManager glowManager = glow();
+		if (glowManager != null) glowManager.applyGlow(player, lock.getTarget(), glowKey(player), color, 100, 0);
+	}
+
+	private void removeGlow(Lock lock) {
+		GlowManager glowManager = glowAcquired ? glowManager() : null;
+		if (glowManager != null && lock.getCaster() instanceof Player player)
+			glowManager.removeGlow(player, lock.getTarget(), glowKey(player));
+	}
+
 	private void onUnlock(Lock lock, Reason reason, SpellData data) {
 		LivingEntity caster = lock.getCaster(), target = lock.getTarget();
-
-		GlowManager glowManager = glowAcquired ? glowManager() : null;
-		if (glowManager != null && caster instanceof Player player) glowManager.removeGlow(player, target, glowKey(caster));
+		removeGlow(lock);
 
 		// On a reload or a shutdown, the spells to cast may be gone already.
 		if (reason == Reason.TURNED_OFF || spellOnUnlock == null || !caster.isValid()) return;

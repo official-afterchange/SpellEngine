@@ -11,10 +11,13 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
   `speed-multiplier` for its movement (`1` by default: unchanged). Only players have an attack speed.
 - `.targeted.LockOnSpell` locks the caster on a target, like the lock-on of action games: the valid target in sight
   nearest to where the caster looks, within `range` and `max-angle`. While the lock lasts, the camera of the caster
-  follows the target (`camera-follow`), the target glows for the caster only (`glow`, `glow-color`), and the
-  targeted spells of the caster aim at it when it is in their range and in sight. Cast again to lock the next target,
-  or to let go when there is none. The lock breaks when the target dies or leaves, goes beyond `max-distance`, stays
-  out of sight for `lose-sight-time`, or after `duration`. `spell-on-lock` and `spell-on-unlock` are cast on the target.
+  turns smoothly towards the target (`camera-follow`, `camera-speed`, `camera-dead-zone`), by angles the client adds
+  to its own rotation so it does not pull against the mouse, the target glows for the caster only (`glow`,
+  `glow-color`), and the targeted spells of the caster aim at it when it is in their range and in sight. Cast again to
+  lock the next target, or to let go when there is none. A target that goes beyond `max-distance` or stays out of sight
+  for `lose-sight-time` is lost, and is locked again when it comes back in view (within `relock-angle` of where the
+  caster looks) before `relock-time`. The lock ends when the target dies or leaves, when it stays lost for
+  `relock-time`, or after `duration`. `spell-on-lock` and `spell-on-unlock` are cast on the target.
 - `use-lock-on` on every spell: whether it aims at the target locked by its caster (`true` by default, `false` for
   beneficial spells).
 - Modifier condition `lockedon`: the caster has locked a target, or, with a target, has locked that one.

@@ -3205,7 +3205,11 @@ spells:
     max-angle: 30
     max-distance: 32
     lose-sight-time: 40
+    relock-time: 200
+    relock-angle: 50
     camera-follow: true
+    camera-speed: 0.35
+    camera-dead-zone: 2
     glow-color: red
   .targeted.LoopSpell#0:
     spell-class: .targeted.LoopSpell

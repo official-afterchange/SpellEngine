@@ -135,7 +135,7 @@ final class SpellEngineLoader {
 		services.cleanserManager = new CleanserManager();
 		services.customGoalsManager = new CustomGoalsManager();
 		services.buffManager = new BuffManager(config.getInt(PATH + "buff-check-interval", 1));
-		services.lockOnManager = new LockOnManager();
+		services.lockOnManager = new LockOnManager(services::getVolatileCodeHandler);
 		services.expBarManager = new ExperienceBarManager();
 		services.bossBarManager = new BossBarManager();
 		services.lifeLengthTracker = new LifeLengthTracker();

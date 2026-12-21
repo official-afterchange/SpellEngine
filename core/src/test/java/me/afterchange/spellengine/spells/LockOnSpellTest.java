@@ -9,13 +9,12 @@ import org.junit.jupiter.api.BeforeEach;
 
 import org.bukkit.World;
 import org.bukkit.Location;
+import org.bukkit.util.Vector;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Zombie;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.Listener;
 import org.bukkit.event.EventHandler;
-
-import io.papermc.paper.entity.LookAnchor;
 
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
@@ -50,13 +49,13 @@ class LockOnSpellTest extends SpellEngineTestBase {
 	private final Set<UUID> refused = new HashSet<>();
 
 	/**
-	 * MockBukkit implements neither the line of sight nor lookAt: this player sees everything but the hidden
-	 * entities, and records where its camera was turned.
+	 * MockBukkit has no line of sight: this player sees everything but the hidden entities. Without volatile code,
+	 * the camera is turned with setRotation, which this player records.
 	 */
 	private static class Fighter extends PlayerMock {
 
 		final Set<UUID> hidden = new HashSet<>();
-		final List<Entity> lookedAt = new ArrayList<>();
+		final List<float[]> rotations = new ArrayList<>();
 
 		Fighter(ServerMock server) {
 			super(server, "fighter");
@@ -68,8 +67,12 @@ class LockOnSpellTest extends SpellEngineTestBase {
 		}
 
 		@Override
-		public void lookAt(@NotNull Entity entity, @NotNull LookAnchor playerAnchor, @NotNull LookAnchor entityAnchor) {
-			lookedAt.add(entity);
+		public void setRotation(float yaw, float pitch) {
+			rotations.add(new float[] {yaw, pitch});
+			Location location = getLocation();
+			location.setYaw(yaw);
+			location.setPitch(pitch);
+			teleport(location);
 		}
 
 	}
@@ -83,12 +86,18 @@ class LockOnSpellTest extends SpellEngineTestBase {
 			    max-angle: 30
 			    max-distance: 25
 			    lose-sight-time: 10
+			    relock-time: 40
+			    relock-angle: 50
 			    spell-on-lock: test-locked
 			    spell-on-unlock: test-unlocked
 			test-lock-short:
 			    spell-class: ".targeted.LockOnSpell"
 			    duration: 20
 			    camera-follow: false
+			test-lock-no-relock:
+			    spell-class: ".targeted.LockOnSpell"
+			    lose-sight-time: 0
+			    relock-time: 0
 			test-locked:
 			    spell-class: ".targeted.DummySpell"
 			test-unlocked:
@@ -260,14 +269,24 @@ class LockOnSpellTest extends SpellEngineTestBase {
 		assertFalse(condition.check(caster, ahead));
 	}
 
-	// While locked
+	// Camera
 
 	@Test
-	void theCameraFollowsTheTarget() {
+	void theCameraTurnsPartOfTheWayToTheTarget() {
 		lockOn(aside);
-		server.getScheduler().performTicks(3);
+		float before = caster.getLocation().getYaw();
+		float wanted = yawTo(aside);
 
-		assertEquals(List.of(aside, aside, aside), caster.lookedAt);
+		server.getScheduler().performOneTick();
+		float after = caster.getLocation().getYaw();
+		assertEquals(before + (wanted - before) * 0.35f, after, 0.1f, "camera-speed 0.35 of the angle each tick");
+
+		server.getScheduler().performTicks(40);
+		assertEquals(wanted, caster.getLocation().getYaw(), 2.1f, "within the dead zone");
+
+		int turns = caster.rotations.size();
+		server.getScheduler().performTicks(5);
+		assertEquals(turns, caster.rotations.size(), "no turn in the dead zone: nothing to pull against the mouse");
 	}
 
 	@Test
@@ -276,10 +295,30 @@ class LockOnSpellTest extends SpellEngineTestBase {
 		server.getScheduler().performTicks(3);
 
 		assertEquals(aside, locked());
-		assertTrue(caster.lookedAt.isEmpty());
+		assertTrue(caster.rotations.isEmpty());
 	}
 
-	// Breaking
+	@Test
+	void cameraStepTakesTheShortWayAroundAndKeepsTheDeadZone() {
+		Vector eye = new Vector(0, 0, 0);
+
+		// Looking at yaw 170, the target at yaw -170: 20 degrees to the right, not 340 to the left.
+		Vector behindRight = new Vector(-Math.sin(Math.toRadians(-170)), 0, Math.cos(Math.toRadians(-170)));
+		float[] step = LockOnManager.cameraStep(170, 0, eye, behindRight, 1, 0);
+		assertNotNull(step);
+		assertEquals(20, step[0], 0.01);
+		assertEquals(0, step[1], 0.01);
+
+		assertNull(LockOnManager.cameraStep(0, 0, eye, new Vector(0.01, 0, 1), 1, 2), "inside the dead zone");
+		assertArrayEquals(new float[] {0, 45}, LockOnManager.cameraStep(0, 0, eye, new Vector(0, -1, 1), 1, 0), 0.01f, "looks down");
+	}
+
+	private float yawTo(LivingEntity target) {
+		Vector direction = target.getEyeLocation().toVector().subtract(caster.getEyeLocation().toVector());
+		return (float) Math.toDegrees(Math.atan2(-direction.getX(), direction.getZ()));
+	}
+
+	// Breaking and locking again
 
 	@Test
 	void theLockBreaksWhenTheTargetDies() {
@@ -287,24 +326,27 @@ class LockOnSpellTest extends SpellEngineTestBase {
 		aside.setHealth(0);
 		server.getScheduler().performOneTick();
 
-		assertNull(locked());
+		assertNull(locks().getLock(caster));
 		assertTrue(casts.contains("test-unlocked"));
 	}
 
 	@Test
-	void theLockBreaksBeyondMaxDistance() {
+	void aTargetBeyondMaxDistanceIsLockedAgainWhenItComesBack() {
 		lockOn(aside);
-		aside.teleport(new Location(world, 0.5, 100, 24));
+		aside.teleport(new Location(world, 2.5, 100, 30));
 		server.getScheduler().performOneTick();
-		assertEquals(aside, locked(), "within max-distance");
 
-		aside.teleport(new Location(world, 0.5, 100, 30));
+		assertNull(locked(), "lost: spells and the camera leave it");
+		assertTrue(locks().getLock(caster).isLost());
+		assertFalse(casts.contains("test-unlocked"), "the lock waits for it");
+
+		aside.teleport(new Location(world, 2.5, 100, 8.5));
 		server.getScheduler().performOneTick();
-		assertNull(locked());
+		assertEquals(aside, locked(), "back in view");
 	}
 
 	@Test
-	void theLockBreaksAfterLoseSightTimeOutOfSight() {
+	void aTargetOutOfSightIsLockedAgainWhenItIsSeen() {
 		lockOn(aside);
 		caster.hidden.add(aside.getUniqueId());
 		server.getScheduler().performTicks(5);
@@ -316,7 +358,64 @@ class LockOnSpellTest extends SpellEngineTestBase {
 		server.getScheduler().performTicks(10);
 		assertEquals(aside, locked());
 		server.getScheduler().performOneTick();
+		assertNull(locked(), "lost after lose-sight-time");
+
+		int turns = caster.rotations.size();
+		server.getScheduler().performTicks(5);
+		assertEquals(turns, caster.rotations.size(), "the camera does not follow a lost target");
+
+		caster.hidden.clear();
+		server.getScheduler().performOneTick();
+		assertEquals(aside, locked());
+	}
+
+	@Test
+	void aLostTargetIsNotLockedAgainOutOfView() {
+		lockOn(aside);
+		caster.hidden.add(aside.getUniqueId());
+		server.getScheduler().performTicks(11);
+		assertTrue(locks().getLock(caster).isLost());
+
+		aside.teleport(new Location(world, 0.5, 100, -6));
+		caster.hidden.clear();
+		server.getScheduler().performTicks(5);
+		assertTrue(locks().getLock(caster).isLost(), "in sight, but behind the caster: beyond relock-angle");
+	}
+
+	@Test
+	void theLockEndsWhenTheTargetIsLostForRelockTime() {
+		lockOn(aside);
+		aside.teleport(new Location(world, 2.5, 100, 30));
+		server.getScheduler().performOneTick();
+		server.getScheduler().performTicks(39);
+		assertNotNull(locks().getLock(caster));
+
+		server.getScheduler().performOneTick();
+		assertNull(locks().getLock(caster));
+		assertTrue(casts.contains("test-unlocked"));
+	}
+
+	@Test
+	void relockTimeZeroEndsTheLockAtOnce() {
+		spell("test-lock-no-relock", LockOnSpell.class).castAtEntity(new SpellData(caster, aside));
+		caster.hidden.add(aside.getUniqueId());
+		server.getScheduler().performOneTick();
+
+		assertNull(locks().getLock(caster));
+	}
+
+	@Test
+	void castingAgainLocksALostTargetByHand() {
+		aside.remove();
+		lockOn(ahead);
+		caster.hidden.add(ahead.getUniqueId());
+		server.getScheduler().performTicks(11);
 		assertNull(locked());
+
+		caster.hidden.clear();
+		caster.teleport(new Location(world, 0.5, 100, 0.5, 0, 0));
+		cast("test-lock");
+		assertEquals(ahead, locked());
 	}
 
 	@Test

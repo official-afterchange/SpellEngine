@@ -37,6 +37,19 @@ public abstract class VolatileCodeHandle {
 
 	public abstract void setClientVelocity(Player player, Vector velocity);
 
+	/**
+	 * Turns the camera of the player by these angles, added to the rotation the client has when it gets them, so the
+	 * mouse movements of the player in the meantime are kept. Without volatile code, the rotation the server knows is
+	 * set instead, which can pull against the mouse.
+	 *
+	 * @param yaw   degrees to add to the yaw
+	 * @param pitch degrees to add to the pitch
+	 */
+	public void rotateCamera(Player player, float yaw, float pitch) {
+		Location location = player.getLocation();
+		player.setRotation(location.getYaw() + yaw, location.getPitch() + pitch);
+	}
+
 	public abstract void playHurtSound(LivingEntity entity);
 
 	public abstract void sendToastEffect(Player receiver, ItemStack icon, Frame frameType, Component text);
