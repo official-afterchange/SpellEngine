@@ -13,7 +13,7 @@ Supports **Paper 26.2 and 26.3**. Requires Java 25.
 | Module | Jar | Purpose |
 |---|---|---|
 | `core` | `SpellEngine-<version>.jar` | The main plugin (required). Includes the version-specific code (`nms/`). |
-| `teams` | `SpellEngineTeams-<version>.jar` | Teams: friendly fire and targeting between teams. |
+| `teams` | `SpellEngineTeams-<version>.jar` | Teams: friendly fire, allies, join and leave commands, team conditions. |
 | `worldguard` | `SpellEngineWorldGuard-<version>.jar` | WorldGuard support: region flags (`spellengine-cast`, `spellengine-blocked-spells`, `spellengine-allowed-spells`), the `inregion` and `worldguard*` conditions, and `worldguard` no-magic zones. |
 
 ## Statistics

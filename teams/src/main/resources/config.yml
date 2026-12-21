@@ -1,17 +1,86 @@
-use-cache: true
-clear-cache-on-death: false
+# SpellEngineTeams: teams for SpellEngine spells.
+#
+# Players are put in a team with /seteams join, or by an admin with /seteams add.
+# Their team is saved in members.yml, so it stays after a restart.
+#
+# Rules, checked when a spell picks a target:
+#  - a harmful spell spares teammates (unless the team has friendly-fire) and allied teams;
+#  - a beneficial spell (beneficial: true) only skips enemies: players of a team that is not allied;
+#  - a player or mob without a team can be targeted by anyone, and a spell cast on oneself is never blocked.
+#
+# Spell conditions (modifiers): "inteam <team>" ("inteam *" for any team), "sameteam" and "allyteam".
+#
+# The teams can be written here, or made with /seteams create and changed with /seteams set and /seteams ally.
+# The commands save this file: after editing it by hand, run /seteams reload.
+#
+# A team name uses only a-z, 0-9, _ and -, at most 32. Its options:
+#   display-name: the name shown to players, in MiniMessage format (default: the team name)
+#   friendly-fire: whether harmful spells can hit teammates (default: false)
+#   open: whether players can /seteams join the team themselves (default: false);
+#         players with spellengineteams.join.<team> can join it anyway
+#   allies: the teams this team is allied with; an alliance counts both ways
+#
+# Example:
+#   teams:
+#     red:
+#       display-name: "<red>Red"
+#       open: true
+#       allies: [orange]
+#     orange:
+#       display-name: "<gold>Orange"
+#       open: true
+#     blue:
+#       display-name: "<blue>Blue"
+#       friendly-fire: true
 
-teams:
-    admins:
-        permission: "spellengine.team.admins"
-        friendly-fire: false
-    team1:
-        permission: "spellengine.team.one"
-        friendly-fire: false
-        can-target:
-          - team2
-    team2:
-        permission: "spellengine.team.two"
-        friendly-fire: false
-        cant-target:
-          - admins
+teams: {}
+
+# Messages, in MiniMessage format. An empty message is not sent.
+# <team> is the display name of the team and <name> its name.
+messages:
+    usage: |-
+        <gold>/<label> list</gold> <gray>- the teams
+        <gold>/<label> info <team></gold> <gray>- a team's settings and members
+        <gold>/<label> join <team></gold> <gray>- join a team
+        <gold>/<label> leave</gold> <gray>- leave your team
+        <gold>/<label> create <team> [display name]</gold> <gray>- make a team
+        <gold>/<label> delete <team></gold> <gray>- delete a team
+        <gold>/<label> add <player> <team></gold> <gray>- put a player in a team
+        <gold>/<label> remove <player></gold> <gray>- take a player out of their team
+        <gold>/<label> set <team> <friendly-fire|open|display-name> <value></gold> <gray>- change a team
+        <gold>/<label> ally|unally <team> <team></gold> <gray>- ally two teams, or end it
+        <gold>/<label> reload</gold> <gray>- read config.yml and members.yml again
+    usage-command: "<red>Usage: <usage>"
+    no-permission: "<red>You do not have permission to do that."
+    players-only: "<red>Only a player can do that."
+    unknown-team: "<red>There is no team '<name>'."
+    unknown-player: "<red>No player '<player>' has played here."
+    invalid-name: "<red>'<name>' is not a valid team name: use only a-z, 0-9, _ and -, at most 32."
+    invalid-value: "<red>'<value>' is not true or false."
+    team-exists: "<red>The team '<name>' already exists."
+    list-empty: "<gray>There are no teams."
+    list-header: "<gold>Teams (<count>):"
+    list-entry: "<gray>- <team><reset> <dark_gray>(<name>, <members> members)"
+    info: |-
+        <gold>Team <team><reset> <dark_gray>(<name>)
+        <gray>Friendly fire: <white><friendly_fire>
+        <gray>Open: <white><open>
+        <gray>Allies: <white><allies>
+        <gray>Members (<count>): <white><members>
+    created: "<green>Team <team><reset><green> created."
+    deleted: "<green>Team <team><reset><green> deleted."
+    joined: "<green>You are now in team <team><reset><green>."
+    left: "<green>You left team <team><reset><green>."
+    already-in-team: "<red>You are already in team <team><reset><red>."
+    not-in-team: "<red>You are not in a team."
+    team-closed: "<red>Team <team><reset><red> is not open."
+    added: "<green><player> is now in team <team><reset><green>."
+    removed: "<green><player> left team <team><reset><green>."
+    player-not-in-team: "<red><player> is not in a team."
+    set: "<green>Team <team><reset><green>: <setting> set to <value>."
+    allied: "<green><first><reset><green> and <second><reset><green> are now allies."
+    unallied: "<green><first><reset><green> and <second><reset><green> are no longer allies."
+    already-allied: "<red><first><reset><red> and <second><reset><red> are already allies."
+    not-allied: "<red><first><reset><red> and <second><reset><red> are not allies."
+    ally-self: "<red>A team cannot be its own ally."
+    reloaded: "<green>Teams reloaded."

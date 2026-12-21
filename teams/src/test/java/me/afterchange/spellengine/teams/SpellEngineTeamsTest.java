@@ -14,6 +14,13 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Zombie;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.configuration.file.YamlConfiguration;
+
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
@@ -22,32 +29,33 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.castmodifiers.Condition;
 import me.afterchange.spellengine.events.SpellTargetEvent;
+import me.afterchange.spellengine.util.managers.ConditionManager;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The targeting rules of the Teams addon, checked on {@link SpellTargetEvent}.
+ * The Teams addon on MockBukkit: its targeting rules, its files, its commands and its conditions.
  */
 class SpellEngineTeamsTest {
 
 	private static final String TEAMS = """
 		teams:
 		    red:
-		        permission: team.red
-		        friendly-fire: false
+		        display-name: "<red>Red"
+		        open: true
+		        allies: [orange]
+		    orange:
+		        display-name: "<gold>Orange"
 		    blue:
-		        permission: team.blue
 		        friendly-fire: true
-		        cant-target: [green]
-		    green:
-		        permission: team.green
-		        can-target: [red]
 		""";
 
 	private ServerMock server;
 	private SpellEngine spellEngine;
-	private SpellEngineTeams teams;
+	private SpellEngineTeams plugin;
+	private TeamManager teams;
 
 	private Spell harmful;
 	private Spell beneficial;
@@ -57,7 +65,8 @@ class SpellEngineTeamsTest {
 		server = MockBukkit.mock();
 		// Both plugins have a plugin.yml on the test classpath: read each from its own module.
 		spellEngine = MockBukkit.loadWith(SpellEngine.class, pluginYml(SpellEngine.class));
-		server.getScheduler().performOneTick();
+		plugin = MockBukkit.loadWith(SpellEngineTeams.class, pluginYml(SpellEngineTeams.class));
+		teams = plugin.getTeamManager();
 
 		Files.writeString(new File(spellEngine.getDataFolder(), "spells-test.yml").toPath(), """
 			test-harmful:
@@ -66,6 +75,7 @@ class SpellEngineTeamsTest {
 			    spell-class: ".targeted.DummySpell"
 			    beneficial: true
 			""");
+		server.getScheduler().performOneTick();
 		spellEngine.unload();
 		spellEngine.load();
 		server.getScheduler().performOneTick();
@@ -75,8 +85,7 @@ class SpellEngineTeamsTest {
 		assertNotNull(harmful);
 		assertNotNull(beneficial);
 
-		teams = MockBukkit.loadWith(SpellEngineTeams.class, pluginYml(SpellEngineTeams.class));
-		writeTeams(TEAMS);
+		writeConfig(TEAMS);
 	}
 
 	@AfterEach
@@ -101,133 +110,368 @@ class SpellEngineTeamsTest {
 		}
 	}
 
-	private void writeTeams(String yaml) {
+	private void writeConfig(String yaml) {
 		try {
-			Files.writeString(new File(teams.getDataFolder(), "config.yml").toPath(), yaml);
+			Files.writeString(configFile().toPath(), yaml);
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}
-
-		teams.onDisable();
-		teams.onEnable();
+		plugin.reload();
 	}
 
-	private PlayerMock player(String... permissions) {
+	private File configFile() {
+		return new File(plugin.getDataFolder(), "config.yml");
+	}
+
+	private File membersFile() {
+		return new File(plugin.getDataFolder(), "members.yml");
+	}
+
+	private PlayerMock player() {
 		PlayerMock player = server.addPlayer();
 		player.setOp(false);
-		for (String permission : permissions) player.addAttachment(teams, permission, true);
+		// A server gives it to everyone (default: true in plugin.yml); MockBukkit does not apply that default.
+		player.addAttachment(plugin, TeamsCommand.USE_PERMISSION, true);
 		return player;
 	}
 
-	private boolean canTarget(Spell spell, Player caster, Player target) {
-		SpellTargetEvent event = new SpellTargetEvent(spell, new SpellData(caster), target);
-		return event.callEvent();
+	private PlayerMock player(String team) {
+		PlayerMock player = player();
+		teams.setTeam(player.getUniqueId(), teams.getTeam(team));
+		return player;
 	}
 
+	private PlayerMock admin() {
+		PlayerMock admin = server.addPlayer();
+		admin.setOp(true);
+		return admin;
+	}
+
+	private boolean canTarget(Spell spell, LivingEntity caster, LivingEntity target) {
+		return new SpellTargetEvent(spell, new SpellData(caster), target).callEvent();
+	}
+
+	// Rules
+
 	@Test
-	void playersWithoutATeamCanBeTargeted() {
-		Player red = player("team.red");
+	void playersWithoutATeamAreNeverBlocked() {
+		Player red = player("red");
 		Player loner = player();
 
 		assertTrue(canTarget(harmful, red, loner));
 		assertTrue(canTarget(harmful, loner, red));
+		assertTrue(canTarget(beneficial, red, loner));
+		assertTrue(canTarget(beneficial, loner, red));
 	}
 
 	@Test
-	void friendlyFireOffProtectsTeammates() {
-		Player red1 = player("team.red");
-		Player red2 = player("team.red");
+	void mobsAreInNoTeam() {
+		Player red = player("red");
+		Zombie zombie = (Zombie) red.getWorld().spawnEntity(red.getLocation(), EntityType.ZOMBIE);
+
+		assertTrue(canTarget(harmful, red, zombie));
+		assertTrue(canTarget(harmful, zombie, red));
+	}
+
+	@Test
+	void harmfulSpellsSpareTeammatesWithoutFriendlyFire() {
+		Player red1 = player("red");
+		Player red2 = player("red");
 
 		assertFalse(canTarget(harmful, red1, red2));
-		assertTrue(canTarget(beneficial, red1, red2), "beneficial spells are reversed");
+		assertTrue(canTarget(beneficial, red1, red2));
 	}
 
 	@Test
-	void friendlyFireOnAllowsHarmingTeammates() {
-		Player blue1 = player("team.blue");
-		Player blue2 = player("team.blue");
+	void friendlyFireLetsTeammatesHarmAndHelpEachOther() {
+		Player blue1 = player("blue");
+		Player blue2 = player("blue");
 
 		assertTrue(canTarget(harmful, blue1, blue2));
-		assertFalse(canTarget(beneficial, blue1, blue2), "beneficial spells are reversed");
+		assertTrue(canTarget(beneficial, blue1, blue2));
 	}
 
 	@Test
-	void cantTargetDeniesThoseTeams() {
-		Player blue = player("team.blue");
+	void alliesAreSparedBothWays() {
+		// Only red lists orange in its allies.
+		Player red = player("red");
+		Player orange = player("orange");
 
-		assertFalse(canTarget(harmful, blue, player("team.green")));
-		assertTrue(canTarget(harmful, blue, player("team.red")));
-		assertTrue(canTarget(beneficial, blue, player("team.green")));
+		assertFalse(canTarget(harmful, red, orange));
+		assertFalse(canTarget(harmful, orange, red));
+		assertTrue(canTarget(beneficial, red, orange));
+		assertTrue(canTarget(beneficial, orange, red));
 	}
 
 	@Test
-	void canTargetAllowsOnlyThoseTeams() {
-		Player green = player("team.green");
+	void beneficialSpellsSkipEnemies() {
+		Player red = player("red");
+		Player blue = player("blue");
 
-		assertTrue(canTarget(harmful, green, player("team.red")));
-		assertFalse(canTarget(harmful, green, player("team.blue")));
+		assertTrue(canTarget(harmful, red, blue));
+		assertFalse(canTarget(beneficial, red, blue));
 	}
 
 	@Test
 	void spellsCastOnOneselfAreNeverBlocked() {
-		Player red = player("team.red");
-		Player blue = player("team.blue");
+		Player red = player("red");
 
-		assertTrue(canTarget(harmful, red, red), "friendly fire off");
-		assertTrue(canTarget(beneficial, blue, blue), "friendly fire on");
+		assertTrue(canTarget(harmful, red, red));
+		assertTrue(canTarget(beneficial, red, red));
 	}
 
 	@Test
-	void theFirstMatchingTeamIsUsed() {
-		// An operator has every permission: they are in the first team, red.
-		PlayerMock op = server.addPlayer();
-		op.setOp(true);
+	void operatorsAreInNoTeamUntilTheyJoinOne() {
+		Player red = player("red");
 
-		assertFalse(canTarget(harmful, op, player("team.red")));
-		assertTrue(canTarget(harmful, op, player("team.blue")));
+		assertTrue(canTarget(harmful, admin(), red));
 	}
 
-	private List<String> command(String... args) {
-		PlayerMock admin = server.addPlayer();
-		admin.setOp(true);
-		assertTrue(server.dispatchCommand(admin, "spellengineteams " + String.join(" ", args)));
+	// Files
+
+	@Test
+	void membersAreKeptAfterAReload() {
+		PlayerMock red = player("red");
+		assertTrue(membersFile().exists());
+
+		plugin.reload();
+		assertEquals("red", teams.getTeam(red).getName());
+	}
+
+	@Test
+	void membersOfATeamMissingFromTheConfigAreKept() {
+		PlayerMock blue = player("blue");
+
+		writeConfig("teams: {}");
+		assertNull(teams.getTeam(blue));
+		assertTrue(canTarget(beneficial, player(), blue));
+
+		writeConfig(TEAMS);
+		assertEquals("blue", teams.getTeam(blue).getName());
+	}
+
+	@Test
+	void unknownAlliesAndInvalidNamesAreSkipped() {
+		writeConfig("""
+			teams:
+			    red:
+			        allies: [nobody]
+			    "bad name":
+			        open: true
+			""");
+
+		assertEquals(List.of("red"), teams.getTeams().stream().map(Team::getName).toList());
+		assertTrue(teams.getTeam("red").getAllies().isEmpty());
+	}
+
+	@Test
+	void anEmptyConfigHasNoTeams() {
+		writeConfig("");
+		assertTrue(teams.getTeams().isEmpty());
+	}
+
+	// Commands
+
+	private List<String> command(Player sender, String... args) {
+		assertTrue(server.dispatchCommand(sender, "seteams " + String.join(" ", args)));
 
 		List<String> messages = new ArrayList<>();
-		String message;
-		while ((message = admin.nextMessage()) != null) messages.add(message);
+		Component message;
+		PlayerMock mock = (PlayerMock) sender;
+		while ((message = mock.nextComponentMessage()) != null)
+			messages.addAll(PlainTextComponentSerializer.plainText().serialize(message).lines().toList());
 		return messages;
 	}
 
 	@Test
-	void infoShowsTheTargetLists() {
+	void createSetAndAllyAreSavedInTheConfig() {
+		PlayerMock admin = admin();
+
+		assertEquals(List.of("Team Green created."), command(admin, "create", "green", "<green>Green"));
+		command(admin, "set", "green", "friendly-fire", "true");
+		command(admin, "set", "green", "open", "yes");
+		assertEquals(List.of("Green and blue are now allies."), command(admin, "ally", "green", "blue"));
+
+		YamlConfiguration saved = YamlConfiguration.loadConfiguration(configFile());
+		assertEquals("<green>Green", saved.getString("teams.green.display-name"));
+		assertTrue(saved.getBoolean("teams.green.friendly-fire"));
+		assertTrue(saved.getBoolean("teams.green.open"));
+		assertEquals(List.of("blue"), saved.getStringList("teams.green.allies"));
+		assertEquals(List.of("orange"), saved.getStringList("teams.red.allies"), "the other teams are kept");
+
+		plugin.reload();
+		Team green = teams.getTeam("green");
+		assertTrue(green.hasFriendlyFire());
+		assertTrue(teams.areAllied(green, teams.getTeam("blue")));
+	}
+
+	@Test
+	void createRefusesBadOrTakenNames() {
+		PlayerMock admin = admin();
+
+		assertEquals(List.of("'Bad!' is not a valid team name: use only a-z, 0-9, _ and -, at most 32."), command(admin, "create", "Bad!"));
+		assertEquals(List.of("The team 'red' already exists."), command(admin, "create", "RED"));
+	}
+
+	@Test
+	void deleteTakesTheMembersOutAndEndsTheAlliances() {
+		PlayerMock orange = player("orange");
+
+		assertEquals(List.of("Team Orange deleted."), command(admin(), "delete", "orange"));
+		assertNull(teams.getTeam("orange"));
+		assertNull(teams.getTeam(orange));
+		assertTrue(teams.getTeam("red").getAllies().isEmpty());
+
+		plugin.reload();
+		assertNull(teams.getTeam("orange"), "deleted from the file too");
+	}
+
+	@Test
+	void unallyEndsAnAllianceListedByEitherTeam() {
+		PlayerMock admin = admin();
+
+		assertEquals(List.of("Orange and Red are no longer allies."), command(admin, "unally", "orange", "red"));
+		assertFalse(teams.areAllied(teams.getTeam("red"), teams.getTeam("orange")));
+		assertEquals(List.of("Orange and Red are not allies."), command(admin, "unally", "orange", "red"));
+		assertEquals(List.of("A team cannot be its own ally."), command(admin, "ally", "red", "red"));
+	}
+
+	@Test
+	void playersJoinOpenTeamsOrTeamsTheyHaveThePermissionFor() {
+		PlayerMock player = player();
+
+		assertEquals(List.of("Team blue is not open."), command(player, "join", "blue"));
+		assertNull(teams.getTeam(player));
+
+		assertEquals(List.of("You are now in team Red."), command(player, "join", "red"));
+		assertEquals("red", teams.getTeam(player).getName());
+		assertEquals(List.of("You are already in team Red."), command(player, "join", "red"));
+
+		player.addAttachment(plugin, TeamsCommand.JOIN_PERMISSION + "blue", true);
+		command(player, "join", "blue");
+		assertEquals("blue", teams.getTeam(player).getName(), "one team at a time");
+
+		assertEquals(List.of("You left team blue."), command(player, "leave"));
+		assertNull(teams.getTeam(player));
+		assertEquals(List.of("You are not in a team."), command(player, "leave"));
+	}
+
+	@Test
+	void adminsPutPlayersInTeamsAndTakeThemOut() {
+		PlayerMock admin = admin();
+		PlayerMock player = player();
+
+		assertEquals(List.of(player.getName() + " is now in team blue."), command(admin, "add", player.getName(), "blue"));
+		assertEquals("blue", teams.getTeam(player).getName());
+		assertEquals("You are now in team blue.", plain(player.nextComponentMessage()));
+
+		assertEquals(List.of(player.getName() + " left team blue."), command(admin, "remove", player.getName()));
+		assertNull(teams.getTeam(player));
+		assertEquals(List.of(player.getName() + " is not in a team."), command(admin, "remove", player.getName()));
+	}
+
+	@Test
+	void playersCannotManageTeams() {
+		PlayerMock player = player();
+
+		for (String sub : List.of("create green", "delete red", "set red open false", "ally red blue", "reload"))
+			assertEquals(List.of("You do not have permission to do that."), command(player, sub.split(" ")));
+		assertNotNull(teams.getTeam("red"));
+	}
+
+	@Test
+	void infoAndListShowTheTeams() {
+		PlayerMock red = player("red");
+
 		assertEquals(List.of(
-			"Name: blue",
-			"Permission: team.blue",
-			"Friendly fire: true",
-			"Can target: []",
-			"Can't target: [green]"
-		), command("info", "blue"));
+			"Team Red (red)",
+			"Friendly fire: no",
+			"Open: yes",
+			"Allies: orange",
+			"Members (1): " + red.getName()
+		), command(red, "info", "red"));
 
-		assertEquals(List.of("There is no team by that name!"), command("info", "purple"));
+		assertEquals(List.of(
+			"Allies: red"
+		), command(red, "info", "orange").stream().filter(line -> line.startsWith("Allies")).toList(), "both ways");
+
+		assertEquals(List.of(
+			"Teams (3):",
+			"- blue (blue, 0 members)",
+			"- Orange (orange, 0 members)",
+			"- Red (red, 1 members)"
+		), command(red, "list"));
+
+		assertEquals(List.of("There is no team 'purple'."), command(red, "info", "purple"));
 	}
 
 	@Test
-	void listShowsTheTeams() {
-		assertEquals(List.of("Team Names", "blue", "green", "red"), command("list"));
+	void customMessagesReplaceTheDefaultOnes() {
+		writeConfig(TEAMS + """
+			messages:
+			    joined: "Bienvenue chez <team>"
+			    not-in-team: ""
+			""");
+		PlayerMock player = player();
+
+		assertEquals(List.of("Bienvenue chez Red"), command(player, "join", "red"));
+		command(player, "leave");
+		assertEquals(List.of(), command(player, "leave"), "an empty message is not sent");
+		assertEquals(List.of("There is no team 'x'."), command(player, "join", "x"), "the others stay");
 	}
 
 	@Test
-	void createAddsATeamAfterAReload() {
-		command("create", "yellow");
-		assertNull(teams.getTeamByName("yellow"), "applied on reload");
+	void tabCompletesTheCommandsAndTeams() {
+		PlayerMock player = player();
+		PlayerMock admin = admin();
 
-		teams.onDisable();
-		teams.onEnable();
+		assertEquals(List.of("list", "info", "join", "leave"), server.getCommandTabComplete(player, "seteams "));
+		assertTrue(server.getCommandTabComplete(admin, "seteams ").contains("create"));
+		assertEquals(List.of("red"), server.getCommandTabComplete(player, "seteams join "), "only open teams");
+		assertEquals(List.of("blue"), server.getCommandTabComplete(admin, "seteams info b"));
+		assertEquals(List.of("friendly-fire"), server.getCommandTabComplete(admin, "seteams set red f"));
+		assertEquals(List.of(), server.getCommandTabComplete(player, "seteams set red "));
+	}
 
-		Team yellow = teams.getTeamByName("yellow");
-		assertNotNull(yellow);
-		assertEquals("spellengine.team.yellow", yellow.getPermission());
-		assertFalse(yellow.allowFriendlyFire());
+	private static String plain(Component component) {
+		return component == null ? null : PlainTextComponentSerializer.plainText().serialize(component);
+	}
+
+	// Conditions
+
+	private Condition condition(String name, String var) {
+		ConditionManager manager = SpellEngine.services().getConditionManager();
+		Condition condition = manager.getConditionByName(name);
+		assertNotNull(condition, name + " is registered");
+		assertTrue(condition.initialize(var));
+		return condition;
+	}
+
+	@Test
+	void conditionsCheckTheTeams() {
+		Player red = player("red");
+		Player orange = player("orange");
+		Player blue = player("blue");
+		Player loner = player();
+
+		Condition inRed = condition("inteam", "red");
+		assertTrue(inRed.check(red));
+		assertFalse(inRed.check(blue));
+		assertTrue(inRed.check(blue, red), "checks the target");
+
+		Condition inAny = condition("inteam", "*");
+		assertTrue(inAny.check(blue));
+		assertFalse(inAny.check(loner));
+
+		Condition same = condition("sameteam", "");
+		assertTrue(same.check(red, player("red")));
+		assertFalse(same.check(red, orange));
+		assertFalse(same.check(loner, player()));
+
+		Condition ally = condition("allyteam", "");
+		assertTrue(ally.check(red, orange));
+		assertTrue(ally.check(red, player("red")));
+		assertFalse(ally.check(red, blue));
 	}
 
 }

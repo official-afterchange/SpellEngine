@@ -1,94 +1,99 @@
 package me.afterchange.spellengine.teams;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.Collections;
 
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.entity.LivingEntity;
 
-import me.afterchange.spellengine.runtime.MagicLog;
+/**
+ * A team, as written under {@code teams.<name>} in config.yml. Its members are kept by the {@link TeamManager}.
+ */
+public final class Team {
 
-public class Team {
+	private final String name;
 
-	private String name;
-	private String permissionNode;
+	private String displayName;
 	private boolean friendlyFire;
-	
-	// Kept after initialize(), for /spellengineteams info.
-	private List<String> canTargetNames;
-	private List<Team> canTargetTeams;
-	private List<String> cantTargetNames;
-	private List<Team> cantTargetTeams;
-	
-	public Team(ConfigurationSection config, String name) {
+	private boolean open;
+
+	private final Set<String> allies = new TreeSet<>();
+
+	Team(String name) {
 		this.name = name;
-		this.permissionNode = config.getString("permission", "spellengine.team." + name);
-		this.friendlyFire = config.getBoolean("friendly-fire", false);
-		this.canTargetNames = config.getStringList("can-target");
-		this.cantTargetNames = config.getStringList("cant-target");
+		this.displayName = name;
 	}
-	
-	public void initialize(SpellEngineTeams plugin) {
-		if (this.canTargetNames != null && !this.canTargetNames.isEmpty()) {
-			this.canTargetTeams = new ArrayList<>();
-			for (String name : this.canTargetNames) {
-				Team team = plugin.getTeamByName(name);
-				if (team != null) {
-					this.canTargetTeams.add(team);
-				} else {
-					MagicLog.error("Team '" + this.name + "': unknown team '" + name + "' in can-target.");
-				}
-			}
-			if (this.canTargetTeams.isEmpty()) {
-				this.canTargetTeams = null;
-			}
-		}
-		if (this.cantTargetNames != null && !this.cantTargetNames.isEmpty()) {
-			this.cantTargetTeams = new ArrayList<>();
-			for (String name : this.cantTargetNames) {
-				Team team = plugin.getTeamByName(name);
-				if (team != null) {
-					this.cantTargetTeams.add(team);
-				} else {
-					MagicLog.error("Team '" + this.name + "': unknown team '" + name + "' in cant-target.");
-				}
-			}
-			if (this.cantTargetTeams.isEmpty()) {
-				this.cantTargetTeams = null;
-			}
-		}
+
+	static Team load(String name, ConfigurationSection section) {
+		Team team = new Team(name);
+		team.displayName = section.getString("display-name", name);
+		team.friendlyFire = section.getBoolean("friendly-fire", false);
+		team.open = section.getBoolean("open", false);
+		for (String ally : section.getStringList("allies")) team.allies.add(ally.toLowerCase());
+		team.allies.remove(name);
+		return team;
 	}
-	
-	public boolean inTeam(LivingEntity livingEntity) {
-		return livingEntity.hasPermission(this.permissionNode);
+
+	void save(ConfigurationSection section) {
+		section.set("display-name", displayName);
+		section.set("friendly-fire", friendlyFire);
+		section.set("open", open);
+		section.set("allies", allies.isEmpty() ? null : allies.stream().toList());
 	}
-	
-	public boolean allowFriendlyFire() {
-		return this.friendlyFire;
-	}
-	
-	public boolean canTarget(Team team) {
-		if (this.canTargetTeams != null && !this.canTargetTeams.contains(team)) return false;
-		if (this.cantTargetTeams != null && this.cantTargetTeams.contains(team)) return false;
-		return true;
-	}
-	
+
+	/**
+	 * @return the id of the team, lower case, used in commands and conditions
+	 */
 	public String getName() {
-		return this.name;
+		return name;
 	}
-	
-	public String getPermission() {
-		return this.permissionNode;
+
+	/**
+	 * @return the name shown to players, in MiniMessage format
+	 */
+	public String getDisplayName() {
+		return displayName;
 	}
-	
-	public Set<String> getCanTarget() {
-		return new TreeSet<>(this.canTargetNames);
+
+	void setDisplayName(String displayName) {
+		this.displayName = displayName;
 	}
-	
-	public Set<String> getCantTarget() {
-		return new TreeSet<>(this.cantTargetNames);
+
+	/**
+	 * @return whether teammates can hit each other with harmful spells
+	 */
+	public boolean hasFriendlyFire() {
+		return friendlyFire;
 	}
-	
+
+	void setFriendlyFire(boolean friendlyFire) {
+		this.friendlyFire = friendlyFire;
+	}
+
+	/**
+	 * @return whether players can join the team themselves, with /seteams join
+	 */
+	public boolean isOpen() {
+		return open;
+	}
+
+	void setOpen(boolean open) {
+		this.open = open;
+	}
+
+	/**
+	 * @return the names of the teams this team lists as allies; an alliance counts both ways
+	 */
+	public Set<String> getAllies() {
+		return Collections.unmodifiableSet(allies);
+	}
+
+	boolean addAlly(String team) {
+		return !team.equals(name) && allies.add(team);
+	}
+
+	boolean removeAlly(String team) {
+		return allies.remove(team);
+	}
+
 }
