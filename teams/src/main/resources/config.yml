@@ -35,6 +35,11 @@
 
 teams: {}
 
+# In seconds, how long a player must wait after joining or leaving a team before they can /seteams join one again,
+# so they cannot switch to the enemy team in the middle of a fight. 0 turns it off.
+# Admins (spellengineteams.manage) and /seteams add are not held by it. It starts over when the server restarts.
+change-cooldown: 60
+
 # Messages, in MiniMessage format. An empty message is not sent.
 # <team> is the display name of the team and <name> its name.
 messages:
@@ -74,6 +79,8 @@ messages:
     already-in-team: "<red>You are already in team <team><reset><red>."
     not-in-team: "<red>You are not in a team."
     team-closed: "<red>Team <team><reset><red> is not open."
+    change-cooldown: "<red>You changed team not long ago: you can join a team again in <time>."
+    change-cancelled: "<red>The team change was cancelled."
     added: "<green><player> is now in team <team><reset><green>."
     removed: "<green><player> left team <team><reset><green>."
     player-not-in-team: "<red><player> is not in a team."
