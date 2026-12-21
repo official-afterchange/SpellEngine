@@ -23,8 +23,8 @@ import me.afterchange.spellengine.runtime.MagicLog;
 
 public class GlowSpell extends TargetedSpell implements TargetedEntitySpell {
 
-	// Shared by every spell of this class: created by the first, unloaded when the last turns off.
-	private static final SharedResource<GlowManager> GLOW_MANAGER = new SharedResource<>(GlowManager::unload);
+	// Shared by every spell of this class and by LockOnSpell: created by the first, unloaded when the last turns off.
+	static final SharedResource<GlowManager> GLOW_MANAGER = new SharedResource<>(GlowManager::unload);
 
 	private final ConfigData<Boolean> global;
 	private final ConfigData<Boolean> remove;

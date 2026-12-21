@@ -39,6 +39,7 @@ import me.afterchange.spellengine.util.magicitems.MagicItem;
 import me.afterchange.spellengine.util.magicitems.MagicItems;
 import me.afterchange.spellengine.util.recipes.CustomRecipes;
 import me.afterchange.spellengine.util.managers.BuffManager;
+import me.afterchange.spellengine.util.managers.LockOnManager;
 import me.afterchange.spellengine.util.managers.BossBarManager;
 import me.afterchange.spellengine.util.managers.PassiveManager;
 import me.afterchange.spellengine.util.managers.VariableManager;
@@ -80,6 +81,7 @@ public final class SpellEngineServices {
 	CleanserManager cleanserManager;
 	CustomGoalsManager customGoalsManager;
 	BuffManager buffManager;
+	LockOnManager lockOnManager;
 	ExperienceBarManager expBarManager;
 	BossBarManager bossBarManager;
 	LifeLengthTracker lifeLengthTracker;
@@ -321,6 +323,13 @@ public final class SpellEngineServices {
 
 	public BuffManager getBuffManager() {
 		return buffManager;
+	}
+
+	/**
+	 * @return the lock-ons of {@code .targeted.LockOnSpell}, or null once the load is closed
+	 */
+	public LockOnManager getLockOnManager() {
+		return lockOnManager;
 	}
 
 	public VolatileCodeHandle getVolatileCodeHandler() {

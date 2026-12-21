@@ -81,6 +81,7 @@ public class ConditionManager {
 		addCondition(MoonPhaseCondition.class);
 		addCondition(LightLevelCondition.class);
 		addCondition(LineOfSightCondition.class);
+		addCondition(LockedOnCondition.class);
 		addCondition(OnBlockCondition.class);
 		addCondition(InBlockCondition.class);
 		addCondition(OnGroundCondition.class);

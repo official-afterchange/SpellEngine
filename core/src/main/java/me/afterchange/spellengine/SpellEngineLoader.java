@@ -34,6 +34,7 @@ import me.afterchange.spellengine.util.ai.CustomGoalsManager;
 import me.afterchange.spellengine.util.magicitems.MagicItem;
 import me.afterchange.spellengine.util.magicitems.MagicItems;
 import me.afterchange.spellengine.util.managers.BuffManager;
+import me.afterchange.spellengine.util.managers.LockOnManager;
 import me.afterchange.spellengine.util.managers.BossBarManager;
 import me.afterchange.spellengine.util.managers.PassiveManager;
 import me.afterchange.spellengine.util.managers.VariableManager;
@@ -134,6 +135,7 @@ final class SpellEngineLoader {
 		services.cleanserManager = new CleanserManager();
 		services.customGoalsManager = new CustomGoalsManager();
 		services.buffManager = new BuffManager(config.getInt(PATH + "buff-check-interval", 1));
+		services.lockOnManager = new LockOnManager();
 		services.expBarManager = new ExperienceBarManager();
 		services.bossBarManager = new BossBarManager();
 		services.lifeLengthTracker = new LifeLengthTracker();
@@ -373,6 +375,11 @@ final class SpellEngineLoader {
 		if (services.buffManager != null) {
 			services.buffManager.turnOff();
 			services.buffManager = null;
+		}
+
+		if (services.lockOnManager != null) {
+			services.lockOnManager.turnOff();
+			services.lockOnManager = null;
 		}
 
 		services.spellRegistry.clear();

@@ -3197,6 +3197,16 @@ spells:
     str-cast-self: You call down lightning.
     str-cast-others: '%a calls down lightning.'
     str-no-target: No target found.
+  .targeted.LockOnSpell#0:
+    spell-class: .targeted.LockOnSpell
+    name: lock-on
+    description: Lock on the enemy you look at.
+    range: 20
+    max-angle: 30
+    max-distance: 32
+    lose-sight-time: 40
+    camera-follow: true
+    glow-color: red
   .targeted.LoopSpell#0:
     spell-class: .targeted.LoopSpell
     helper-spell: true

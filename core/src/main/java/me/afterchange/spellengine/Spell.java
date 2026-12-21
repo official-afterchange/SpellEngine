@@ -49,6 +49,7 @@ import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
+import me.afterchange.spellengine.util.managers.LockOnManager;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.events.*;
 import me.afterchange.spellengine.util.config.*;
@@ -140,6 +141,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 	protected boolean requireCastItemOnCommand;
 
 	protected ConfigData<Boolean> targetSelf;
+	protected ConfigData<Boolean> useLockOn;
 	protected ConfigData<Boolean> alwaysActivate;
 	protected ConfigData<Boolean> interruptOnMove;
 	protected ConfigData<Boolean> interruptOnCast;
@@ -425,6 +427,8 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		losIgnorePassableBlocks = getConfigDataBoolean("los-ignore-passable-blocks", services.getSettings().isIgnoringPassableBlocks());
 		losFluidCollisionMode = getConfigDataEnum("los-fluid-collision-mode", FluidCollisionMode.class, services.getSettings().getFluidCollisionMode());
 		targetSelf = getConfigDataBoolean("target-self", false);
+		// The target locked with .targeted.LockOnSpell is an enemy: harmful spells aim at it, beneficial ones do not.
+		useLockOn = getConfigDataBoolean("use-lock-on", !beneficial);
 		alwaysActivate = getConfigDataBoolean("always-activate", false);
 		playFizzleSound = getConfigDataBoolean("play-fizzle-sound", false);
 		strNoTarget = getConfigString("str-no-target", "");
@@ -1485,6 +1489,15 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		Vector start = startLocation.toVector();
 
 		double range = getRange(data), raySize = losRaySize.get(data);
+
+		// A target locked with .targeted.LockOnSpell comes first, if this spell could reach it; else the spell aims.
+		LockOnManager lockOnManager = services.getLockOnManager();
+		LivingEntity locked = lockOnManager == null ? null : lockOnManager.getTarget(caster);
+		if (locked != null && useLockOn.get(data)) {
+			TargetInfo<LivingEntity> info = getLockedTarget(data, locked, targetPlayers, checker, startLocation, range);
+			if (info != null) return info;
+		}
+
 		if (obeyLos) {
 			RayTraceResult blockHit = world.rayTraceBlocks(startLocation, direction, range, losFluidCollisionMode.get(data), losIgnorePassableBlocks.get(data), block -> !losTransparentBlocks.contains(block.getType()));
 			if (blockHit != null) range = blockHit.getHitPosition().distance(start);
@@ -1526,36 +1539,74 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 				if (!collides) continue;
 			}
 
-			if (services.getNoMagicZoneManager() != null && services.getNoMagicZoneManager().willFizzle(targetLocation, this))
-				continue;
-
-			if (services.getSettings().checkScoreboardTeams()) {
-				Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
-
-				Team casterTeam = scoreboard.getEntityTeam(caster);
-				Team targetTeam = scoreboard.getEntityTeam(target);
-
-				if (casterTeam != null && targetTeam != null) {
-					if (casterTeam.equals(targetTeam) ? !casterTeam.allowFriendlyFire() && !isBeneficial() : isBeneficial())
-						continue;
-				}
-			}
-
-			SpellTargetEvent targetEvent = new SpellTargetEvent(this, data, target);
-			targetEvent.callEvent();
-
-			if (targetEvent.isCastCancelled()) return new TargetInfo<>(null, targetEvent.getSpellData(), true);
-			else if (targetEvent.isCancelled()) continue;
-
-			target = targetEvent.getTarget();
-
-			if (targetDamageCause != null && checkFakeDamageEvent(caster, target, targetDamageCause, targetDamageAmount))
-				continue;
-
-			return new TargetInfo<>(target, targetEvent.getSpellData(), false);
+			TargetInfo<LivingEntity> info = checkTarget(data, target);
+			if (info != null) return info;
 		}
 
 		return new TargetInfo<>(null, data, false);
+	}
+
+	/**
+	 * The target locked by the caster, if this spell can reach it: in range, in sight if the spell obeys the line of
+	 * sight, and valid for the spell.
+	 *
+	 * @return the target info, or null to aim as usual
+	 */
+	private @Nullable TargetInfo<LivingEntity> getLockedTarget(SpellData data, LivingEntity locked, boolean targetPlayers,
+															   @Nullable ValidTargetChecker checker, Location startLocation, double range) {
+		LivingEntity caster = data.caster();
+
+		if (!locked.isValid() || locked.isDead() || !locked.getWorld().equals(caster.getWorld())) return null;
+
+		double distanceSq = locked.getLocation().distanceSquared(startLocation);
+		if (distanceSq > range * range) return null;
+
+		int minRange = this.minRange.get(data);
+		if (distanceSq < minRange * minRange) return null;
+
+		if (!validTargetList.canTarget(caster, locked, targetPlayers)) return null;
+		if (checker != null && !checker.isValidTarget(locked)) return null;
+		if (obeyLos && !caster.hasLineOfSight(locked)) return null;
+
+		return checkTarget(data, locked);
+	}
+
+	/**
+	 * The checks a target found by {@link #getTargetedEntity(SpellData, boolean, ValidTargetChecker)} goes through:
+	 * no-magic zones, scoreboard teams, {@link SpellTargetEvent} and the fake damage event.
+	 *
+	 * @return the target info, or null if the target is skipped
+	 */
+	protected @Nullable TargetInfo<LivingEntity> checkTarget(SpellData data, LivingEntity target) {
+		LivingEntity caster = data.caster();
+
+		if (services.getNoMagicZoneManager() != null && services.getNoMagicZoneManager().willFizzle(target.getLocation(), this))
+			return null;
+
+		if (services.getSettings().checkScoreboardTeams()) {
+			Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
+
+			Team casterTeam = scoreboard.getEntityTeam(caster);
+			Team targetTeam = scoreboard.getEntityTeam(target);
+
+			if (casterTeam != null && targetTeam != null) {
+				if (casterTeam.equals(targetTeam) ? !casterTeam.allowFriendlyFire() && !isBeneficial() : isBeneficial())
+					return null;
+			}
+		}
+
+		SpellTargetEvent targetEvent = new SpellTargetEvent(this, data, target);
+		targetEvent.callEvent();
+
+		if (targetEvent.isCastCancelled()) return new TargetInfo<>(null, targetEvent.getSpellData(), true);
+		else if (targetEvent.isCancelled()) return null;
+
+		target = targetEvent.getTarget();
+
+		if (targetDamageCause != null && checkFakeDamageEvent(caster, target, targetDamageCause, targetDamageAmount))
+			return null;
+
+		return new TargetInfo<>(target, targetEvent.getSpellData(), false);
 	}
 
 	protected boolean checkFakeDamageEvent(@NotNull LivingEntity caster, @NotNull LivingEntity target) {
