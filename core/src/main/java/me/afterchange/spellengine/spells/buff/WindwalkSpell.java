@@ -112,6 +112,7 @@ public class WindwalkSpell extends BuffSpell {
 		if (!(data.target() instanceof Player target)) return false;
 
 		FlyData oldData = players.remove(target.getUniqueId());
+		if (oldData == null) return castBuff(data);
 
 		boolean constantMaxY = this.constantMaxY.get(data);
 		boolean constantMaxAltitude = this.constantMaxAltitude.get(data);
@@ -129,6 +130,7 @@ public class WindwalkSpell extends BuffSpell {
 			oldData.oldFlySpeed
 		);
 		players.put(target.getUniqueId(), flyData);
+		target.setFlySpeed(flyData.flySpeed);
 
 		return true;
 	}
@@ -209,13 +211,15 @@ public class WindwalkSpell extends BuffSpell {
 
 		@Override
 		public void run() {
-			for (UUID id : players.keySet()) {
+			// Charging the cost can end the buff, which removes the player from the map.
+			for (UUID id : new ArrayList<>(players.keySet())) {
 				Player player = Bukkit.getPlayer(id);
 				if (player == null || !player.isValid()) continue;
 
-				FlyData data = players.get(id);
-
 				addUseAndChargeCost(player);
+
+				FlyData data = players.get(id);
+				if (data == null) continue;
 
 				float flySpeed = data.constantFlySpeed ? data.flySpeed : WindwalkSpell.this.flySpeed.get(data.spellData);
 				player.setFlySpeed(flySpeed);
@@ -234,16 +238,16 @@ public class WindwalkSpell extends BuffSpell {
 				}
 
 				double maxAltitude = data.constantMaxAltitude ? data.maxAltitude : WindwalkSpell.this.maxAltitude.get(data.spellData);
-				if (maxAltitude <= 0) return;
+				if (maxAltitude <= 0) continue;
 
 				Vector down = new Vector(0, -1, 0);
 
 				RayTraceResult result = player.getWorld().rayTraceBlocks(location, down, maxAltitude, FluidCollisionMode.ALWAYS, true);
-				if (result != null) return;
+				if (result != null) continue;
 
 				location.add(0, -maxAltitude, 0);
 				double distance = location.getY() - player.getWorld().getMinHeight();
-				if (distance <= 0) return;
+				if (distance <= 0) continue;
 
 				result = player.getWorld().rayTraceBlocks(location, down, distance, FluidCollisionMode.ALWAYS, true);
 				if (result != null) {
