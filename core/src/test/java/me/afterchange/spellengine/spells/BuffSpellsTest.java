@@ -34,6 +34,7 @@ import me.afterchange.spellengine.events.SpellCastEvent;
 import me.afterchange.spellengine.events.SpellTargetEvent;
 import me.afterchange.spellengine.mana.ManaChangeReason;
 import me.afterchange.spellengine.events.SpellApplyDamageEvent;
+import me.afterchange.spellengine.util.TimeUtil;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -120,6 +121,13 @@ class BuffSpellsTest extends SpellEngineTestBase {
 			    duration: 30
 			    fly-speed: 0.3
 			    launch-speed: 0
+			test-windwalk-uses:
+			    spell-class: ".buff.WindwalkSpell"
+			    duration: 30
+			    num-uses: 2
+			    fly-speed: 0.3
+			    launch-speed: 0
+			    max-altitude: 0
 			test-invisibility:
 			    spell-class: ".buff.InvisibilitySpell"
 			    duration: 30
@@ -377,6 +385,46 @@ class BuffSpellsTest extends SpellEngineTestBase {
 		windwalk.turnOff(caster);
 		assertFalse(caster.getAllowFlight());
 		assertFalse(caster.isFlying());
+	}
+
+	@Test
+	void windwalkGivesTheOldFlySpeedBack() {
+		caster.setFlySpeed(0.15f);
+
+		BuffSpell windwalk = buff("test-windwalk");
+		assertEquals(0.3f, caster.getFlySpeed(), 0.001);
+
+		windwalk.turnOff(caster);
+		assertEquals(0.15f, caster.getFlySpeed(), 0.001);
+	}
+
+	@Test
+	void windwalkGivesTheOldFlySpeedBackWhenItRunsOutOfUses() {
+		caster.setFlySpeed(0.15f);
+
+		BuffSpell windwalk = buff("test-windwalk-uses");
+		server.getScheduler().performTicks(2 * TimeUtil.TICKS_PER_SECOND + 1);
+
+		assertFalse(windwalk.isActive(caster));
+		assertFalse(caster.getAllowFlight());
+		assertEquals(0.15f, caster.getFlySpeed(), 0.001);
+	}
+
+	@Test
+	void windwalkEndsForEveryPlayerThatRunsOutOfUses() {
+		PlayerMock other = server.addPlayer();
+		other.teleport(caster.getLocation().add(3, 0, 0));
+		other.setFlySpeed(0.15f);
+		caster.setFlySpeed(0.15f);
+
+		BuffSpell windwalk = buff("test-windwalk-uses");
+		assertEquals(SpellCastState.NORMAL, windwalk.hardCast(new SpellData(other)).state);
+		server.getScheduler().performTicks(2 * TimeUtil.TICKS_PER_SECOND + 1);
+
+		for (PlayerMock player : List.of(caster, other)) {
+			assertFalse(windwalk.isActive(player));
+			assertEquals(0.15f, player.getFlySpeed(), 0.001);
+		}
 	}
 
 	@Test
