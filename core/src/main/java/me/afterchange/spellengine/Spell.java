@@ -1999,17 +1999,18 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 		else if (config.isList(internalKey + listKey))
 			items = config.getStringList(internalKey + listKey, new ArrayList<>()).toArray(new String[0]);
 
-		CastItem[] castItems = new CastItem[items.length];
-		for (int i = 0; i < items.length; i++) {
-			MagicItem magicItem = MagicItems.getMagicItemFromString(items[i]);
+		// Only the valid items: a null left for an invalid one would throw at each cast-item check.
+		List<CastItem> castItems = new ArrayList<>();
+		for (String itemString : items) {
+			MagicItem magicItem = MagicItems.getMagicItemFromString(itemString);
 			ItemStack item = magicItem == null ? null : magicItem.getItemStack();
 			if (item == null) {
-				MagicLog.error("Spell '" + internalName + "' has an invalid " + errorOptionName + " specified: " + items[i]);
+				MagicLog.error("Spell '" + internalName + "' has an invalid " + errorOptionName + " specified: " + itemString);
 				continue;
 			}
-			castItems[i] = new CastItem(item);
+			castItems.add(new CastItem(item));
 		}
-		return castItems;
+		return castItems.toArray(new CastItem[0]);
 	}
 
 	/**

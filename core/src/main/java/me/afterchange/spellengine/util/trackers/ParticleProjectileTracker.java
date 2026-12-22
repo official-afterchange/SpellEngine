@@ -406,6 +406,9 @@ public class ParticleProjectileTracker implements Runnable, Tracker {
 			}
 		}
 
+		// The spells cast can stop this projectile (projectile-modify, a listener...), which clears its state.
+		if (stopped) return;
+
 		if (currentLocation.distanceSquared(startLocation) >= maxDistanceSquared) {
 			if (hitAirAtEnd && airSpell != null) {
 				airSpell.subcast(data);
@@ -547,7 +550,9 @@ public class ParticleProjectileTracker implements Runnable, Tracker {
 			target = targetEvent.getTarget();
 
 			if (casterSpell != null && target.equals(data.caster())) casterSpell.subcast(subData, false, false, HIT_ORDERING);
+			if (stopped) return;
 			if (entityLocationSpell != null) entityLocationSpell.subcast(subData.noTarget());
+			if (stopped) return;
 			if (entitySpell != null && !target.equals(data.caster())) {
 				SpellPreImpactEvent preImpact = new SpellPreImpactEvent(entitySpell.getSpell(), spell, subData);
 				if (preImpact.callEvent()) {
@@ -559,6 +564,7 @@ public class ParticleProjectileTracker implements Runnable, Tracker {
 					} else entitySpell.subcast(subData, false, false, HIT_ORDERING);
 				}
 			}
+			if (stopped) return;
 
 			if (spell != null) spell.playEffects(EffectPosition.TARGET, currentLoc, subData);
 
@@ -635,6 +641,10 @@ public class ParticleProjectileTracker implements Runnable, Tracker {
 	}
 
 	public void stop(Location location, boolean removeTracker) {
+		// Once: a spell cast while stopping, or a later check, can call it again, with the state already cleared.
+		if (stopped) return;
+		stopped = true;
+
 		if (removeTracker && spell != null) ParticleProjectileSpell.getProjectileTrackers().remove(this);
 		if (spell != null) spell.playEffects(EffectPosition.DELAYED, location, data.location(location));
 		MagicScheduler.cancel(taskId);

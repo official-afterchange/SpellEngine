@@ -385,7 +385,7 @@ public class HomingProjectileSpell extends TargetedSpell implements TargetedEnti
 			projectile.getLocation(currentLocation);
 			data = data.location(currentLocation);
 
-			if (counter % airSpellInterval == 0 && airSpell != null) airSpell.subcast(data.noTarget());
+			if (airSpell != null && airSpellInterval > 0 && counter % airSpellInterval == 0) airSpell.subcast(data.noTarget());
 
 			if (intermediateSpecialEffects > 0) playIntermediateEffectLocations(previousLocation, oldVelocity);
 

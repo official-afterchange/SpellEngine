@@ -22,16 +22,11 @@ public class NoMagicZoneCuboid extends NoMagicZone {
 	public void initialize(ConfigurationSection config) {
 		worldName = config.getString("world", "");
 		
-		String[] p1 = config.getString("point1", "0,0,0").replace(" ", "").split(",");
-		String[] p2 = config.getString("point2", "0,0,0").replace(" ", "").split(",");
+		int[] p1 = parsePoint(config, "point1");
+		int[] p2 = parsePoint(config, "point2");
 
-		int x1 = Integer.parseInt(p1[0]);
-		int y1 = Integer.parseInt(p1[1]);
-		int z1 = Integer.parseInt(p1[2]);
-
-		int x2 = Integer.parseInt(p2[0]);
-		int y2 = Integer.parseInt(p2[1]);
-		int z2 = Integer.parseInt(p2[2]);
+		int x1 = p1[0], y1 = p1[1], z1 = p1[2];
+		int x2 = p2[0], y2 = p2[1], z2 = p2[2];
 		
 		if (x1 < x2) {
 			minX = x1;
@@ -67,4 +62,16 @@ public class NoMagicZoneCuboid extends NoMagicZone {
 		return minX <= x && x <= maxX && minY <= y && y <= maxY && minZ <= z && z <= maxZ;
 	}
 	
+	private static int[] parsePoint(ConfigurationSection config, String key) {
+		String value = config.getString(key, "0,0,0");
+		String[] parts = value.replace(" ", "").split(",");
+		if (parts.length != 3) throw new IllegalArgumentException("'" + key + "' must be 'x,y,z', not '" + value + "'");
+
+		try {
+			return new int[] {Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2])};
+		} catch (NumberFormatException e) {
+			throw new IllegalArgumentException("'" + key + "' must be three whole numbers, not '" + value + "'");
+		}
+	}
+
 }

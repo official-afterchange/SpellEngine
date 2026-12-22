@@ -38,7 +38,7 @@ public class SlimeSizeSpell extends TargetedSpell implements TargetedEntitySpell
 		TargetInfo<LivingEntity> info = getTargetedEntity(data, SLIME);
 		if (info.noTarget()) return noTarget(info);
 
-		return setSize((Slime) data.target(), info.spellData());
+		return setSize((Slime) info.target(), info.spellData());
 	}
 
 	@Override
