@@ -30,6 +30,7 @@ import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
+import me.afterchange.spellengine.runtime.MagicLog;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.SpellCastState;
 import me.afterchange.spellengine.PostCastAction;
@@ -100,6 +101,8 @@ public abstract class BuffSpell extends TargetedSpell implements TargetedEntityS
 		useCostInterval = getConfigInt("use-cost-interval", 0);
 
 		reagents = getConfigReagents("use-cost");
+		if (reagents != null && useCostInterval <= 0)
+			MagicLog.error("BuffSpell '" + internalName + "' has a 'use-cost' but no 'use-cost-interval': the cost is never charged. Set 'use-cost-interval: 1' to charge it at every use.");
 
 		toggle = getConfigBoolean("toggle", true);
 		targeted = getConfigBoolean("targeted", false);
@@ -133,7 +136,8 @@ public abstract class BuffSpell extends TargetedSpell implements TargetedEntityS
 		if (cancelOnMove) registerEvents(new PlayerMoveListener());
 		registerEvents(new EntityDeathListener());
 
-		if (numUses > 0 || (reagents != null && useCostInterval > 0)) useCounter = new HashMap<>();
+		// Always there: setAsEverlasting, and the setters, can change the uses and the cost after this.
+		useCounter = new HashMap<>();
 		if (!duration.isConstant() || duration.get() > 0) durationEndTime = new Object2LongOpenHashMap<>();
 		lastCaster = new HashMap<>();
 	}
@@ -316,7 +320,8 @@ public abstract class BuffSpell extends TargetedSpell implements TargetedEntityS
 	protected void addUseAndChargeCost(LivingEntity entity) {
 		if (!isActive(entity)) return;
 
-		boolean hasNoCost = reagents == null && useCostInterval <= 0;
+		// No cost to charge without both a cost and an interval: "uses % 0" would throw.
+		boolean hasNoCost = reagents == null || useCostInterval <= 0;
 		if (numUses <= 0 && hasNoCost) return;
 
 		// Increment uses.

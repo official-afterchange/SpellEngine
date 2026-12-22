@@ -142,7 +142,7 @@ public class SpellbookSpell extends CommandSpell implements BlockingSuggestionPr
 
 		RayTraceResult result = rayTraceBlocks(data);
 		Block target = result == null ? null : result.getHitBlock();
-		if (target == null || !spellbookBlock.equals(target.getType())) {
+		if (target == null || spellbookBlock == null || !spellbookBlock.equals(target.getType())) {
 			sendMessage(strNoTarget, player, data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}

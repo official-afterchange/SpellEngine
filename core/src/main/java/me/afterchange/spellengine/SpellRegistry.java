@@ -154,7 +154,13 @@ public final class SpellRegistry {
 			Class<? extends Spell> spellClass;
 			try {
 				spellClass = classLoader.loadClass(className).asSubclass(Spell.class);
-			} catch (ClassNotFoundException e) {
+			} catch (ClassNotFoundException | ClassCastException e) {
+				// Not here, or not a spell: the spell is skipped with "missing/malformed class".
+				continue;
+			} catch (LinkageError e) {
+				// The class extends one of another plugin (WorldEdit...) that is not installed. Caught here, as
+				// anything thrown would stop the whole load, and the server would disable SpellEngine.
+				missingClasses.put(className, e.getMessage());
 				continue;
 			}
 

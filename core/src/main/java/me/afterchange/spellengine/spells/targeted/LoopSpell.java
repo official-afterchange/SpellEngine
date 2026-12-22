@@ -43,6 +43,9 @@ public class LoopSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 	// Shared by every spell of this class: created by the first, disposed of when the last turns off.
 	private static final SharedResource<DeathListener> DEATH_LISTENER = new SharedResource<>(listener -> HandlerList.unregisterAll(listener));
 
+	// For a loop without an interval and with only-count-on-success: how many tries each iteration gets.
+	private static final long MAX_PASSES_PER_ITERATION = 100;
+
 	private final Multimap<UUID, Loop> activeLoops = HashMultimap.create();
 
 	private final ConfigData<Integer> iterations;
@@ -303,6 +306,8 @@ public class LoopSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 
 		private final int taskId;
 		private final long iterations;
+		// The key of this loop in activeLoops, kept: the modifiers can change the target of data.
+		private final UUID loopKey;
 
 		private long count;
 		private boolean cancelled;
@@ -330,9 +335,10 @@ public class LoopSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 
 			firstIteration = true;
 
-			if (data.hasTarget()) activeLoops.put(data.target().getUniqueId(), this);
-			else if (data.hasCaster()) activeLoops.put(data.caster().getUniqueId(), this);
-			else activeLoops.put(null, this);
+			if (data.hasTarget()) loopKey = data.target().getUniqueId();
+			else if (data.hasCaster()) loopKey = data.caster().getUniqueId();
+			else loopKey = null;
+			activeLoops.put(loopKey, this);
 
 			if (interval <= 0) {
 				taskId = -1;
@@ -343,13 +349,11 @@ public class LoopSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 				}
 
 				if (delay <= 0) {
-					while (!cancelled) run();
+					runAll();
 					return;
 				}
 
-				MagicScheduler.runLater(() -> {
-					while (!cancelled) run();
-				}, delay);
+				MagicScheduler.runLater(this::runAll, delay);
 
 				return;
 			}
@@ -360,11 +364,27 @@ public class LoopSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 			if (duration > 0) MagicScheduler.runLater(this::cancel, duration);
 		}
 
+		/**
+		 * Runs every iteration at once, for a loop without an interval. The passes are bounded: with
+		 * only-count-on-success, sub-spells that always fail would otherwise freeze the server.
+		 */
+		private void runAll() {
+			long maxPasses = onlyCountOnSuccess ? (iterations > Long.MAX_VALUE / MAX_PASSES_PER_ITERATION ? Long.MAX_VALUE : iterations * MAX_PASSES_PER_ITERATION) : iterations;
+
+			long passes = 0;
+			while (!cancelled) {
+				run();
+				if (++passes >= maxPasses) cancel();
+			}
+		}
+
 		@Override
 		public void run() {
 			LivingEntity loopingEntity = data.hasTarget() ? data.target() : data.hasCaster() ? data.caster() : null;
 			if (loopingEntity != null && !loopingEntity.isValid()) {
-				if (loopingEntity instanceof Player) cancel();
+				// A dead entity never comes back. One in an unloaded chunk can, but a loop without an interval
+				// cannot wait for it: it would run again and again in the same tick.
+				if (loopingEntity instanceof Player || loopingEntity.isDead() || taskId == -1) cancel();
 				return;
 			}
 
@@ -468,13 +488,7 @@ public class LoopSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 
 			MagicScheduler.cancel(taskId);
 
-			if (remove) {
-				UUID key = null;
-				if (data.hasTarget()) key = data.target().getUniqueId();
-				else if (data.hasCaster()) key = data.caster().getUniqueId();
-
-				activeLoops.remove(key, this);
-			}
+			if (remove) activeLoops.remove(loopKey, this);
 
 			if (data.hasTarget()) playSpellEffects(EffectPosition.DELAYED, data.target(), data);
 			else if (data.hasLocation()) playSpellEffects(EffectPosition.DELAYED, data.location(), data);

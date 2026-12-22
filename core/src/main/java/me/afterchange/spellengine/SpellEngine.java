@@ -79,8 +79,10 @@ public class SpellEngine extends JavaPlugin {
 	/**
 	 * Loads SpellEngine: reads the configuration files and loads the spells into new services. What other plugins
 	 * add during their own start (variables, spell effects, conditions, passive triggers) is loaded a tick later.
+	 *
+	 * @return false if the load failed (an error in the configuration files, or no spell), which the log explains
 	 */
-	public void load() {
+	public boolean load() {
 		plugin = this;
 		unloading = false;
 
@@ -91,7 +93,7 @@ public class SpellEngine extends JavaPlugin {
 		SpellEngineServices loading = new SpellEngineServices(this);
 		services = loading;
 		loader = new SpellEngineLoader(this, loading);
-		if (!loader.load()) return;
+		if (!loader.load()) return false;
 
 		if (loading.getSettings().profilingEnabled()) profiler.start();
 
@@ -102,6 +104,7 @@ public class SpellEngine extends JavaPlugin {
 
 		SpellEngineLoader current = loader;
 		Bukkit.getScheduler().runTaskLater(this, () -> initialize(current), 1);
+		return true;
 	}
 
 	private void initialize(SpellEngineLoader loading) {

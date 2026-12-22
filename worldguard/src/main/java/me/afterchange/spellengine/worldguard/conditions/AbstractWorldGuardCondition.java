@@ -45,13 +45,16 @@ public abstract class AbstractWorldGuardCondition extends Condition {
 	}
 
 	protected ApplicableRegionSet getRegions(Location loc) {
+		if (loc.getWorld() == null) return null;
 		RegionManager manager = getRegionManager(loc.getWorld());
 		if (manager == null) return null;
 		return manager.getApplicableRegions(BlockVector3.at(loc.getX(), loc.getY(), loc.getZ()));
 	}
 
 	protected ProtectedRegion getTopPriorityRegion(Location loc) {
+		// No regions when they are turned off for the world (regions.enable: false in WorldGuard).
 		ApplicableRegionSet regions = getRegions(loc);
+		if (regions == null) return null;
 
 		ProtectedRegion topRegion = null;
 		int topPriority = Integer.MIN_VALUE;

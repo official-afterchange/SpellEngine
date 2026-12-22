@@ -7,6 +7,9 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
 ## [Unreleased]
 
 ### Changed
+- `SteedSpell`, for addons (breaking): `getMounted()` maps each player to the UUID of their steed, instead of its
+  entity id.
+- For addons: `SpellEngine.load()` returns whether the load worked.
 - `HomingMissileSpell`: the `special` effects play every `special-effect-interval` ticks (2 by default), instead of every
   tick plus every interval. `hit-ground` casts `spell-on-hit-ground` without `stop-on-hit-ground` too, once each time
   the missile gets in the ground.
@@ -17,6 +20,62 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
 - `ParticleCloudSpell`: the cloud only applies to what `can-target` allows.
 
 ### Fixed
+- `ConjureBookSpell`: the arguments put in the book (`{{0}}`...) can no longer add MiniMessage tags, such as a click
+  event that would run a command as the player reading the book.
+- `PermissionSpell` and `ExternalCommandSpell`: a reload no longer leaves the temporary permissions to the player for
+  good. `ExternalCommandSpell` gives its `temporary-permissions` for each command only, so the commands after a `DELAY`
+  get them too.
+- `FlightPathSpell`: casting it again during a flight no longer leaves the player able to fly after it, and a slow
+  flight is no longer taken for a stuck one.
+- `FlySpell`: a player offline during a reload no longer keeps the flying for good.
+- `GillsSpell` and `WindwalkSpell`: a player is saved without the buff's head or flying, so the buff running out, or a
+  reload, while the player is offline no longer loses their helmet or leaves them able to fly. A failed `GillsSpell`
+  recast no longer loses the helmet either.
+- `ConjureSpell` (and the other spells adding items to an inventory): an item that does not fit no longer adds part of
+  itself before being given or dropped again whole.
+- `ItemProjectileSpell`: a reload removes the thrown items, which stayed on the ground for anyone to pick up.
+- `SteedSpell`: a reload, a death or a logout removes the steed, which stayed saddled in the world.
+- `BlockBeamSpell`: the head item of a beam's armor stands can no longer be taken.
+- `WallSpell`: with `check-plugins`, a refused wall no longer leaves a block in the protected area.
+- `ImbueSpell`: an imbued item casts its spell like a normal cast, with its cooldown, permission, no-magic zones and
+  modifiers; only the reagents are skipped, as the imbuing pays for every use.
+- `NovaSpell` (`fake-blocks: false`): the blocks are put back as they were, instead of the nova's own, and a reload
+  ends the novas. A nova whose radius does not grow now ends.
+- `NovaEffect` (`fake-blocks: false`): a reload puts the blocks back.
+- `EntombSpell` and `MaterializeSpell`: removing the blocks no longer removes a block a player placed there since.
+- `DestroySpell`: no longer removes or throws unbreakable blocks (barrier, portal frame, command block...) or
+  containers.
+- `ReplaceSpell`: two replacements over the same block give the original block back, with its content (chest, sign...).
+- `MaterializeSpell`: the shape is placed around the targeted block (the default `1x1` area put its block diagonally),
+  an `area` wider than one row no longer fails without `patterns`, a pattern no longer changes the `block-type` of the
+  next casts, and the shape no longer replaces the blocks already there.
+- `LoopSpell` without `interval` no longer freezes the server when its target dies, nor with `only-count-on-success`
+  and sub-spells that never succeed (each iteration gets 100 tries).
+- A `spell-class` that is no spell, or that needs a missing plugin, only skips that spell: Paper no longer disables
+  SpellEngine.
+- An error in `zones.yml` (such as `point1: 1,2`) only skips that zone, with a message, instead of stopping the load
+  and leaving every spell unusable.
+- `/se reload` works after a failed load, so a fixed configuration can be loaded without restarting the server, and
+  says when the load fails.
+- `BuffSpell`: a `use-cost` without `use-cost-interval` no longer throws at each use; the log says that cost is never
+  charged.
+- Sub-spells: an unknown `mode` keeps the default mode, with a message, instead of throwing at each cast. A sub-spell
+  cast in `partial` mode no longer throws with a `reagents` modifier.
+- Modifiers: a condition without its own value (`age cast spell`, `targeting power 2`) is initialized, so `age` is no
+  longer always false and `targeting` no longer throws. `durability` reads `helm`, and refuses an invalid entry.
+  `namepattern` refuses an invalid regex, and a modifier collection using itself no longer loops forever. An empty
+  variable modifier (`variable myvar;`) no longer fails the spell.
+- `ConcurrentModificationException` in `LifewalkSpell`, `FlamewalkSpell` and `WindglideSpell` when the buff ends, in
+  `ProjectileModifySpell` when its spell launches a projectile, and in `TagEntitySpell` with `operation: clear`.
+- Errors at each cast in `SlimeSizeSpell`, `MultiSpell` (`cast-random-spell-instead` with a `DELAY`),
+  `HoldRightSpell`, `GripSpell`, `TotemSpell`, `PathfindToSpell`, `CastAtMarkSpell`, `PortalSpell`,
+  `SpellbookSpell`, `KeybindSpell`, `ConjureSpell` (no `items`), `DisarmSpell` (empty hand), `HomingProjectileSpell`
+  (`spell-interval: 0`), `FrostwalkSpell` (`leave-frozen`), the `passengers` and `mounts` targets of spells cast without
+  a caster, and the projectiles stopped by one of their own spells.
+- An invalid cast item is skipped instead of making the cast-item checks throw.
+- Mana: a `starting-mana` over `max-mana`, a listener setting too much mana, or an empty `symbol` no longer break the
+  mana bar. `LifeLengthTracker` no longer throws between a death and the respawn.
+- WorldGuard addon: the region conditions no longer throw in a world where WorldGuard regions are turned off.
 - `FarmSpell` with `targeted: true` failed when it found a target; the crop age no longer carries over to the next crops.
 - `ArmorSpell` with `replace: false` no longer refuses to cast on a player without armor.
 - `ReachSpell`: `disallowed-place-blocks` applies to placing (it blocked breaking those blocks), a click places one

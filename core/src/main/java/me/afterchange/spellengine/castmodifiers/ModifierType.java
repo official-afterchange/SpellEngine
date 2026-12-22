@@ -737,7 +737,7 @@ public enum ModifierType {
 			}
 
 			String[] splits = text.split(";", 2);
-			if (splits.length < 2) {
+			if (splits.length < 2 || splits[1].isBlank()) {
 				data.invalidText = "VarMod is not defined.";
 				return data;
 			}
@@ -746,13 +746,13 @@ public enum ModifierType {
 			VariableOwner variableOwner = VariableOwner.CASTER;
 			String variableName;
 			if (varData.contains(":")) {
-				String[] varDataSplits = varData.split(":");
+				String[] varDataSplits = varData.split(":", 2);
 				if (varDataSplits[0].startsWith("target")) variableOwner = VariableOwner.TARGET;
 				variableName = varDataSplits[1];
 			} else variableName = varData;
 
 			data.variableOwner = variableOwner;
-			data.mod = new VariableMod(splits[1]);
+			data.mod = new VariableMod(splits[1].trim());
 			data.variable = SpellEngine.services().getVariableManager().getVariable(variableName);
 			if (data.variable == null) data.invalidText = "Variable does not exist.";
 			return data;

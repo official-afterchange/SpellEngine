@@ -14,6 +14,8 @@ import org.bukkit.FluidCollisionMode;
 import org.bukkit.event.EventPriority;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerToggleSneakEvent;
 import org.bukkit.event.player.PlayerToggleFlightEvent;
 
@@ -167,6 +169,34 @@ public class WindwalkSpell extends BuffSpell {
 	@Override
 	protected @NotNull Collection<UUID> getActiveEntities() {
 		return players.keySet();
+	}
+
+	// The player is saved without the buff's flying: a reload while offline, or the buff running out while
+	// offline, would otherwise let the player fly for good.
+	@EventHandler
+	public void onQuit(PlayerQuitEvent event) {
+		Player player = event.getPlayer();
+		FlyData flyData = players.get(player.getUniqueId());
+		if (flyData == null) return;
+
+		player.setFlying(false);
+		player.setAllowFlight(flyData.wasFlyingAllowed());
+		player.setFlySpeed(flyData.oldFlySpeed());
+	}
+
+	@EventHandler
+	public void onJoin(PlayerJoinEvent event) {
+		Player player = event.getPlayer();
+		FlyData flyData = players.get(player.getUniqueId());
+		if (flyData == null) return;
+
+		if (isExpired(player)) {
+			turnOff(player);
+			return;
+		}
+
+		player.setAllowFlight(true);
+		player.setFlySpeed(flyData.flySpeed());
 	}
 
 	public boolean shouldCancelOnLand() {

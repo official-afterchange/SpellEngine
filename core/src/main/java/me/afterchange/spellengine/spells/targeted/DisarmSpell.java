@@ -119,7 +119,8 @@ public class DisarmSpell extends TargetedSpell implements TargetedEntitySpell {
 		LivingEntity target = data.target();
 
 		ItemStack inHand = getItemInHand(target);
-		if (inHand == null) return noTarget(strInvalidItem, data);
+		// An empty hand gives air, not null: nothing to disarm.
+		if (inHand == null || inHand.isEmpty()) return noTarget(strInvalidItem, data);
 
 		if (disarmable != null) {
 			MagicItemData itemData = MagicItems.getMagicItemDataFromItemStack(inHand);

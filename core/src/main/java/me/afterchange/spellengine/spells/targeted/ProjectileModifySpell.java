@@ -1,7 +1,8 @@
 package me.afterchange.spellengine.spells.targeted;
 
 import java.util.List;
-import java.util.Iterator;
+import java.util.Set;
+import java.util.ArrayList;
 
 import org.bukkit.Location;
 import org.bukkit.util.Vector;
@@ -255,9 +256,9 @@ public class ProjectileModifySpell extends TargetedSpell implements TargetedLoca
 		boolean affectOwnedProjectiles = this.affectOwnedProjectiles.get(data);
 		boolean affectEnemyProjectiles = this.affectEnemyProjectiles.get(data);
 
-		Iterator<ParticleProjectileTracker> iterator = ParticleProjectileSpell.getProjectileTrackers().iterator();
-		while (iterator.hasNext()) {
-			ParticleProjectileTracker tracker = iterator.next();
+		// A copy: the projectile-spell can launch projectiles, which adds them to the set.
+		Set<ParticleProjectileTracker> trackers = ParticleProjectileSpell.getProjectileTrackers();
+		for (ParticleProjectileTracker tracker : new ArrayList<>(trackers)) {
 			if (tracker == null || tracker.isStopped()) continue;
 			Location currentLoc = tracker.getCurrentLocation();
 			if (currentLoc == null) continue;
@@ -292,7 +293,7 @@ public class ProjectileModifySpell extends TargetedSpell implements TargetedLoca
 				count++;
 
 				tracker.stop(false);
-				iterator.remove();
+				trackers.remove(tracker);
 				if (maxTargets > 0 && count >= maxTargets) break;
 				continue;
 			}

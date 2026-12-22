@@ -1,6 +1,7 @@
 package me.afterchange.spellengine.castmodifiers.conditions;
 
 import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -9,6 +10,7 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
+import me.afterchange.spellengine.runtime.MagicLog;
 import me.afterchange.spellengine.castmodifiers.Condition;
 import me.afterchange.spellengine.util.text.ComponentUtil;
 
@@ -20,7 +22,12 @@ public class NamePatternCondition extends Condition {
 	@Override
 	public boolean initialize(@NotNull String var) {
 		if (var.isEmpty()) return false;
-		compiledPattern = Pattern.compile(var);
+		try {
+			compiledPattern = Pattern.compile(var);
+		} catch (PatternSyntaxException e) {
+			MagicLog.error("Invalid regex in namepattern condition '" + var + "': " + e.getDescription());
+			return false;
+		}
 		// note, currently won't translate the & to the color code,
 		// this will need to be done through regex unicode format 
 		return true;
