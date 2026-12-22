@@ -49,8 +49,8 @@ def spell_classes(spells_dir):
         if rel.startswith("passive/"):
             continue
         source = open(path, encoding="utf-8").read()
-        match = re.search(r"^public (abstract )?class (\w+)", source, re.M)
-        if not match or match.group(1):
+        match = re.search(r"^public (abstract |final )?class (\w+)", source, re.M)
+        if not match or match.group(1) == "abstract ":
             continue
         if not re.search(r"\(MagicConfig config, String spellName\)", source):
             continue

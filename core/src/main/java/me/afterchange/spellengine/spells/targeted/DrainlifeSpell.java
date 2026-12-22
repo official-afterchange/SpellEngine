@@ -40,10 +40,8 @@ public class DrainlifeSpell extends TargetedSpell implements TargetedEntitySpell
 	private final ConfigData<Integer> animationSpeed;
 
 	private final ConfigData<Boolean> instant;
-	private final ConfigData<Boolean> ignoreArmor;
 	private final ConfigData<Boolean> showSpellEffect;
 	private final ConfigData<Boolean> powerAffectsAmount;
-	private final ConfigData<Boolean> avoidDamageModification;
 
 	private Subspell spellOnAnimation;
 	private final String spellOnAnimationName;
@@ -61,10 +59,8 @@ public class DrainlifeSpell extends TargetedSpell implements TargetedEntitySpell
 		animationSpeed = getConfigDataInt("animation-speed", 2);
 
 		instant = getConfigDataBoolean("instant", true);
-		ignoreArmor = getConfigDataBoolean("ignore-armor", false);
 		showSpellEffect = getConfigDataBoolean("show-spell-effect", true);
 		powerAffectsAmount = getConfigDataBoolean("power-affects-amount", true);
-		avoidDamageModification = getConfigDataBoolean("avoid-damage-modification", true);
 
 		spellOnAnimationName = getConfigString("spell-on-animation", "");
 
