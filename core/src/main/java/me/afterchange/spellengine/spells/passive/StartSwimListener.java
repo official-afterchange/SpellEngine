@@ -20,6 +20,7 @@ public class StartSwimListener extends PassiveListener {
 	@OverridePriority
 	@EventHandler
 	public void onSwim(EntityToggleSwimEvent event) {
+		if (!isCancelStateOk(event.isCancelled())) return;
 		if (!(event.getEntity() instanceof LivingEntity caster)) return;
 		if (!event.isSwimming()) return;
 		if (!canTrigger(caster)) return;

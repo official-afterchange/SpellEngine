@@ -4,6 +4,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.util.Map;
+import java.util.UUID;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Objects;
@@ -23,6 +24,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.command.CommandSender;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -46,7 +48,8 @@ import me.afterchange.spellengine.runtime.MagicLog;
 
 public class KeybindSpell extends CommandSpell implements BlockingSuggestionProvider.Strings<CommandSourceStack> {
 
-	private final Map<String, Keybinds> playerKeybinds;
+	// By player unique id, as the files: a name can change hands. Emptied when the player leaves.
+	private final Map<UUID, Keybinds> playerKeybinds;
 
 	private ItemStack wandItem;
 	private ItemStack defaultSpellIcon;
@@ -102,7 +105,7 @@ public class KeybindSpell extends CommandSpell implements BlockingSuggestionProv
 				Spell spell = services.getSpellRegistry().getByInternalName(spellName);
 				if (spell != null) keybinds.setKeybind(slot, spell);
 			}
-			playerKeybinds.put(player.getName(), keybinds);
+			playerKeybinds.put(player.getUniqueId(), keybinds);
 		} catch (Exception e) {
 			MagicLog.log(Level.SEVERE, "Failed to load player keybinds for " + player.getName(), e);
 		}
@@ -128,12 +131,12 @@ public class KeybindSpell extends CommandSpell implements BlockingSuggestionProv
 	public CastResult cast(SpellData data) {
 		if (!(data.caster() instanceof Player caster)) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
-		if (data.args().length != 1) {
+		if (!data.hasArgs() || data.args().length != 1) {
 			sendMessage("Invalid args.", caster);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}
 
-		Keybinds keybinds = playerKeybinds.computeIfAbsent(caster.getName(), name -> new Keybinds(caster));
+		Keybinds keybinds = playerKeybinds.computeIfAbsent(caster.getUniqueId(), uuid -> new Keybinds(caster));
 
 		int slot = caster.getInventory().getHeldItemSlot();
 		ItemStack item = caster.getEquipment().getItemInMainHand();
@@ -186,7 +189,7 @@ public class KeybindSpell extends CommandSpell implements BlockingSuggestionProv
 
 	@EventHandler
 	public void onItemHeldChange(PlayerItemHeldEvent event) {
-		Keybinds keybinds = playerKeybinds.get(event.getPlayer().getName());
+		Keybinds keybinds = playerKeybinds.get(event.getPlayer().getUniqueId());
 		if (keybinds == null) return;
 		keybinds.deselect(event.getPreviousSlot());
 		keybinds.select(event.getNewSlot());
@@ -194,7 +197,7 @@ public class KeybindSpell extends CommandSpell implements BlockingSuggestionProv
 
 	@EventHandler
 	public void onAnimate(PlayerArmSwingEvent event) {
-		Keybinds keybinds = playerKeybinds.get(event.getPlayer().getName());
+		Keybinds keybinds = playerKeybinds.get(event.getPlayer().getUniqueId());
 		if (keybinds == null) return;
 		boolean casted = keybinds.castKeybind(event.getPlayer().getInventory().getHeldItemSlot());
 		if (casted) event.setCancelled(true);
@@ -202,7 +205,7 @@ public class KeybindSpell extends CommandSpell implements BlockingSuggestionProv
 
 	@EventHandler(ignoreCancelled = true)
 	public void onPlayerInteract(PlayerInteractEvent event) {
-		Keybinds keybinds = playerKeybinds.get(event.getPlayer().getName());
+		Keybinds keybinds = playerKeybinds.get(event.getPlayer().getUniqueId());
 		if (keybinds == null) return;
 
 		if (keybinds.hasKeybind(event.getPlayer().getInventory().getHeldItemSlot())) {
@@ -213,6 +216,11 @@ public class KeybindSpell extends CommandSpell implements BlockingSuggestionProv
 	@EventHandler(priority = EventPriority.MONITOR)
 	public void onPlayerJoin(PlayerJoinEvent event) {
 		loadKeybinds(event.getPlayer());
+	}
+
+	@EventHandler
+	public void onPlayerQuit(PlayerQuitEvent event) {
+		playerKeybinds.remove(event.getPlayer().getUniqueId());
 	}
 
 	public ItemStack getWandItem() {

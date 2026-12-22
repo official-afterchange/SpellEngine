@@ -14,7 +14,8 @@ public class GlobalStringVariable extends Variable {
 	public void loadExtraData(ConfigurationSection section) {
 		super.loadExtraData(section);
 
-		value = section.getString("default-value", "");
+		// Also the default: reset gave "0.0".
+		defaultStringValue = value = section.getString("default-value", "");
 	}
 
 	@Override

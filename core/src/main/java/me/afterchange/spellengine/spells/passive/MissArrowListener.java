@@ -70,6 +70,7 @@ public class MissArrowListener extends PassiveListener {
 	@OverridePriority
 	@EventHandler
 	public void onHit(ProjectileHitEvent event) {
+		if (!isCancelStateOk(event.isCancelled())) return;
 		if (event.getHitBlock() == null) return;
 		if (!(event.getEntity() instanceof Arrow arrow) || !ARROW_TRACKER.get().isTracking(arrow, this)) return;
 		if (!(arrow.getShooter() instanceof LivingEntity caster) || !canTrigger(caster)) return;
@@ -117,7 +118,8 @@ public class MissArrowListener extends PassiveListener {
 
 		@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
 		public void onDamage(EntityDamageByEntityEvent event) {
-			UUID uuid = event.getEntity().getUniqueId();
+			// The arrow that hit, not the entity it hit: it did not miss.
+			UUID uuid = event.getDamager().getUniqueId();
 			tracking.remove(uuid);
 			untracked.removeAll(uuid);
 		}

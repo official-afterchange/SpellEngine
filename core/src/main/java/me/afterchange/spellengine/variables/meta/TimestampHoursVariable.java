@@ -10,7 +10,8 @@ public class TimestampHoursVariable extends MetaVariable {
 	public double getValue(String player) {
 		Instant instant = Instant.now();
 		long mins = instant.getEpochSecond();
-		return Math.floor(mins / 60F / 60F);
+		// Whole numbers: through a float, the epoch seconds lose up to a minute.
+		return mins / 3600;
 	}
 
 }

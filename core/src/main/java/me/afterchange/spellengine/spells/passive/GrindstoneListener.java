@@ -101,7 +101,7 @@ public class GrindstoneListener extends PassiveListener {
 
 		if (upperItem != null && !contains(upperItem, grindstone.getUpperItem())) return;
 		if (lowerItem != null && !contains(lowerItem, grindstone.getLowerItem())) return;
-		if (resultItem != null && !contains(resultItem, grindstone.getResult())) return;
+		if (resultItem != null && !contains(resultItem, event.getResult())) return;
 
 		boolean casted = passiveSpell.activate(caster);
 		if (cancelDefaultAction(casted)) event.setResult(null);

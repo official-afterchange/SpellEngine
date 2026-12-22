@@ -158,7 +158,8 @@ public class RewindSpell extends TargetedSpell implements TargetedEntitySpell {
 			specialEffectInterval = RewindSpell.this.specialEffectInterval.get(data);
 
 			this.taskId = MagicScheduler.runRepeating(this, 0, tickInterval);
-			if (data.hasCaster()) entities.put(data.caster().getUniqueId(), this);
+			// Kept without a caster too (under no unique id): isRewinding and the cleanser must still find it.
+			entities.put(key(), this);
 
 			playSpellEffects(data);
 		}
@@ -182,13 +183,19 @@ public class RewindSpell extends TargetedSpell implements TargetedEntitySpell {
 
 		private void rewind(boolean remove) {
 			MagicScheduler.cancel(taskId);
-			if (remove && data.hasCaster()) entities.remove(data.caster().getUniqueId(), this);
+			if (remove) entities.remove(key(), this);
 			if (rewindSpell != null) rewindSpell.subcast(data.noTarget());
 			new ForceRewinder(data, locations, startHealth, startMana, rewindHealth, rewindMana);
 		}
 
 		private void stop() {
 			MagicScheduler.cancel(taskId);
+			// A rewind that stops (target gone) is no longer in progress.
+			entities.remove(key(), this);
+		}
+
+		private UUID key() {
+			return data.hasCaster() ? data.caster().getUniqueId() : null;
 		}
 
 	}
@@ -238,7 +245,8 @@ public class RewindSpell extends TargetedSpell implements TargetedEntitySpell {
 			if (locations != null && !locations.isEmpty()) tempLocation = locations.get(counter - 1);
 			if (tempLocation != null) {
 				data.target().teleportAsync(tempLocation);
-				locations.remove(tempLocation);
+				// By index: the same location can be in the list more than once.
+				locations.remove(counter - 1);
 				if (delayedEffectInterval > 0 && counter % delayedEffectInterval == 0)
 					locations.forEach(loc -> playSpellEffects(EffectPosition.DELAYED, loc, data));
 			}

@@ -60,10 +60,10 @@ public class EquipListener extends PassiveListener {
 				EquipmentChange change = entry.getValue();
 
 				ItemStack newItem = change.newItem();
-				if (newItem.isEmpty()) return;
+				if (newItem.isEmpty()) continue;
 
 				MagicItemData newData = MagicItems.getMagicItemDataFromItemStack(newItem);
-				if (newData == null) return;
+				if (newData == null) continue;
 
 				ItemStack oldItem = change.oldItem();
 				MagicItemData oldData = MagicItems.getMagicItemDataFromItemStack(oldItem);

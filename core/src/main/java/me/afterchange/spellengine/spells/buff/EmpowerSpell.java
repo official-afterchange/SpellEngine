@@ -13,6 +13,7 @@ import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.events.SpellCastEvent;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.SpellData;
+import me.afterchange.spellengine.SpellCastState;
 import me.afterchange.spellengine.SpellFilter;
 import me.afterchange.spellengine.util.config.MagicConfig;
 
@@ -91,8 +92,11 @@ public class EmpowerSpell extends BuffSpell {
 		return entities.keySet();
 	}
 
-	@EventHandler(priority = EventPriority.HIGHEST)
+	@EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
 	public void onSpellCast(SpellCastEvent event) {
+		// Only a cast that goes ahead: one on cooldown, without reagents or cancelled must not use the buff.
+		if (event.getSpellCastState() != SpellCastState.NORMAL) return;
+
 		LivingEntity caster = event.getCaster();
 		if (caster == null || !isActive(caster) || !filter.check(event.getSpell())) return;
 

@@ -1,6 +1,7 @@
 package me.afterchange.spellengine.commands;
 
 import java.util.Map;
+import java.util.Locale;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -126,7 +127,8 @@ public class MagicCommands {
 		controller.registerHandler(CommandExecutionException.class, ExceptionHandler.unwrappingHandler(InvalidCommandArgumentException.class));
 
 		manager.registerCommandPreProcessor(context -> {
-			if (!SpellEngine.isLoaded()) {
+			// "/se reload" still works: after a failed load, it is how the fixed configuration gets loaded.
+			if (!SpellEngine.isLoaded() && !isPlainReload(context.commandInput().input())) {
 				CommandSender sender = context.commandContext().sender().getSender();
 				sender.sendMessage(Component.text("SpellEngine is not currently loaded.", NamedTextColor.RED));
 
@@ -156,6 +158,20 @@ public class MagicCommands {
 		TaskInfoCommand.register(manager);
 		UtilCommands.register(manager);
 		VariableCommands.register(manager);
+	}
+
+	/**
+	 * Whether the input is {@code /se reload} (or {@code /spellengine reload}), without the players of the spellbook
+	 * reload, which needs SpellEngine loaded.
+	 */
+	static boolean isPlainReload(String input) {
+		String[] tokens = input.trim().split("\\s+");
+		if (tokens.length != 2 || !tokens[1].equalsIgnoreCase("reload")) return false;
+
+		String base = tokens[0].toLowerCase(Locale.ROOT);
+		if (base.startsWith("/")) base = base.substring(1);
+		if (base.startsWith("spellengine:")) base = base.substring("spellengine:".length());
+		return base.equals("se") || base.equals("spellengine");
 	}
 
 }

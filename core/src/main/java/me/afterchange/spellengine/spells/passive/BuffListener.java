@@ -11,8 +11,8 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.event.world.ChunkLoadEvent;
-import org.bukkit.event.world.ChunkUnloadEvent;
+import org.bukkit.event.world.EntitiesLoadEvent;
+import org.bukkit.event.world.EntitiesUnloadEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
@@ -66,8 +66,9 @@ public class BuffListener extends PassiveListener {
 
 	@OverridePriority
 	@EventHandler
-	public void onChunkLoad(ChunkLoadEvent event) {
-		for (Entity entity : event.getChunk().getEntities()) {
+	// The entities load apart from their chunk: when the chunk loads, they are often not there yet.
+	public void onEntitiesLoad(EntitiesLoadEvent event) {
+		for (Entity entity : event.getEntities()) {
 			if (!(entity instanceof LivingEntity)) continue;
 			on((LivingEntity) entity);
 		}
@@ -75,8 +76,8 @@ public class BuffListener extends PassiveListener {
 
 	@OverridePriority
 	@EventHandler
-	public void onChunkUnload(ChunkUnloadEvent event) {
-		for (Entity entity : event.getChunk().getEntities()) {
+	public void onEntitiesUnload(EntitiesUnloadEvent event) {
+		for (Entity entity : event.getEntities()) {
 			if (!(entity instanceof LivingEntity)) continue;
 			off((LivingEntity) entity);
 		}

@@ -129,7 +129,8 @@ public class LifewalkSpell extends BuffSpell {
 		
 		@Override
 		public void run() {
-			for (UUID id : entities) {
+			// A copy: ending the buff (expired, out of uses or cost) removes the entity from the set.
+			for (UUID id : new ArrayList<>(entities)) {
 				Entity entity = Bukkit.getEntity(id);
 				if (entity == null) continue;
 				if (!entity.isValid()) continue;

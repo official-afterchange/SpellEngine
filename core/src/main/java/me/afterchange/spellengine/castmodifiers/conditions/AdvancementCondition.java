@@ -13,7 +13,7 @@ import org.bukkit.advancement.Advancement;
 import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.runtime.MagicLog;
 import me.afterchange.spellengine.castmodifiers.Condition;
 
 @Name("advancement")
@@ -27,14 +27,17 @@ public class AdvancementCondition extends Condition {
 
 		advancements = new HashSet<>();
 
-		// minecraft advancements must start with minecraft:
+		// Without a namespace, an advancement is a minecraft one ("story/mine_stone").
 		String[] split = var.split(",");
 		for (String data : split) {
-			NamespacedKey key = NamespacedKey.fromString(data, SpellEngine.getInstance());
-			if (key == null) continue;
+			NamespacedKey key = NamespacedKey.fromString(data.trim().toLowerCase());
+			Advancement advancement = key == null ? null : Bukkit.getAdvancement(key);
 
-			Advancement advancement = Bukkit.getAdvancement(key);
-			if (advancement == null) continue;
+			// Skipped, an unknown advancement would leave the condition always true.
+			if (advancement == null) {
+				MagicLog.error("Invalid advancement '" + data + "' in an advancement condition.");
+				return false;
+			}
 
 			advancements.add(advancement);
 		}

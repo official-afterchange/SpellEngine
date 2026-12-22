@@ -84,7 +84,8 @@ public abstract class SpellAnimation implements Runnable {
 	}
 
 	public void stop(boolean removeEntry) {
-		task.cancel();
+		// Not started (autoStart false, play() never called): no task to cancel.
+		if (task != null) task.cancel();
 		if (removeEntry) animations.remove(this);
 	}
 

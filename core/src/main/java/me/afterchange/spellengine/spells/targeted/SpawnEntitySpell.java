@@ -577,6 +577,13 @@ public class SpawnEntitySpell extends TargetedSpell implements TargetedLocationS
 		if (spellOnDeath != null) spellOnDeath.subcast(data.retarget(entity, null));
 	}
 
+	// A spawned entity that is not saved never comes back: forget it, as when it dies.
+	@EventHandler
+	private void onEntityRemove(EntityRemoveFromWorldEvent event) {
+		Entity entity = event.getEntity();
+		if (!entity.isValid() && !entity.isPersistent()) entities.remove(entity.getUniqueId());
+	}
+
 	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
 	private void onEntityTarget(EntityTargetLivingEntityEvent event) {
 		LivingEntity target = event.getTarget();
@@ -646,6 +653,13 @@ public class SpawnEntitySpell extends TargetedSpell implements TargetedLocationS
 		public void onRemove(EntityRemoveFromWorldEvent event) {
 			Entity entity = event.getEntity();
 			if (entity.isValid()) return;
+
+			// The mob itself: removed, or unloaded with its chunk (it comes back as another object), it is done with.
+			// Only its death unregistered the monitor, which stayed until the next reload otherwise.
+			if (mob.equals(entity)) {
+				HandlerList.unregisterAll(this);
+				return;
+			}
 
 			if (entity.equals(mob.getTarget())) {
 				LivingEntity target = findTarget(entity);

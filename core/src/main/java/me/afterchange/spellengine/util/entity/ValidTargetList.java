@@ -212,8 +212,8 @@ public class ValidTargetList {
 		if (targetMonsters && target instanceof Monster) return true;
 		if (targetAnimals && target instanceof Animals) return true;
 
-		if (targetPassengers && target instanceof LivingEntity && !target.getVehicle().isEmpty()) return true;
-		if (targetMounts && target instanceof LivingEntity && !target.getPassengers().isEmpty() && target.getVehicle().isEmpty()) return true;
+		if (targetPassengers && target instanceof LivingEntity && target.isInsideVehicle()) return true;
+		if (targetMounts && target instanceof LivingEntity && !target.getPassengers().isEmpty() && !target.isInsideVehicle()) return true;
 
 		if (types.contains(target.getType())) return true;
 		return false;
@@ -232,8 +232,8 @@ public class ValidTargetList {
 		if (targetMonsters && target instanceof Monster) return true;
 		if (targetAnimals && target instanceof Animals) return true;
 
-		if (targetPassengers && target instanceof LivingEntity && !target.getVehicle().isEmpty()) return true;
-		if (targetMounts && target instanceof LivingEntity && !target.getPassengers().isEmpty() && target.getVehicle().isEmpty()) return true;
+		if (targetPassengers && target instanceof LivingEntity && target.isInsideVehicle()) return true;
+		if (targetMounts && target instanceof LivingEntity && !target.getPassengers().isEmpty() && !target.isInsideVehicle()) return true;
 
 		if (types.contains(target.getType())) return true;
 		return false;

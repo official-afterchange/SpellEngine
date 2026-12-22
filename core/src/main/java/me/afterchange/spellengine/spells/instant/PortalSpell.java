@@ -119,6 +119,9 @@ public class PortalSpell extends InstantSpell {
 
 	@Override
 	public CastResult cast(SpellData data) {
+		// An invalid mark-spell was reported when loading.
+		if (startMark == null) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
+
 		Location loc = startMark.getEffectiveMark(data.caster());
 
 		Location locSecond;

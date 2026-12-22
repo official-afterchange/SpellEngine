@@ -19,41 +19,34 @@ import me.afterchange.spellengine.runtime.MagicLog;
 @Name("durability")
 public class DurabilityCondition extends Condition {
 
+	// Longest names first: "helmet" before "helm".
+	private static final String[] SLOT_NAMES = {"helmet", "helm", "chestplate", "leggings", "boots", "offhand", "mainhand", "hand"};
+	private static final int[] SLOT_INDEXES = {0, 0, 1, 2, 3, 4, 5, 5};
+
 	private Set<DurabilityChecker> durabilitySet;
 
 	@Override
 	public boolean initialize(@NotNull String var) {
 		durabilitySet = new HashSet<>();
 
-		String[] args = var.split(",");
-		for (int i = 0; i < args.length; i++) {
-			DurabilityChecker durability = new DurabilityChecker();
-			args[i] = args[i].toLowerCase();
+		for (String arg : var.split(",")) {
+			arg = arg.trim().toLowerCase();
 
-			if (args[i].startsWith("helmet")) {
-				durability.slot = 0;
-				if (!durability.determineOperatorAndValue(args[i].substring(6))) continue;
-			} else if (args[i].startsWith("helm")) {
-				durability.slot = 0;
-				if (!durability.determineOperatorAndValue(args[i].substring(5))) continue;
-			} else if (args[i].startsWith("chestplate")) {
-				durability.slot = 1;
-				if (!durability.determineOperatorAndValue(args[i].substring(10))) continue;
-			} else if (args[i].startsWith("leggings")) {
-				durability.slot = 2;
-				if (!durability.determineOperatorAndValue(args[i].substring(8))) continue;
-			} else if (args[i].startsWith("boots")) {
-				durability.slot = 3;
-				if (!durability.determineOperatorAndValue(args[i].substring(5))) continue;
-			} else if (args[i].startsWith("offhand")) {
-				durability.slot = 4;
-				if (!durability.determineOperatorAndValue(args[i].substring(7))) continue;
-			} else if (args[i].startsWith("hand")) {
-				durability.slot = 5;
-				if (!durability.determineOperatorAndValue(args[i].substring(4))) continue;
-			} else if (args[i].startsWith("mainhand")) {
-				durability.slot = 5;
-				if (!durability.determineOperatorAndValue(args[i].substring(8))) continue;
+			DurabilityChecker durability = new DurabilityChecker();
+			String value = null;
+			for (int i = 0; i < SLOT_NAMES.length; i++) {
+				if (!arg.startsWith(SLOT_NAMES[i])) continue;
+
+				durability.slot = SLOT_INDEXES[i];
+				value = arg.substring(SLOT_NAMES[i].length());
+				break;
+			}
+
+			// Each entry is a slot, an operator and a durability ("helmet>10"): anything else is an error, which the
+			// condition would otherwise skip, and pass without it.
+			if (value == null || !durability.determineOperatorAndValue(value)) {
+				MagicLog.error("Invalid durability condition entry '" + arg + "': expected a slot (helmet, chestplate, leggings, boots, offhand, mainhand), then =, < or >, then a number.");
+				return false;
 			}
 
 			durabilitySet.add(durability);
@@ -121,6 +114,8 @@ public class DurabilityCondition extends Condition {
 		}
 
 		private boolean determineOperatorAndValue(String str) {
+			if (str.length() < 2) return false;
+
 			switch (str.charAt(0)) {
 				case '=', ':' -> equals = true;
 				case '<' -> lessThan = true;
