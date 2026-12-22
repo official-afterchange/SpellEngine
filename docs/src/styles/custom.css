@@ -1,0 +1,51 @@
+/*
+ * SpellEngine colors on the Rapide theme: a violet accent instead of its green, and neutral grays (no tint) for
+ * the backgrounds. Not in a layer, so these win over the theme's "rapide" layer.
+ */
+
+:root,
+::backdrop {
+  --sl-hue-accent: 290;
+  --sl-color-accent-low: oklch(22% 0.04 var(--sl-hue-accent));
+  --sl-color-accent: oklch(55% 0.16 var(--sl-hue-accent));
+  --sl-color-accent-high: oklch(72% 0.13 var(--sl-hue-accent));
+
+  --sl-color-white: oklch(90% 0 0);
+  --sl-color-gray-1: oklch(80% 0 0);
+  --sl-color-gray-2: oklch(80% 0 0);
+  --sl-color-gray-3: oklch(65% 0 0);
+  --sl-color-gray-4: oklch(48% 0 0);
+  --sl-color-gray-5: oklch(29% 0 0);
+  --sl-color-gray-6: oklch(23% 0 0);
+  --sl-color-gray-7: oklch(20.5% 0 0);
+  --sl-color-black: oklch(18% 0 0);
+
+  --sl-color-backdrop-overlay: oklch(24% 0 0 / 0.7);
+  --sl-rapide-ui-header-bg-color: oklch(18% 0 0 / 0.8);
+  --sl-rapide-ui-border-color: oklch(28% 0 0);
+  --sl-rapide-ec-marker-bg-color: oklch(27% 0 0);
+  --sl-rapide-ec-marker-border-color: oklch(47% 0 0);
+}
+
+:root[data-theme='light'],
+[data-theme='light'] ::backdrop {
+  --sl-color-accent-low: oklch(96% 0.02 var(--sl-hue-accent));
+  --sl-color-accent: oklch(53% 0.17 var(--sl-hue-accent));
+  --sl-color-accent-high: oklch(45% 0.16 var(--sl-hue-accent));
+
+  --sl-color-white: oklch(30% 0 0);
+  --sl-color-gray-1: oklch(36% 0 0);
+  --sl-color-gray-2: oklch(36% 0 0);
+  --sl-color-gray-3: oklch(44% 0 0);
+  --sl-color-gray-4: oklch(66% 0 0);
+  --sl-color-gray-5: oklch(88% 0 0);
+  --sl-color-gray-6: oklch(90% 0 0);
+  --sl-color-gray-7: oklch(96% 0 0);
+  --sl-color-black: oklch(98% 0 0);
+
+  --sl-color-backdrop-overlay: oklch(84% 0 0 / 0.7);
+  --sl-rapide-ui-header-bg-color: oklch(98% 0 0 / 0.7);
+  --sl-rapide-ui-border-color: oklch(88% 0 0);
+  --sl-rapide-ec-marker-bg-color: oklch(93% 0 0);
+  --sl-rapide-ec-marker-border-color: oklch(62% 0 0);
+}
