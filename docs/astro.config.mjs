@@ -1,0 +1,77 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import starlight from '@astrojs/starlight';
+import starlightLinksValidator from 'starlight-links-validator';
+
+// The documentation of SpellEngine, published on GitHub Pages by .github/workflows/docs.yml.
+export default defineConfig({
+	site: 'https://official-afterchange.github.io',
+	base: '/SpellEngine',
+	trailingSlash: 'always',
+	integrations: [
+		starlight({
+			title: 'SpellEngine',
+			description: 'Create spells, mechanics and effects for Paper servers, with YAML only.',
+			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/official-afterchange/SpellEngine' }],
+			editLink: { baseUrl: 'https://github.com/official-afterchange/SpellEngine/edit/main/docs/' },
+			lastUpdated: true,
+			// Fails the build on a link to a page or heading that does not exist.
+			plugins: [starlightLinksValidator()],
+			sidebar: [
+			{
+				label: "General Links",
+				items: [
+					{ label: "Main Page", link: '/' },
+					{ label: "Getting Started", slug: "getting-started" },
+					{ label: "YAML Guide", slug: "yaml-guide" },
+					{ label: "General Configuration", slug: "general-configuration" },
+					{ label: "Mana Configuration", slug: "mana-configuration" },
+					{ label: "Commands", slug: "commands" },
+					{ label: "Permissions", slug: "permissions" },
+				],
+			},
+			{
+				label: "Spell Configuration",
+				items: [
+					{ label: "Spell Configuration", slug: "spell-configuration" },
+					{ label: "No Magic Zones", slug: "no-magic-zones" },
+					{ label: "Spell List", slug: "spell-list" },
+					{ label: "Spell Chaining", slug: "spell-chaining" },
+					{ label: "Spell Templates", slug: "spell-templates" },
+					{ label: "Cast Arguments (mode, delay, etc.)", slug: "cast-arguments" },
+					{ label: "Modifiers", slug: "modifiers" },
+					{ label: "Spell Effects", slug: "spell-effects" },
+					{
+						label: "Variables",
+						items: [
+							{ label: "Overview", slug: "variables" },
+							{ label: "Variable Modification", slug: "variable-modification" },
+							{ label: "Meta Variables", slug: "meta-variables" },
+						],
+					},
+					{ label: "Magic Items", slug: "magic-items" },
+					{ label: "Custom Recipes", slug: "custom-recipes" },
+					{ label: "Entity Data", slug: "entity-data" },
+				],
+			},
+			{
+				label: "Addons",
+				items: [
+					{ label: "Teams Addon", slug: "teams-addon" },
+					{ label: "WorldGuard Addon", slug: "worldguard-addon" },
+				],
+			},
+			{
+				label: "Useful Links",
+				items: [
+					{ label: "Plugin Releases", link: "https://github.com/official-afterchange/SpellEngine/releases" },
+					{ label: "Frequently Asked Questions", slug: "faq" },
+					{ label: "Dev API", slug: "dev-api" },
+					{ label: "Source Code", link: "https://github.com/official-afterchange/SpellEngine" },
+					{ label: "Resources", slug: "resources" },
+				],
+			},
+			],
+		}),
+	],
+});

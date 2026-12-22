@@ -8,6 +8,9 @@ entirely through YAML configuration, without writing any Java.
 
 Supports **Paper 26.2 and 26.3**. Requires Java 25.
 
+The documentation is at **[official-afterchange.github.io/SpellEngine](https://official-afterchange.github.io/SpellEngine/)**: start with
+[Getting Started](https://official-afterchange.github.io/SpellEngine/getting-started/).
+
 ## Modules
 
 | Module | Jar | Purpose |
@@ -26,7 +29,7 @@ Anonymous usage statistics from [bStats](https://bstats.org/plugin/bukkit/SpellE
 
 Addons can depend on SpellEngine through [JitPack](https://jitpack.io/#official-afterchange/SpellEngine)
 (`com.github.official-afterchange:SpellEngine:<version>`, compile-only). See the
-[Dev API](https://github.com/official-afterchange/SpellEngine/wiki/Dev-API) wiki page for the API and examples.
+[Dev API](https://official-afterchange.github.io/SpellEngine/dev-api/) page for the API and examples.
 
 ## Building
 
@@ -36,6 +39,20 @@ Addons can depend on SpellEngine through [JitPack](https://jitpack.io/#official-
 
 `JAVA_HOME` must point to a JDK 25.
 The main jar is written to `core/build/libs/`.
+
+## Documentation
+
+The documentation is in `docs/`, a [Starlight](https://starlight.astro.build) site: one Markdown page per file in
+`docs/src/content/docs/`. Update it in the same pull request as the code it describes. To preview it (Node 26):
+
+```sh
+cd docs
+npm ci
+npm run dev
+```
+
+The CI builds it on each pull request, which fails on a broken link or on a spell option missing from its page
+(`scripts/docs_options.py`), and publishes it to GitHub Pages from `main`.
 
 ## Test server
 

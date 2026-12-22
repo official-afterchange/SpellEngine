@@ -39,7 +39,7 @@ import me.afterchange.spellengine.SpellData;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Loads every spell class, with each example of the wiki (or a minimal configuration when it has none), and
+ * Loads every spell class, with each example of the documentation (or a minimal configuration when it has none), and
  * every passive trigger, then casts each spell at a target: none may throw or log an exception.
  * <p>
  * The configurations come from {@code spell-examples.yml}. MockBukkit does not provide everything a server does:
