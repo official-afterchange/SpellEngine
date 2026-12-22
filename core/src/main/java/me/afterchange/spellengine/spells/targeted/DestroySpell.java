@@ -224,7 +224,8 @@ public class DestroySpell extends TargetedSpell implements TargetedLocationSpell
 			if (fallingBlockDamage > 0) {
 				if (resolveMaxHeightPerBlock) fallingBlockHeight = this.fallingBlockMaxHeight.get(data);
 				fb.setHurtEntities(true);
-				fb.setMaxDamage(fallingBlockHeight);
+				// The cap of the damage: 0 (the default) is no cap. Passed as is, 0 cancelled every damage.
+				fb.setMaxDamage(fallingBlockHeight > 0 ? fallingBlockHeight : Integer.MAX_VALUE);
 				fb.setDamagePerBlock(fallingBlockDamage);
 			}
 

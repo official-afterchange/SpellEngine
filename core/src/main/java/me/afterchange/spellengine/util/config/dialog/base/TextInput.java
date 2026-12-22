@@ -47,7 +47,7 @@ public class TextInput extends BuildContext<DialogInput> {
 			String key = keyData.get(data);
 			Component label = labelData.get(data);
 			MultilineOptions options = multilineOptions.get(data);
-			if (key == null || label == null || options == null) return null;
+			if (key == null || label == null) return null;
 
 			try {
 				return DialogInput.text(

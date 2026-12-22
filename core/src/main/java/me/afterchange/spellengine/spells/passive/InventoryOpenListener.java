@@ -32,7 +32,8 @@ public class InventoryOpenListener extends PassiveListener {
 	@EventHandler
 	public void onInventoryOpen(InventoryOpenEvent event) {
 		if (!isCancelStateOk(event.isCancelled())) return;
-		if (!inventoryNames.contains(ComponentUtil.getStringFromComponent(event.getView().title()))) return;
+		// No names: any inventory.
+		if (!inventoryNames.isEmpty() && !inventoryNames.contains(ComponentUtil.getStringFromComponent(event.getView().title()))) return;
 
 		HumanEntity caster = event.getPlayer();
 		if (!canTrigger(caster)) return;

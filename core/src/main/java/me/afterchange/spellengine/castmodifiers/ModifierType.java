@@ -149,6 +149,13 @@ public enum ModifierType {
 			return true;
 		}
 
+		// In location-modifiers too, which used to ignore it.
+		@Override
+		public boolean apply(SpellTargetLocationEvent event, boolean check, CustomData customData) {
+			if (check) event.increasePower(CustomDataFloat.from(customData, event));
+			return true;
+		}
+
 		@Override
 		public ModifierResult apply(LivingEntity caster, ModifierResult result, CustomData customData) {
 			if (result.check()) {
@@ -207,6 +214,12 @@ public enum ModifierType {
 
 		@Override
 		public boolean apply(SpellTargetEvent event, boolean check, CustomData customData) {
+			if (check) event.setPower(event.getPower() + CustomDataFloat.from(customData, event));
+			return true;
+		}
+
+		@Override
+		public boolean apply(SpellTargetLocationEvent event, boolean check, CustomData customData) {
 			if (check) event.setPower(event.getPower() + CustomDataFloat.from(customData, event));
 			return true;
 		}

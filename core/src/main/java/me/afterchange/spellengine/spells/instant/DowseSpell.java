@@ -1,7 +1,7 @@
 package me.afterchange.spellengine.spells.instant;
 
 import java.util.List;
-import java.util.TreeSet;
+import java.util.ArrayList;
 
 import org.bukkit.World;
 import org.bukkit.Bukkit;
@@ -140,7 +140,8 @@ public class DowseSpell extends InstantSpell {
 				// Find nearest entity
 				List<Entity> nearby = caster.getNearbyEntities(radius, radius, radius);
 				Location playerLoc = caster.getLocation();
-				TreeSet<NearbyEntity> ordered = new TreeSet<>();
+				// Nearest first; a list, so that two entities at the same distance are both kept.
+				List<NearbyEntity> ordered = new ArrayList<>();
 				for (Entity e : nearby) {
 					if (e.getType() == entityType) {
 						double d = e.getLocation().distanceSquared(playerLoc);
@@ -148,6 +149,7 @@ public class DowseSpell extends InstantSpell {
 					}
 				}
 				if (!ordered.isEmpty()) {
+					ordered.sort(null);
 					for (NearbyEntity ne : ordered) {
 						if (!(ne.entity instanceof LivingEntity le)) {
 							foundEntity = ne.entity;
@@ -230,7 +232,7 @@ public class DowseSpell extends InstantSpell {
 
 		@Override
 		public int compareTo(NearbyEntity e) {
-			return Double.compare(e.distanceSquared, this.distanceSquared);
+			return Double.compare(this.distanceSquared, e.distanceSquared);
 		}
 
 	}

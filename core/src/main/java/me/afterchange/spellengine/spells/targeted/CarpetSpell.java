@@ -67,7 +67,8 @@ public class CarpetSpell extends TargetedSpell implements TargetedLocationSpell 
 				"CarpetSpell '" + internalName + "' has an invalid spell-on-touch defined!",
 				true);
 
-		if (spellOnTouch != null) checker = new TouchChecker();
+		// Touching also matters for remove-on-touch alone, without a spell to cast.
+		if (spellOnTouch != null || !removeOnTouch.isConstant() || removeOnTouch.get()) checker = new TouchChecker();
 	}
 
 	@Override

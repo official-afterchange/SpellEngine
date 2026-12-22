@@ -49,13 +49,14 @@ public class OpenSlotsCondition extends OperatorCondition {
 		int c = 0;
 		ItemStack[] inv = null;
 
-		if (target instanceof Player pl) inv = pl.getInventory().getContents();
+		// The 36 storage slots: the armor and off hand slots are no room for items.
+		if (target instanceof Player pl) inv = pl.getInventory().getStorageContents();
 		else if (target.getEquipment() != null) inv = InventoryUtil.getEquipmentItems(target.getEquipment());
 
 		if (inv == null) return false;
 
 		for (ItemStack itemStack : inv) {
-			if (itemStack == null) c++;
+			if (itemStack == null || itemStack.isEmpty()) c++;
 		}
 
 		return compare(c, slots);

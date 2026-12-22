@@ -14,6 +14,7 @@ import org.bukkit.event.entity.EntityPotionEffectEvent;
 import org.bukkit.event.entity.EntityPotionEffectEvent.*;
 
 import me.afterchange.spellengine.util.config.Name;
+import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.handlers.PotionEffectHandler;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
 import me.afterchange.spellengine.runtime.MagicLog;
@@ -28,7 +29,11 @@ public class PotionEffectListener extends PassiveListener {
 
 	@Override
 	public void initialize(@NotNull String var) {
-		if (var.isBlank()) return;
+		// No argument: any effect, any action, any cause.
+		if (var.isBlank()) {
+			isAnyType = true;
+			return;
+		}
 
 		String[] splits = var.trim().toUpperCase().split(" ");
 		if (splits[0].equals("*")) isAnyType = true;
@@ -43,29 +48,33 @@ public class PotionEffectListener extends PassiveListener {
 			}
 		}
 
+		// The listed actions and causes only: the sets start empty, and are all of them when none is valid.
 		if (splits.length > 1 && !splits[1].equals("*")) {
+			actions = EnumSet.noneOf(Action.class);
 			for (String s : splits[1].split(",")) {
 				try {
-					Action action = Action.valueOf(s);
-					actions.add(action);
+					actions.add(Action.valueOf(s));
 				} catch (IllegalArgumentException e) {
 					MagicLog.error("Invalid action '" + s + "' in potioneffect trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 				}
 			}
-		} else actions = EnumSet.allOf(Action.class);
+			if (actions.isEmpty()) actions = EnumSet.allOf(Action.class);
+		}
 
-		if (splits.length > 1 && !splits[2].equals("*")) {
+		if (splits.length > 2 && !splits[2].equals("*")) {
+			causes = EnumSet.noneOf(Cause.class);
 			for (String s : splits[2].split(",")) {
 				try {
-					Cause cause = Cause.valueOf(s);
-					causes.add(cause);
+					causes.add(Cause.valueOf(s));
 				} catch (IllegalArgumentException e) {
 					MagicLog.error("Invalid cause '" + s + "' in potioneffect trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 				}
 			}
-		} else causes = EnumSet.allOf(Cause.class);
+			if (causes.isEmpty()) causes = EnumSet.allOf(Cause.class);
+		}
 	}
 
+	@OverridePriority
 	@EventHandler
 	public void onPotionEffect(EntityPotionEffectEvent event) {
 		if (!(event.getEntity() instanceof LivingEntity entity)) return;

@@ -114,7 +114,7 @@ public class SoundPersonalEffect extends SoundEffect {
 			if (resolveCategoryPerPlayer) category = this.category.get(data);
 
 			if (sound == null || category == null) continue;
-			player.playSound(player.getLocation(), sound, category, pitch, volume);
+			player.playSound(player.getLocation(), sound, category, volume, pitch);
 		}
 	}
 

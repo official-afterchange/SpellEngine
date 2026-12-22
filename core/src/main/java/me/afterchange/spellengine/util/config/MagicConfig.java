@@ -378,7 +378,7 @@ public class MagicConfig {
 			return defaults;
 
 		// Check shortened spell class.
-		return defaultSpellConfig.getConfigurationSection(spellClass.substring(30));
+		return defaultSpellConfig.getConfigurationSection(spellClass.substring("me.afterchange.spellengine.spells".length()));
 	}
 
 }

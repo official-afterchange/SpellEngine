@@ -36,7 +36,7 @@ public class ParticlesPersonalEffect extends ParticlesEffect {
 		if (spawnLocation == null) return null;
 
 		particle.builder()
-				.location(location)
+				.location(spawnLocation)
 				.count(count.get(data))
 				.offset(xSpread.get(data), ySpread.get(data), zSpread.get(data))
 				.extra(speed.get(data))
@@ -59,7 +59,7 @@ public class ParticlesPersonalEffect extends ParticlesEffect {
 		if (spawnLocation == null) return null;
 
 		particle.builder()
-				.location(location)
+				.location(spawnLocation)
 				.count(count.get(data))
 				.offset(xSpread.get(data), ySpread.get(data), zSpread.get(data))
 				.extra(speed.get(data))

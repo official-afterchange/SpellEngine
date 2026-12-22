@@ -10,7 +10,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.configuration.ConfigurationSection;
 
 import me.afterchange.spellengine.util.config.Name;
-import me.afterchange.spellengine.util.TimeUtil;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
@@ -29,7 +28,8 @@ public class TitleEffect extends SpellEffect {
 	private ConfigData<Boolean> useViewerAsDefault;
 
 	private static Duration millisOfTicks(int ticks) {
-		return Duration.ofMillis(TimeUtil.MILLISECONDS_PER_SECOND * (ticks / TimeUtil.TICKS_PER_SECOND));
+		// 50 ms a tick: dividing the ticks by 20 first rounded the 10 ticks of a fade down to nothing.
+		return Duration.ofMillis(ticks * 50L);
 	}
 
 	@Override

@@ -135,6 +135,7 @@ public class DisarmSpell extends TargetedSpell implements TargetedEntitySpell {
 			item.setPickupDelay(disarmDuration);
 			if (preventTheft.get(data)) disarmedItems.put(item, target.getUniqueId());
 
+			playSpellEffects(data);
 			return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
 		}
 

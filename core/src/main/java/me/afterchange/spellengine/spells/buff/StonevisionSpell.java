@@ -173,7 +173,7 @@ public class StonevisionSpell extends BuffSpell {
 								player.sendBlockChange(block.getLocation(), material);
 								newBlocks.add(block);
 							} else if (!block.getType().isAir()) {
-								player.sendBlockChange(block.getLocation(), block.getType().createBlockData());
+								player.sendBlockChange(block.getLocation(), block.getBlockData());
 							}
 						}
 					}
@@ -181,7 +181,7 @@ public class StonevisionSpell extends BuffSpell {
 			}
 
 			// Remove old transparent blocks
-			blocks.stream().filter(b -> !newBlocks.contains(b)).forEachOrdered(b -> player.sendBlockChange(b.getLocation(), b.getType().createBlockData()));
+			blocks.stream().filter(b -> !newBlocks.contains(b)).forEachOrdered(b -> player.sendBlockChange(b.getLocation(), b.getBlockData()));
 			// Update block set
 			blocks = newBlocks;
 		}
@@ -198,7 +198,7 @@ public class StonevisionSpell extends BuffSpell {
 		}
 
 		private void removeTransparency() {
-			blocks.forEach(b -> player.sendBlockChange(b.getLocation(), b.getType().createBlockData()));
+			blocks.forEach(b -> player.sendBlockChange(b.getLocation(), b.getBlockData()));
 			blocks = null;
 		}
 

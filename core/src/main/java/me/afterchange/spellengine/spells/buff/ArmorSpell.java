@@ -103,10 +103,10 @@ public class ArmorSpell extends BuffSpell {
 		if (eq == null) return false;
 
 		if (!replace.get(data) &&
-			((helmet != null && eq.getHelmet() != null) ||
-				(chestplate != null && eq.getChestplate() != null) ||
-				(leggings != null && eq.getLeggings() != null) ||
-				(boots != null && eq.getBoots() != null))
+			((helmet != null && isWorn(eq.getHelmet())) ||
+				(chestplate != null && isWorn(eq.getChestplate())) ||
+				(leggings != null && isWorn(eq.getLeggings())) ||
+				(boots != null && isWorn(eq.getBoots())))
 		) {
 			sendMessage(strHasArmor, data.caster(), data);
 			return false;
@@ -294,6 +294,11 @@ public class ArmorSpell extends BuffSpell {
 
 	public void setHasArmorMessage(String strHasArmor) {
 		this.strHasArmor = strHasArmor;
+	}
+
+	// An empty slot holds air on Paper (null elsewhere): "not null" was always true.
+	private static boolean isWorn(ItemStack item) {
+		return item != null && !item.isEmpty();
 	}
 
 }
