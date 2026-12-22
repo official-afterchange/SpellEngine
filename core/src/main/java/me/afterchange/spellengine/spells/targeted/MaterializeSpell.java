@@ -135,8 +135,9 @@ public class MaterializeSpell extends TargetedSpell implements TargetedLocationS
 
 	@Override
 	public void turnOff() {
+		// Only the blocks still of a materialized type: one broken and replaced by a player since then stays.
 		for (Block b : blocks) {
-			b.setType(Material.AIR);
+			if (materials.contains(b.getType())) b.setType(Material.AIR);
 		}
 
 		blocks.clear();
@@ -159,17 +160,18 @@ public class MaterializeSpell extends TargetedSpell implements TargetedLocationS
 		block = event.getTargetLocation().getBlock();
 
 		if (!hasMiddle) {
-			boolean done = materialize(caster, block, against, data);
+			boolean done = materialize(caster, block, against, material, data);
 			if (!done) return noTarget(strFailed, data);
 			return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
 		}
 
 		//Unfortunately, shape array placement is world relative, will fix later.
-		//This is the top-left edge of the shape array
-		Location patternStart = against.getLocation();
+		//This is the top-left edge of the shape array, one block under the targeted block: each block of the shape
+		//is placed above its "ground" position, so that the middle of the shape lands on the targeted block.
+		Location patternStart = block.getLocation().subtract(0, 1, 0);
 
-		patternStart.setX(against.getX() - Math.ceil(rowSize / 2F));
-		patternStart.setZ(against.getZ() - Math.ceil(columnSize / 2F));
+		patternStart.setX(block.getX() - Math.floorDiv(rowSize, 2));
+		patternStart.setZ(block.getZ() - Math.floorDiv(columnSize, 2));
 
 		//spawnBlock is the current position in the loop where it will spawn the block
 		Location spawnBlock = patternStart;
@@ -198,7 +200,7 @@ public class MaterializeSpell extends TargetedSpell implements TargetedLocationS
 				spawnBlock = patternStart.clone().add(0, y, z);
 
 				//Let's parse the list of patterns for that row.
-				if (patterns != null && patternPosition >= patterns.size()) patternPosition = 0;
+				if (patternPosition >= rowPatterns.length) patternPosition = 0;
 
 				int rowLength = getRowLength(patternPosition);
 
@@ -215,6 +217,7 @@ public class MaterializeSpell extends TargetedSpell implements TargetedLocationS
 					if (rowPosition >= rowLength) rowPosition = 0;
 
 					//Doesn't really become a pattern if you randomize it but ok!
+					Material material;
 					if (!stretchPattern || y < 1)
 						material = blockGenerator(randomizePattern, patternPosition, rowPosition);
 					else material = ground.getType();
@@ -222,9 +225,12 @@ public class MaterializeSpell extends TargetedSpell implements TargetedLocationS
 					//Add one to the row position so that it will move to the next block.
 					rowPosition++;
 
-					//As soon as a block can't be spawned, it will return an error.
-					boolean done = materialize(caster, air, ground, data.location(block.getLocation()));
-					if (!done) return noTarget(strFailed, data);
+					//The shape goes around the blocks already there, which it must not replace.
+					if (air.isReplaceable() && !material.isAir()) {
+						//As soon as a block can't be spawned, it will return an error.
+						boolean done = materialize(caster, air, ground, material, data.location(block.getLocation()));
+						if (!done) return noTarget(strFailed, data);
+					}
 
 					//Done with placing that one block? Move on to the next one.
 					spawnBlock.setX((ground.getX() + 1));
@@ -242,7 +248,7 @@ public class MaterializeSpell extends TargetedSpell implements TargetedLocationS
 		if (!data.hasCaster()) {
 			Block block = data.location().getBlock();
 			if (block.getType().isAir()) {
-				boolean done = materialize(null, block, block, data);
+				boolean done = materialize(null, block, block, material, data);
 				return done ? new CastResult(PostCastAction.HANDLE_NORMALLY, data) : noTarget(strFailed, data);
 			}
 
@@ -250,7 +256,7 @@ public class MaterializeSpell extends TargetedSpell implements TargetedLocationS
 			if (block2.getType().isAir()) {
 				data = data.location(block2.getLocation());
 
-				boolean done = materialize(null, block2, block, data);
+				boolean done = materialize(null, block2, block, material, data);
 				return done ? new CastResult(PostCastAction.HANDLE_NORMALLY, data) : noTarget(strFailed, data);
 			}
 
@@ -266,7 +272,7 @@ public class MaterializeSpell extends TargetedSpell implements TargetedLocationS
 		if (block.equals(against)) against = block.getRelative(BlockFace.DOWN);
 
 		if (block.getType().isAir()) {
-			boolean done = materialize(caster, block, against, data);
+			boolean done = materialize(caster, block, against, material, data);
 			return done ? new CastResult(PostCastAction.HANDLE_NORMALLY, data) : noTarget(strFailed, data);
 		}
 
@@ -274,7 +280,7 @@ public class MaterializeSpell extends TargetedSpell implements TargetedLocationS
 		if (block2.getType().isAir()) {
 			data = data.location(block2.getLocation());
 
-			boolean done = materialize(caster, block2, block, data);
+			boolean done = materialize(caster, block2, block, material, data);
 			return done ? new CastResult(PostCastAction.HANDLE_NORMALLY, data) : noTarget(strFailed, data);
 		}
 
@@ -326,7 +332,10 @@ public class MaterializeSpell extends TargetedSpell implements TargetedLocationS
 		return mat;
 	}
 
-	private boolean materialize(Player player, Block block, Block against, SpellData data) {
+	private boolean materialize(Player player, Block block, Block against, Material material, SpellData data) {
+		// Never over a block of the world: turning the spell off would leave air in its place.
+		if (!block.isReplaceable()) return false;
+
 		BlockState blockState = block.getState();
 
 		if (checkPlugins && player != null) {

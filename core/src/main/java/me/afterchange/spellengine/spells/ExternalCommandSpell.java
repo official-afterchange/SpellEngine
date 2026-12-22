@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Locale;
 
 import org.bukkit.Bukkit;
+import org.bukkit.permissions.PermissionAttachment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.entity.LivingEntity;
@@ -113,6 +114,30 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 		MESSAGE_LISTENER.release();
 	}
 
+	/**
+	 * Runs a command, giving a player the {@code temporary-permissions} it lacks for this command only. The
+	 * permissions are taken back as soon as the command returns, so that neither a reload nor a crash can leave
+	 * them, and so that the commands after a {@code DELAY} get them too.
+	 */
+	private void dispatch(CommandSender sender, String command) {
+		PermissionAttachment attachment = null;
+		if (sender instanceof Player && temporaryPermissions != null) {
+			for (String perm : temporaryPermissions) {
+				perm = perm.trim();
+				if (perm.isEmpty() || sender.hasPermission(perm)) continue;
+
+				if (attachment == null) attachment = sender.addAttachment(SpellEngine.getInstance());
+				attachment.setPermission(perm, true);
+			}
+		}
+
+		try {
+			Bukkit.dispatchCommand(sender, command);
+		} finally {
+			if (attachment != null) attachment.remove();
+		}
+	}
+
 	@Override
 	public CastResult cast(SpellData data) {
 		if (requirePlayerTarget) {
@@ -157,16 +182,6 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 		else actualSender = sender;
 		if (actualSender == null) return;
 
-		// Grant permissions
-		if (actualSender instanceof Player) {
-			if (temporaryPermissions != null) {
-				for (String perm : temporaryPermissions) {
-					if (actualSender.hasPermission(perm)) continue;
-					actualSender.addAttachment(SpellEngine.getInstance(), perm.trim(), true, 5);
-				}
-			}
-		}
-
 		// Perform commands
 		Player listening = null;
 		try {
@@ -208,9 +223,9 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 					} else if (delay > 0) {
 						final CommandSender s = actualSender;
 						final String c = comm;
-						MagicScheduler.runLater(() -> Bukkit.dispatchCommand(s, c), delay);
+						MagicScheduler.runLater(() -> dispatch(s, c), delay);
 					} else {
-						Bukkit.dispatchCommand(actualSender, comm);
+						dispatch(actualSender, comm);
 					}
 				}
 			}
@@ -282,16 +297,6 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 			else actualSender = sender;
 			if (actualSender == null) return;
 
-			// Grant permissions
-			if (actualSender instanceof Player) {
-				if (temporaryPermissions != null) {
-					for (String perm : temporaryPermissions) {
-						if (actualSender.hasPermission(perm)) continue;
-						actualSender.addAttachment(SpellEngine.getInstance(), perm, true, 5);
-					}
-				}
-			}
-
 			// Run commands
 			try {
 				if (sender instanceof Player player) {
@@ -325,11 +330,13 @@ public class ExternalCommandSpell extends TargetedSpell implements TargetedEntit
 						}
 					}
 
-					Bukkit.dispatchCommand(actualSender, comm);
+					dispatch(actualSender, comm);
 				}
-				if (sender instanceof Player player) stopListening(player);
 			} catch (Exception e) {
 				MagicLog.error("ExternalCommandSpell '" + internalName + "' failed to run its commands.", e);
+			} finally {
+				// Even after an error: the player's chat would otherwise stay blocked.
+				if (sender instanceof Player player) stopListening(player);
 			}
 
 			// Graphical effect

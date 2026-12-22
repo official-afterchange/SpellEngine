@@ -7,9 +7,40 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
 ## [Unreleased]
 
 ### Changed
+- `SteedSpell`, for addons (breaking): `getMounted()` maps each player to the UUID of their steed, instead of its
+  entity id.
 - For addons: `SpellEngine.load()` returns whether the load worked.
 
 ### Fixed
+- `ConjureBookSpell`: the arguments put in the book (`{{0}}`...) can no longer add MiniMessage tags, such as a click
+  event that would run a command as the player reading the book.
+- `PermissionSpell` and `ExternalCommandSpell`: a reload no longer leaves the temporary permissions to the player for
+  good. `ExternalCommandSpell` gives its `temporary-permissions` for each command only, so the commands after a `DELAY`
+  get them too.
+- `FlightPathSpell`: casting it again during a flight no longer leaves the player able to fly after it, and a slow
+  flight is no longer taken for a stuck one.
+- `FlySpell`: a player offline during a reload no longer keeps the flying for good.
+- `GillsSpell` and `WindwalkSpell`: a player is saved without the buff's head or flying, so the buff running out, or a
+  reload, while the player is offline no longer loses their helmet or leaves them able to fly. A failed `GillsSpell`
+  recast no longer loses the helmet either.
+- `ConjureSpell` (and the other spells adding items to an inventory): an item that does not fit no longer adds part of
+  itself before being given or dropped again whole.
+- `ItemProjectileSpell`: a reload removes the thrown items, which stayed on the ground for anyone to pick up.
+- `SteedSpell`: a reload, a death or a logout removes the steed, which stayed saddled in the world.
+- `BlockBeamSpell`: the head item of a beam's armor stands can no longer be taken.
+- `WallSpell`: with `check-plugins`, a refused wall no longer leaves a block in the protected area.
+- `ImbueSpell`: an imbued item casts its spell like a normal cast, with its cooldown, permission, no-magic zones and
+  modifiers; only the reagents are skipped, as the imbuing pays for every use.
+- `NovaSpell` (`fake-blocks: false`): the blocks are put back as they were, instead of the nova's own, and a reload
+  ends the novas. A nova whose radius does not grow now ends.
+- `NovaEffect` (`fake-blocks: false`): a reload puts the blocks back.
+- `EntombSpell` and `MaterializeSpell`: removing the blocks no longer removes a block a player placed there since.
+- `DestroySpell`: no longer removes or throws unbreakable blocks (barrier, portal frame, command block...) or
+  containers.
+- `ReplaceSpell`: two replacements over the same block give the original block back, with its content (chest, sign...).
+- `MaterializeSpell`: the shape is placed around the targeted block (the default `1x1` area put its block diagonally),
+  an `area` wider than one row no longer fails without `patterns`, a pattern no longer changes the `block-type` of the
+  next casts, and the shape no longer replaces the blocks already there.
 - `LoopSpell` without `interval` no longer freezes the server when its target dies, nor with `only-count-on-success`
   and sub-spells that never succeed (each iteration gets 100 tries).
 - A `spell-class` that is no spell, or that needs a missing plugin, only skips that spell: Paper no longer disables
