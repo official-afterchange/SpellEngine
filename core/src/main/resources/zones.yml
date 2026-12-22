@@ -5,6 +5,9 @@ zone1:
     point1: -30,0,-30
     point2: 30,128,30
     message: An anti-magic aura makes your spell fizzle.
+    # disallow-all is true by default, and blocks every spell before the lists below are read.
+    disallow-all: false
+    # Only these spells work in the zone.
     spells:
         - list
         - help
@@ -15,6 +18,8 @@ zone2:
     type: worldguard
     region: arena
     message: You cannot use that spell in the arena.
+    disallow-all: false
+    # Every spell works in the arena but these.
     denied-spells:
         - blink
         - gate

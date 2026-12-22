@@ -211,7 +211,9 @@ public class ManaCommands {
 		Collection<Player> players = context.get(PLAYERS_KEY);
 
 		ManaHandler handler = SpellEngine.services().getManaHandler();
-		boolean updated = players.stream().anyMatch(handler::updateManaRankIfNecessary);
+		// Every player: anyMatch would stop at the first one whose rank changed.
+		boolean updated = false;
+		for (Player player : players) updated |= handler.updateManaRankIfNecessary(player);
 
 		if (!updated) {
 			context.sender().getSender().sendMessage(ComponentUtil.getMessageText(

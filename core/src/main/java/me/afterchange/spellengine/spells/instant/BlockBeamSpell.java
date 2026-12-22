@@ -14,6 +14,7 @@ import org.bukkit.util.EulerAngle;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.event.EventHandler;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.event.player.PlayerArmorStandManipulateEvent;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -367,6 +368,12 @@ public class BlockBeamSpell extends InstantSpell implements TargetedLocationSpel
 	public void onSpellTarget(SpellTargetEvent e) {
 		LivingEntity target = e.getTarget();
 		if (target.getPersistentDataContainer().has(MS_BLOCK_BEAM)) e.setCancelled(true);
+	}
+
+	// A player must not take the head item of a beam's stand, which would copy the block-type item.
+	@EventHandler(ignoreCancelled = true)
+	public void onArmorStandManipulate(PlayerArmorStandManipulateEvent event) {
+		if (event.getRightClicked().getPersistentDataContainer().has(MS_BLOCK_BEAM)) event.setCancelled(true);
 	}
 
 	public Subspell getHitSpell() {

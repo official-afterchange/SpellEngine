@@ -6,6 +6,7 @@ import org.bukkit.entity.LivingEntity;
 import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.config.Name;
+import me.afterchange.spellengine.util.config.OverridePriority;
 
 import me.afterchange.spellengine.SpellFilter;
 import me.afterchange.spellengine.events.PortalEnterEvent;
@@ -22,6 +23,7 @@ public class PortalEnterListener extends PassiveListener {
 		filter = SpellFilter.fromLegacyString(var);
 	}
 
+	@OverridePriority
 	@EventHandler
 	public void onEnter(PortalEnterEvent event) {
 		if (!isCancelStateOk(event.isCancelled())) return;

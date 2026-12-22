@@ -28,8 +28,9 @@ public class LifeLengthTracker implements Listener {
 
 	public int getCurrentLifeLength(Player player) {
 		UUID uuid = player.getUniqueId();
-		if (!lastLifeLength.containsKey(uuid)) return 0;
-		return durationSeconds(lastSpawnMillis.get(uuid));
+		// From the spawn: none yet (between death and respawn), no current life.
+		Long spawn = lastSpawnMillis.get(uuid);
+		return spawn == null ? 0 : durationSeconds(spawn);
 	}
 
 	public int getLastLifeLength(Player player) {

@@ -49,6 +49,10 @@ public class NoMagicZoneManager {
 
 			for (String node : zoneNodes) {
 				zoneConfig = config.getSection("no-magic-zones." + node);
+				if (zoneConfig == null) {
+					MagicLog.error("Invalid no-magic zone '" + node + "': its options are missing.");
+					continue;
+				}
 
 				// Check enabled
 				if (!zoneConfig.getBoolean("enabled", true)) continue;
@@ -74,14 +78,15 @@ public class NoMagicZoneManager {
 					continue;
 				}
 
-				// Create zone
+				// Create zone. An error in one zone (such as "point1: 1,2") skips it: thrown, it would stop the
+				// whole load, and no spell could be cast.
 				try {
 					zone = clazz.getDeclaredConstructor().newInstance();
+					zone.create(node, zoneConfig);
 				} catch (Exception e) {
 					MagicLog.error("Failed to create no-magic zone '" + node + "'", e);
 					continue;
 				}
-				zone.create(node, zoneConfig);
 				zones.put(node, zone);
 				zonesOrdered.add(zone);
 				MagicLog.debug(3, "Loaded no-magic zone: " + node);

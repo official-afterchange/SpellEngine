@@ -90,7 +90,8 @@ public class DisarmSpell extends TargetedSpell implements TargetedEntitySpell {
 		LivingEntity target = data.target();
 
 		ItemStack inHand = getItemInHand(target);
-		if (inHand == null) return noTarget(strInvalidItem, data);
+		// An empty hand gives air, not null: nothing to disarm.
+		if (inHand == null || inHand.isEmpty()) return noTarget(strInvalidItem, data);
 
 		if (disarmable != null) {
 			MagicItemData itemData = MagicItems.getMagicItemDataFromItemStack(inHand);
@@ -106,6 +107,7 @@ public class DisarmSpell extends TargetedSpell implements TargetedEntitySpell {
 			// Only the owner can pick it up: kept by the item itself, through reloads and chunk unloads.
 			if (preventTheft.get(data)) item.setOwner(target.getUniqueId());
 
+			playSpellEffects(data);
 			return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
 		}
 

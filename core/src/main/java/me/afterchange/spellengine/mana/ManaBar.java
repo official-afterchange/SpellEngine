@@ -24,8 +24,9 @@ public class ManaBar {
 
 	public void setRank(ManaRank rank) {
 		this.rank = rank;
-		mana = rank.getStartingMana();
 		maxMana = rank.getMaxMana();
+		// A starting-mana over max-mana would draw a bar longer than its size, which throws.
+		mana = Math.max(0, Math.min(rank.getStartingMana(), maxMana));
 		regenAmount = rank.getRegenAmount();
 		barFormat = rank.getBarFormat();
 	}
@@ -99,7 +100,10 @@ public class ManaBar {
 		if (newAmt > maxMana) newAmt = maxMana;
 		else if (newAmt < 0) newAmt = 0;
 
+		// Bounded again: a listener can set any amount, and more than the maximum breaks the bar.
 		newAmt = callManaChangeEvent(newAmt, reason);
+		if (newAmt > maxMana) newAmt = maxMana;
+		if (newAmt < 0) newAmt = 0;
 		if (newAmt == mana) return false;
 		mana = newAmt;
 		return true;

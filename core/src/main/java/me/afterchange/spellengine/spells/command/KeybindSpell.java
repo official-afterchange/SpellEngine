@@ -131,7 +131,7 @@ public class KeybindSpell extends CommandSpell implements BlockingSuggestionProv
 	public CastResult cast(SpellData data) {
 		if (!(data.caster() instanceof Player caster)) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
-		if (data.args().length != 1) {
+		if (!data.hasArgs() || data.args().length != 1) {
 			sendMessage("Invalid args.", caster);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}

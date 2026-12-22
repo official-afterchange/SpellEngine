@@ -289,8 +289,9 @@ public class HomingProjectileSpell extends TargetedSpell implements TargetedEnti
 				if (proj instanceof Arrow arrow) arrow.setColor(arrowColor.get(finalData));
 				if (proj instanceof WitherSkull witherSkull) witherSkull.setCharged(charged.get(finalData));
 				if (proj instanceof Explosive explosive) explosive.setIsIncendiary(incendiary.get(finalData));
-				if (proj instanceof ProjectileManagerThrownPotion potion) {
-					((ThrownPotion) proj).setItem(potion.getPotion(potionColor.get(finalData)));
+				// The manager gives the potion item, the projectile wears it.
+				if (manager instanceof ProjectileManagerThrownPotion potion && proj instanceof ThrownPotion thrownPotion) {
+					thrownPotion.setItem(potion.getPotion(potionColor.get(finalData)));
 				}
 			});
 
@@ -385,7 +386,7 @@ public class HomingProjectileSpell extends TargetedSpell implements TargetedEnti
 			projectile.getLocation(currentLocation);
 			data = data.location(currentLocation);
 
-			if (counter % airSpellInterval == 0 && airSpell != null) airSpell.subcast(data.noTarget());
+			if (airSpell != null && airSpellInterval > 0 && counter % airSpellInterval == 0) airSpell.subcast(data.noTarget());
 
 			if (intermediateSpecialEffects > 0) playIntermediateEffectLocations(previousLocation, oldVelocity);
 

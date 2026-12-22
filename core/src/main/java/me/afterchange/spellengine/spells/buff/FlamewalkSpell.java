@@ -125,7 +125,8 @@ public class FlamewalkSpell extends BuffSpell {
 
 		@Override
 		public void run() {
-			for (UUID id : entities.keySet()) {
+			// A copy: ending the buff (expired, out of uses or cost) removes the entity from the map.
+			for (UUID id : new ArrayList<>(entities.keySet())) {
 				Entity e = Bukkit.getEntity(id);
 				if (!(e instanceof LivingEntity caster)) continue;
 
@@ -160,6 +161,8 @@ public class FlamewalkSpell extends BuffSpell {
 
 					target.setFireTicks(fireTicks);
 					addUseAndChargeCost(caster);
+					// The buff may have ended with that use: no more burning.
+					if (!isActive(caster)) break;
 
 					playSpellEffects(EffectPosition.TARGET, target, subData);
 					playSpellEffectsTrail(subData.caster().getLocation(), target.getLocation(), subData);

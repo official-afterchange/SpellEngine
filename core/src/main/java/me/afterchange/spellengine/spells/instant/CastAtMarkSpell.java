@@ -46,8 +46,9 @@ public class CastAtMarkSpell extends InstantSpell {
 		markSpell = mark;
 
 		spellToCast = initSubspell(spellToCastName, "CastAtMarkSpell '" + internalName + "' has an invalid spell defined!");
-		
-		initialized = true;
+
+		// Without a spell to cast, the spell stays uninitialized and does nothing.
+		initialized = spellToCast != null;
 	}
 
 	@Override

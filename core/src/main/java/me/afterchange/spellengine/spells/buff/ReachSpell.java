@@ -14,6 +14,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -62,7 +63,7 @@ public class ReachSpell extends BuffSpell {
 			for (String s : list) {
 				Material material = ItemUtil.getMaterial(s);
 				if (material == null) continue;
-				disallowedBreakBlocks.add(material);
+				disallowedPlaceBlocks.add(material);
 			}
 		}
 
@@ -98,6 +99,8 @@ public class ReachSpell extends BuffSpell {
 
 	@EventHandler(priority = EventPriority.HIGHEST)
 	public void onPlayerInteract(PlayerInteractEvent event) {
+		// The off hand fires the event too: one block per click.
+		if (event.getHand() != EquipmentSlot.HAND) return;
 		if (!isActive(event.getPlayer())) return;
 		Player player = event.getPlayer();
 
@@ -110,7 +113,8 @@ public class ReachSpell extends BuffSpell {
 
 		// Get targeted block
 		Action action = event.getAction();
-		RayTraceResult result = rayTraceBlocks(data.spellData);
+		// From the eyes of this player, who may not be the caster of the buff.
+		RayTraceResult result = rayTraceBlocks(data.spellData.caster(player));
 		if (result == null) return;
 
 		Block targetBlock = result.getHitBlock();
@@ -128,11 +132,10 @@ public class ReachSpell extends BuffSpell {
 			// Remove block
 			BlockUtils.playBreakEffect(targetBlock);
 
-			if (!data.dropBlocks) targetBlock.setType(Material.AIR);
-			else {
-				GameMode mode = player.getGameMode();
-				if (mode == GameMode.SURVIVAL || mode == GameMode.ADVENTURE) targetBlock.breakNaturally();
-			}
+			// No drops in creative or spectator, as when breaking a block there.
+			GameMode mode = player.getGameMode();
+			if (data.dropBlocks && (mode == GameMode.SURVIVAL || mode == GameMode.ADVENTURE)) targetBlock.breakNaturally();
+			else targetBlock.setType(Material.AIR);
 
 			addUseAndChargeCost(player);
 		} else if (action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK && airBlock.isReplaceable()) {
@@ -159,6 +162,9 @@ public class ReachSpell extends BuffSpell {
 				return;
 			}
 
+			// The block is placed: no vanilla placement on top of it.
+			event.setCancelled(true);
+
 			// Remove item from hand
 			if (data.consumeBlocks && player.getGameMode() != GameMode.CREATIVE) {
 				if (item.getAmount() > 1) {
@@ -167,10 +173,9 @@ public class ReachSpell extends BuffSpell {
 				} else {
 					player.getEquipment().setItemInMainHand(null);
 				}
-
-				addUseAndChargeCost(player);
-				event.setCancelled(true);
 			}
+
+			addUseAndChargeCost(player);
 		}
 	}
 

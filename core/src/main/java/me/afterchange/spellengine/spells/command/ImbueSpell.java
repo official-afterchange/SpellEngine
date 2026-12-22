@@ -20,6 +20,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.command.CommandSender;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.permissions.PermissionAttachment;
 import org.bukkit.event.player.PlayerInteractEvent;
 
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -35,6 +36,8 @@ import me.afterchange.spellengine.commands.parsers.OwnedSpellParser;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.SpellReagents;
+import me.afterchange.spellengine.SpellCastState;
+import me.afterchange.spellengine.SpellCastResult;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.item.ItemUtil;
 import me.afterchange.spellengine.util.text.ComponentUtil;
@@ -205,7 +208,18 @@ public class ImbueSpell extends CommandSpell implements BlockingSuggestionProvid
 			return;
 		}
 
-		spell.cast(new SpellData(event.getPlayer(), 1.0F, SpellEngine.NULL_ARGS));
+		// A real cast: cooldowns, permissions, no-magic zones and modifiers apply. Only the reagents are skipped,
+		// as charge-reagents-for-spell-per-use has the imbuing pay for every use.
+		Player player = event.getPlayer();
+		PermissionAttachment freeCast = Perm.NO_REAGENTS.has(player) ? null : player.addAttachment(SpellEngine.getInstance(), Perm.NO_REAGENTS.getNode(), true);
+		SpellCastResult result;
+		try {
+			result = spell.hardCast(new SpellData(player, 1.0F, SpellEngine.NULL_ARGS));
+		} finally {
+			if (freeCast != null) freeCast.remove();
+		}
+		if (result.state != SpellCastState.NORMAL || result.action == PostCastAction.ALREADY_HANDLED) return;
+
 		uses--;
 		if (uses <= 0) {
 			// The imbued item is the one of the event's hand, which can be the off hand.

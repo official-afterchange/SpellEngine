@@ -249,6 +249,9 @@ public class ParticleCloudSpell extends TargetedSpell implements TargetedLocatio
 		if (data == null) return;
 
 		event.getAffectedEntities().removeIf(entity -> {
+			// can-target applies to the cloud too: it used to reach the allies and the caster.
+			if (!validTargetList.canTarget(data.caster(), entity)) return true;
+
 			SpellTargetEvent targetEvent = new SpellTargetEvent(this, data.target(entity));
 			return !targetEvent.callEvent();
 		});

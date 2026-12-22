@@ -96,6 +96,7 @@ public class LightningSpell extends TargetedSpell implements TargetedLocationSpe
 			ChargeOption option = new ChargeOption(this, data.caster(), additionalDamage, chargeCreepers.get(data), zapPigs.get(data), transformEntities.get(data));
 			LIGHTNING_LISTENER.get().striking.put(strike.getUniqueId(), option);
 
+			playSpellEffects(data);
 			return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
 		}
 

@@ -171,7 +171,7 @@ public class ScrollSpell extends CommandSpell implements BlockingSuggestionProvi
 
 		int uses = defaultUses;
 		if (data.args().length > 1 && CAST_ARGUMENT_USE_COUNT_PATTERN.asMatchPredicate().test(data.args()[1])) uses = Integer.parseInt(data.args()[1]);
-		if (uses > maxUses || (maxUses > 0 && uses <= 0)) uses = maxUses;
+		if (maxUses > 0 && (uses > maxUses || uses <= 0)) uses = maxUses;
 
 		if (chargeReagentsForSpellPerCharge && uses > 0) {
 			SpellReagents reagents = spell.getReagents().multiply(uses);
@@ -214,7 +214,7 @@ public class ScrollSpell extends CommandSpell implements BlockingSuggestionProvi
 			uses = Integer.parseInt(args[2]);
 		}
 
-		if (uses > maxUses || (maxUses > 0 && uses <= 0)) uses = maxUses;
+		if (maxUses > 0 && (uses > maxUses || uses <= 0)) uses = maxUses;
 
 		int slot = -1;
 		for (int i = 0; i <= 35; i++) {

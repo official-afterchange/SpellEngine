@@ -168,7 +168,7 @@ public class HoldRightSpell extends TargetedSpell implements TargetedEntitySpell
 		private void cast() {
 			lastCast = System.currentTimeMillis();
 
-			spellToCast.subcast(data);
+			if (spellToCast != null) spellToCast.subcast(data);
 			playSpellEffects(data);
 		}
 
