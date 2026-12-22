@@ -4,6 +4,29 @@ Every SpellEngine version, newest first. The format follows [Keep a Changelog](h
 versions follow [Semantic Versioning](https://semver.org) since `1.0.0` (see [Versions](README.md#versions)).
 Full notes, with links to the wiki, are on each [release](https://github.com/official-afterchange/SpellEngine/releases).
 
+## [Unreleased]
+
+### Changed
+- `DisarmSpell`: `prevent-theft` makes the target the owner of the dropped item, which Minecraft keeps with the item:
+  the protection now lasts through chunk unloads.
+- `EmpowerSpell`, `ClaritySpell` and `SpellHasteSpell` only act on casts that go ahead: a cast on cooldown, without its
+  reagents or cancelled no longer uses the buff.
+
+### Fixed
+- Off hand: a tome, an imbued item or an expired conjured item used from the off hand no longer removes the item of the
+  main hand; a scroll is no longer cast twice by one click. The `rightclickblocktype`, `rightclickblockcoord` and
+  `rightclickentity` triggers fire once a click.
+- The `inventoryclick`, `death`, `startswim`, `stopswim` and `missarrow` triggers follow `ignore-cancelled`.
+- Casting with cast items: the short pause after dropping an item or using a block applies without a global cooldown
+  too, and a spell that ignores the global cooldown no longer waits for it.
+- Memory: `KeybindSpell`, `HoldRightSpell` and the cast items forget the players who leave. `SpawnEntitySpell` forgets
+  the entities that are removed, and stops watching their attacks. `RewindSpell` forgets the rewinds that stop, also
+  without a caster. `CarpetSpell` (buff) no longer starts a cast "falling".
+- `HomingMissileSpell`: turning one spell off no longer stops the missiles of the others.
+- `RewindSpell` plays the positions back in order when the target went through the same one twice.
+- The buff trigger, the removal of SpellEngine's leftover entities and `MinionSpell` work on the entities of chunks that
+  load or unload: they used the chunk events, which come before the entities.
+
 ## [3.0.0] - 2026-12-21
 
 ### Added
@@ -324,6 +347,7 @@ commands, `spellengine.` permissions.
 ### Removed
 - MagicXP, `ConjureFireworkSpell`, the Factions, Shop, Memory and Towny addons, deprecated options and Java API.
 
+[Unreleased]: https://github.com/official-afterchange/SpellEngine/compare/3.0.0...HEAD
 [3.0.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/3.0.0
 [2.0.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/2.0.0
 [1.1.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.1.0

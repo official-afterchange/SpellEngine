@@ -41,7 +41,8 @@ import me.afterchange.spellengine.util.world.LocationUtil;
 
 public class HomingMissileSpell extends TargetedSpell implements TargetedEntitySpell, TargetedEntityFromLocationSpell {
 
-	private static final Set<MissileTracker> trackers = new HashSet<>();
+	// This spell's missiles only: turning one spell off must not stop the missiles of the others.
+	private final Set<MissileTracker> trackers = new HashSet<>();
 
 	private NoMagicZoneManager zoneManager;
 

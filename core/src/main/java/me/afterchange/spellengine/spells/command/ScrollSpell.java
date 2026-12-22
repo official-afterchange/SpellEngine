@@ -11,6 +11,7 @@ import org.incendo.cloud.context.CommandInput;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.suggestion.BlockingSuggestionProvider;
 
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -273,6 +274,8 @@ public class ScrollSpell extends CommandSpell implements BlockingSuggestionProvi
 	@EventHandler(priority=EventPriority.MONITOR)
 	public void onPlayerInteract(PlayerInteractEvent event) {
 		if (!actionAllowedForCast(event.getAction())) return;
+		// The scroll is read from the main hand: the off hand event would cast it a second time.
+		if (event.getHand() != EquipmentSlot.HAND) return;
 		Player player = event.getPlayer();
 		ItemStack inHand = player.getInventory().getItemInMainHand();
 		ItemMeta meta = inHand.getItemMeta();
