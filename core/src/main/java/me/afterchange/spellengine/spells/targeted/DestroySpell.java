@@ -57,9 +57,9 @@ public class DestroySpell extends TargetedSpell implements TargetedLocationSpell
 	public DestroySpell(MagicConfig config, String spellName) {
 		super(config, spellName);
 
-		vertRadius = getConfigDataInt("vert-radius", 3);
-		horizRadius = getConfigDataInt("horiz-radius", 3);
-		fallingBlockMaxHeight = getConfigDataInt("falling-block-max-height", 0);
+		vertRadius = getConfigDataInt(renamedOption("vertical-radius", "vert-radius"), 3);
+		horizRadius = getConfigDataInt(renamedOption("horizontal-radius", "horiz-radius"), 3);
+		fallingBlockMaxHeight = getConfigDataInt(renamedOption("falling-block-max-damage", "falling-block-max-height"), 0);
 
 		velocity = getConfigDataDouble("velocity", 0);
 

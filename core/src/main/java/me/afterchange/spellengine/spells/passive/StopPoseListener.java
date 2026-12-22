@@ -30,7 +30,7 @@ public class StopPoseListener extends PassiveListener {
 			try {
 				poses.add(Pose.valueOf(pose.trim().toUpperCase()));
 			} catch (IllegalArgumentException e) {
-				MagicLog.error("Invalid pose '" + pose + "' in startpose trigger on passive spell '" + passiveSpell.getInternalName() + "'");
+				MagicLog.error("Invalid pose '" + pose + "' in stoppose trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 			}
 		}
 	}

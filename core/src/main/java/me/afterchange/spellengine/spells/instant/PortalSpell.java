@@ -78,8 +78,8 @@ public class PortalSpell extends InstantSpell {
 		teleportCooldown = getConfigDataDouble("teleport-cooldown", 5.0);
 		startTeleportCooldown = getConfigDataDouble("start-teleport-cooldown", teleportCooldown);
 
-		hRadiusStart = getConfigDataFloat("horiz-radius", 1F);
-		vRadiusStart = getConfigDataFloat("vert-radius", 1F);
+		hRadiusStart = getConfigDataFloat(renamedOption("horizontal-radius", "horiz-radius"), 1F);
+		vRadiusStart = getConfigDataFloat(renamedOption("vertical-radius", "vert-radius"), 1F);
 		hRadiusEnd = hRadiusStart;
 		vRadiusEnd = vRadiusStart;
 

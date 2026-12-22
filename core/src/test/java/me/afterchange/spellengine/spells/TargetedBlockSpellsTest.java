@@ -54,8 +54,8 @@ class TargetedBlockSpellsTest extends SpellEngineTestBase {
 			    check-plugins: false
 			test-destroy:
 			    spell-class: ".targeted.DestroySpell"
-			    vert-radius: 0
-			    horiz-radius: 1
+			    vertical-radius: 0
+			    horizontal-radius: 1
 			    block-types-to-remove: [dirt]
 			    check-plugins: false
 			""");

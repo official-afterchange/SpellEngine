@@ -250,14 +250,14 @@ public final class GeneralSettings {
 	// Debug and logging
 
 	/**
-	 * @return whether debug messages are on when the plugin loads; /ms debug changes it at runtime
+	 * @return whether debug messages are on when the plugin loads; /se debug changes it at runtime
 	 */
 	public boolean debug() {
 		return debug;
 	}
 
 	/**
-	 * @return the debug level configured, before any change with /ms debug
+	 * @return the debug level configured, before any change with /se debug
 	 */
 	public int getDebugLevelOriginal() {
 		return debugLevel;

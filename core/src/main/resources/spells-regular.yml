@@ -1203,7 +1203,7 @@ stormblock:
     total-pulses: 5
     interval: 30
     max-distance: 15
-    cap-per-player: 2
+    cap-per-entity: 2
     block-type: diamond_block
     unbreakable: false
     only-count-on-success: false

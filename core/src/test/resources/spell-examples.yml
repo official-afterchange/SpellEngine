@@ -2605,8 +2605,8 @@ spells:
     str-cast-self: Your UUID is %var:playeruuid%.
   .targeted.DestroySpell#0:
     spell-class: .targeted.DestroySpell
-    horiz-radius: 3
-    vert-radius: 3
+    horizontal-radius: 3
+    vertical-radius: 3
     velocity: 1
     velocity-type: randomup
   .targeted.DisarmSpell#0:
@@ -3670,7 +3670,7 @@ spells:
     only-count-on-success: true
     str-modifier-failed: The trap can only be placed below your feet!
     str-at-cap: You can only control 2 traps at once!
-    cap-per-player: 2
+    cap-per-entity: 2
     modifiers:
     - pitch >70 required
     spells:
@@ -3971,7 +3971,7 @@ spells:
     totem-name: '&6Totem of Pain'
     only-count-on-success: true
     str-at-cap: You can only control 2 totems at once!
-    cap-per-player: 2
+    cap-per-entity: 2
     spells:
     - AOE_TOTEM
   .targeted.TransmuteSpell#0:

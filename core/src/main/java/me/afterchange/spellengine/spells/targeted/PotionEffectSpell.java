@@ -51,8 +51,8 @@ public class PotionEffectSpell extends TargetedSpell implements TargetedEntitySp
 		ambient = getConfigDataBoolean("ambient", false);
 		targeted = getConfigDataBoolean("targeted", false);
 		override = getConfigDataBoolean("override", false);
-		spellPowerAffectsDuration = getConfigBoolean("spell-power-affects-duration", true);
-		spellPowerAffectsStrength = getConfigBoolean("spell-power-affects-strength", true);
+		spellPowerAffectsDuration = getConfigBoolean(renamedOption("power-affects-duration", "spell-power-affects-duration"), true);
+		spellPowerAffectsStrength = getConfigBoolean(renamedOption("power-affects-strength", "spell-power-affects-strength"), true);
 
 		potionEffects = PotionUtil.getPotionEffects(getConfigList("potion-effects", null), internalName, spellPowerAffectsDuration, spellPowerAffectsStrength);
 	}

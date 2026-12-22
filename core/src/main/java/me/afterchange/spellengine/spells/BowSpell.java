@@ -144,7 +144,7 @@ public class BowSpell extends Spell {
 		for (String itemString : itemStrings) {
 			MagicItemData data = MagicItems.getMagicItemDataFromString(itemString);
 			if (data == null) {
-				MagicLog.error("BowSpell '" + internalName + "' has an magic item '" + itemString + "' defined!");
+				MagicLog.error("BowSpell '" + internalName + "' has an invalid magic item '" + itemString + "' defined!");
 				continue;
 			}
 

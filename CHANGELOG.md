@@ -4,6 +4,31 @@ Every SpellEngine version, newest first. The format follows [Keep a Changelog](h
 versions follow [Semantic Versioning](https://semver.org) since `1.0.0` (see [Versions](README.md#versions)).
 Full notes, with links to the wiki, are on each [release](https://github.com/official-afterchange/SpellEngine/releases).
 
+## [Unreleased]
+
+### Changed
+- Options renamed like those of the other spells. The old names still work, with a deprecation notice in the log
+  at load:
+  - `AreaScanSpell`: `fail-if-not-found` is `fail-if-no-targets`, as in `AreaEffectSpell`.
+  - `DestroySpell` and `PortalSpell`: `vert-radius` and `horiz-radius` are `vertical-radius` and `horizontal-radius`.
+    `DestroySpell`: `falling-block-max-height` is `falling-block-max-damage`, what it is.
+  - `PotionEffectSpell`: `spell-power-affects-duration` and `spell-power-affects-strength` are `power-affects-duration`
+    and `power-affects-strength`. `ReflectSpell`: `spell-power-affects-reflected-power` is
+    `power-affects-reflected-power`.
+  - `InvulnerabilitySpell`: `spell-damage-causes` is `spell-damage-types`, as in `ResistSpell`.
+  - `TotemSpell` and `PulserSpell`: `cap-per-player` is `cap-per-entity`, as in `WallSpell`.
+- Modifier collections (`collection` condition): the failure messages of their checks are only sent when the collection
+  fails as a whole. A collection passing with `pass-condition: ANY` sent them although the spell went ahead.
+- WorldGuard addon: `worldguardstateflag` and `worldguardbooleanflag` give the value WorldGuard gives at the location,
+  with `__global__`, parent regions and regions of the same priority, instead of the flag of the top region only. They
+  also find the flags that plugins enabled after the addon register.
+- For addons: `Spell.renamedOption(option, oldOption)` reads a renamed option under its old name too.
+
+### Fixed
+- Messages: the `stoppose`, `prepareenchant` and `rightclickblocktype` triggers name themselves (and the invalid block
+  type) in their errors; `BowSpell` says "invalid magic item"; the spell logger separates the target with `;`;
+  "OCCURRED".
+
 ## [3.0.0] - 2026-12-21
 
 ### Added
@@ -324,6 +349,7 @@ commands, `spellengine.` permissions.
 ### Removed
 - MagicXP, `ConjureFireworkSpell`, the Factions, Shop, Memory and Towny addons, deprecated options and Java API.
 
+[Unreleased]: https://github.com/official-afterchange/SpellEngine/compare/3.0.0...HEAD
 [3.0.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/3.0.0
 [2.0.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/2.0.0
 [1.1.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.1.0

@@ -32,7 +32,7 @@ public class PrepareEnchantListener extends PassiveListener {
 		for (String item : var.split(MagicItemDataParser.DATA_REGEX)) {
 			MagicItemData itemData = MagicItems.getMagicItemDataFromString(item);
 			if (itemData == null) {
-				MagicLog.error("Invalid magic item '" + item + "' in enchant trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
+				MagicLog.error("Invalid magic item '" + item + "' in prepareenchant trigger on passive spell '" + passiveSpell.getInternalName() + "'.");
 				continue;
 			}
 

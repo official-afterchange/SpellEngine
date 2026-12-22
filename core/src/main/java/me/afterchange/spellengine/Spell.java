@@ -68,6 +68,8 @@ import me.afterchange.spellengine.util.RegistryEntryPredicate;
 import me.afterchange.spellengine.util.SpellUtil;
 import me.afterchange.spellengine.util.config.ConfigReaderUtil;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.config.DeprecationNotice;
+import me.afterchange.spellengine.handlers.DeprecationHandler;
 import me.afterchange.spellengine.util.entity.DelayableEntity;
 import me.afterchange.spellengine.util.entity.TargetBooleanState;
 import me.afterchange.spellengine.util.entity.TargetInfo;
@@ -964,6 +966,24 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 
 	protected ConfigData<NamespacedKey> getConfigDataNamespacedKey(String key, NamespacedKey def) {
 		return ConfigDataUtil.getNamespacedKey(config.getMainConfig(), internalKey + key, def);
+	}
+
+	/**
+	 * The name to read an option by, for an option that was renamed: the old name while the spell uses it (and not
+	 * the new one), with a deprecation notice, else the new name. Old configurations keep working.
+	 *
+	 * @param option the name of the option
+	 * @param oldOption its name before
+	 */
+	protected String renamedOption(String option, String oldOption) {
+		if (config.contains(internalKey + option) || !config.contains(internalKey + oldOption)) return option;
+
+		DeprecationHandler deprecations = services.getDeprecationManager();
+		if (deprecations != null) deprecations.addDeprecation(this, new DeprecationNotice(
+			"The option '" + oldOption + "' is now named '" + option + "'.",
+			"Rename '" + oldOption + "' to '" + option + "', with the same value."
+		));
+		return oldOption;
 	}
 
 	/**

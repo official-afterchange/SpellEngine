@@ -2,6 +2,8 @@ package me.afterchange.spellengine.castmodifiers.conditions;
 
 import java.util.List;
 import java.util.ArrayList;
+import java.util.function.Predicate;
+import java.util.function.BiFunction;
 
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
@@ -103,196 +105,99 @@ public class MultiCondition extends Condition implements IModifier {
 
 	@Override
 	public boolean check(LivingEntity caster) {
-		int pass = 0;
-		int fail = 0;
-		for (Modifier m : modifiers) {
-			boolean check = m.check(caster);
-			if (check) pass++;
-			else {
-				fail++;
-				String msg = m.getStrModifierFailed();
-				if (msg != null) MessageUtil.sendMessage(msg, caster, null);
-			}
-			if (!passCondition.shouldContinue(pass, fail)) return passCondition.hasPassed(pass, fail);
-		}
-		return passCondition.hasPassed(pass, fail);
+		return evaluate(m -> m.check(caster), caster, null);
 	}
 
 	@Override
 	public boolean check(LivingEntity caster, LivingEntity target) {
-		int pass = 0;
-		int fail = 0;
-		for (Modifier m : modifiers) {
-			boolean check = m.check(caster, target);
-			if (check) pass++;
-			else {
-				fail++;
-				String msg = m.getStrModifierFailed();
-				if (msg != null) MessageUtil.sendMessage(msg, caster, null);
-			}
-			if (!passCondition.shouldContinue(pass, fail)) return passCondition.hasPassed(pass, fail);
-		}
-		return passCondition.hasPassed(pass, fail);
+		return evaluate(m -> m.check(caster, target), caster, null);
 	}
 
 	@Override
 	public boolean check(LivingEntity caster, Location location) {
-		int pass = 0;
-		int fail = 0;
-		for (Modifier m : modifiers) {
-			boolean check = m.check(caster, location);
-			if (check) pass++;
-			else {
-				fail++;
-				String msg = m.getStrModifierFailed();
-				if (msg != null) MessageUtil.sendMessage(msg, caster, null);
-			}
-			if (!passCondition.shouldContinue(pass, fail)) return passCondition.hasPassed(pass, fail);
-		}
-		return passCondition.hasPassed(pass, fail);
+		return evaluate(m -> m.check(caster, location), caster, null);
 	}
 
 	@Override
 	public boolean apply(SpellCastEvent event) {
-		int pass = 0;
-		int fail = 0;
-		for (Modifier m : modifiers) {
-			boolean check = m.apply(event);
-			if (check) pass++;
-			else {
-				fail++;
-				String msg = m.getStrModifierFailed();
-				if (msg != null) MessageUtil.sendMessage(msg, event.getCaster(), event.getSpellData());
-			}
-			if (!passCondition.shouldContinue(pass, fail)) return passCondition.hasPassed(pass, fail);
-		}
-		return passCondition.hasPassed(pass, fail);
+		return evaluate(m -> m.apply(event), event.getCaster(), event.getSpellData());
 	}
 
 	@Override
 	public boolean apply(ManaChangeEvent event) {
-		int pass = 0;
-		int fail = 0;
-		for (Modifier m : modifiers) {
-			boolean check = m.apply(event);
-			if (check) pass++;
-			else {
-				fail++;
-				String msg = m.getStrModifierFailed();
-				if (msg != null) MessageUtil.sendMessage(msg, event.getPlayer(), null);
-			}
-
-			if (!passCondition.shouldContinue(pass, fail)) return passCondition.hasPassed(pass, fail);
-		}
-		return passCondition.hasPassed(pass, fail);
+		return evaluate(m -> m.apply(event), event.getPlayer(), null);
 	}
 
 	@Override
 	public boolean apply(SpellTargetEvent event) {
-		int pass = 0;
-		int fail = 0;
-		for (Modifier m : modifiers) {
-			boolean check = m.apply(event);
-			if (check) pass++;
-			else {
-				fail++;
-				String msg = m.getStrModifierFailed();
-				if (msg != null) MessageUtil.sendMessage(msg, event.getCaster(), event.getSpellData());
-			}
-
-			if (!passCondition.shouldContinue(pass, fail)) return passCondition.hasPassed(pass, fail);
-		}
-		return passCondition.hasPassed(pass, fail);
+		return evaluate(m -> m.apply(event), event.getCaster(), event.getSpellData());
 	}
 
 	@Override
 	public boolean apply(SpellTargetLocationEvent event) {
-		int pass = 0;
-		int fail = 0;
-		for (Modifier m : modifiers) {
-			boolean check = m.apply(event);
-			if (check) pass++;
-			else {
-				fail++;
-				String msg = m.getStrModifierFailed();
-				if (msg != null) MessageUtil.sendMessage(msg, event.getCaster(), event.getSpellData());
-			}
-
-			if (!passCondition.shouldContinue(pass, fail)) return passCondition.hasPassed(pass, fail);
-		}
-		return passCondition.hasPassed(pass, fail);
+		return evaluate(m -> m.apply(event), event.getCaster(), event.getSpellData());
 	}
 
 	@Override
 	public boolean apply(SpellEngineGenericPlayerEvent event) {
-		int pass = 0;
-		int fail = 0;
-		for (Modifier m : modifiers) {
-			boolean check = m.apply(event);
-			if (check) pass++;
-			else {
-				fail++;
-				String msg = m.getStrModifierFailed();
-				if (msg != null) MessageUtil.sendMessage(msg, event.getPlayer(), null);
-			}
-
-			if (!passCondition.shouldContinue(pass, fail)) return passCondition.hasPassed(pass, fail);
-		}
-		return passCondition.hasPassed(pass, fail);
+		return evaluate(m -> m.apply(event), event.getPlayer(), null);
 	}
 
 	@Override
 	public ModifierResult apply(LivingEntity caster, SpellData data) {
-		int pass = 0;
-		int fail = 0;
-		for (Modifier m : modifiers) {
-			ModifierResult result = m.apply(caster, data);
-			data = result.data();
-			if (result.check()) pass++;
-			else {
-				fail++;
-				String msg = m.getStrModifierFailed();
-				if (msg != null) MessageUtil.sendMessage(msg, caster, result.data());
-			}
-			if (!passCondition.shouldContinue(pass, fail)) return new ModifierResult(data, passCondition.hasPassed(pass, fail));
-		}
-		return new ModifierResult(data, passCondition.hasPassed(pass, fail));
+		return evaluate((m, d) -> m.apply(caster, d), caster, data);
 	}
 
 	@Override
 	public ModifierResult apply(LivingEntity caster, LivingEntity target, SpellData data) {
-		int pass = 0;
-		int fail = 0;
-		for (Modifier m : modifiers) {
-			ModifierResult result = m.apply(caster, target, data);
-			data = result.data();
-			if (result.check()) pass++;
-			else {
-				fail++;
-				String msg = m.getStrModifierFailed();
-				if (msg != null) MessageUtil.sendMessage(msg, caster, result.data());
-			}
-			if (!passCondition.shouldContinue(pass, fail)) return new ModifierResult(data, passCondition.hasPassed(pass, fail));
-		}
-		return new ModifierResult(data, passCondition.hasPassed(pass, fail));
+		return evaluate((m, d) -> m.apply(caster, target, d), caster, data);
 	}
 
 	@Override
 	public ModifierResult apply(LivingEntity caster, Location target, SpellData data) {
+		return evaluate((m, d) -> m.apply(caster, target, d), caster, data);
+	}
+
+	/**
+	 * Checks the modifiers in order, until the pass condition is decided.
+	 *
+	 * @param recipient who gets the failure messages
+	 */
+	private boolean evaluate(Predicate<Modifier> check, LivingEntity recipient, SpellData data) {
+		return evaluate((m, d) -> new ModifierResult(d, check.test(m)), recipient, data).check();
+	}
+
+	/**
+	 * Checks the modifiers in order, each with the data the previous ones gave, until the pass condition is decided.
+	 * The messages of the failed checks are sent only if the collection fails as a whole: a collection that passes
+	 * (with ANY, for example) used to send them although the spell went ahead.
+	 *
+	 * @param recipient who gets the failure messages
+	 */
+	private ModifierResult evaluate(BiFunction<Modifier, SpellData, ModifierResult> check, LivingEntity recipient, SpellData data) {
 		int pass = 0;
 		int fail = 0;
+		List<String> failMessages = new ArrayList<>();
+
 		for (Modifier m : modifiers) {
-			ModifierResult result = m.apply(caster, target, data);
+			ModifierResult result = check.apply(m, data);
 			data = result.data();
+
 			if (result.check()) pass++;
 			else {
 				fail++;
 				String msg = m.getStrModifierFailed();
-				if (msg != null) MessageUtil.sendMessage(msg, caster, result.data());
+				if (msg != null) failMessages.add(msg);
 			}
-			if (!passCondition.shouldContinue(pass, fail)) return new ModifierResult(data, passCondition.hasPassed(pass, fail));
+
+			if (!passCondition.shouldContinue(pass, fail)) break;
 		}
-		return new ModifierResult(data, passCondition.hasPassed(pass, fail));
+
+		boolean passed = passCondition.hasPassed(pass, fail);
+		if (!passed) {
+			for (String msg : failMessages) MessageUtil.sendMessage(msg, recipient, data);
+		}
+		return new ModifierResult(data, passed);
 	}
 
 	public enum PassCondition {
