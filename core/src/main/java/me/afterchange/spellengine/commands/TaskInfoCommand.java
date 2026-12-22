@@ -28,7 +28,7 @@ public class TaskInfoCommand {
 	}
 
 	private static void taskInfo(CommandContext<CommandSourceStack> context) {
-		long msTasks = Bukkit.getScheduler().getPendingTasks().stream()
+		long pluginTasks = Bukkit.getScheduler().getPendingTasks().stream()
 			.filter(task -> SpellEngine.getInstance().equals(task.getOwner()))
 			.count();
 
@@ -39,7 +39,7 @@ public class TaskInfoCommand {
 			Component.text()
 				.content("Tasks:")
 				.appendNewline()
-				.append(Component.text(" * Bukkit Scheduler - ").append(number(msTasks)))
+				.append(Component.text(" * Bukkit Scheduler - ").append(number(pluginTasks)))
 				.appendNewline()
 				.append(Component.text(" * Entity Scheduler - ").append(number(handler.countEntitySchedulerTasks())))
 				.appendNewline()

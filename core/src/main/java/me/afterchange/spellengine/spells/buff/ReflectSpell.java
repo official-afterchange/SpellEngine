@@ -70,7 +70,7 @@ public class ReflectSpell extends BuffSpell {
 
 		reflectDamage = getConfigDataBoolean("reflect-damage", true);
 		reflectBeneficial = getConfigDataBoolean("reflect-beneficial", false);
-		spellPowerAffectsReflectedPower = getConfigDataBoolean("spell-power-affects-reflected-power", false);
+		spellPowerAffectsReflectedPower = getConfigDataBoolean(renamedOption("power-affects-reflected-power", "spell-power-affects-reflected-power"), false);
 		constantReflectedSpellPowerMultiplier = getConfigDataBoolean("constant-reflected-spell-power-multiplier", true);
 		delayedReflectionSpellsUsePayloadShieldBreaker = getConfigDataBoolean("delayed-reflection-spells-use-payload-shield-breaker", true);
 

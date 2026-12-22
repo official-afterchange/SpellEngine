@@ -93,7 +93,7 @@ public class MagicLogger implements Listener {
 				"; spell=" + event.getSpell().getInternalName() + 
 				"; caster=" + (caster != null ? caster.getName() : "null") + 
 				"; casterLoc=" + (caster != null ? formatLoc(caster.getLocation()) : "null") +
-				": target=" + getTargetName(event.getTarget()) + 
+				"; target=" + getTargetName(event.getTarget()) + 
 				"; targetLoc=" + formatLoc(event.getTarget().getLocation()) +
 				"; cancelled=" + event.isCancelled());
 	}

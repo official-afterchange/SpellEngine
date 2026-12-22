@@ -84,14 +84,14 @@ public final class ErrorReporter {
 		SpellEngine plugin = SpellEngine.getInstance();
 
 		if (!SpellEngine.services().getSettings().errorLoggingEnabled()) {
-			plugin.getLogger().log(Level.SEVERE, "AN EXCEPTION HAS OCCURED:", ex);
+			plugin.getLogger().log(Level.SEVERE, "AN EXCEPTION HAS OCCURRED:", ex);
 			return;
 		}
 
 		File folder = new File(plugin.getDataFolder(), "errors");
 		if (!folder.exists()) folder.mkdir();
 
-		plugin.getLogger().severe("AN EXCEPTION HAS OCCURED (identical errors in the next minute are only counted):");
+		plugin.getLogger().severe("AN EXCEPTION HAS OCCURRED (identical errors in the next minute are only counted):");
 		try (PrintWriter writer = new PrintWriter(newErrorFile(folder))) {
 			String previous = null;
 			for (Throwable t = ex; t != null; t = t.getCause()) {

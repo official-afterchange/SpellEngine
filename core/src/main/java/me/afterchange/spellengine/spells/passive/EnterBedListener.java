@@ -19,7 +19,7 @@ public class EnterBedListener extends PassiveListener {
 
 	@OverridePriority
 	@EventHandler
-	public void onDeath(PlayerBedEnterEvent event) {
+	public void onEnterBed(PlayerBedEnterEvent event) {
 		if (!isCancelStateOk(event.isCancelled())) return;
 
 		Player player = event.getPlayer();

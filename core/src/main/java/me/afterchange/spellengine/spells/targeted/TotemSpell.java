@@ -129,7 +129,7 @@ public class TotemSpell extends TargetedSpell implements TargetedLocationSpell {
 		interval = getConfigDataInt("interval", 30);
 		maxDuration = getConfigDataInt("max-duration", 0);
 		totalPulses = getConfigDataInt("total-pulses", 5);
-		capPerPlayer = getConfigInt("cap-per-player", 10);
+		capPerPlayer = getConfigInt(renamedOption("cap-per-entity", "cap-per-player"), 10);
 
 		maxDistance = getConfigDataDouble("max-distance", 30);
 

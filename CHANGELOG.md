@@ -26,6 +26,22 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
 - The jar relocates ANTLR and exp4j (embedded by EffectLib), which other plugins also embed, and no longer includes
   compile-time annotations nor an EffectLib script.
 - `NOTICE.md` and `3rd_party_licenses/LICENSE-MIT` list the libraries the jar includes, with their copyright notices.
+- Options renamed like those of the other spells. The old names still work, with a deprecation notice in the log
+  at load:
+  - `AreaScanSpell`: `fail-if-not-found` is `fail-if-no-targets`, as in `AreaEffectSpell`.
+  - `DestroySpell` and `PortalSpell`: `vert-radius` and `horiz-radius` are `vertical-radius` and `horizontal-radius`.
+    `DestroySpell`: `falling-block-max-height` is `falling-block-max-damage`, what it is.
+  - `PotionEffectSpell`: `spell-power-affects-duration` and `spell-power-affects-strength` are `power-affects-duration`
+    and `power-affects-strength`. `ReflectSpell`: `spell-power-affects-reflected-power` is
+    `power-affects-reflected-power`.
+  - `InvulnerabilitySpell`: `spell-damage-causes` is `spell-damage-types`, as in `ResistSpell`.
+  - `TotemSpell` and `PulserSpell`: `cap-per-player` is `cap-per-entity`, as in `WallSpell`.
+- Modifier collections (`collection` condition): the failure messages of their checks are only sent when the collection
+  fails as a whole. A collection passing with `pass-condition: ANY` sent them although the spell went ahead.
+- WorldGuard addon: `worldguardstateflag` and `worldguardbooleanflag` give the value WorldGuard gives at the location,
+  with `__global__`, parent regions and regions of the same priority, instead of the flag of the top region only. They
+  also find the flags that plugins enabled after the addon register.
+- For addons: `Spell.renamedOption(option, oldOption)` reads a renamed option under its old name too.
 
 ### Fixed
 - `ConjureBookSpell`: the arguments put in the book (`{{0}}`...) can no longer add MiniMessage tags, such as a click
@@ -135,6 +151,9 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
 - Two errors in the same millisecond no longer write the same file in `errors/`.
 - Teams addon: `/seteams reload` no longer leaves the jar's `config.yml` open.
 - The glow handler is added on the network thread, once, and only for real players, like the other packet handlers.
+- Messages: the `stoppose`, `prepareenchant` and `rightclickblocktype` triggers name themselves (and the invalid block
+  type) in their errors; `BowSpell` says "invalid magic item"; the spell logger separates the target with `;`;
+  "OCCURRED".
 
 ## [3.0.0] - 2026-12-21
 

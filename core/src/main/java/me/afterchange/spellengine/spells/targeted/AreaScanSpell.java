@@ -95,7 +95,7 @@ public class AreaScanSpell extends TargetedSpell implements TargetedLocationSpel
 
 		pointBlank = getConfigDataBoolean("point-blank", false);
 		blockCoords = getConfigDataBoolean("block-coords", false);
-		failIfNoTargets = getConfigDataBoolean("fail-if-not-found", true);
+		failIfNoTargets = getConfigDataBoolean(renamedOption("fail-if-no-targets", "fail-if-not-found"), true);
 		powerAffectsRadius = getConfigDataBoolean("power-affects-radius", true);
 		powerAffectsMaxBlocks = getConfigDataBoolean("power-affects-max-blocks", true);
 

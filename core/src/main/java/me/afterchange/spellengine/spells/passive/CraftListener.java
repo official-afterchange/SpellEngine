@@ -61,10 +61,7 @@ public class CraftListener extends PassiveListener {
 	}
 
 	private boolean contains(MagicItemData itemData) {
-		for (MagicItemData data : items) {
-			if (data.matches(itemData)) return true;
-		}
-		return false;
+		return anyMatches(items, itemData);
 	}
 
 }

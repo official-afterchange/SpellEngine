@@ -43,7 +43,7 @@ public class MagicSpellListener implements Listener {
 		if (target == null)
 			return;
 
-		if (isMSEntity(target)) {
+		if (isSpellEngineEntity(target)) {
 			event.setCancelled(true);
 			return;
 		}
@@ -61,7 +61,7 @@ public class MagicSpellListener implements Listener {
 	public void onProjectileHit(ParticleProjectileHitEvent event) {
 		LivingEntity target = event.getTarget();
 		if (target == null) return;
-		if (isMSEntity(target)) event.setCancelled(true);
+		if (isSpellEngineEntity(target)) event.setCancelled(true);
 	}
 
 	/**
@@ -72,7 +72,7 @@ public class MagicSpellListener implements Listener {
 	public void onEntitiesLoad(EntitiesLoadEvent event) {
 		// The entities load apart from their chunk: when the chunk loads, they are often not there yet.
 		for (Entity entity : event.getEntities()) {
-			if (!isMSEntity(entity)) continue;
+			if (!isSpellEngineEntity(entity)) continue;
 			entity.remove();
 		}
 	}
@@ -80,7 +80,7 @@ public class MagicSpellListener implements Listener {
 	@EventHandler
 	public void onEntityDamage(EntityDamageEvent event) {
 		Entity entity = event.getEntity();
-		if (!isMSEntity(entity)) return;
+		if (!isSpellEngineEntity(entity)) return;
 		event.setCancelled(true);
 	}
 
@@ -104,7 +104,7 @@ public class MagicSpellListener implements Listener {
 		event.getEntity().getPersistentDataContainer().remove(EntityData.MS_PASSENGER);
 	}
 
-	private boolean isMSEntity(Entity entity) {
+	private boolean isSpellEngineEntity(Entity entity) {
 		return entity.getScoreboardTags().contains(ArmorStandEffect.ENTITY_TAG) || entity.getScoreboardTags().contains(EntityEffect.ENTITY_TAG);
 	}
 

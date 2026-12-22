@@ -19,7 +19,7 @@ public class LeaveBedListener extends PassiveListener {
 
 	@OverridePriority
 	@EventHandler
-	public void onDeath(PlayerBedLeaveEvent event) {
+	public void onLeaveBed(PlayerBedLeaveEvent event) {
 		if (!isCancelStateOk(event.isCancelled())) return;
 
 		Player caster = event.getPlayer();

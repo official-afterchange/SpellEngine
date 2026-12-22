@@ -32,7 +32,7 @@ public class RightClickBlockTypeListener extends PassiveListener {
 			s = s.trim();
 			Material m = ItemUtil.getMaterial(s);
 			if (m == null) {
-				MagicLog.error("Invalid block type on rightclickblocktype trigger '" + var + "' on passive spell '" + passiveSpell.getInternalName() + "'");
+				MagicLog.error("Invalid block type '" + s + "' on rightclickblocktype trigger on passive spell '" + passiveSpell.getInternalName() + "'");
 				continue;
 			}
 

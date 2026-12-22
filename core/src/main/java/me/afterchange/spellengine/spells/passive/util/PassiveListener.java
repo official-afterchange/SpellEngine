@@ -1,5 +1,7 @@
 package me.afterchange.spellengine.spells.passive.util;
 
+import java.util.Collection;
+
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.event.EventPriority;
@@ -7,6 +9,8 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.configuration.ConfigurationSection;
 
 import org.jetbrains.annotations.NotNull;
+
+import me.afterchange.spellengine.util.magicitems.MagicItemData;
 
 import me.afterchange.spellengine.Spellbook;
 import me.afterchange.spellengine.util.config.Name;
@@ -78,6 +82,16 @@ public abstract class PassiveListener implements Listener {
 		return true;
 	}
 	
+	/**
+	 * Whether the item matches one of the items of the trigger: the check the item triggers share.
+	 */
+	protected static boolean anyMatches(Collection<MagicItemData> items, MagicItemData itemData) {
+		for (MagicItemData data : items) {
+			if (data.matches(itemData)) return true;
+		}
+		return false;
+	}
+
 	public abstract void initialize(@NotNull String var);
 
 	/**
