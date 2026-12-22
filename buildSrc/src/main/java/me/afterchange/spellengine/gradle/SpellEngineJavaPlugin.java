@@ -13,10 +13,8 @@ public class SpellEngineJavaPlugin implements Plugin<Project> {
 
     private static final String[] MAVEN_URLS = new String[]{
         "https://repo.papermc.io/repository/maven-public/",
-        "https://jitpack.io",
         "https://repo.codemc.org/repository/maven-public",
         "https://maven.enginehub.org/repo/",
-        "https://repo.extendedclip.com/releases/",
     };
 
     @Override
@@ -33,9 +31,20 @@ public class SpellEngineJavaPlugin implements Plugin<Project> {
 
         RepositoryHandler repositories = target.getRepositories();
         repositories.mavenCentral();
-	    for (String url : MAVEN_URLS) {
+        for (String url : MAVEN_URLS) {
             repositories.maven(repo -> repo.setUrl(url));
         }
+
+        // Asked only for what they host: JitPack builds any GitHub project on demand, so it must not answer for the
+        // other dependencies (and it is slow to say it has none).
+        repositories.maven(repo -> {
+            repo.setUrl("https://jitpack.io");
+            repo.content(content -> content.includeGroupByRegex("com\\.github\\..*"));
+        });
+        repositories.maven(repo -> {
+            repo.setUrl("https://repo.extendedclip.com/releases/");
+            repo.content(content -> content.includeGroup("me.clip"));
+        });
     }
 
 }

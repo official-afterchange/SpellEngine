@@ -23,23 +23,22 @@ public class NoMagicZoneWorldGuard extends NoMagicZone {
 	private String worldName;
 	private String regionName;
 
+	// Whether the missing region was reported: inZone runs at every cast, the console would be flooded.
+	private boolean reportedMissingRegion = false;
+
 	@Override
 	public void initialize(ConfigurationSection config) {
 		worldName = config.getString("world");
 		regionName = config.getString("region");
+
+		// Reported once, when loading: the zone then never applies.
+		if (regionName == null) MagicLog.error("No-magic zone '" + getId() + "' has no 'region': it applies nowhere.");
+		else if (worldName == null) MagicLog.error("No-magic zone '" + getId() + "' has no 'world': it applies nowhere.");
 	}
 
 	@Override
 	public boolean inZone(Location location) {
-		if (regionName == null) {
-			MagicLog.error("Failed to access WorldGuard region - no region specified.");
-			return false;
-		}
-
-		if (worldName == null) {
-			MagicLog.error("Failed to access WorldGuard region '" + regionName + "' - no world specified.");
-			return false;
-		}
+		if (regionName == null || worldName == null) return false;
 
 		World world = location.getWorld();
 		if (world == null || !world.getName().equals(worldName)) return false;
@@ -51,9 +50,12 @@ public class NoMagicZoneWorldGuard extends NoMagicZone {
 
 		ProtectedRegion region = regionManager == null ? null : regionManager.getRegion(regionName);
 		if (region == null) {
-			MagicLog.error("Failed to access WorldGuard region '" + regionName + "' - no such region exists.");
+			// Once until it exists: the region can be created later, without a reload.
+			if (!reportedMissingRegion) MagicLog.error("No-magic zone '" + getId() + "': there is no WorldGuard region '" + regionName + "' in the world '" + worldName + "'.");
+			reportedMissingRegion = true;
 			return false;
 		}
+		reportedMissingRegion = false;
 
 		return region.getType() == RegionType.GLOBAL || region.contains(location.getBlockX(), location.getBlockY(), location.getBlockZ());
 	}

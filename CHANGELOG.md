@@ -4,6 +4,23 @@ Every SpellEngine version, newest first. The format follows [Keep a Changelog](h
 versions follow [Semantic Versioning](https://semver.org) since `1.0.0` (see [Versions](README.md#versions)).
 Full notes, with links to the wiki, are on each [release](https://github.com/official-afterchange/SpellEngine/releases).
 
+## [Unreleased]
+
+### Changed
+- `general.yml`: `entity-names.snowman` is now `snow_golem`, the name of the entity type; `snowman` was never read.
+- The jar relocates ANTLR and exp4j (embedded by EffectLib), which other plugins also embed, and no longer includes
+  compile-time annotations nor an EffectLib script.
+- `NOTICE.md` and `3rd_party_licenses/LICENSE-MIT` list the libraries the jar includes, with their copyright notices.
+
+### Fixed
+- Commands: the parsers and Brigadier mappings of cloud-minecraft-extras are loaded, their service files now naming
+  their relocated classes.
+- WorldGuard addon: a no-magic zone without `region` or `world`, or with a region that does not exist, is reported
+  once instead of at every cast.
+- Two errors in the same millisecond no longer write the same file in `errors/`.
+- Teams addon: `/seteams reload` no longer leaves the jar's `config.yml` open.
+- The glow handler is added on the network thread, once, and only for real players, like the other packet handlers.
+
 ## [3.0.0] - 2026-12-21
 
 ### Added
@@ -324,6 +341,7 @@ commands, `spellengine.` permissions.
 ### Removed
 - MagicXP, `ConjureFireworkSpell`, the Factions, Shop, Memory and Towny addons, deprecated options and Java API.
 
+[Unreleased]: https://github.com/official-afterchange/SpellEngine/compare/3.0.0...HEAD
 [3.0.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/3.0.0
 [2.0.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/2.0.0
 [1.1.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.1.0
