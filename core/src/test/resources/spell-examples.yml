@@ -131,6 +131,124 @@ spells:
           - '&9You are now at...'
           - '&cX: &4%var:meta_bed_location_x:0% &cY: &4%var:meta_bed_location_y:0% &cZ: &4%var:meta_bed_location_z:0%'
         stay-open: true
+  .MultiSpell#0:
+    spell-class: .MultiSpell
+    name: '&2Tree &aBeam'
+    spells:
+    - Branch_Beam_1
+    - Branch_Beam_2
+    - Branch_Beam_3
+    - Branch_Beam_4
+    - Branch_Beam_5
+    effects:
+      1:
+        position: caster
+        effect: sound
+        sound: block.grass.break
+        volume: 5
+        pitch: 0.5
+  .MultiSpell#1:
+    spell-class: .MultiSpell
+    name: '&d&oMagic &5Mine &7- Mark'
+    spells:
+    - Magic_Mine_Buff_Dummy
+    - Magic_Mine_Beam
+    cost:
+    - coal 1
+    - redstone 1
+    - flint 1
+    - iron_ingot 1
+    str-cost: 'In order to set up your Magic Mine you need the following: - 1 coal - 1 redstone dust - 1 flint - 1 iron ingot'
+    str-cast-self: You have set up a location for your Magic Mine!
+    modifiers:
+    - buffactive Magic_Mine_Buff_Dummy cast Magic_Mine_PPJ_Modify
+  .MultiSpell#2:
+    spell-class: .MultiSpell
+    helper-spell: true
+    spells:
+    - Magic_Mine_Remove_Mark
+    - Magic_Mine_PPJ_Modify
+  .MultiSpell#3:
+    spell-class: .MultiSpell
+    variable-mods-cast:
+    - response =unset
+    spells:
+    - conversation
+    - conversation_loop
+  .MultiSpell#4:
+    spell-class: .MultiSpell
+    helper-spell: true
+    modifiers:
+    - variablestringequals response=unset deny
+    spells:
+    - report_response(mode=full)
+    - stop_loop
+  .MultiSpell#5:
+    spell-class: .MultiSpell
+    spells:
+    - froghop_leap1
+    - DELAY 12
+    - froghop_leap2
+    - DELAY 16
+    - froghop_leap3
+  .MultiSpell#6:
+    spell-class: .MultiSpell
+    cast-random-spell-instead: true
+    spells:
+    - coinflip_heads(mode=full)
+    - coinflip_tails(mode=full)
+  .MultiSpell#7:
+    spell-class: .MultiSpell
+    cast-random-spell-instead: true
+    enable-custom-spell-cast-chance: true
+    spells:
+    - rigged_coinflip_heads(mode=full):1
+    - rigged_coinflip_tails(mode=full):5
+  .MultiSpell#8:
+    spell-class: .MultiSpell
+    cast-random-spell-instead: true
+    enable-individual-chances: true
+    spells:
+    - flower1(mode=full):100
+    - flower2(mode=full):75
+    - flower3(mode=full):50
+  .MultiSpell#9:
+    spell-class: .MultiSpell
+    name: Astral Spheres
+    cast-item: bone
+    cooldown: 20
+    cost:
+    - mana 25
+    str-cost: 25 Mana
+    permission-name: astral_spheres
+    spells:
+    - ORBIT_ASTRAL_SPHERES_1
+    - ORBIT_ASTRAL_SPHERES_2
+    - ORBIT_ASTRAL_SPHERES_3
+  .MultiSpell#10:
+    spell-class: .MultiSpell
+    name: Charm
+    cast-item: stick
+    cooldown: 10
+    spells:
+    - Charm_Loop
+  .MultiSpell#11:
+    spell-class: .MultiSpell
+    spells:
+    - Charm
+    - DELAY 1
+    - Charm_Loop
+    modifiers:
+    - variable Charm_Counter=60 denied
+    variable-mods-cast:
+    - Charm_Counter +1
+  .MultiSpell#12:
+    spell-class: .MultiSpell
+    always-granted: true
+    permission-name: pyro
+    spells:
+    - sub_spell_dummy
+    - sub_spell_msg(mode=full)
   .OffhandCooldownSpell#0:
     spell-class: .OffhandCooldownSpell
     item: stone
@@ -329,6 +447,87 @@ spells:
     spells:
     - say1 1
     - say2 10
+  .TargetedMultiSpell#0:
+    spell-class: .TargetedMultiSpell
+    helper-spell: true
+    stop-on-fail: false
+    require-entity-target: false
+    spells:
+    - Leaves_Beam_1
+    - Leaves_Beam_2
+    - Leaves_Beam_3
+    - Leaves_Beam_4
+    - Leaves_Beam_5
+    - Leaves_Beam_6
+    - Leaves_Beam_7
+  .TargetedMultiSpell#1:
+    spell-class: .TargetedMultiSpell
+    helper-spell: true
+    permission-name: smoke_bomb
+    require-entity-target: false
+    stop-on-fail: false
+    spells:
+    - EFF_SMOKE_BOMB
+    - DELAY 2
+    - EFF_SMOKE_BOMB
+    - DELAY 2
+    - EFF_SMOKE_BOMB
+    - DELAY 2
+    - EFF_SMOKE_BOMB
+    - DELAY 2
+    - EFF_SMOKE_BOMB
+    - DELAY 2
+    - EFF_SMOKE_BOMB
+    - DELAY 2
+    - EFF_SMOKE_BOMB
+    - DELAY 2
+    - EFF_SMOKE_BOMB
+    - DELAY 2
+    - EFF_SMOKE_BOMB
+    - DELAY 2
+    - EFF_SMOKE_BOMB
+    - DELAY 2
+    - EFF_SMOKE_BOMB
+  .TargetedMultiSpell#2:
+    spell-class: .TargetedMultiSpell
+    helper-spell: true
+    stop-on-fail: false
+    require-entity-target: false
+    spells:
+    - Magic_Mine_Effect
+    - Magic_Mine_PPJ_Modify
+    - Magic_Mine_Remove_Mark
+  .TargetedMultiSpell#3:
+    spell-class: .TargetedMultiSpell
+    helper-spell: true
+    stop-on-fail: false
+    require-entity-target: false
+    spells:
+    - Magic_Mine_Mark
+    - Magic_Mine_PPJ
+  .TargetedMultiSpell#4:
+    spell-class: .TargetedMultiSpell
+    spells:
+    - Item-Display-Example
+  .TargetedMultiSpell#5:
+    spell-class: .TargetedMultiSpell
+    require-entity-target: false
+    spells:
+    - OffsetLocation
+  .TargetedMultiSpell#6:
+    spell-class: .TargetedMultiSpell
+    cooldown: 10
+    cost:
+    - mana 5
+    str-cost: 5 mana
+    stop-on-fail: false
+    require-entity-target: false
+    spells:
+    - lightning
+    - DELAY 10
+    - lightning
+    - DELAY 10
+    - lightning
   .buff.ArmorSpell#0:
     spell-class: .buff.ArmorSpell
     toggle: false
@@ -775,6 +974,14 @@ spells:
     spell-class: .command.SpellbookSpell
   .command.SublistSpell#0:
     spell-class: .command.SublistSpell
+    always-granted: true
+    spells-to-show:
+    - fireball
+    - lightning
+    - heal
+    only-show-castable-spells: true
+    str-prefix: '<gold>Combat spells:'
+    str-no-spells: <red>You do not know any combat spell.
   .command.TeachSpell#0:
     spell-class: .command.TeachSpell
   .command.TomeSpell#0:
@@ -2270,7 +2477,7 @@ spells:
     name: Dawn
     cast-item: blaze_rod
     str-announce: The sun is finally rising!
-    time-to-set: 22550
+    time: 22550
     cooldown: 200
   .instant.UnconjureSpell#0:
     spell-class: .instant.UnconjureSpell
