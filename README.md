@@ -1,3 +1,5 @@
+<p align="center"><img src="branding/spellengine.svg" alt="SpellEngine logo" width="128"></p>
+
 # SpellEngine
 
 [![Servers](https://img.shields.io/bstats/servers/35973?label=servers)](https://bstats.org/plugin/bukkit/SpellEngine/35973)

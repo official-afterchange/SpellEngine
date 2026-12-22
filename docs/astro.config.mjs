@@ -12,6 +12,13 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'SpellEngine',
+			logo: { src: './src/assets/spellengine.svg', alt: 'SpellEngine logo' },
+			// favicon.svg (Starlight's default) is the small-size cut of the logo; the others are for older browsers and iOS.
+			head: [
+				{ tag: 'link', attrs: { rel: 'icon', href: '/SpellEngine/favicon.ico', sizes: '48x48' } },
+				{ tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/SpellEngine/apple-touch-icon.png' } },
+				{ tag: 'meta', attrs: { name: 'theme-color', content: '#735cc7' } },
+			],
 			description: 'Create spells, mechanics and effects for Paper servers, with YAML only.',
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/official-afterchange/SpellEngine' }],
 			editLink: { baseUrl: 'https://github.com/official-afterchange/SpellEngine/edit/main/docs/' },
