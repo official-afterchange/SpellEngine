@@ -71,7 +71,12 @@ public class Subspell {
 
 				String key = keyValue[0].toLowerCase().trim(), value = keyValue[1].trim();
 				switch (key) {
-					case "mode" -> mode = CastMode.getFromString(value);
+					case "mode" -> {
+						CastMode castMode = CastMode.getFromString(value);
+						// Unknown: keep the default mode, the cast would otherwise throw at each use.
+						if (castMode == null) MagicLog.error("Invalid cast mode '" + value + "' on subspell '" + subspell + "'.");
+						else mode = castMode;
+					}
 					case "targeting" -> {
 						try {
 							targeting = CastTargeting.valueOf(value.toUpperCase());
@@ -356,7 +361,7 @@ public class Subspell {
 			case HARD, FULL -> spell.hardCast(data);
 			case DIRECT -> wrapResult(spell.cast(data));
 			case PARTIAL -> {
-				SpellCastEvent castEvent = new SpellCastEvent(spell, SpellCastState.NORMAL, data, 0, null, 0);
+				SpellCastEvent castEvent = new SpellCastEvent(spell, SpellCastState.NORMAL, data, 0, new SpellReagents(), 0);
 				if (!castEvent.callEvent()) yield postCast(castEvent, null, true);
 
 				CastResult result = spell.cast(castEvent.getSpellCastState(), castEvent.getSpellData());
@@ -404,7 +409,7 @@ public class Subspell {
 				yield wrapResult(targetedSpell.castAtEntity(data));
 			}
 			case PARTIAL -> {
-				SpellCastEvent castEvent = new SpellCastEvent(spell, SpellCastState.NORMAL, data, 0, null, 0);
+				SpellCastEvent castEvent = new SpellCastEvent(spell, SpellCastState.NORMAL, data, 0, new SpellReagents(), 0);
 				castEvent.callEvent();
 
 				if (castEvent.getSpellCastState() != SpellCastState.NORMAL)
@@ -475,7 +480,7 @@ public class Subspell {
 				yield wrapResult(targetedSpell.castAtLocation(data));
 			}
 			case PARTIAL -> {
-				SpellCastEvent castEvent = new SpellCastEvent(spell, SpellCastState.NORMAL, data, 0, null, 0);
+				SpellCastEvent castEvent = new SpellCastEvent(spell, SpellCastState.NORMAL, data, 0, new SpellReagents(), 0);
 				castEvent.callEvent();
 
 				if (castEvent.getSpellCastState() != SpellCastState.NORMAL)
@@ -551,7 +556,7 @@ public class Subspell {
 				yield wrapResult(targetedSpell.castAtEntityFromLocation(data));
 			}
 			case PARTIAL -> {
-				SpellCastEvent castEvent = new SpellCastEvent(spell, SpellCastState.NORMAL, data, 0, null, 0);
+				SpellCastEvent castEvent = new SpellCastEvent(spell, SpellCastState.NORMAL, data, 0, new SpellReagents(), 0);
 				castEvent.callEvent();
 
 				if (castEvent.getSpellCastState() != SpellCastState.NORMAL)

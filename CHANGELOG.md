@@ -4,6 +4,40 @@ Every SpellEngine version, newest first. The format follows [Keep a Changelog](h
 versions follow [Semantic Versioning](https://semver.org) since `1.0.0` (see [Versions](README.md#versions)).
 Full notes, with links to the wiki, are on each [release](https://github.com/official-afterchange/SpellEngine/releases).
 
+## [Unreleased]
+
+### Changed
+- For addons: `SpellEngine.load()` returns whether the load worked.
+
+### Fixed
+- `LoopSpell` without `interval` no longer freezes the server when its target dies, nor with `only-count-on-success`
+  and sub-spells that never succeed (each iteration gets 100 tries).
+- A `spell-class` that is no spell, or that needs a missing plugin, only skips that spell: Paper no longer disables
+  SpellEngine.
+- An error in `zones.yml` (such as `point1: 1,2`) only skips that zone, with a message, instead of stopping the load
+  and leaving every spell unusable.
+- `/se reload` works after a failed load, so a fixed configuration can be loaded without restarting the server, and
+  says when the load fails.
+- `BuffSpell`: a `use-cost` without `use-cost-interval` no longer throws at each use; the log says that cost is never
+  charged.
+- Sub-spells: an unknown `mode` keeps the default mode, with a message, instead of throwing at each cast. A sub-spell
+  cast in `partial` mode no longer throws with a `reagents` modifier.
+- Modifiers: a condition without its own value (`age cast spell`, `targeting power 2`) is initialized, so `age` is no
+  longer always false and `targeting` no longer throws. `durability` reads `helm`, and refuses an invalid entry.
+  `namepattern` refuses an invalid regex, and a modifier collection using itself no longer loops forever. An empty
+  variable modifier (`variable myvar;`) no longer fails the spell.
+- `ConcurrentModificationException` in `LifewalkSpell`, `FlamewalkSpell` and `WindglideSpell` when the buff ends, in
+  `ProjectileModifySpell` when its spell launches a projectile, and in `TagEntitySpell` with `operation: clear`.
+- Errors at each cast in `SlimeSizeSpell`, `MultiSpell` (`cast-random-spell-instead` with a `DELAY`),
+  `HoldRightSpell`, `GripSpell`, `TotemSpell`, `PathfindToSpell`, `CastAtMarkSpell`, `PortalSpell`,
+  `SpellbookSpell`, `KeybindSpell`, `ConjureSpell` (no `items`), `DisarmSpell` (empty hand), `HomingProjectileSpell`
+  (`spell-interval: 0`), `FrostwalkSpell` (`leave-frozen`), the `passengers` and `mounts` targets of spells cast without
+  a caster, and the projectiles stopped by one of their own spells.
+- An invalid cast item is skipped instead of making the cast-item checks throw.
+- Mana: a `starting-mana` over `max-mana`, a listener setting too much mana, or an empty `symbol` no longer break the
+  mana bar. `LifeLengthTracker` no longer throws between a death and the respawn.
+- WorldGuard addon: the region conditions no longer throw in a world where WorldGuard regions are turned off.
+
 ## [3.0.0] - 2026-12-21
 
 ### Added
@@ -324,6 +358,7 @@ commands, `spellengine.` permissions.
 ### Removed
 - MagicXP, `ConjureFireworkSpell`, the Factions, Shop, Memory and Towny addons, deprecated options and Java API.
 
+[Unreleased]: https://github.com/official-afterchange/SpellEngine/compare/3.0.0...HEAD
 [3.0.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/3.0.0
 [2.0.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/2.0.0
 [1.1.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.1.0

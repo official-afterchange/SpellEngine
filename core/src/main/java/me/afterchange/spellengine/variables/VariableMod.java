@@ -44,6 +44,9 @@ public class VariableMod {
 		}
 
 		static Operation fromPrefix(String s) {
+			// An empty modifier ("variable myvar;") adds nothing, rather than throwing while the spell loads.
+			if (s.isEmpty()) return ADD;
+
 			char c = s.charAt(0);
 			return switch (c) {
 				case '=' -> SET;

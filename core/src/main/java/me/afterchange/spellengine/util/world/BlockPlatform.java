@@ -123,7 +123,8 @@ public class BlockPlatform {
 	
 	public boolean blockInPlatform(Block block) {
 		// The type check first: it is cheaper than searching the platform's blocks.
-		return block.getType() == platformType && blocks.contains(block);
+		// No blocks kept for a platform that does not move.
+		return block.getType() == platformType && blocks != null && blocks.contains(block);
 	}
 	
 	public void destroyPlatform() {		

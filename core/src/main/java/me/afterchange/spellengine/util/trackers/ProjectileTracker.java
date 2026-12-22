@@ -204,6 +204,8 @@ public class ProjectileTracker implements Runnable, Tracker {
 		data = data.location(currentLocation);
 
 		if (counter % tickSpellInterval == 0 && tickSpell != null) tickSpell.subcast(data);
+		// The tick spell can stop this projectile, which clears its state.
+		if (stopped) return;
 
 		if (spell != null) {
 			if (specialEffectInterval > 0 && counter % specialEffectInterval == 0) spell.playEffects(EffectPosition.SPECIAL, currentLocation, data);
@@ -327,6 +329,10 @@ public class ProjectileTracker implements Runnable, Tracker {
 	}
 
 	public void stop(boolean removeTracker) {
+		// Once: called again after a spell stopped the projectile, the state is already cleared.
+		if (stopped) return;
+		stopped = true;
+
 		if (spell != null) {
 			spell.playEffects(EffectPosition.DELAYED, currentLocation, data);
 			if (removeTracker) ProjectileSpell.getProjectileTrackers().remove(this);

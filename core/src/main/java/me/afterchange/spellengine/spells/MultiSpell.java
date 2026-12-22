@@ -122,8 +122,9 @@ public final class MultiSpell extends InstantSpell {
 					}
 				}
 			} else if (!actions.isEmpty()) {
+				// A DELAY action is no spell: it has nothing to cast.
 				Action action = actions.get(random.nextInt(actions.size())).action();
-				action.getSpell().subcast(data);
+				if (action.isSpell()) action.getSpell().subcast(data);
 			}
 		}
 
@@ -177,7 +178,7 @@ public final class MultiSpell extends InstantSpell {
 				}
 			} else if (!actions.isEmpty()) {
 				Action action = actions.get(random.nextInt(actions.size())).action();
-				action.getSpell().getSpell().castFromConsole(sender, args);
+				if (action.isSpell()) action.getSpell().getSpell().castFromConsole(sender, args);
 			}
 		}
 

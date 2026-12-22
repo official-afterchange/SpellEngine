@@ -1,6 +1,6 @@
 package me.afterchange.spellengine.spells.targeted;
 
-import java.util.Set;
+import java.util.ArrayList;
 
 import org.bukkit.entity.LivingEntity;
 
@@ -38,8 +38,8 @@ public class TagEntitySpell extends TargetedSpell implements TargetedEntitySpell
 	public CastResult castAtEntity(SpellData data) {
 		String operation = this.operation.get(data).toLowerCase();
 		if (operation.equals("clear")) {
-			Set<String> tags = data.target().getScoreboardTags();
-			tags.forEach(data.target()::removeScoreboardTag);
+			// A copy: the set is the entity's own, which removing a tag changes.
+			new ArrayList<>(data.target().getScoreboardTags()).forEach(data.target()::removeScoreboardTag);
 
 			playSpellEffects(data);
 			return new CastResult(PostCastAction.HANDLE_NORMALLY, data);

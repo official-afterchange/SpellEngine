@@ -50,6 +50,8 @@ public class GripSpell extends TargetedSpell implements TargetedEntitySpell, Tar
 
 	@Override
 	public CastResult castAtEntity(SpellData data) {
+		// Pulled towards the caster: without one, there is nowhere to pull to.
+		if (!data.hasCaster()) return noTarget(data);
 		return castAtEntityFromLocation(data.location(data.caster().getLocation()));
 	}
 
