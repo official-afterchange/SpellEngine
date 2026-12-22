@@ -4,7 +4,7 @@ Every SpellEngine version, newest first. The format follows [Keep a Changelog](h
 versions follow [Semantic Versioning](https://semver.org) since `1.0.0` (see [Versions](README.md#versions)).
 Full notes, with links to the wiki, are on each [release](https://github.com/official-afterchange/SpellEngine/releases).
 
-## [Unreleased]
+## [4.0.0] - 2026-12-22
 
 ### Changed
 - `SteedSpell`, for addons (breaking): `getMounted()` maps each player to the UUID of their steed, instead of its
@@ -475,7 +475,7 @@ commands, `spellengine.` permissions.
 ### Removed
 - MagicXP, `ConjureFireworkSpell`, the Factions, Shop, Memory and Towny addons, deprecated options and Java API.
 
-[Unreleased]: https://github.com/official-afterchange/SpellEngine/compare/3.0.0...HEAD
+[4.0.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/4.0.0
 [3.0.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/3.0.0
 [2.0.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/2.0.0
 [1.1.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.1.0
