@@ -7,6 +7,7 @@ import java.lang.invoke.MethodType;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 
+import io.netty.channel.Channel;
 import io.netty.channel.ChannelPromise;
 import io.netty.channel.ChannelPipeline;
 import io.netty.channel.ChannelHandlerContext;
@@ -198,16 +199,24 @@ public class VolatileGlowManagerLatest extends PacketBasedGlowManager<Packet<?>,
 		return helper.scheduleDelayedTask(runnable, delay);
 	}
 
+	// On the channel's event loop, as the chat interceptor and the hotbar override: the pipeline is not thread-safe.
+	// Added once, and only where there is an "unbundler" (not on fake players): either would throw otherwise.
 	private void addGlowChannelHandler(Player player) {
-		ChannelPipeline pipeline = ((CraftPlayer) player).getHandle().connection.connection.channel.pipeline();
-		pipeline.addBefore("unbundler", "spellengine:glow_channel_handler", new GlowChannelHandler(player));
+		Channel channel = ((CraftPlayer) player).getHandle().connection.connection.channel;
+		channel.eventLoop().execute(() -> {
+			ChannelPipeline pipeline = channel.pipeline();
+			if (pipeline.get("spellengine:glow_channel_handler") == null && pipeline.get("unbundler") != null)
+				pipeline.addBefore("unbundler", "spellengine:glow_channel_handler", new GlowChannelHandler(player));
+		});
 	}
 
 	private void removeGlowChannelHandler(Player player) {
-		ChannelPipeline pipeline = ((CraftPlayer) player).getHandle().connection.connection.channel.pipeline();
-
-		if (pipeline.get("spellengine:glow_channel_handler") != null)
-			pipeline.remove("spellengine:glow_channel_handler");
+		Channel channel = ((CraftPlayer) player).getHandle().connection.connection.channel;
+		channel.eventLoop().execute(() -> {
+			ChannelPipeline pipeline = channel.pipeline();
+			if (pipeline.get("spellengine:glow_channel_handler") != null)
+				pipeline.remove("spellengine:glow_channel_handler");
+		});
 	}
 
 	private <T> List<T> list(T element) {

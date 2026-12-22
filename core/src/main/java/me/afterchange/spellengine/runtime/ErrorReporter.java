@@ -92,7 +92,7 @@ public final class ErrorReporter {
 		if (!folder.exists()) folder.mkdir();
 
 		plugin.getLogger().severe("AN EXCEPTION HAS OCCURED (identical errors in the next minute are only counted):");
-		try (PrintWriter writer = new PrintWriter(new File(folder, System.currentTimeMillis() + ".txt"))) {
+		try (PrintWriter writer = new PrintWriter(newErrorFile(folder))) {
 			String previous = null;
 			for (Throwable t = ex; t != null; t = t.getCause()) {
 				String message = t.getMessage();
@@ -129,6 +129,17 @@ public final class ErrorReporter {
 				plugin.getLogger().log(Level.SEVERE, "Error while cleaning up error folder:", e);
 			}
 		}
+	}
+
+	/**
+	 * A file of its own for each error: named by the time alone, two errors in the same millisecond overwrote each
+	 * other.
+	 */
+	private static File newErrorFile(File folder) {
+		long time = System.currentTimeMillis();
+		File file = new File(folder, time + ".txt");
+		for (int i = 1; file.exists(); i++) file = new File(folder, time + "-" + i + ".txt");
+		return file;
 	}
 
 }

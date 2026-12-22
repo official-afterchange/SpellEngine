@@ -54,6 +54,18 @@ shadowJar {
     relocate("net.kyori.adventure.nbt", "me.afterchange.spellengine.shaded.adventure.nbt")
     // Required by bStats: it refuses to start from its own package, shared with other plugins.
     relocate("org.bstats", "me.afterchange.spellengine.shaded.bstats")
+    // Also embedded by other plugins (MagicSpells, Magic...): left in their own package, two versions would clash.
+    relocate("org.antlr.v4", "me.afterchange.spellengine.shaded.antlr")
+    relocate("de.slikey.exp4j", "me.afterchange.spellengine.shaded.exp4j")
+
+    // The service files of the relocated libraries name their relocated classes: without this, the ServiceLoader
+    // does not find them (the parsers and Brigadier mappings of cloud-minecraft-extras).
+    mergeServiceFiles()
+
+    // Compile-time annotations, and an EffectLib script: nothing the plugin runs.
+    exclude("org/jspecify/**")
+    exclude("com/google/errorprone/**")
+    exclude("migrate.php")
 
     // Licenses of shaded libraries: this project ships its own copies, below.
     exclude("META-INF/LICENSE")
@@ -86,7 +98,8 @@ generateGrammarSource {
 publishing {
     publications {
         maven(MavenPublication) {
-            groupId = "me.afterchange.spellengine"
+            // From gradle.properties, with the version.
+            groupId = project.property("groupId")
             artifactId = "spellengine"
             from components.shadow
         }

@@ -1,7 +1,8 @@
 name: Build SpellEngine
-# Builds and tests every module on pull requests, then uploads the jars.
-# Not on pushes to "main": what is merged there was already tested in its pull request.
-# Not for pull requests that only change documentation. A new push to a pull request cancels its previous run.
+# Builds and tests every module on pull requests and on pushes to "main", then uploads the jars.
+# On "main" too: two pull requests tested apart can break once merged together, and the release builds "main".
+# It also keeps the Gradle cache fresh, which setup-gradle only saves from the default branch.
+# Not for changes to the documentation only. A new push cancels the previous run of the same pull request or branch.
 
 on:
   pull_request:
@@ -10,10 +11,21 @@ on:
       - ".github/ISSUE_TEMPLATE/**"
       - "LICENSE"
       - "3rd_party_licenses/**"
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**.md"
+      - ".github/ISSUE_TEMPLATE/**"
+      - "LICENSE"
+      - "3rd_party_licenses/**"
 
 concurrency:
-  group: build-${{github.event.pull_request.number}}
+  group: build-${{github.event.pull_request.number || github.ref}}
   cancel-in-progress: true
+
+permissions:
+  contents: read
 
 env:
   GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx4g -XX:+UseG1GC -Dfile.encoding=UTF-8"
@@ -44,6 +56,13 @@ jobs:
 
       - name: Build and test
         run: ./gradlew "-Pversion=${{steps.version.outputs.version}}+${{steps.version.outputs.sha_short}}" build --parallel
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports-${{steps.version.outputs.sha_short}}
+          path: "**/build/reports/tests/"
 
       - name: Upload jars
         uses: actions/upload-artifact@v7

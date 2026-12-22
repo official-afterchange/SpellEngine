@@ -50,9 +50,9 @@ class ErrorLoggingTest extends SpellEngineTestBase {
 	}
 
 	@Test
-	void differentErrorsAreAllWritten() throws InterruptedException {
+	void differentErrorsAreAllWritten() {
+		// In the same millisecond too: each error gets its own file.
 		ErrorReporter.report(sameError());
-		Thread.sleep(2);
 		ErrorReporter.report(new IllegalArgumentException("another place"));
 
 		assertEquals(2, files());

@@ -1,6 +1,6 @@
 SpellEngine (a fork of MagicSpells) is licensed under **GNU General Public License v3**. For details, see `LICENSE` file in the root directory.
 
-The project includes software developed by third parties. For their full license terms and conditions, please refer to the respective license files provided in the `3rd_party_licenses` directory.
+The SpellEngine jar includes software developed by third parties, listed below. For their full license terms and conditions, please refer to the respective license files provided in the `3rd_party_licenses` directory.
 
 - ANTLR:
   - Repository: `antlr/antlr4`
@@ -16,23 +16,14 @@ The project includes software developed by third parties. For their full license
     - *The `SQRT()` function implementation was taken from the book [The Java Programmers Guide To numerical Computing](https://www.amazon.de/Java-Number-Cruncher-Programmers-Numerical/dp/0130460419) (Ronald Mak, 2002)*
 
 - EffectLib:
-  - Repository: `Chronoken/EffectLib`
+  - Repository: `Chronoken/EffectLib` (built from a fork of it)
   - Licensed by: **Slikey**
   - License: **MIT License** (See `3rd_party_licenses/LICENSE-MIT`)
 
 - Cloud Command Framework:
   - Repository: `Incendo/cloud`
-  - Licensed by: **Alexander Söderberg**
+  - Licensed by: **Incendo**
   - License: **MIT License** (See `3rd_party_licenses/LICENSE-MIT`)
-
-- PlaceholderAPI:
-  - Repository: `PlaceholderAPI/PlaceholderAPI`
-  - License: **General Public License v3.0** (See `3rd_party_licenses/LICENSE-GPLv3`)
-
-- WorldEdit:
-  - Repository: `EngineHub/WorldEdit`
-  - Licensed by: **sk89q, WorldEdit team and contributors**
-  - License: **General Public License v3.0** (See `3rd_party_licenses/LICENSE-GPLv3`)
 
 - Caffeine:
   - Repository: `ben-manes/caffeine`
@@ -42,3 +33,18 @@ The project includes software developed by third parties. For their full license
   - Repository: `Bastian/bStats-Metrics`
   - Licensed by: **Bastian Oppermann**
   - License: **MIT License** (See `3rd_party_licenses/LICENSE-MIT`)
+
+- Adventure (adventure-nbt):
+  - Repository: `KyoriPowered/adventure`
+  - Licensed by: **KyoriPowered**
+  - License: **MIT License** (See `3rd_party_licenses/LICENSE-MIT`)
+
+- exp4j (embedded by EffectLib):
+  - Repository: `fasseg/exp4j`
+  - License: **Apache-2.0 License** (See `3rd_party_licenses/LICENSE-Apache_v2`)
+
+- GeantyRef (used by the Cloud Command Framework):
+  - Repository: `leangen/geantyref`
+  - License: **Apache-2.0 License** (See `3rd_party_licenses/LICENSE-Apache_v2`)
+
+SpellEngine also works with plugins it does not include: PlaceholderAPI and WorldEdit (both **General Public License v3.0**, see `3rd_party_licenses/LICENSE-GPLv3`), used when they are installed on the server.

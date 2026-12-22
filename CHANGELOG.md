@@ -22,6 +22,10 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
   the protection now lasts through chunk unloads.
 - `EmpowerSpell`, `ClaritySpell` and `SpellHasteSpell` only act on casts that go ahead: a cast on cooldown, without its
   reagents or cancelled no longer uses the buff.
+- `general.yml`: `entity-names.snowman` is now `snow_golem`, the name of the entity type; `snowman` was never read.
+- The jar relocates ANTLR and exp4j (embedded by EffectLib), which other plugins also embed, and no longer includes
+  compile-time annotations nor an EffectLib script.
+- `NOTICE.md` and `3rd_party_licenses/LICENSE-MIT` list the libraries the jar includes, with their copyright notices.
 
 ### Fixed
 - `ConjureBookSpell`: the arguments put in the book (`{{0}}`...) can no longer add MiniMessage tags, such as a click
@@ -124,6 +128,13 @@ Full notes, with links to the wiki, are on each [release](https://github.com/off
 - `RewindSpell` plays the positions back in order when the target went through the same one twice.
 - The buff trigger, the removal of SpellEngine's leftover entities and `MinionSpell` work on the entities of chunks that
   load or unload: they used the chunk events, which come before the entities.
+- Commands: the parsers and Brigadier mappings of cloud-minecraft-extras are loaded, their service files now naming
+  their relocated classes.
+- WorldGuard addon: a no-magic zone without `region` or `world`, or with a region that does not exist, is reported
+  once instead of at every cast.
+- Two errors in the same millisecond no longer write the same file in `errors/`.
+- Teams addon: `/seteams reload` no longer leaves the jar's `config.yml` open.
+- The glow handler is added on the network thread, once, and only for real players, like the other packet handlers.
 
 ## [3.0.0] - 2026-12-21
 

@@ -1,0 +1,6 @@
+# Stored with LF line endings; checked out with the platform's, except the scripts that need their own.
+* text=auto
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.png binary
