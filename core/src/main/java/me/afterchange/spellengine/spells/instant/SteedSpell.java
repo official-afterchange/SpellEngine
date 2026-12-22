@@ -1,8 +1,10 @@
 package me.afterchange.spellengine.spells.instant;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.HashMap;
+import java.util.HashSet;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -40,7 +42,9 @@ import me.afterchange.spellengine.runtime.MagicLog;
 
 public class SteedSpell extends InstantSpell {
 
-	private final Map<UUID, Integer> mounted;
+	// The player, and the steed this spell gave them.
+	private final Map<UUID, UUID> mounted;
+	private final Set<UUID> steeds;
 
 	private final ConfigData<Boolean> gravity;
 	private final ConfigData<Boolean> hasChest;
@@ -64,6 +68,7 @@ public class SteedSpell extends InstantSpell {
 		super(config, spellName);
 
 		mounted = new HashMap<>();
+		steeds = new HashSet<>();
 
 		gravity = getConfigDataBoolean("gravity", true);
 		hasChest = getConfigDataBoolean("has-chest", false);
@@ -98,12 +103,16 @@ public class SteedSpell extends InstantSpell {
 
 	@Override
 	public void turnOff() {
-		for (UUID id : mounted.keySet()) {
-			Player player = Bukkit.getPlayer(id);
-			if (player == null) continue;
-			if (player.getVehicle() == null) continue;
-			player.getVehicle().eject();
+		// The listeners are already gone: remove the steeds here, or each reload would leave them, saddled and
+		// armored, in the world.
+		for (UUID steedId : steeds) {
+			Entity steed = Bukkit.getEntity(steedId);
+			if (steed == null) continue;
+
+			steed.eject();
+			steed.remove();
 		}
+		steeds.clear();
 		mounted.clear();
 	}
 
@@ -121,6 +130,8 @@ public class SteedSpell extends InstantSpell {
 		}
 
 		Entity entity = data.caster().getWorld().spawn(data.caster().getLocation(), entityClass, e -> {
+			// Not saved with the chunk: a crash must not leave the steed in the world either.
+			e.setPersistent(false);
 			e.setGravity(gravity.get(data));
 
 			if (e instanceof AbstractHorse abstractHorse) {
@@ -152,7 +163,8 @@ public class SteedSpell extends InstantSpell {
 			else spellOnSpawn.subcast(data.location(entity.getLocation()));
 		}
 
-		mounted.put(data.caster().getUniqueId(), entity.getEntityId());
+		mounted.put(data.caster().getUniqueId(), entity.getUniqueId());
+		steeds.add(entity.getUniqueId());
 		playSpellEffects(data.caster(), entity, entity instanceof LivingEntity le ? data.target(le) : data);
 
 		return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
@@ -160,50 +172,52 @@ public class SteedSpell extends InstantSpell {
 
 	@EventHandler
 	private void onDamage(EntityDamageEvent event) {
-		if (mounted.containsValue(event.getEntity().getEntityId())) event.setCancelled(true);
+		if (steeds.contains(event.getEntity().getUniqueId())) event.setCancelled(true);
 	}
 
 	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
 	private void onInventoryInteract(InventoryClickEvent event) {
-		Player pl = (Player) event.getWhoClicked();
 		Inventory inv = event.getInventory();
 		if (inv.getType() != InventoryType.CHEST) return;
-		if (!mounted.containsKey(pl.getUniqueId())) return;
+		if (!mounted.containsKey(event.getWhoClicked().getUniqueId())) return;
 		event.setCancelled(true);
 	}
 
 	@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
 	private void onDismount(EntityDismountEvent event) {
 		if (!(event.getEntity() instanceof Player player)) return;
-		if (!mounted.containsKey(player.getUniqueId())) return;
-		mounted.remove(player.getUniqueId());
-		event.getDismounted().remove();
+		if (!removeSteed(player)) return;
+
 		playSpellEffects(EffectPosition.DISABLED, player, new SpellData(player));
 	}
 
 	@EventHandler
 	private void onDeath(PlayerDeathEvent event) {
-		Player player = event.getEntity();
-		if (!mounted.containsKey(player.getUniqueId())) return;
-		if (player.getVehicle() == null) return;
-		mounted.remove(player.getUniqueId());
-		Entity vehicle = player.getVehicle();
-		vehicle.eject();
-		vehicle.remove();
+		removeSteed(event.getEntity());
 	}
 
 	@EventHandler
 	private void onQuit(PlayerQuitEvent event) {
-		Player player = event.getPlayer();
-		if (!mounted.containsKey(player.getUniqueId())) return;
-		if (player.getVehicle() == null) return;
-		mounted.remove(player.getUniqueId());
-		Entity vehicle = player.getVehicle();
-		vehicle.eject();
-		vehicle.remove();
+		removeSteed(event.getPlayer());
 	}
 
-	public Map<UUID, Integer> getMounted() {
+	/**
+	 * Removes the steed this spell gave the player, if any, even when the player no longer rides it.
+	 *
+	 * @return whether the player had a steed of this spell
+	 */
+	private boolean removeSteed(Player player) {
+		UUID steedId = mounted.remove(player.getUniqueId());
+		if (steedId == null) return false;
+		steeds.remove(steedId);
+
+		// Removing the steed dismounts its rider; no eject first, which would fire the dismount event again.
+		Entity steed = Bukkit.getEntity(steedId);
+		if (steed != null) steed.remove();
+		return true;
+	}
+
+	public Map<UUID, UUID> getMounted() {
 		return mounted;
 	}
 

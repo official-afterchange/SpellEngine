@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import org.bukkit.Material;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
+import org.bukkit.block.Container;
 import org.bukkit.util.Vector;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
@@ -145,7 +146,9 @@ public class DestroySpell extends TargetedSpell implements TargetedLocationSpell
 			for (int x = centerX - horizRadius; x <= centerX + horizRadius; x++) {
 				for (int z = centerZ - horizRadius; z <= centerZ + horizRadius; z++) {
 					Block b = targetLocation.getWorld().getBlockAt(x, y, z);
-					if (b.getType() == Material.BEDROCK) continue;
+					// Never the unbreakable blocks (bedrock, barrier, portal frame, command block...), nor a
+					// container, whose content would be lost.
+					if (b.getType().getHardness() < 0 || b.getState(false) instanceof Container) continue;
 					if (b.getType().isAir()) continue;
 
 					if (checkPlugins && data.caster() instanceof Player player) {

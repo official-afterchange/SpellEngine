@@ -1,8 +1,8 @@
 package me.afterchange.spellengine.spells.targeted;
 
-import java.util.Set;
+import java.util.Map;
 import java.util.List;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.ArrayList;
 
 import org.bukkit.Material;
@@ -27,7 +27,8 @@ import me.afterchange.spellengine.util.text.MessageUtil;
 
 public class EntombSpell extends TargetedSpell implements TargetedEntitySpell {
 	
-	private final Set<Block> blocks;
+	// The tomb blocks still standing, with the block placed there.
+	private final Map<Block, BlockData> blocks;
 
 	private final ConfigData<BlockData> blockType;
 	
@@ -52,15 +53,12 @@ public class EntombSpell extends TargetedSpell implements TargetedEntitySpell {
 
 		blockDestroyMessage = getConfigString("block-destroy-message", "");
 		
-		blocks = new HashSet<>();
+		blocks = new HashMap<>();
 	}
 	
 	@Override
 	public void turnOff() {
-		for (Block block : blocks) {
-			block.setType(Material.AIR);
-			playSpellEffects(EffectPosition.BLOCK_DESTRUCTION, block.getLocation(), SpellData.NULL);
-		}
+		for (Block block : new ArrayList<>(blocks.keySet())) removeBlock(block, SpellData.NULL);
 		blocks.clear();
 	}
 
@@ -109,7 +107,7 @@ public class EntombSpell extends TargetedSpell implements TargetedEntitySpell {
 			playSpellEffects(EffectPosition.SPECIAL, b.getLocation().add(0.5, 0.5, 0.5), data);
 		}
 
-		blocks.addAll(tombBlocks);
+		for (Block b : tombBlocks) blocks.put(b, blockType);
 
 		int duration = this.duration.get(data);
 		if (powerAffectsDuration.get(data)) duration = Math.round(duration * data.power());
@@ -123,19 +121,29 @@ public class EntombSpell extends TargetedSpell implements TargetedEntitySpell {
 	}
 
 	private void removeTomb(List<Block> entomb, SpellData data) {
-		for (Block block : entomb) {
-			block.setType(Material.AIR);
-			playSpellEffects(EffectPosition.BLOCK_DESTRUCTION, block.getLocation().add(0.5, 0.5, 0.5), data);
-		}
-		
-		entomb.forEach(blocks::remove);
+		for (Block block : entomb) removeBlock(block, data);
+	}
+
+	/**
+	 * Removes a tomb block, only if it is still the block the tomb placed: a block broken and placed again by a
+	 * player since then stays.
+	 */
+	private void removeBlock(Block block, SpellData data) {
+		BlockData placed = blocks.remove(block);
+		if (placed == null || !block.getBlockData().matches(placed)) return;
+
+		block.setType(Material.AIR);
+		playSpellEffects(EffectPosition.BLOCK_DESTRUCTION, block.getLocation().add(0.5, 0.5, 0.5), data);
 	}
 
 	@EventHandler
 	public void onBlockBreak(BlockBreakEvent event) {
-		if (!blocks.contains(event.getBlock())) return;
+		if (!blocks.containsKey(event.getBlock())) return;
 		event.setCancelled(true);
-		if (allowBreaking) event.getBlock().setType(Material.AIR);
+		if (allowBreaking) {
+			event.getBlock().setType(Material.AIR);
+			blocks.remove(event.getBlock());
+		}
 		if (!blockDestroyMessage.isEmpty()) MessageUtil.sendMessage(event.getPlayer(), blockDestroyMessage);
 	}
 

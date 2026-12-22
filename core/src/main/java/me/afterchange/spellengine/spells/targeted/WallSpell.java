@@ -31,7 +31,6 @@ import me.afterchange.spellengine.events.SpellEngineBlockPlaceEvent;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
-import me.afterchange.spellengine.util.world.BlockUtils;
 import me.afterchange.spellengine.util.world.TemporaryBlockSet;
 import me.afterchange.spellengine.util.item.ItemUtil;
 
@@ -182,9 +181,12 @@ public class WallSpell extends TargetedSpell implements TargetedLocationSpell {
 			target.setType(materials.get(0), false);
 
 			SpellEngineBlockPlaceEvent event = new SpellEngineBlockPlaceEvent(target, eventBlockState, target, caster.getInventory().getItemInMainHand(), caster, true);
-			if (!event.callEvent()) return noTarget(data);
+			boolean allowed = event.callEvent();
 
-			BlockUtils.setTypeAndData(target, Material.AIR, Material.AIR.createBlockData(), false);
+			// The block was only placed for the check: put back what was there, allowed or not, so that a refused
+			// wall leaves nothing in a protected area.
+			eventBlockState.update(true, false);
+			if (!allowed) return noTarget(data);
 		}
 
 		int yOffset = this.yOffset.get(data);

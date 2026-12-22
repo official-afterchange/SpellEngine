@@ -8,6 +8,7 @@ import org.bukkit.Material;
 import org.bukkit.event.Event;
 import org.bukkit.entity.Entity;
 import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Player;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.event.EventHandler;
 import org.bukkit.inventory.ItemStack;
@@ -17,6 +18,8 @@ import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -60,9 +63,9 @@ public class GillsSpell extends BuffSpell {
 			ItemStack item = getHelmet(data);
 			if (item == null) return false;
 
-			gillData = new GillData(refillAirBar.get(data), true, eq.getHelmet());
+			gillData = new GillData(refillAirBar.get(data), true, eq.getHelmet(), item);
 			eq.setHelmet(item);
-		} else gillData = new GillData(refillAirBar.get(data), false, null);
+		} else gillData = new GillData(refillAirBar.get(data), false, null, null);
 
 		entities.put(data.target().getUniqueId(), gillData);
 		return true;
@@ -72,25 +75,27 @@ public class GillsSpell extends BuffSpell {
 	public boolean recastBuff(SpellData data) {
 		stopEffects(data.target());
 
-		GillData oldData = entities.remove(data.target().getUniqueId());
-		if (!oldData.headEffect) return castBuff(data);
+		GillData oldData = entities.get(data.target().getUniqueId());
+		if (!oldData.headEffect) {
+			entities.remove(data.target().getUniqueId());
+			return castBuff(data);
+		}
+
+		// The old data keeps the helmet worn before the buff: it stays in place until the new data is ready, so
+		// that a failed recast cannot lose that helmet.
+		EntityEquipment eq = data.target().getEquipment();
+		if (eq == null) return false;
 
 		GillData gillData;
 		if (headEffect.get(data)) {
-			EntityEquipment eq = data.target().getEquipment();
-			if (eq == null) return false;
-
 			ItemStack item = getHelmet(data);
 			if (item == null) return false;
 
-			gillData = new GillData(refillAirBar.get(data), true, oldData.helmet);
+			gillData = new GillData(refillAirBar.get(data), true, oldData.helmet, item);
 			eq.setHelmet(item);
 		} else {
-			EntityEquipment eq = data.target().getEquipment();
-			if (eq == null) return false;
-
 			eq.setHelmet(oldData.helmet);
-			gillData = new GillData(refillAirBar.get(data), false, null);
+			gillData = new GillData(refillAirBar.get(data), false, null, null);
 		}
 
 		entities.put(data.target().getUniqueId(), gillData);
@@ -125,6 +130,31 @@ public class GillsSpell extends BuffSpell {
 	@Override
 	protected @NotNull Collection<UUID> getActiveEntities() {
 		return entities.keySet();
+	}
+
+	// The player is saved without the buff's head: a reload while offline, or the buff running out while offline,
+	// would otherwise keep the head item for good and lose the helmet worn before.
+	@EventHandler
+	public void onQuit(PlayerQuitEvent event) {
+		Player player = event.getPlayer();
+		GillData data = entities.get(player.getUniqueId());
+		if (data == null || !data.headEffect) return;
+
+		player.getEquipment().setHelmet(data.helmet);
+	}
+
+	@EventHandler
+	public void onJoin(PlayerJoinEvent event) {
+		Player player = event.getPlayer();
+		GillData data = entities.get(player.getUniqueId());
+		if (data == null) return;
+
+		if (isExpired(player)) {
+			turnOff(player);
+			return;
+		}
+
+		if (data.headEffect) player.getEquipment().setHelmet(data.headItem);
 	}
 
 	@EventHandler(ignoreCancelled = true)
@@ -179,7 +209,7 @@ public class GillsSpell extends BuffSpell {
 		return entities;
 	}
 
-	public record GillData(boolean refillAirBar, boolean headEffect, ItemStack helmet) {
+	public record GillData(boolean refillAirBar, boolean headEffect, ItemStack helmet, ItemStack headItem) {
 	}
 
 }
