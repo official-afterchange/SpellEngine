@@ -117,7 +117,8 @@ public class MissArrowListener extends PassiveListener {
 
 		@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
 		public void onDamage(EntityDamageByEntityEvent event) {
-			UUID uuid = event.getEntity().getUniqueId();
+			// The arrow that hit, not the entity it hit: it did not miss.
+			UUID uuid = event.getDamager().getUniqueId();
 			tracking.remove(uuid);
 			untracked.removeAll(uuid);
 		}

@@ -1,5 +1,8 @@
 package me.afterchange.spellengine.spelleffects.effecttypes;
 
+import java.util.List;
+import java.util.ArrayList;
+
 import org.bukkit.*;
 import org.bukkit.entity.Firework;
 import org.bukkit.inventory.meta.FireworkMeta;
@@ -12,6 +15,7 @@ import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;
+import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("fireworks")
 public class FireworksEffect extends SpellEffect {
@@ -35,29 +39,11 @@ public class FireworksEffect extends SpellEffect {
 		trail = ConfigDataUtil.getBoolean(config, "trail", false);
 		flicker = ConfigDataUtil.getBoolean(config, "flicker", false);
 
-		String[] c = config.getString("colors", "FF0000").replace(" ", "").split(",");
-		if (c.length > 0) {
-			colors = new int[c.length];
-			for (int i = 0; i < colors.length; i++) {
-				try {
-					colors[i] = Integer.parseInt(c[i], 16);
-				} catch (NumberFormatException e) {
-					colors[i] = 0;
-				}
-			}
-		}
-
-		String[] fc = config.getString("fade-colors", "").replace(" ", "").split(",");
-		if (fc.length > 0) {
-			fadeColors = new int[fc.length];
-			for (int i = 0; i < fadeColors.length; i++) {
-				try {
-					fadeColors[i] = Integer.parseInt(fc[i], 16);
-				} catch (NumberFormatException e) {
-					fadeColors[i] = 0;
-				}
-			}
-		}
+		colors = parseColors(config.getString("colors", "FF0000"), "colors");
+		// No fade by default: an empty list used to give a black fade.
+		fadeColors = parseColors(config.getString("fade-colors", ""), "fade-colors");
+		// A firework needs a color.
+		if (colors.length == 0) colors = new int[] { 0xFF0000 };
 	}
 
 	@Override
@@ -99,6 +85,20 @@ public class FireworksEffect extends SpellEffect {
 		});
 
 		return null;
+	}
+
+	private static int[] parseColors(String value, String option) {
+		List<Integer> colors = new ArrayList<>();
+		for (String color : value.replace(" ", "").split(",")) {
+			if (color.isEmpty()) continue;
+
+			try {
+				colors.add(Integer.parseInt(color, 16));
+			} catch (NumberFormatException e) {
+				MagicLog.error("Invalid color '" + color + "' in '" + option + "' of a fireworks effect: expected a hex color such as FF0000.");
+			}
+		}
+		return colors.stream().mapToInt(Integer::intValue).toArray();
 	}
 
 }

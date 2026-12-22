@@ -277,7 +277,7 @@ public class ProjectileModifySpell extends TargetedSpell implements TargetedLoca
 
 			if (cone > 0) {
 				Vector dir = currentLoc.toVector().subtract(vLoc);
-				if (Math.abs(dir.angle(facing)) > cone) continue;
+				if (Math.toDegrees(Math.abs(dir.angle(facing))) > cone) continue;
 			}
 
 			SpellData subData = data.location(currentLoc);

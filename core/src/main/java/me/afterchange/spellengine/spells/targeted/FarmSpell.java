@@ -57,7 +57,7 @@ public class FarmSpell extends TargetedSpell implements TargetedLocationSpell {
 	public CastResult cast(SpellData data) {
 		if (targeted.get(data)) {
 			TargetInfo<Location> info = getTargetedBlockLocation(data);
-			if (!info.noTarget()) return noTarget(info);
+			if (info.noTarget()) return noTarget(info);
 			data = info.spellData();
 		} else {
 			SpellTargetLocationEvent event = new SpellTargetLocationEvent(this, data, data.caster().getLocation());
@@ -104,7 +104,8 @@ public class FarmSpell extends TargetedSpell implements TargetedLocationSpell {
 				if (b.getType().isAir()) {
 					if (resolveCropTypePerCrop) cropType = this.cropType.get(data);
 
-					if (cropType instanceof Ageable ageable) {
+					// A copy: the crop type is shared by every crop and every cast, and the age is set on it.
+					if (cropType != null && cropType.clone() instanceof Ageable ageable) {
 						if (resolveGrowthPerCrop) growth = this.growth.get(data);
 						if (growth > 1) ageable.setAge(Math.max(Math.min(growth - 1, ageable.getMaximumAge()), 0));
 

@@ -29,7 +29,7 @@ public class TeleportListener extends PassiveListener {
 				teleportCauses.add(cause);
 			} catch (IllegalArgumentException e) {
 				// Keep to support old usage
-				String compat = s.replace("_", "");
+				String compat = s.trim().toUpperCase().replace("_", "");
 				boolean found = false;
 
 				for (TeleportCause cause : TeleportCause.values()) {

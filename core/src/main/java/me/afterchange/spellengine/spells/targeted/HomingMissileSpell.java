@@ -237,6 +237,8 @@ public class HomingMissileSpell extends TargetedSpell implements TargetedEntityS
 		private final boolean hitAirAfterDuration;
 
 		private int counter = 0;
+		// Whether the missile is in the ground: spell-on-hit-ground is cast once each time it gets in.
+		private boolean inGround = false;
 
 		private MissileTracker(SpellData data) {
 			trackers.add(this);
@@ -378,10 +380,15 @@ public class HomingMissileSpell extends TargetedSpell implements TargetedEntityS
                 }
 			}
 
-			if (stopOnHitGround && !currentLocation.getBlock().isPassable()) {
-				if (hitGround && groundSpell != null) groundSpell.subcast(data.noTarget());
-				stop();
-				return;
+			// hit-ground casts the ground spell, stop-on-hit-ground stops the missile: one does not need the other.
+			boolean wasInGround = inGround;
+			inGround = !currentLocation.getBlock().isPassable();
+			if (inGround) {
+				if (hitGround && !wasInGround && groundSpell != null) groundSpell.subcast(data.noTarget());
+				if (stopOnHitGround) {
+					stop();
+					return;
+				}
 			}
 
 			if (hitAirDuring && airSpellInterval > 0 && counter % airSpellInterval == 0 && airSpell != null)
@@ -391,7 +398,6 @@ public class HomingMissileSpell extends TargetedSpell implements TargetedEntityS
 
 			// Update the location direction and play the effect
 			currentLocation.setDirection(currentVelocity);
-			playMissileEffect(currentLocation);
 			if (effectSet != null) {
 				Effect effect;
 				Location effectLoc;

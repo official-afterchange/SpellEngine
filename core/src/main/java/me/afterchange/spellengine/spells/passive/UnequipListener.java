@@ -60,10 +60,10 @@ public class UnequipListener extends PassiveListener {
 				EquipmentChange change = entry.getValue();
 
 				ItemStack oldItem = change.oldItem();
-				if (oldItem.isEmpty()) return;
+				if (oldItem.isEmpty()) continue;
 
 				MagicItemData oldData = MagicItems.getMagicItemDataFromItemStack(oldItem);
-				if (oldData == null) return;
+				if (oldData == null) continue;
 
 				ItemStack newItem = change.newItem();
 				MagicItemData newData = MagicItems.getMagicItemDataFromItemStack(newItem);

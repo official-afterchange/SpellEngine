@@ -88,10 +88,13 @@ public class OrbitSpell extends TargetedSpell implements TargetedEntitySpell, Ta
 		super(config, spellName);
 
 
+		// Without can-hit, the orbit hits what the spell can target: an empty list would hit nothing.
 		if (config.isList(internalKey + "can-hit"))
 			entityTargetList = new ValidTargetList(this, getConfigStringList("can-hit", null));
-		else
+		else if (config.contains(internalKey + "can-hit"))
 			entityTargetList = new ValidTargetList(this, getConfigString("can-hit", null));
+		else
+			entityTargetList = validTargetList;
 
 		hitRadius = getConfigDataDouble("hit-radius", 1D);
 		maxDuration = getConfigDataDouble("max-duration", 20);

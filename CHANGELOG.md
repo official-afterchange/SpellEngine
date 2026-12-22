@@ -4,6 +4,51 @@ Every SpellEngine version, newest first. The format follows [Keep a Changelog](h
 versions follow [Semantic Versioning](https://semver.org) since `1.0.0` (see [Versions](README.md#versions)).
 Full notes, with links to the wiki, are on each [release](https://github.com/official-afterchange/SpellEngine/releases).
 
+## [Unreleased]
+
+### Changed
+- `HomingMissileSpell`: the `special` effects play every `special-effect-interval` ticks (2 by default), instead of every
+  tick plus every interval. `hit-ground` casts `spell-on-hit-ground` without `stop-on-hit-ground` too, once each time
+  the missile gets in the ground.
+- `FoodSpell`: `saturation` is added to the player's, like `food`; `max-saturation` (0 by default: no cap) caps it.
+- `advancement` condition: an advancement without namespace is a Minecraft one (`story/mine_stone`), and an unknown one
+  is an error.
+- `OrbitSpell`: without `can-hit`, the orbit hits what `can-target` allows.
+- `ParticleCloudSpell`: the cloud only applies to what `can-target` allows.
+
+### Fixed
+- `FarmSpell` with `targeted: true` failed when it found a target; the crop age no longer carries over to the next crops.
+- `ArmorSpell` with `replace: false` no longer refuses to cast on a player without armor.
+- `ReachSpell`: `disallowed-place-blocks` applies to placing (it blocked breaking those blocks), a click places one
+  block (the off hand and the vanilla placement no longer add more), each placement counts as a use, the target is
+  aimed from the player of the buff, and breaking in creative removes the block.
+- `defaults.yml`: the short class names (`".instant.LeapSpell"`) apply.
+- Dialogs: a `text` input without `multiline-options` is no longer left out.
+- Passive triggers: `potioneffect` filters its actions and causes, and works without argument; `inventoryopen` and
+  `inventoryclose` work without argument; `equip` and `unequip` check every changed slot; `missarrow` is no longer
+  triggered by an arrow that hit an entity; `teleport` reads the old cause names in lower case; `anvil`, `smith` and
+  `grindstone` check the new result; `portalenter` and `portalleave` use the configured priority.
+- Dance casting: sequences with `D` (double jump) work, and the dancer gets back the flying they had before the dance,
+  also when it times out or they log out.
+- `soundpersonal` effect: the volume and the pitch are no longer swapped. `title` effect: the fades of less than a
+  second (10 ticks by default) are no longer cut to nothing. `particlespersonal` effect: the trail and vibration
+  origins apply. `fireworks` effect: no black fade by default, and an invalid color is reported.
+- `ProjectileModifySpell`: `cone` is in degrees, as documented.
+- `DowseSpell` finds the nearest entity, not the farthest.
+- `HomingProjectileSpell`: `potion-color` applies to thrown potions.
+- `DestroySpell`: `falling-block-damage` deals damage with the default `falling-block-max-height` (0: no cap).
+- `CarpetSpell`: `remove-on-touch` works without `spell-on-touch`.
+- `DisarmSpell` and `LightningSpell` (`require-entity-target`) play their effects.
+- `StonevisionSpell` shows the blocks back with their state (stairs, doors...).
+- `ScrollSpell`: with `max-uses: 0` (no cap), the given uses are kept instead of making every scroll unlimited.
+- Modifiers: `power` and `addpower` work in `location-modifiers`. `openslots` no longer counts the armor slots.
+- `/se mana updaterank` updates every selected player, not only up to the first one whose rank changes.
+- Variables: `timestamp_minutes`, `timestamp_hours` and `timestamp_days` are exact; a global string variable resets to
+  its `default-value`.
+- `zones.yml`: the examples have `disallow-all: false`, without which they blocked every spell.
+- Build: only `plugin.yml` goes through the version replacement, which also turned the `\n` of the messages in the
+  other files into line breaks.
+
 ## [3.0.0] - 2026-12-21
 
 ### Added
@@ -324,6 +369,7 @@ commands, `spellengine.` permissions.
 ### Removed
 - MagicXP, `ConjureFireworkSpell`, the Factions, Shop, Memory and Towny addons, deprecated options and Java API.
 
+[Unreleased]: https://github.com/official-afterchange/SpellEngine/compare/3.0.0...HEAD
 [3.0.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/3.0.0
 [2.0.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/2.0.0
 [1.1.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/1.1.0
