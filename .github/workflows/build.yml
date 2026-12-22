@@ -73,3 +73,21 @@ jobs:
             core/build/libs/*.jar
             teams/build/libs/*.jar
             worldguard/build/libs/*.jar
+
+  wiki:
+    name: Wiki
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout project sources
+        uses: actions/checkout@v7
+
+      # The wiki is its own repository. Its pages must document the options the spells read, and name real spell classes.
+      - name: Checkout wiki
+        uses: actions/checkout@v7
+        with:
+          repository: ${{github.repository}}.wiki
+          path: wiki
+
+      - name: Check the options documented in the wiki
+        run: python3 scripts/wiki_options.py wiki
