@@ -4,6 +4,7 @@ import java.util.EnumSet;
 
 import org.jetbrains.annotations.NotNull;
 
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.EntityType;
@@ -43,6 +44,8 @@ public class RightClickEntityListener extends PassiveListener {
 	@EventHandler
 	public void onRightClickEntity(PlayerInteractAtEntityEvent event) {
 		if (!isCancelStateOk(event.isCancelled())) return;
+		// Once a click: the off hand fires the event too.
+		if (event.getHand() != EquipmentSlot.HAND) return;
 
 		Entity entity = event.getRightClicked();
 		if (!entities.isEmpty() && !entities.contains(entity.getType())) return;

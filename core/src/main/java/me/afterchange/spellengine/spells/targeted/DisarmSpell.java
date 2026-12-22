@@ -1,25 +1,18 @@
 package me.afterchange.spellengine.spells.targeted;
 
-import org.bukkit.event.HandlerList;
 import me.afterchange.spellengine.runtime.MagicScheduler;
-import me.afterchange.spellengine.util.SharedResource;
-import java.util.Map;
 import java.util.Set;
 import java.util.List;
-import java.util.UUID;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.ArrayList;
 
 import org.bukkit.Material;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.EntityEquipment;
-import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import me.afterchange.spellengine.util.*;
@@ -35,15 +28,6 @@ import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 
 public class DisarmSpell extends TargetedSpell implements TargetedEntitySpell {
-
-	// Dropped items only their owner can pick up. Kept across reloads, so the items on the ground stay protected.
-	private static final Map<Item, UUID> disarmedItems = new HashMap<>();
-	// Shared by every spell of this class: created by the first, disposed of when the last turns off.
-	private static final SharedResource<PickupListener> PICKUP_LISTENER = new SharedResource<>(listener -> {
-		HandlerList.unregisterAll(listener);
-		// Items that despawned or were destroyed without being picked up.
-		disarmedItems.keySet().removeIf(item -> !item.isValid());
-	});
 
 	// Items taken with dont-drop, until they are given back: at the end of the duration, or at once when their owner
 	// leaves or the spell turns off (reload, server stop), so they are never lost.
@@ -80,22 +64,9 @@ public class DisarmSpell extends TargetedSpell implements TargetedEntitySpell {
 	}
 
 	@Override
-	protected void initialize() {
-		super.initialize();
-
-		PICKUP_LISTENER.acquire(() -> {
-			PickupListener listener = new PickupListener();
-			registerEvents(listener);
-			return listener;
-		});
-	}
-
-	@Override
 	protected void turnOff() {
 		for (Disarmed disarmed : new ArrayList<>(held)) disarmed.giveBackNow();
 		held.clear();
-
-		PICKUP_LISTENER.release();
 	}
 
 	@EventHandler
@@ -133,7 +104,8 @@ public class DisarmSpell extends TargetedSpell implements TargetedEntitySpell {
 
 			Item item = target.getWorld().dropItemNaturally(target.getLocation(), inHand.clone());
 			item.setPickupDelay(disarmDuration);
-			if (preventTheft.get(data)) disarmedItems.put(item, target.getUniqueId());
+			// Only the owner can pick it up: kept by the item itself, through reloads and chunk unloads.
+			if (preventTheft.get(data)) item.setOwner(target.getUniqueId());
 
 			playSpellEffects(data);
 			return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
@@ -205,24 +177,9 @@ public class DisarmSpell extends TargetedSpell implements TargetedEntitySpell {
 					Item dropped = target.getWorld().dropItem(target.getLocation(), item);
 					dropped.setPickupDelay(0);
 
-					if (preventTheft) disarmedItems.put(dropped, target.getUniqueId());
+					if (preventTheft) dropped.setOwner(target.getUniqueId());
 				}
 			}
-		}
-
-	}
-
-	private static class PickupListener implements Listener {
-
-		@EventHandler(ignoreCancelled = true)
-		public void onItemPickup(EntityPickupItemEvent event) {
-			Item item = event.getItem();
-
-			UUID uuid = disarmedItems.get(item);
-			if (uuid == null) return;
-
-			if (uuid.equals(event.getEntity().getUniqueId())) disarmedItems.remove(item);
-			else event.setCancelled(true);
 		}
 
 	}

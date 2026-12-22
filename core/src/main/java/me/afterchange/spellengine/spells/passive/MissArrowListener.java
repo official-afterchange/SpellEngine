@@ -70,6 +70,7 @@ public class MissArrowListener extends PassiveListener {
 	@OverridePriority
 	@EventHandler
 	public void onHit(ProjectileHitEvent event) {
+		if (!isCancelStateOk(event.isCancelled())) return;
 		if (event.getHitBlock() == null) return;
 		if (!(event.getEntity() instanceof Arrow arrow) || !ARROW_TRACKER.get().isTracking(arrow, this)) return;
 		if (!(arrow.getShooter() instanceof LivingEntity caster) || !canTrigger(caster)) return;

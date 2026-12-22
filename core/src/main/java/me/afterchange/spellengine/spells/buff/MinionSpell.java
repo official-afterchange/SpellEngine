@@ -21,7 +21,7 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
-import org.bukkit.event.world.ChunkUnloadEvent;
+import org.bukkit.event.world.EntitiesUnloadEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.configuration.ConfigurationSection;
 
@@ -599,8 +599,9 @@ public class MinionSpell extends BuffSpell {
 	}
 
 	@EventHandler(ignoreCancelled = true)
-	public void onEntityUnload(ChunkUnloadEvent event) {
-		List<Entity> entities = Arrays.asList(event.getChunk().getEntities());
+	public void onEntityUnload(EntitiesUnloadEvent event) {
+		// The entities unload apart from their chunk.
+		List<Entity> entities = event.getEntities();
 		Player owner;
 
 		for (LivingEntity minion : minions.values()) {

@@ -507,7 +507,8 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 			ItemStack item = event.getItem();
 			ExpirationResult result = updateExpiresLineIfNeeded(item);
 			if (result == ExpirationResult.EXPIRED) {
-				event.getPlayer().getEquipment().setItemInMainHand(null);
+				// The expired item is the one of the event's hand, not always the main hand.
+				event.getPlayer().getInventory().setItem(event.getHand(), null);
 				event.setCancelled(true);
 			}
 		}

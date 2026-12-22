@@ -20,6 +20,7 @@ public class DeathListener extends PassiveListener {
 	@OverridePriority
 	@EventHandler
 	public void onDeath(EntityDeathEvent event) {
+		if (!isCancelStateOk(event.isCancelled())) return;
 		LivingEntity entity = event.getEntity();
 		if (!canTrigger(entity)) return;
 

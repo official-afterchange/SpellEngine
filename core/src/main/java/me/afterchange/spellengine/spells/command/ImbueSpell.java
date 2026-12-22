@@ -222,7 +222,8 @@ public class ImbueSpell extends CommandSpell implements BlockingSuggestionProvid
 
 		uses--;
 		if (uses <= 0) {
-			if (consumeItem) event.getPlayer().getInventory().setItemInMainHand(null);
+			// The imbued item is the one of the event's hand, which can be the off hand.
+			if (consumeItem) event.getPlayer().getInventory().setItem(event.getHand(), null);
 			else {
 				item.editMeta(m -> m.getPersistentDataContainer().remove(KEY));
 				if (nameAndLoreHaveUses) setItemNameAndLore(item, spell, 0);

@@ -96,6 +96,8 @@ public class InventoryClickListener extends PassiveListener {
 	@OverridePriority
 	@EventHandler
 	public void onInvClick(InventoryClickEvent event) {
+		// ignore-cancelled applies here too: a click in a menu, for example, is cancelled.
+		if (!isCancelStateOk(event.isCancelled())) return;
 		if (!(event.getWhoClicked() instanceof Player player)) return;
 		if (!canTrigger(player)) return;
 		SpellData data = new SpellData(player);

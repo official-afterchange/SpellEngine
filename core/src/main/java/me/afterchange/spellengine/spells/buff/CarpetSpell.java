@@ -78,6 +78,8 @@ public class CarpetSpell extends BuffSpell {
 	public void turnOffBuff(LivingEntity entity) {
 		BlockPlatform platform = entities.remove(entity.getUniqueId());
 		if (platform != null) platform.destroyPlatform();
+		// Or the next cast would start "falling".
+		falling.remove(entity.getUniqueId());
 	}
 
 	@Override
