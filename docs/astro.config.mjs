@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightLinksValidator from 'starlight-links-validator';
+import starlightThemeRapide from 'starlight-theme-rapide';
 
 // The documentation of SpellEngine, published on GitHub Pages by .github/workflows/docs.yml.
 export default defineConfig({
@@ -15,8 +16,13 @@ export default defineConfig({
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/official-afterchange/SpellEngine' }],
 			editLink: { baseUrl: 'https://github.com/official-afterchange/SpellEngine/edit/main/docs/' },
 			lastUpdated: true,
-			// Fails the build on a link to a page or heading that does not exist.
-			plugins: [starlightLinksValidator()],
+			// Our colors on top of the Rapide theme.
+			customCss: ['./src/styles/custom.css'],
+			plugins: [
+				starlightThemeRapide(),
+				// Fails the build on a link to a page or heading that does not exist.
+				starlightLinksValidator(),
+			],
 			sidebar: [
 			{
 				label: "General Links",
