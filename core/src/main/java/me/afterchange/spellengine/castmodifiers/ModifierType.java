@@ -149,6 +149,13 @@ public enum ModifierType {
 			return true;
 		}
 
+		// In location-modifiers too, which used to ignore it.
+		@Override
+		public boolean apply(SpellTargetLocationEvent event, boolean check, CustomData customData) {
+			if (check) event.increasePower(CustomDataFloat.from(customData, event));
+			return true;
+		}
+
 		@Override
 		public ModifierResult apply(LivingEntity caster, ModifierResult result, CustomData customData) {
 			if (result.check()) {
@@ -207,6 +214,12 @@ public enum ModifierType {
 
 		@Override
 		public boolean apply(SpellTargetEvent event, boolean check, CustomData customData) {
+			if (check) event.setPower(event.getPower() + CustomDataFloat.from(customData, event));
+			return true;
+		}
+
+		@Override
+		public boolean apply(SpellTargetLocationEvent event, boolean check, CustomData customData) {
 			if (check) event.setPower(event.getPower() + CustomDataFloat.from(customData, event));
 			return true;
 		}
@@ -724,7 +737,7 @@ public enum ModifierType {
 			}
 
 			String[] splits = text.split(";", 2);
-			if (splits.length < 2) {
+			if (splits.length < 2 || splits[1].isBlank()) {
 				data.invalidText = "VarMod is not defined.";
 				return data;
 			}
@@ -733,13 +746,13 @@ public enum ModifierType {
 			VariableOwner variableOwner = VariableOwner.CASTER;
 			String variableName;
 			if (varData.contains(":")) {
-				String[] varDataSplits = varData.split(":");
+				String[] varDataSplits = varData.split(":", 2);
 				if (varDataSplits[0].startsWith("target")) variableOwner = VariableOwner.TARGET;
 				variableName = varDataSplits[1];
 			} else variableName = varData;
 
 			data.variableOwner = variableOwner;
-			data.mod = new VariableMod(splits[1]);
+			data.mod = new VariableMod(splits[1].trim());
 			data.variable = SpellEngine.services().getVariableManager().getVariable(variableName);
 			if (data.variable == null) data.invalidText = "Variable does not exist.";
 			return data;

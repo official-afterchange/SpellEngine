@@ -1,6 +1,7 @@
 package me.afterchange.spellengine.listeners;
 
 import java.util.Map;
+import java.util.UUID;
 import java.util.Set;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -17,6 +18,7 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.entity.EntityShootBowEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 
@@ -36,13 +38,17 @@ public class CastListener implements Listener {
 	// The services of the load that registered this listener.
 	private final SpellEngineServices services;
 
-	private final Map<String, Long> noCastUntil;
+	// By player, emptied when they leave: no cast for a moment after a drop or a click on a block that does
+	// something, and the global cooldown. Apart, as a spell ignoring the global cooldown still waits after a drop.
+	private final Map<UUID, Long> noCastUntil;
+	private final Map<UUID, Long> globalCooldownUntil;
 
 	private final Set<Material> interactable;
 
 	public CastListener(SpellEngineServices services) {
 		this.services = services;
 		noCastUntil = new HashMap<>();
+		globalCooldownUntil = new HashMap<>();
 
 		interactable = EnumSet.of(Material.BARREL, Material.BEACON, Material.BLAST_FURNACE, Material.BREWING_STAND,
 			Material.CARTOGRAPHY_TABLE, Material.CHEST, Material.COMPARATOR, Material.CRAFTING_TABLE,
@@ -83,7 +89,7 @@ public class CastListener implements Listener {
 
 			if (event.isBlockInHand() || interactable.contains(type)) {
 				// Special block -- don't do normal interactions
-				noCastUntil.put(event.getPlayer().getName(), System.currentTimeMillis() + 150);
+				noCastUntil.put(event.getPlayer().getUniqueId(), System.currentTimeMillis() + 150);
 				return;
 			}
 		}
@@ -192,7 +198,7 @@ public class CastListener implements Listener {
 
 	@EventHandler(priority = EventPriority.MONITOR)
 	public void onPlayerDrop(PlayerDropItemEvent event) {
-		noCastUntil.put(event.getPlayer().getName(), System.currentTimeMillis() + 150);
+		noCastUntil.put(event.getPlayer().getUniqueId(), System.currentTimeMillis() + 150);
 	}
 
 	private void castSpell(Player player, ItemStack item) {
@@ -221,12 +227,27 @@ public class CastListener implements Listener {
 	}
 
 	private boolean checkGlobalCooldown(Player player, Spell spell) {
-		if (services.getSettings().getGlobalCooldown() > 0 && !spell.isIgnoringGlobalCooldown()) {
-			if (noCastUntil.containsKey(player.getName()) && noCastUntil.get(player.getName()) > System.currentTimeMillis()) return false;
-			noCastUntil.put(player.getName(), System.currentTimeMillis() + services.getSettings().getGlobalCooldown());
+		UUID uuid = player.getUniqueId();
+		long now = System.currentTimeMillis();
+
+		// Even without a global cooldown: it used to be checked only with one.
+		Long pause = noCastUntil.get(uuid);
+		if (pause != null && pause > now) return false;
+
+		int globalCooldown = services.getSettings().getGlobalCooldown();
+		if (globalCooldown > 0 && !spell.isIgnoringGlobalCooldown()) {
+			Long until = globalCooldownUntil.get(uuid);
+			if (until != null && until > now) return false;
+			globalCooldownUntil.put(uuid, now + globalCooldown);
 		}
 
 		return true;
+	}
+
+	@EventHandler
+	public void onQuit(PlayerQuitEvent event) {
+		noCastUntil.remove(event.getPlayer().getUniqueId());
+		globalCooldownUntil.remove(event.getPlayer().getUniqueId());
 	}
 
 	private void showIcon(Player player, int slot, ItemStack icon) {

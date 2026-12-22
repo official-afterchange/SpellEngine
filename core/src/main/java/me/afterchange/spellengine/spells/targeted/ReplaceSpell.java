@@ -31,7 +31,9 @@ import me.afterchange.spellengine.runtime.MagicLog;
 
 public class ReplaceSpell extends TargetedSpell implements TargetedLocationSpell {
 
-	private final Map<Block, BlockData> blocks;
+	// The blocks replaced for a while, with their state from before the first replacement: the content of a chest or
+	// the text of a sign comes back too, and a second spell over the same block cannot hide the first state.
+	private final Map<Block, BlockState> blocks;
 
 	private final boolean replaceAll;
 	private final List<BlockData> replace;
@@ -132,7 +134,7 @@ public class ReplaceSpell extends TargetedSpell implements TargetedLocationSpell
 
 	@Override
 	public void turnOff() {
-		for (Block b : blocks.keySet()) b.setBlockData(blocks.get(b));
+		blocks.values().forEach(state -> state.update(true, false));
 		blocks.clear();
 	}
 
@@ -213,18 +215,18 @@ public class ReplaceSpell extends TargetedSpell implements TargetedLocationSpell
 						// Break block.
 						if (resolveDurationPerBlock) replaceDuration = this.replaceDuration.get(subData);
 						if (replaceDuration > 0) {
-							blocks.put(block, blockData);
+							blocks.putIfAbsent(block, previousState);
 
 							Block finalBlock = block;
 							MagicScheduler.runLater(() -> {
-								BlockData previous = blocks.remove(finalBlock);
+								BlockState previous = blocks.remove(finalBlock);
 								if (previous == null) return;
 								if (checkPlugins && data.caster() instanceof Player player) {
 									SpellEngineBlockBreakEvent event = new SpellEngineBlockBreakEvent(finalBlock, player);
 									EventUtil.call(event);
 									if (event.isCancelled()) return;
 								}
-								finalBlock.setBlockData(previous, applyPhysics);
+								previous.update(true, applyPhysics);
 								playSpellEffects(EffectPosition.BLOCK_DESTRUCTION, finalBlock.getLocation(), subData);
 							}, replaceDuration);
 						}

@@ -13,6 +13,7 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerToggleSneakEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerToggleFlightEvent;
 
 import me.afterchange.spellengine.runtime.MagicScheduler;
@@ -32,7 +33,7 @@ import me.afterchange.spellengine.runtime.MagicEvents;
 
 public class DanceCastListener implements Listener {
 	
-	private static final Pattern DANCE_CAST_PATTERN = Pattern.compile("[CSUJLRFBA]+");
+	private static final Pattern DANCE_CAST_PATTERN = Pattern.compile("[CSUJLRFBD]+");
 	
 	private SpellEngine plugin;
 
@@ -46,6 +47,8 @@ public class DanceCastListener implements Listener {
 	private Map<String, String> playerCasts = new HashMap<>();
 	private Map<String, Integer> playerTasks = new HashMap<>();
 	private Map<String, Location> playerLocations = new HashMap<>();
+	// Whether the dancer could fly before the dance, which allows flying for the double jumps.
+	private final Map<String, Boolean> playerAllowedFlight = new HashMap<>();
 
 	private boolean dynamicCasting = false;
 	private boolean enableMovement = false;
@@ -123,10 +126,7 @@ public class DanceCastListener implements Listener {
 		}
 		if (casted || forceEnd) {
 			String playerName = player.getName();
-			if (enableDoubleJump) {
-				player.setFlying(false);
-				player.setAllowFlight(false);
-			}
+			endDoubleJump(player);
 			playerLocations.remove(playerName);
 			Integer taskId = playerTasks.remove(playerName);
 			if (taskId != null) MagicScheduler.cancel(taskId);
@@ -164,6 +164,7 @@ public class DanceCastListener implements Listener {
 				playerWands.put(playerName, wand);
 				playerLocations.put(playerName, player.getLocation());
 				if (enableDoubleJump) {
+					playerAllowedFlight.put(playerName, player.getAllowFlight());
 					player.setAllowFlight(true);
 					player.setFlying(false);
 				}
@@ -208,6 +209,31 @@ public class DanceCastListener implements Listener {
 		}
 	}
 	
+	/**
+	 * Gives back the flying the player had before the dance: allowed for the double jumps, it must not stay.
+	 */
+	private void endDoubleJump(Player player) {
+		Boolean allowedFlight = playerAllowedFlight.remove(player.getName());
+		if (allowedFlight == null) return;
+
+		player.setFlying(false);
+		player.setAllowFlight(allowedFlight);
+	}
+
+	@EventHandler
+	public void onQuit(PlayerQuitEvent event) {
+		// Ends the dance: the player would otherwise be saved able to fly.
+		Player player = event.getPlayer();
+		String playerName = player.getName();
+		endDoubleJump(player);
+
+		playerCasts.remove(playerName);
+		playerWands.remove(playerName);
+		playerLocations.remove(playerName);
+		Integer taskId = playerTasks.remove(playerName);
+		if (taskId != null) MagicScheduler.cancel(taskId);
+	}
+
 	private CastItem findWand(CastItem item) {
 		for (CastItem wand : spells.keySet())
 			if (wand.equals(item)) return wand;
@@ -255,7 +281,10 @@ public class DanceCastListener implements Listener {
 			playerTasks.remove(playerName);
 			if (cast == null) return;
 			Player player = Bukkit.getPlayerExact(playerName);
-			if (player != null) MessageUtil.sendMessage(strDanceFail, player, SpellEngine.NULL_ARGS);
+			if (player == null) return;
+
+			endDoubleJump(player);
+			MessageUtil.sendMessage(strDanceFail, player, SpellEngine.NULL_ARGS);
 		}
 	}
 	

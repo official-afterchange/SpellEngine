@@ -52,7 +52,7 @@ public class ManaSystem extends ManaHandler {
 				+ "</" + SpellEngine.services().getSettings().getLegacyTextColor() + ">";
 		}
 
-		char defaultSymbol = config.getString(path + "default-symbol", "=").charAt(0);
+		char defaultSymbol = firstChar(config.getString(path + "default-symbol", "="), '=');
 		int defaultBarSize = config.getInt(path + "default-size", 35);
 
 		int defaultMaxMana = config.getInt(path + "default-max-mana", 100);
@@ -96,7 +96,7 @@ public class ManaSystem extends ManaHandler {
 				ManaRank r = new ManaRank();
 				r.setName(key);
 
-				r.setSymbol(config.getString(keyPath + "symbol", defaultSymbol + "").charAt(0));
+				r.setSymbol(firstChar(config.getString(keyPath + "symbol", defaultSymbol + ""), defaultSymbol));
 				r.setBarSize(config.getInt(keyPath + "size", defaultBarSize));
 				r.setBarFormat(barFormat);
 
@@ -347,6 +347,11 @@ public class ManaSystem extends ManaHandler {
 			}
 		}
 
+	}
+
+	// An empty symbol ("symbol: ''") keeps the default one, instead of failing the load.
+	private static char firstChar(String string, char def) {
+		return string == null || string.isEmpty() ? def : string.charAt(0);
 	}
 
 }

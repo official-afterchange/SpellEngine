@@ -78,12 +78,13 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 
 	private List<String> itemList;
 
-	private ItemStack[] itemTypes;
+	// Empty without items: the spell then conjures nothing.
+	private ItemStack[] itemTypes = new ItemStack[0];
 
-	private double[] itemChances;
+	private double[] itemChances = new double[0];
 
-	private int[] itemMinQuantities;
-	private int[] itemMaxQuantities;
+	private int[] itemMinQuantities = new int[0];
+	private int[] itemMaxQuantities = new int[0];
 
 	public ConjureSpell(MagicConfig config, String spellName) {
 		super(config, spellName);
@@ -506,7 +507,8 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 			ItemStack item = event.getItem();
 			ExpirationResult result = updateExpiresLineIfNeeded(item);
 			if (result == ExpirationResult.EXPIRED) {
-				event.getPlayer().getEquipment().setItemInMainHand(null);
+				// The expired item is the one of the event's hand, not always the main hand.
+				event.getPlayer().getInventory().setItem(event.getHand(), null);
 				event.setCancelled(true);
 			}
 		}

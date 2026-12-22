@@ -63,13 +63,14 @@ public class Modifier implements IModifier {
 			if (!init) return false;
 			type = getTypeByName(data[2]);
 			if (data.length > 3) modifierVar = data[3];
-		} else if (data.length == 3) {
-			modifierVar = data[2];
-		} else if (data.length == 4) {
-			modifierVar = data[2] + " " + data[3];
 		} else {
+			// No condition var ("age cast spell"): the condition is still initialized, or it would stay without its
+			// defaults (age never true, targeting throwing).
 			boolean init = condition.initialize("");
 			if (!init) return false;
+
+			if (data.length == 3) modifierVar = data[2];
+			else if (data.length == 4) modifierVar = data[2] + " " + data[3];
 		}
 
 		// Check type

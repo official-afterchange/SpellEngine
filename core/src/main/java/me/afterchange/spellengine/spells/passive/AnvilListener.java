@@ -95,7 +95,7 @@ public class AnvilListener extends PassiveListener {
 
 		if (firstItem != null && !contains(firstItem, event.getInventory().getFirstItem())) return;
 		if (secondItem != null && !contains(secondItem, event.getInventory().getSecondItem())) return;
-		if (resultItem != null && !contains(resultItem, event.getInventory().getResult())) return;
+		if (resultItem != null && !contains(resultItem, event.getResult())) return;
 
 		boolean casted = passiveSpell.activate(caster);
 		if (cancelDefaultAction(casted)) event.setResult(null);

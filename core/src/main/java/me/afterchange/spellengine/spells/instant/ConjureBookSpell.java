@@ -13,6 +13,7 @@ import org.bukkit.inventory.meta.BookMeta;
 import org.bukkit.inventory.EntityEquipment;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.PostCastAction;
@@ -135,14 +136,13 @@ public class ConjureBookSpell extends InstantSpell implements TargetedLocationSp
 
 		if (data.hasArgs()) {
 			for (int i = 0; i < data.args().length; i++) {
-				title = title.replace("{{" + i + "}}", data.args()[i]);
-				author = author.replace("{{" + i + "}}", data.args()[i]);
-				for (int l = 0; l < lore.size(); l++) {
-					lore.set(l, lore.get(l).replace("{{" + i + "}}", data.args()[i]));
-				}
-				for (int p = 0; p < pages.size(); p++) {
-					pages.set(p, pages.get(p).replace("{{" + i + "}}", data.args()[i]));
-				}
+				// The arguments come from the caster: escape their tags so they cannot add click or hover events to the book.
+				String arg = MiniMessage.miniMessage().escapeTags(data.args()[i]);
+				String key = "{{" + i + "}}";
+				title = title.replace(key, arg);
+				author = author.replace(key, arg);
+				lore.replaceAll(line -> line.replace(key, arg));
+				pages.replaceAll(page -> page.replace(key, arg));
 			}
 		}
 

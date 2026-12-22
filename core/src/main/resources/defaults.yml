@@ -1,4 +1,4 @@
-# # You an specify default values for spell classes here.
+# # You can specify default values for spell classes here.
 # # Create a configuration section with a spell class for key. The nodes of the
 # # section determine the default values for unspecified options for that spell.
 # # Example:

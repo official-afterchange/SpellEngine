@@ -158,9 +158,11 @@ public class NovaEffect extends SpellEffect {
 			update.forEach((location, data) -> location.getBlock().setBlockData(data, false));
 		}
 
+		// stop(boolean) and not stop(): unloading stops the animations with stop(false), and must put the blocks back
+		// too, or real blocks (fake-blocks: false) would stay in the world.
 		@Override
-		public void stop() {
-			super.stop();
+		public void stop(boolean removeEntry) {
+			super.stop(removeEntry);
 
 			updateBlocks(previousBlocks);
 			previousBlocks.clear();

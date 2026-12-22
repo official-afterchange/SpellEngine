@@ -4,7 +4,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.event.Listener;
 import org.bukkit.event.EventHandler;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.event.world.ChunkLoadEvent;
+import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityRemoveEvent;
 import org.bukkit.event.entity.EntityDismountEvent;
@@ -69,8 +69,9 @@ public class MagicSpellListener implements Listener {
 	 * @see Entity#setPersistent(boolean)
 	 */
 	@EventHandler
-	public void onChunkLoad(ChunkLoadEvent event) {
-		for (Entity entity : event.getChunk().getEntities()) {
+	public void onEntitiesLoad(EntitiesLoadEvent event) {
+		// The entities load apart from their chunk: when the chunk loads, they are often not there yet.
+		for (Entity entity : event.getEntities()) {
 			if (!isSpellEngineEntity(entity)) continue;
 			entity.remove();
 		}

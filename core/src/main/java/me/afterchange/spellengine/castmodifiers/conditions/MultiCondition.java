@@ -1,6 +1,8 @@
 package me.afterchange.spellengine.castmodifiers.conditions;
 
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.ArrayList;
 import java.util.function.Predicate;
 import java.util.function.BiFunction;
@@ -63,8 +65,24 @@ public class MultiCondition extends Condition implements IModifier {
 	//the condition on which this condition as a whole may pass
 	private PassCondition passCondition = PassCondition.ALL;
 	
+	// The collections being loaded: one using itself, directly or through others, would load forever.
+	private static final Set<String> LOADING = new HashSet<>();
+
 	@Override
 	public boolean initialize(@NotNull String var) {
+		if (!LOADING.add(var.toLowerCase())) {
+			MagicLog.error("The modifier collection '" + var + "' uses itself, directly or through another collection.");
+			return false;
+		}
+
+		try {
+			return load(var);
+		} finally {
+			LOADING.remove(var.toLowerCase());
+		}
+	}
+
+	private boolean load(String var) {
 		configPrefix += var;
 		MagicConfig config = services.getMagicConfig();
 		if (!(config.contains(configPrefix) && config.isSection(configPrefix))) return false;

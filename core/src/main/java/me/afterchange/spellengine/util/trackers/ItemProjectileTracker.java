@@ -110,6 +110,10 @@ public class ItemProjectileTracker implements Runnable, Tracker {
 		entity.setPickupDelay(pickupDelay);
 		entity.setVelocity(velocity);
 
+		// Known to the spell, which stops it when turned off: a reload would otherwise leave the item on the ground,
+		// for anyone to pick up.
+		ItemProjectileSpell.getProjectileTrackers().add(this);
+
 		if (spell != null) {
 			spell.playEffects(EffectPosition.CASTER, data.caster(), data);
 			spell.playEffects(EffectPosition.PROJECTILE, entity, data);
@@ -119,6 +123,7 @@ public class ItemProjectileTracker implements Runnable, Tracker {
 		taskId = MagicScheduler.runRepeating(this, tickInterval, tickInterval);
 
 		MagicScheduler.runLater(() -> {
+			if (stopped) return;
 			entity.customName(itemName);
 			entity.setCustomNameVisible(true);
 		}, itemNameDelay);
@@ -192,6 +197,7 @@ public class ItemProjectileTracker implements Runnable, Tracker {
 				return;
 			}
 			if (!landed) MagicScheduler.runLater(() -> {
+				if (stopped) return;
 				if (spellOnDelay != null) spellOnDelay.subcast(data.location(entity.getLocation()));
 				stop();
 			}, spellDelay);
@@ -205,13 +211,14 @@ public class ItemProjectileTracker implements Runnable, Tracker {
 	}
 
 	public void stop(boolean removeTracker) {
-		if (spell != null) {
-			if (entity != null) spell.playEffects(EffectPosition.DELAYED, entity.getLocation(), data);
-			if (removeTracker) ItemProjectileSpell.getProjectileTrackers().remove(this);
-		}
+		// The delayed tasks (remove-delay, spell-on-delay) can still run after the tracker stopped.
+		if (stopped) return;
+		stopped = true;
+
+		if (spell != null && entity != null) spell.playEffects(EffectPosition.DELAYED, entity.getLocation(), data);
+		if (removeTracker) ItemProjectileSpell.getProjectileTrackers().remove(this);
 		if (entity != null) entity.remove();
 		MagicScheduler.cancel(taskId);
-		stopped = true;
 	}
 
 	public LivingEntity getCaster() {

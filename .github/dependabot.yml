@@ -11,6 +11,9 @@ updates:
       # (RegistryKey.WORLD_CLOCK): keep 4.130.0 until SpellEngine moves to Paper 26.4.
       - dependency-name: "org.mockbukkit.mockbukkit:*"
         versions: [">4.130.0"]
+      # Moved by hand: the test pin must stay the Paper API build MockBukkit is made for, and the other versions
+      # are in gradle.properties, which Dependabot does not read.
+      - dependency-name: "io.papermc.paper:paper-api"
     groups:
       junit:
         patterns:

@@ -5,6 +5,8 @@ import java.util.UUID;
 import java.util.HashMap;
 
 import org.bukkit.Location;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.entity.LivingEntity;
 
 import me.afterchange.spellengine.util.*;
@@ -119,6 +121,12 @@ public class HoldRightSpell extends TargetedSpell implements TargetedEntitySpell
 		return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
 	}
 
+	// The cast in progress holds the player and the target: let them go with the player.
+	@EventHandler
+	public void onQuit(PlayerQuitEvent event) {
+		casting.remove(event.getPlayer().getUniqueId());
+	}
+
 	private class CastData {
 
 		private final SpellData data;
@@ -140,6 +148,8 @@ public class HoldRightSpell extends TargetedSpell implements TargetedEntitySpell
 
 		private boolean isValid() {
 			if (lastCast < System.currentTimeMillis() - resetTime) return false;
+			// A target that died, or logged out, ends the hold.
+			if (data.hasTarget() && !data.target().isValid()) return false;
 			if (maxDuration > 0 && System.currentTimeMillis() - start > maxDuration * TimeUtil.MILLISECONDS_PER_SECOND)
 				return false;
 
@@ -158,7 +168,7 @@ public class HoldRightSpell extends TargetedSpell implements TargetedEntitySpell
 		private void cast() {
 			lastCast = System.currentTimeMillis();
 
-			spellToCast.subcast(data);
+			if (spellToCast != null) spellToCast.subcast(data);
 			playSpellEffects(data);
 		}
 

@@ -11,9 +11,14 @@ subprojects {
     }
 
     processResources {
+        // Read now: the configuration cache forbids reading the project from the closure below.
+        def pluginVersion = version.toString()
         // Declared as input so plugin.yml is regenerated when the version changes.
-        inputs.property("version", version.toString())
-        expand(["version": version])
+        inputs.property("version", pluginVersion)
+        // plugin.yml only: the templates would also read the \n and the $ of the messages in the other files.
+        filesMatching("plugin.yml") {
+            expand(["version": pluginVersion])
+        }
     }
 
 }

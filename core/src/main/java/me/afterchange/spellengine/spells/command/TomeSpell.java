@@ -196,7 +196,8 @@ public class TomeSpell extends CommandSpell implements BlockingSuggestionProvide
 			sendMessage(strCantLearn, event.getPlayer(), SpellEngine.NULL_ARGS, "%s", spell.getName());
 			return;
 		}
-		SpellLearnEvent learnEvent = new SpellLearnEvent(spell, event.getPlayer(), LearnSource.TOME, event.getPlayer().getInventory().getItemInMainHand());
+		// The tome is the item of the event's hand, which can be the off hand.
+		SpellLearnEvent learnEvent = new SpellLearnEvent(spell, event.getPlayer(), LearnSource.TOME, item);
 		EventUtil.call(learnEvent);
 		if (learnEvent.isCancelled()) {
 			sendMessage(strCantLearn, event.getPlayer(), SpellEngine.NULL_ARGS, "%s", spell.getName());
@@ -215,7 +216,7 @@ public class TomeSpell extends CommandSpell implements BlockingSuggestionProvide
 				else meta.getPersistentDataContainer().set(KEY, PersistentDataType.STRING, tomeData);
 			});
 		}
-		if (uses <= 0 && consumeBook) event.getPlayer().getInventory().setItemInMainHand(null);
+		if (uses <= 0 && consumeBook) event.getPlayer().getInventory().setItem(event.getHand(), null);
 		playSpellEffects(EffectPosition.DELAYED, event.getPlayer(), new SpellData(event.getPlayer()));
 	}
 

@@ -1,7 +1,7 @@
 name: Release SpellEngine
 # When a release is published, builds every module with the release tag as version
-# and attaches the jars to the release. Tests are not run again: they passed in the pull request
-# that brought the code to "main".
+# and attaches the jars, with their SHA-256 sums, to the release. Tests are not run again: they passed
+# on "main" (see build.yml).
 
 on:
   release:
@@ -25,6 +25,17 @@ jobs:
         with:
           ref: ${{github.event.release.tag_name}}
 
+      # The tag becomes the version of plugin.yml and of the jar names: it must be the version of gradle.properties.
+      - name: Check the tag
+        env:
+          TAG: ${{github.event.release.tag_name}}
+        run: |
+          VERSION=$(grep '^version' gradle.properties | cut -d'=' -f2 | xargs)
+          if [ "$TAG" != "$VERSION" ]; then
+            echo "::error::The tag '$TAG' is not the version of gradle.properties ('$VERSION')."
+            exit 1
+          fi
+
       - name: Setup Java
         uses: actions/setup-java@v6
         with:
@@ -42,7 +53,6 @@ jobs:
           GH_TOKEN: ${{github.token}}
           TAG: ${{github.event.release.tag_name}}
         run: |
-          gh release upload "$TAG" --clobber \
-            core/build/libs/SpellEngine-"$TAG".jar \
-            teams/build/libs/SpellEngineTeams-"$TAG".jar \
-            worldguard/build/libs/SpellEngineWorldGuard-"$TAG".jar
+          JARS="core/build/libs/SpellEngine-$TAG.jar teams/build/libs/SpellEngineTeams-$TAG.jar worldguard/build/libs/SpellEngineWorldGuard-$TAG.jar"
+          sha256sum $JARS | sed 's|  .*/|  |' > SHA256SUMS.txt
+          gh release upload "$TAG" --clobber $JARS SHA256SUMS.txt

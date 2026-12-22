@@ -187,12 +187,14 @@ public class WindglideSpell extends BuffSpell {
 
 		@Override
 		public void run() {
-			for (UUID id : entities.keySet()) {
+			// A copy: ending the buff (out of uses or cost) removes the entity from the map.
+			for (UUID id : new ArrayList<>(entities.keySet())) {
 				Entity entity = Bukkit.getEntity(id);
 				if (entity == null || !entity.isValid()) continue;
 				if (!(entity instanceof LivingEntity caster)) continue;
 
 				GlideData data = entities.get(id);
+				if (data == null) continue;
 
 				Location location = entity.getLocation();
 				SpellData subData = data.spellData.location(location);

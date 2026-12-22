@@ -76,6 +76,10 @@ public class FlightPathSpell extends InstantSpell {
 	public CastResult cast(SpellData data) {
 		if (!(data.caster() instanceof Player caster)) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
+		// End a flight in progress first: the new one must remember whether the player could fly before any
+		// flight, not the flying this spell allowed.
+		flightHandler.cancel(caster);
+
 		ActiveFlight flight = new ActiveFlight(caster, data);
 		flightHandler.addFlight(flight);
 
@@ -192,9 +196,9 @@ public class FlightPathSpell extends InstantSpell {
 		private void fly() {
 			if (state == FlightState.DONE) return;
 			// Check for stuck
-			if (caster.getLocation().distanceSquared(lastLocation) < 0.4) {
-				sameLocCount++;
-			}
+			// Count the ticks in a row without moving: slow ticks spread over the flight are no sign of being stuck.
+			if (caster.getLocation().distanceSquared(lastLocation) < 0.4) sameLocCount++;
+			else sameLocCount = 0;
 			if (sameLocCount > 12) {
 				MagicLog.error("Flight stuck '" + getInternalName() + "' at " + caster.getLocation());
 				cancel();

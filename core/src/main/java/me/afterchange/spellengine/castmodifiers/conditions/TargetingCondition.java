@@ -17,7 +17,8 @@ import me.afterchange.spellengine.castmodifiers.Condition;
 @Name("targeting")
 public class TargetingCondition extends Condition {
 
-	private Set<EntityType> allowedTypes;
+	// Empty for "caster" and when not initialized.
+	private Set<EntityType> allowedTypes = new HashSet<>();
 	private boolean anyType = false;
 	private boolean targetingCaster = false;
 	

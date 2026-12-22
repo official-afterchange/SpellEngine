@@ -260,7 +260,7 @@ public class TotemSpell extends TargetedSpell implements TargetedLocationSpell {
 			if (!target.equals(totem.armorStand)) continue;
 
 			if (!totem.targetable) e.setCancelled(true);
-			else if (!totem.allowCasterTarget && e.getCaster().equals(totem.owner)) e.setCancelled(true);
+			else if (!totem.allowCasterTarget && Objects.equals(e.getCaster(), totem.owner)) e.setCancelled(true);
 
 			return;
 		}
@@ -339,7 +339,8 @@ public class TotemSpell extends TargetedSpell implements TargetedLocationSpell {
 			pulseCount = 0;
 
 			Location loc = data.location();
-			loc.setYaw(data.caster().getLocation().getYaw());
+			// A totem cast at a location can have no caster to face like.
+			if (data.hasCaster()) loc.setYaw(data.caster().getLocation().getYaw());
 
 			armorStand = loc.getWorld().spawn(loc, ArmorStand.class, stand -> {
 				stand.customName(totemName.get(data));

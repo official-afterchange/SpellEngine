@@ -8,9 +8,11 @@ import java.util.Collection;
 import java.util.stream.Collectors;
 
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.event.HoverEvent;
 
 import org.bukkit.entity.Player;
+import org.bukkit.command.CommandSender;
 
 import org.incendo.cloud.Command;
 import org.incendo.cloud.key.CloudKey;
@@ -64,9 +66,11 @@ public class ReloadCommands {
 	private static void reload(CommandContext<CommandSourceStack> context) {
 		SpellEngine plugin = SpellEngine.getInstance();
 		plugin.unload();
-		plugin.load();
+		boolean loaded = plugin.load();
 
-		context.sender().getSender().sendMessage(ComponentUtil.getMessageText(Component.text("SpellEngine plugin reloaded.")));
+		CommandSender sender = context.sender().getSender();
+		if (loaded) sender.sendMessage(ComponentUtil.getMessageText(Component.text("SpellEngine plugin reloaded.")));
+		else sender.sendMessage(Component.text("SpellEngine failed to load: see the errors in the console, fix them, then reload again.", NamedTextColor.RED));
 	}
 
 	private static void reloadSpellbook(CommandContext<CommandSourceStack> context) {

@@ -11,6 +11,7 @@ import org.incendo.cloud.context.CommandInput;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.suggestion.BlockingSuggestionProvider;
 
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -170,7 +171,7 @@ public class ScrollSpell extends CommandSpell implements BlockingSuggestionProvi
 
 		int uses = defaultUses;
 		if (data.args().length > 1 && CAST_ARGUMENT_USE_COUNT_PATTERN.asMatchPredicate().test(data.args()[1])) uses = Integer.parseInt(data.args()[1]);
-		if (uses > maxUses || (maxUses > 0 && uses <= 0)) uses = maxUses;
+		if (maxUses > 0 && (uses > maxUses || uses <= 0)) uses = maxUses;
 
 		if (chargeReagentsForSpellPerCharge && uses > 0) {
 			SpellReagents reagents = spell.getReagents().multiply(uses);
@@ -213,7 +214,7 @@ public class ScrollSpell extends CommandSpell implements BlockingSuggestionProvi
 			uses = Integer.parseInt(args[2]);
 		}
 
-		if (uses > maxUses || (maxUses > 0 && uses <= 0)) uses = maxUses;
+		if (maxUses > 0 && (uses > maxUses || uses <= 0)) uses = maxUses;
 
 		int slot = -1;
 		for (int i = 0; i <= 35; i++) {
@@ -273,6 +274,8 @@ public class ScrollSpell extends CommandSpell implements BlockingSuggestionProvi
 	@EventHandler(priority=EventPriority.MONITOR)
 	public void onPlayerInteract(PlayerInteractEvent event) {
 		if (!actionAllowedForCast(event.getAction())) return;
+		// The scroll is read from the main hand: the off hand event would cast it a second time.
+		if (event.getHand() != EquipmentSlot.HAND) return;
 		Player player = event.getPlayer();
 		ItemStack inHand = player.getInventory().getItemInMainHand();
 		ItemMeta meta = inHand.getItemMeta();

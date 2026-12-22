@@ -87,7 +87,11 @@ public class PathfindToSpell extends TargetedSpell implements TargetedEntitySpel
 		data = info.spellData();
 		if (!(data.target() instanceof Mob mob)) return noTarget(data);
 
-		return setPath(mob, position.get(data).toLocation(mob.getWorld()), data);
+		// No position to go to: nothing to do.
+		Vector position = this.position.get(data);
+		if (position == null) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
+
+		return setPath(mob, position.toLocation(mob.getWorld()), data);
 	}
 
 	@Override

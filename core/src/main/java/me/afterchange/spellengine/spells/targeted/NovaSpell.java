@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.ArrayList;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -56,6 +57,9 @@ public class NovaSpell extends TargetedSpell implements TargetedLocationSpell, T
 	private final String locationSpellName;
 	private final String spellOnWaveRemoveName;
 
+	// The novas in progress, ended when the spell is turned off: a reload would otherwise leave their blocks.
+	private final Set<NovaTracker> trackers = new HashSet<>();
+
 	public NovaSpell(MagicConfig config, String spellName) {
 		super(config, spellName);
 
@@ -99,6 +103,12 @@ public class NovaSpell extends TargetedSpell implements TargetedLocationSpell, T
 	}
 
 	@Override
+	protected void turnOff() {
+		for (NovaTracker tracker : new ArrayList<>(trackers)) tracker.stop(false);
+		trackers.clear();
+	}
+
+	@Override
 	public CastResult cast(SpellData data) {
 		if (pointBlank.get(data)) {
 			SpellTargetLocationEvent targetEvent = new SpellTargetLocationEvent(this, data, data.caster().getLocation());
@@ -139,7 +149,8 @@ public class NovaSpell extends TargetedSpell implements TargetedLocationSpell, T
 
 		protected final Location center;
 
-		protected final Set<Block> blocks;
+		// The blocks of the nova, with what they were before, to put back when they are real blocks.
+		protected final Map<Block, BlockData> blocks;
 		protected final Set<Player> nearby;
 
 		protected final boolean fakeBlocks;
@@ -179,11 +190,12 @@ public class NovaSpell extends TargetedSpell implements TargetedLocationSpell, T
 
 			blockData = NovaSpell.this.blockData.get(data);
 
-			blocks = new HashSet<>();
+			blocks = new HashMap<>();
 			nearby = new HashSet<>();
 
 			this.data = data.noTarget();
 			taskId = MagicScheduler.runRepeating(this, 0, expandInterval.get(data));
+			trackers.add(this);
 		}
 
 		protected boolean step() {
@@ -192,7 +204,8 @@ public class NovaSpell extends TargetedSpell implements TargetedLocationSpell, T
 
 			if (removePreviousBlocks) removeBlocks(spellOnWaveRemove);
 
-			if (currentRadius > radius + 1) {
+			// A radius that does not grow would never reach the end.
+			if (currentRadius > radius + 1 || expandingRadiusChange <= 0 && count > 1) {
 				stop();
 				return true;
 			}
@@ -207,8 +220,11 @@ public class NovaSpell extends TargetedSpell implements TargetedLocationSpell, T
 
 		protected void removeBlocks(Subspell spell) {
 			Map<Location, BlockData> update = new HashMap<>();
-			for (Block block : blocks) {
-				update.put(block.getLocation(), block.getBlockData());
+			for (Map.Entry<Block, BlockData> entry : blocks.entrySet()) {
+				Block block = entry.getKey();
+				if (fakeBlocks) update.put(block.getLocation(), block.getBlockData());
+				// A real block of the nova gets back what was there, unless something else replaced it meanwhile.
+				else if (block.getBlockData().equals(blockData)) update.put(block.getLocation(), entry.getValue());
 
 				if (spell != null) {
 					SpellData subData = data.location(block.getLocation().add(0.5, 0, 0.5));
@@ -229,10 +245,10 @@ public class NovaSpell extends TargetedSpell implements TargetedLocationSpell, T
 				Block upper = block.getRelative(BlockFace.UP);
 				if (upper.isPassable()) block = upper;
 			}
-			if (!block.isPassable() || blocks.contains(block)) return;
+			if (!block.isPassable() || blocks.containsKey(block)) return;
 
 			update.put(block.getLocation(), blockData);
-			blocks.add(block);
+			blocks.put(block, block.getBlockData());
 
 			if (locationSpell != null) {
 				SpellData subData = data.location(block.getLocation().add(0.5, 0, 0.5));
@@ -249,7 +265,16 @@ public class NovaSpell extends TargetedSpell implements TargetedLocationSpell, T
 		}
 
 		protected void stop() {
-			removeBlocks(spellOnEnd);
+			stop(true);
+		}
+
+		/**
+		 * @param castEndSpell whether to cast spell-on-end on the blocks, which a spell being turned off does not
+		 */
+		protected void stop(boolean castEndSpell) {
+			if (!trackers.remove(this)) return;
+
+			removeBlocks(castEndSpell ? spellOnEnd : null);
 			MagicScheduler.cancel(taskId);
 		}
 

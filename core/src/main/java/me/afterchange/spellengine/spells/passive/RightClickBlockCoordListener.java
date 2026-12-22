@@ -5,6 +5,7 @@ import java.util.HashSet;
 
 import org.jetbrains.annotations.NotNull;
 
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.event.Event;
@@ -44,6 +45,8 @@ public class RightClickBlockCoordListener extends PassiveListener {
 	@EventHandler
 	public void onRightClick(PlayerInteractEvent event) {
 		if (event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+		// Once a click: the off hand fires the event too.
+		if (event.getHand() != EquipmentSlot.HAND) return;
 		if (!isCancelStateOk(isCancelled(event))) return;
 
 		Block block = event.getClickedBlock();

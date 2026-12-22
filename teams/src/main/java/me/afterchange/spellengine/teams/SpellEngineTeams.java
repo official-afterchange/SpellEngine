@@ -1,6 +1,7 @@
 package me.afterchange.spellengine.teams;
 
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -59,9 +60,13 @@ public class SpellEngineTeams extends JavaPlugin implements Listener {
 	}
 
 	private YamlConfiguration defaultConfig() {
-		InputStream stream = getResource("config.yml");
-		if (stream == null) return new YamlConfiguration();
-		return YamlConfiguration.loadConfiguration(new InputStreamReader(stream, StandardCharsets.UTF_8));
+		// Closed after reading: each reload opened it again.
+		try (InputStream stream = getResource("config.yml")) {
+			if (stream == null) return new YamlConfiguration();
+			return YamlConfiguration.loadConfiguration(new InputStreamReader(stream, StandardCharsets.UTF_8));
+		} catch (IOException e) {
+			return new YamlConfiguration();
+		}
 	}
 
 	@EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
