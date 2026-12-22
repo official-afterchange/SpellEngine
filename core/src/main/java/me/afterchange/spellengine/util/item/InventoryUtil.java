@@ -1,6 +1,5 @@
 package me.afterchange.spellengine.util.item;
 
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -222,8 +221,12 @@ public class InventoryUtil {
 
 	public static boolean addToInventory(Inventory inventory, ItemStack item, boolean stackExisting, boolean ignoreMaxStack) {
 		int amt = item.getAmount();
+		// Work on copies: the stacks returned are mirrors of the inventory's own, so changing them would add part of the
+		// item even when it does not all fit, and the caller then gives or drops the whole item again.
 		ItemStack[] items = inventory.getStorageContents();
-		items = Arrays.copyOf(items, items.length);
+		for (int i = 0; i < items.length; i++) {
+			if (items[i] != null) items[i] = items[i].clone();
+		}
 
 		if (stackExisting) {
 			for (ItemStack itemStack : items) {
