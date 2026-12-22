@@ -2186,6 +2186,18 @@ spells:
     item: iron_sword
   .instant.LeapSpell#0:
     spell-class: .instant.LeapSpell
+    description: Dash forward.
+    cast-item: feather
+    forward-velocity: 30
+    upward-velocity: 5
+    cancel-damage: true
+    cooldown: 5
+    cost:
+    - mana 10
+    str-cast-self: You dash forward.
+    always-granted: true
+  .instant.LeapSpell#1:
+    spell-class: .instant.LeapSpell
     name: leap
     cooldown: 6
     cast-item: stick
@@ -2196,15 +2208,15 @@ spells:
     forward-velocity: 40
     upward-velocity: 15
     cancel-damage: true
-  .instant.LeapSpell#1:
+  .instant.LeapSpell#2:
     spell-class: .instant.LeapSpell
     forward-velocity: 2
     upward-velocity: 2
-  .instant.LeapSpell#2:
+  .instant.LeapSpell#3:
     spell-class: .instant.LeapSpell
     forward-velocity: 4
     upward-velocity: 4
-  .instant.LeapSpell#3:
+  .instant.LeapSpell#4:
     spell-class: .instant.LeapSpell
     forward-velocity: 6
     upward-velocity: 6
