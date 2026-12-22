@@ -1868,13 +1868,23 @@ spells:
         position: caster
         effect: effectlib
         effectlib:
+          class: SphereEffect
+          subEffect:
+            subEffectClass: Sphere
+  .instant.DummySpell#24:
+    spell-class: .instant.DummySpell
+    effects:
+      Effect1:
+        position: caster
+        effect: effectlib
+        effectlib:
           class: FlameEffect
           particle: FLAME
           particles: 10
           type: REPEATING
           period: 1
           iterations: 600
-  .instant.DummySpell#24:
+  .instant.DummySpell#25:
     spell-class: .instant.DummySpell
     effects:
       Effect1:
@@ -1887,7 +1897,7 @@ spells:
           type: REPEATING
           period: 4
           iterations: 25
-  .instant.DummySpell#25:
+  .instant.DummySpell#26:
     spell-class: .instant.DummySpell
     effects:
       Effect1:
@@ -1905,7 +1915,7 @@ spells:
           iterations: 1
           color: 707070
           period: 9
-  .instant.DummySpell#26:
+  .instant.DummySpell#27:
     spell-class: .instant.DummySpell
     effects:
       Effect1:
@@ -1917,7 +1927,7 @@ spells:
           type: REPEATING
           period: 2
           iterations: 600
-  .instant.DummySpell#27:
+  .instant.DummySpell#28:
     spell-class: .instant.DummySpell
     effects:
       Effect1:
@@ -1929,7 +1939,7 @@ spells:
           type: REPEATING
           period: 1
           iterations: 1
-  .instant.DummySpell#28:
+  .instant.DummySpell#29:
     spell-class: .instant.DummySpell
     effects:
       Effect1:
@@ -1942,7 +1952,7 @@ spells:
           type: REPEATING
           period: 1
           iterations: 300
-  .instant.DummySpell#29:
+  .instant.DummySpell#30:
     spell-class: .instant.DummySpell
     effects:
       Effect1:
@@ -1959,7 +1969,7 @@ spells:
           type: REPEATING
           period: 1
           iterations: 500
-  .instant.DummySpell#30:
+  .instant.DummySpell#31:
     spell-class: .instant.DummySpell
     effects:
       Effect1:
@@ -1973,7 +1983,7 @@ spells:
           type: REPEATING
           period: 1
           iterations: 500
-  .instant.DummySpell#31:
+  .instant.DummySpell#32:
     spell-class: .instant.DummySpell
     effects:
       Effect1:
@@ -1987,16 +1997,6 @@ spells:
           type: REPEATING
           period: 1
           iterations: 600
-  .instant.DummySpell#32:
-    spell-class: .instant.DummySpell
-    effects:
-      Effect1:
-        position: caster
-        effect: effectlib
-        effectlib:
-          class: SphereEffect
-          subEffect:
-            subEffectClass: Sphere
   .instant.DummySpell#33:
     spell-class: .instant.DummySpell
   .instant.DummySpell#34:
@@ -2058,20 +2058,20 @@ spells:
         pitch: 0.8
   .instant.DummySpell#45:
     spell-class: .instant.DummySpell
+    helper-spell: true
+    str-cast-self: <red>this won't be sent</red>
+  .instant.DummySpell#46:
+    spell-class: .instant.DummySpell
+    helper-spell: true
+    str-cast-self: <lime>this will be sent</lime>
+  .instant.DummySpell#47:
+    spell-class: .instant.DummySpell
     tags:
     - trinket
     cooldown: 60
     shared-cooldowns:
     - filter: '#trinket & !test'
       cooldown: 600
-  .instant.DummySpell#46:
-    spell-class: .instant.DummySpell
-    helper-spell: true
-    str-cast-self: <red>this won't be sent</red>
-  .instant.DummySpell#47:
-    spell-class: .instant.DummySpell
-    helper-spell: true
-    str-cast-self: <lime>this will be sent</lime>
   .instant.DummySpell#48:
     spell-class: .instant.DummySpell
     effects:

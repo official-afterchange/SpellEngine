@@ -1,8 +1,0 @@
-# Read by scripts/wiki_options.py. One line per spell class (path under the spells folder):
-#   class: option option...   options left out of its page on purpose (say why in a comment)
-#   class: page Page-Name     another wiki page that documents its options
-
-# Removed in 3.0.0: only read to report it in the log.
-ExternalCommandSpell: temporary-op
-# Its options are on the Mob Goals page, shared with the custom goals.
-targeted/MobGoalEditSpell: page Mob-Goals

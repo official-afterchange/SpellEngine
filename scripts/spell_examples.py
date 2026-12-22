@@ -1,12 +1,11 @@
 """
-Builds core/src/test/resources/spell-examples.yml, used by SpellSmokeTest, from the wiki.
+Builds core/src/test/resources/spell-examples.yml, used by SpellSmokeTest, from the documentation (docs/).
 
-Every spell example of the wiki is kept, grouped by spell class; spell classes without an example get a
-minimal configuration. Each passive trigger gets the first usable example of its wiki page, or its bare name.
+Every spell example of the documentation is kept, grouped by spell class; spell classes without an example get a
+minimal configuration. Each passive trigger gets the first usable example of its page, or its bare name.
 
 Usage (needs PyYAML), from the repository root:
-    git clone https://github.com/official-afterchange/SpellEngine.wiki.git ../SpellEngine.wiki
-    python scripts/spell_examples.py ../SpellEngine.wiki
+    python scripts/spell_examples.py
 """
 import glob
 import os
@@ -20,7 +19,7 @@ SPELL_CLASS = re.compile(r"(\.\w+)+")
 
 
 def yaml_blocks(path):
-    """The YAML code blocks of a wiki page that parse."""
+    """The YAML code blocks of a page that parse."""
     for block in YAML_BLOCK.findall(open(path, encoding="utf-8").read()):
         try:
             yield yaml.safe_load(block)
@@ -28,10 +27,10 @@ def yaml_blocks(path):
             continue
 
 
-def wiki_spells(wiki):
-    """Every spell example of the wiki, by spell class."""
+def doc_spells(docs):
+    """Every spell example of the documentation, by spell class."""
     by_class = {}
-    for path in sorted(glob.glob(os.path.join(wiki, "*.md"))):
+    for path in sorted(glob.glob(os.path.join(docs, "*.md"))):
         for data in yaml_blocks(path):
             if not isinstance(data, dict):
                 continue
@@ -58,15 +57,15 @@ def spell_classes(spells_dir):
     return sorted(classes)
 
 
-def passive_triggers(spells_dir, wiki):
-    """Each trigger name, with a usable example from the wiki when there is one."""
+def passive_triggers(spells_dir, docs):
+    """Each trigger name, with a usable example from the documentation when there is one."""
     triggers = {}
     for path in sorted(glob.glob(os.path.join(spells_dir, "passive", "*.java"))):
         match = re.search(r'@Name\("([^"]+)"\)', open(path, encoding="utf-8").read())
         if match:
             triggers[match.group(1)] = match.group(1)
 
-    for path in glob.glob(os.path.join(wiki, "Passive-Listener-*.md")):
+    for path in glob.glob(os.path.join(docs, "passive-listener-*.md")):
         for data in yaml_blocks(path):
             if not isinstance(data, dict):
                 continue
@@ -90,20 +89,20 @@ def passive_triggers(spells_dir, wiki):
 
 
 def main():
-    wiki = sys.argv[1]
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    docs = os.path.join(root, "docs/src/content/docs")
     spells_dir = os.path.join(root, "core/src/main/java/me/afterchange/spellengine/spells")
     out = os.path.join(root, "core/src/test/resources/spell-examples.yml")
 
     classes = spell_classes(spells_dir)
-    examples = wiki_spells(wiki)
+    examples = doc_spells(docs)
 
     spells = {}
     for spell_class in classes:
         for i, config in enumerate(examples.get(spell_class) or [{"spell-class": spell_class}]):
             spells[f"{spell_class}#{i}"] = config
 
-    passives = passive_triggers(spells_dir, wiki)
+    passives = passive_triggers(spells_dir, docs)
 
     with open(out, "w", encoding="utf-8", newline="\n") as file:
         yaml.safe_dump({"spells": spells, "passives": passives}, file, sort_keys=False, allow_unicode=True, width=200)

@@ -2,9 +2,14 @@
 
 Every SpellEngine version, newest first. The format follows [Keep a Changelog](https://keepachangelog.com), and
 versions follow [Semantic Versioning](https://semver.org) since `1.0.0` (see [Versions](README.md#versions)).
-Full notes, with links to the wiki, are on each [release](https://github.com/official-afterchange/SpellEngine/releases).
+Full notes, with links to the [documentation](https://official-afterchange.github.io/SpellEngine/), are on each
+[release](https://github.com/official-afterchange/SpellEngine/releases).
 
 ## [Unreleased]
+
+### Changed
+- The documentation moved from the GitHub wiki to https://official-afterchange.github.io/SpellEngine/, built from `docs/` with Starlight:
+  it has a search, and each change of the code comes with its documentation in the same pull request.
 
 ### Removed
 - `DrainlifeSpell`: `ignore-armor` and `avoid-damage-modification`, which did nothing, are no longer read.

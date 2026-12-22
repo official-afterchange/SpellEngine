@@ -3,7 +3,7 @@ version: $version
 main: me.afterchange.spellengine.teams.SpellEngineTeams
 api-version: "26.2"
 description: "SpellEngine addon: teams for spells, with friendly fire, allies and team conditions."
-website: https://github.com/official-afterchange/SpellEngine/wiki/Teams-Addon
+website: https://official-afterchange.github.io/SpellEngine/teams-addon/
 authors: [afterchange, nisovin, TheComputerGeek2]
 depend: [SpellEngine]
 commands:

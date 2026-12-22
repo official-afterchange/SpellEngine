@@ -1,0 +1,79 @@
+name: Documentation
+# Builds the documentation of docs/ (Starlight) on pull requests, which fails on a broken link or an undocumented
+# option, and publishes it to GitHub Pages on pushes to "main".
+
+on:
+  pull_request:
+    paths:
+      - "docs/**"
+      - "scripts/docs_options*"
+      - ".github/workflows/docs.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "docs/**"
+      - "scripts/docs_options*"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: docs-${{github.event.pull_request.number || github.ref}}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout project sources
+        uses: actions/checkout@v7
+        with:
+          # Full history, for the "last updated" date of each page.
+          fetch-depth: 0
+
+      - name: Check the documented options
+        run: python3 scripts/docs_options.py
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: docs/package-lock.json
+
+      - name: Install dependencies
+        working-directory: docs
+        run: npm ci
+
+      # Also checks every link to a page or a heading (starlight-links-validator).
+      - name: Build the site
+        working-directory: docs
+        run: npm run build
+
+      - name: Upload the site
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs/dist
+
+  deploy:
+    name: Deploy
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{steps.deployment.outputs.page_url}}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
