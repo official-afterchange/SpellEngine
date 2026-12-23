@@ -22,6 +22,7 @@ import me.afterchange.spellengine.util.SpellAnimation;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.spelleffects.SpellEffect;
 import me.afterchange.spellengine.util.config.ConfigDataUtil;
+import me.afterchange.spellengine.util.world.BlockUtils;
 import me.afterchange.spellengine.runtime.MagicLog;
 
 @Name("nova")
@@ -41,6 +42,7 @@ public class NovaEffect extends SpellEffect {
 
 	private ConfigData<Boolean> fakeBlocks;
 	private ConfigData<Boolean> circleShape;
+	private ConfigData<Boolean> checkPlugins;
 	private ConfigData<Boolean> removePreviousBlocks;
 
 	@Override
@@ -78,6 +80,7 @@ public class NovaEffect extends SpellEffect {
 
 		fakeBlocks = ConfigDataUtil.getBoolean(config, "fake-blocks", true);
 		circleShape = ConfigDataUtil.getBoolean(config, "circle-shape", false);
+		checkPlugins = ConfigDataUtil.getBoolean(config, "check-plugins", true);
 		removePreviousBlocks = ConfigDataUtil.getBoolean(config, "remove-previous-blocks", true);
 	}
 
@@ -119,6 +122,7 @@ public class NovaEffect extends SpellEffect {
 		protected final Map<Location, BlockData> currentBlocks;
 
 		protected final boolean fakeBlocks;
+		protected final boolean checkPlugins;
 		protected final boolean removePreviousBlocks;
 
 		protected final int radius;
@@ -139,6 +143,7 @@ public class NovaEffect extends SpellEffect {
 			currentBlocks = new HashMap<>();
 
 			fakeBlocks = NovaEffect.this.fakeBlocks.get(data);
+			checkPlugins = !fakeBlocks && NovaEffect.this.checkPlugins.get(data);
 			removePreviousBlocks = NovaEffect.this.removePreviousBlocks.get(data);
 
 			radius = NovaEffect.this.radius.get(data);
@@ -148,6 +153,20 @@ public class NovaEffect extends SpellEffect {
 			int radiusChange = NovaEffect.this.expandingRadiusChange.get(data);
 			if (radiusChange < 1) radiusChange = 1;
 			expandingRadiusChange = radiusChange;
+		}
+
+		/**
+		 * Adds a block to the next wave, unless it is a real one that a protection plugin refuses.
+		 */
+		protected void addBlock(Block block) {
+			BlockData type;
+			if (blockDataList != null && !blockDataList.isEmpty()) type = blockDataList.get(random.nextInt(blockDataList.size()));
+			else type = blockData.get(data);
+
+			if (checkPlugins && !BlockUtils.canPlace(data.caster(), block, type)) return;
+
+			currentBlocks.put(block.getLocation(), type);
+			previousBlocks.put(block.getLocation(), block.getBlockData());
 		}
 
 		public void updateBlocks(Map<Location, BlockData> update) {
@@ -225,13 +244,7 @@ public class NovaEffect extends SpellEffect {
 					if (previousBlocks.containsKey(b.getLocation()) || currentBlocks.containsKey(b.getLocation()))
 						continue;
 
-					if (blockDataList != null && !blockDataList.isEmpty()) {
-						currentBlocks.put(b.getLocation(), blockDataList.get(random.nextInt(blockDataList.size())));
-					} else if (blockData != null) {
-						currentBlocks.put(b.getLocation(), blockData.get(data));
-					}
-
-					previousBlocks.put(b.getLocation(), b.getBlockData());
+					addBlock(b);
 				}
 			}
 
@@ -289,13 +302,7 @@ public class NovaEffect extends SpellEffect {
 				if (!b.isPassable() || b.isLiquid()) return;
 				if (previousBlocks.containsKey(b.getLocation()) || currentBlocks.containsKey(b.getLocation())) return;
 
-				if (blockDataList != null && !blockDataList.isEmpty()) {
-					currentBlocks.put(b.getLocation(), blockDataList.get(random.nextInt(blockDataList.size())));
-				} else if (blockData != null) {
-					currentBlocks.put(b.getLocation(), blockData.get(data));
-				}
-
-				previousBlocks.put(b.getLocation(), b.getBlockData());
+				addBlock(b);
 			}
 
 			// Generate the circle
@@ -324,13 +331,7 @@ public class NovaEffect extends SpellEffect {
 				if (!b.isPassable() || b.isLiquid()) continue;
 				if (previousBlocks.containsKey(b.getLocation()) || currentBlocks.containsKey(b.getLocation())) continue;
 
-				if (blockDataList != null && !blockDataList.isEmpty()) {
-					currentBlocks.put(b.getLocation(), blockDataList.get(random.nextInt(blockDataList.size())));
-				} else if (blockData != null) {
-					currentBlocks.put(b.getLocation(), blockData.get(data));
-				}
-
-				previousBlocks.put(b.getLocation(), b.getBlockData());
+				addBlock(b);
 			}
 
 			updateBlocks(currentBlocks);

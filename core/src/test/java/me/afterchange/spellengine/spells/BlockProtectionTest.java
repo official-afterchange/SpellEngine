@@ -80,6 +80,25 @@ class BlockProtectionTest extends SpellEngineTestBase {
 		    tick-interval: 1
 		    blocks: ["poppy 100"]
 		    check-plugins: %2$s
+		test-effect%1$s:
+		    spell-class: ".instant.DummySpell"
+		    effects:
+		        nova:
+		            position: caster
+		            effect: nova
+		            type: glass
+		            fake-blocks: false
+		            check-plugins: %2$s
+		test-circle%1$s:
+		    spell-class: ".instant.DummySpell"
+		    effects:
+		        nova:
+		            position: caster
+		            effect: nova
+		            types: [glass]
+		            circle-shape: true
+		            fake-blocks: false
+		            check-plugins: %2$s
 		test-frostwalk%1$s:
 		    spell-class: ".buff.FrostwalkSpell"
 		    check-plugins: %2$s
@@ -195,6 +214,7 @@ class BlockProtectionTest extends SpellEngineTestBase {
 		Spell spell = spell(name, Spell.class);
 		boolean ground = type.equals("test-transmute") || type.equals("test-farm");
 		if (spell instanceof BuffSpell || type.equals("test-entomb")) ((TargetedEntitySpell) spell).castAtEntity(new SpellData(caster, caster));
+		else if (!(spell instanceof TargetedLocationSpell)) spell.cast(new SpellData(caster));
 		else ((TargetedLocationSpell) spell).castAtLocation(new SpellData(caster, new Location(world, 0.5, ground ? Y - 1 : Y, 0.5), 1f, null));
 
 		long changed = 0;
@@ -206,7 +226,7 @@ class BlockProtectionTest extends SpellEngineTestBase {
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = {"transmute", "pulser", "entomb", "bomb", "carpet", "farm", "nova", "walkway", "lilywalk", "lifewalk", "frostwalk"})
+	@ValueSource(strings = {"transmute", "pulser", "entomb", "bomb", "carpet", "farm", "nova", "walkway", "lilywalk", "lifewalk", "frostwalk", "effect", "circle"})
 	void noBlockIsPlacedWhereItIsRefused(String spell) {
 		int[] events = watch(true);
 		assertEquals(0, cast("test-" + spell));
@@ -214,14 +234,14 @@ class BlockProtectionTest extends SpellEngineTestBase {
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = {"transmute", "pulser", "entomb", "bomb", "carpet", "farm", "nova", "walkway", "lilywalk", "lifewalk", "frostwalk"})
+	@ValueSource(strings = {"transmute", "pulser", "entomb", "bomb", "carpet", "farm", "nova", "walkway", "lilywalk", "lifewalk", "frostwalk", "effect", "circle"})
 	void blocksArePlacedWhereTheyAreAllowed(String spell) {
 		watch(false);
 		assertTrue(cast("test-" + spell) > 0);
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = {"transmute", "pulser", "entomb", "bomb", "carpet", "farm", "nova", "walkway", "lilywalk", "lifewalk", "frostwalk"})
+	@ValueSource(strings = {"transmute", "pulser", "entomb", "bomb", "carpet", "farm", "nova", "walkway", "lilywalk", "lifewalk", "frostwalk", "effect", "circle"})
 	void nothingIsAskedWithoutCheckPlugins(String spell) {
 		int[] events = watch(true);
 		assertTrue(cast("test-" + spell + "-unchecked") > 0);

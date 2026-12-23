@@ -33,6 +33,7 @@ Some of these options support dynamic values through [numeric](/SpellEngine/expr
 | `circle-shape` | If set to true, nova will form a circle, if set to false, a square. | Boolean | `false` | `true` |
 | `remove-previous-blocks` | Whether it should remove the previous wave of blocks. | Boolean | `true` | `true` |
 | `fake-blocks` | If set to `false`, real blocks will be placed instead of "packet" blocks that disappear when right-clicked. | Boolean | `true` | `true` |
+| `check-plugins` | With `fake-blocks: false`, when a player casts the spell, whether a block place event is called for each block, so that protection plugins can refuse it. Refused blocks are left out. | Boolean | `true` | `true` |
 
 
 
