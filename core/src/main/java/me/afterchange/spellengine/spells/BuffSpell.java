@@ -460,32 +460,18 @@ public abstract class BuffSpell extends TargetedSpell implements TargetedEntityS
 
 		@EventHandler(ignoreCancelled = true)
 		public void onEntityDamage(EntityDamageEvent e) {
-			if (cancelOnTakeDamage) {
-				Entity entity = e.getEntity();
-				if (!(entity instanceof LivingEntity livingEntity)) return;
-				LivingEntity target = getWhoToCancel(livingEntity);
-				if (target == null) return;
-				turnOff(target);
-				return;
-			}
+			if (cancelOnTakeDamage && e.getEntity() instanceof LivingEntity damaged) cancelBuff(damaged);
 
-			if (cancelOnGiveDamage) {
-				if (!(e instanceof EntityDamageByEntityEvent evt)) return;
-
+			if (cancelOnGiveDamage && e instanceof EntityDamageByEntityEvent evt) {
 				Entity damager = evt.getDamager();
-				if (!(damager instanceof LivingEntity livingEntity)) return;
-				LivingEntity target = getWhoToCancel(livingEntity);
-				if (target != null) {
-					turnOff(target);
-					return;
-				}
-
-				if (damager instanceof Projectile projectile && projectile.getShooter() instanceof LivingEntity shooter) {
-					LivingEntity newTarget = getWhoToCancel(shooter);
-					if (newTarget == null) return;
-					turnOff(newTarget);
-				}
+				if (damager instanceof Projectile projectile && projectile.getShooter() instanceof LivingEntity shooter) damager = shooter;
+				if (damager instanceof LivingEntity livingEntity) cancelBuff(livingEntity);
 			}
+		}
+
+		private void cancelBuff(LivingEntity entity) {
+			LivingEntity target = getWhoToCancel(entity);
+			if (target != null) turnOff(target);
 		}
 
 	}

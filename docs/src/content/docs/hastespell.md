@@ -24,7 +24,7 @@ This spell can only be cast by/on players.
 
 ## Description:
 
-A buff spell that heavily increases the player's sprint speed.
+A buff spell that heavily increases the player's sprint speed. A speed effect the player has from elsewhere (potion, beacon...) comes back when they stop sprinting, with the time it has left.
 
 
 
