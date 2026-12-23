@@ -13,7 +13,7 @@ spell-class: ".OffhandCooldownSpell"
 
 ## Description:
 
-This spell displays the cooldown of the configured spell as item amount in the player's offhand slot. Players are added to the spell's tracking list upon casting, and removed upon death, logging out, or plugin reload.
+This spell displays the cooldown of the configured spell as item amount in the player's offhand slot. The item is only shown while the slot is empty, never over an item of the player, and the player cannot take, use or drop it. Players are added to the spell's tracking list upon casting, and removed upon death, logging out, or plugin reload.
 
 
 

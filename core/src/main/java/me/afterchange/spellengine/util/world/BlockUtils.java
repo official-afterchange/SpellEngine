@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.function.Predicate;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import io.papermc.paper.block.fluid.FluidData;
 
@@ -16,16 +17,20 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.block.BlockState;
 import org.bukkit.block.data.AnaloguePowerable;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Powerable;
 import org.bukkit.entity.FallingBlock;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.VoxelShape;
 
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.events.SpellEngineBlockPlaceCheckEvent;
 import me.afterchange.spellengine.runtime.MagicLog;
 
 public class BlockUtils {
@@ -49,6 +54,24 @@ public class BlockUtils {
 	 */
 	public static void playBreakEffect(Block block) {
 		block.getWorld().playEffect(block.getLocation(), DESTROY_BLOCK_WITH_SOUND, block.getBlockData());
+	}
+
+	/**
+	 * Asks the other plugins (protections...) whether {@code entity} may place {@code data} at {@code block}. The block
+	 * is put back as it was, allowed or not.
+	 *
+	 * @param entity who places the block; only players are checked
+	 */
+	public static boolean canPlace(@Nullable LivingEntity entity, @NotNull Block block, @NotNull BlockData data) {
+		if (!(entity instanceof Player player)) return true;
+
+		BlockState previous = block.getState();
+		block.setBlockData(data, false);
+		try {
+			return new SpellEngineBlockPlaceCheckEvent(block, previous, block.getRelative(BlockFace.DOWN), player.getInventory().getItemInMainHand(), player).callEvent();
+		} finally {
+			previous.update(true, false);
+		}
 	}
 
 	public static List<Block> getNearbyBlocks(Location location, int radius, int height) {

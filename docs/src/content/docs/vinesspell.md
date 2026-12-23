@@ -25,6 +25,7 @@ These options support dynamic values through [numeric](/SpellEngine/expression/#
 | `down` | Defines how far to spread the vines down. | Integer | `1` |
 | `width` | Defines how far to spread the vines horizontally. | Integer | `1` |
 | `animate-interval` | Interval between spawning vines. | Integer | `0` |
+| `check-plugins` | When a player casts the spell, whether a block place event is called for each block, so that protection plugins can refuse it. Refused blocks are left out. | Boolean | `true` |
 
 
 

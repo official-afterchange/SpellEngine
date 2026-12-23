@@ -41,6 +41,7 @@ Some of these options support dynamic values through [numeric](/SpellEngine/expr
 |:-------|:------------|:----:|:-------:|:--------------------:|
 | `block-type` | The [type of block](/SpellEngine/other-data-types/#block-data) the pulser will be. | String | `"diamond_block"` | `true` |
 | `check-face` | If the targeted block cannot become the pulser, whether the block above it is tried instead. | Boolean | `true` | `true` |
+| `check-plugins` | When a player casts the spell, whether a block place event is called for the pulser, so that protection plugins can refuse it. | Boolean | `true` | `true` |
 | `y-offset` | The vertical offset to place the pulser block. | Integer | `0` | `true` |
 | `interval` | The time in ticks between each spellcast the pulser makes. | Integer | `30` | `true` |
 | `total-pulses` | Defines how many times the pulser should attempt to cast its spells before expiring. | Integer | `5` | `true` |

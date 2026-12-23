@@ -16,24 +16,30 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 
 import me.afterchange.spellengine.spells.BuffSpell;
+import me.afterchange.spellengine.util.config.ConfigData;
 
 import io.papermc.paper.event.entity.EntityMoveEvent;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.world.BlockUtils;
 
 public class LilywalkSpell extends BuffSpell {
 
 	private final Map<UUID, Lilies> entities;
 
+	private final ConfigData<Boolean> checkPlugins;
+
 	public LilywalkSpell(MagicConfig config, String spellName) {
 		super(config, spellName);
+
+		checkPlugins = getConfigDataBoolean("check-plugins", true);
 
 		entities = new HashMap<>();
 	}
 
 	@Override
 	public boolean castBuff(SpellData data) {
-		Lilies lilies = new Lilies();
+		Lilies lilies = new Lilies(data.target(), checkPlugins.get(data));
 		lilies.move(data.target().getLocation().getBlock());
 
 		entities.put(data.target().getUniqueId(), lilies);
@@ -91,7 +97,15 @@ public class LilywalkSpell extends BuffSpell {
 
 		private final Set<Block> blocks = new HashSet<>();
 
+		private final LivingEntity entity;
+		private final boolean checkPlugins;
+
 		private Block center = null;
+
+		private Lilies(LivingEntity entity, boolean checkPlugins) {
+			this.entity = entity;
+			this.checkPlugins = checkPlugins;
+		}
 
 		private void move(Block center) {
 			this.center = center;
@@ -120,6 +134,8 @@ public class LilywalkSpell extends BuffSpell {
 
 			BlockData data = block.getRelative(BlockFace.DOWN).getBlockData();
 			if (data.getMaterial() != Material.WATER || ((Levelled) data).getLevel() != 0) return;
+			if (checkPlugins && !BlockUtils.canPlace(entity, block, Material.LILY_PAD.createBlockData())) return;
+
 			block.setType(Material.LILY_PAD);
 			blocks.add(block);
 		}

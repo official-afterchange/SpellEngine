@@ -22,7 +22,7 @@ spell-class: ".targeted.MagicBondSpell"
 
 ## Description:
 
-It creates a bond between the caster and the targeted entity. Every spell cast (attempt) by the caster, that is not on cooldown, will be cast by the target.
+It creates a bond between the caster and the targeted entity. Every spell cast (attempt) by the caster, that is not on cooldown, will be cast by the target. Bonds follow each other (a target that is bonded too makes its own target cast), and each entity casts at most once, so two entities bonded to each other do not cast forever.
 
 
 

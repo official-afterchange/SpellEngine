@@ -20,6 +20,7 @@ import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.SpellAnimation;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.world.BlockUtils;
 
 public class BombSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -29,6 +30,8 @@ public class BombSpell extends TargetedSpell implements TargetedLocationSpell {
 
 	private final ConfigData<Integer> fuse;
 	private final ConfigData<Integer> interval;
+
+	private final ConfigData<Boolean> checkPlugins;
 
 	private Subspell targetSpell;
 	private final String targetSpellName;
@@ -40,6 +43,8 @@ public class BombSpell extends TargetedSpell implements TargetedLocationSpell {
 
 		fuse = getConfigDataInt("fuse", 100);
 		interval = getConfigDataInt("interval", 20);
+
+		checkPlugins = getConfigDataBoolean("check-plugins", true);
 
 		targetSpellName = getConfigString("spell", "");
 
@@ -85,6 +90,7 @@ public class BombSpell extends TargetedSpell implements TargetedLocationSpell {
 		Location loc = data.location();
 		Block block = loc.getBlock();
 		if (!block.getType().isAir()) return noTarget(data);
+		if (checkPlugins.get(data) && !BlockUtils.canPlace(data.caster(), block, material.createBlockData())) return noTarget(data);
 
 		blocks.add(block);
 		block.setType(material);

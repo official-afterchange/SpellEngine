@@ -14,6 +14,7 @@ import me.afterchange.spellengine.util.config.Name;
 import me.afterchange.spellengine.util.config.OverridePriority;
 import me.afterchange.spellengine.spells.passive.util.PassiveListener;
 import me.afterchange.spellengine.util.item.ItemUtil;
+import me.afterchange.spellengine.events.SpellEngineBlockPlaceCheckEvent;
 
 // Optional trigger variable of comma separated list of blocks to accept
 @Name("blockplace")
@@ -35,6 +36,7 @@ public class BlockPlaceListener extends PassiveListener {
 	@OverridePriority
 	@EventHandler
 	public void onBlockPlace(BlockPlaceEvent event) {
+		if (event instanceof SpellEngineBlockPlaceCheckEvent) return;
 		if (!isCancelStateOk(event.isCancelled())) return;
 
 		Player player = event.getPlayer();

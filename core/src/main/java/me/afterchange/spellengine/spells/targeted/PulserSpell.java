@@ -31,6 +31,7 @@ import me.afterchange.spellengine.events.SpellTargetLocationEvent;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.world.BlockUtils;
 import me.afterchange.spellengine.runtime.MagicLog;
 
 public class PulserSpell extends TargetedSpell implements TargetedLocationSpell {
@@ -47,6 +48,7 @@ public class PulserSpell extends TargetedSpell implements TargetedLocationSpell 
 	private final ConfigData<Double> maxDistance;
 
 	private final ConfigData<Boolean> checkFace;
+	private final ConfigData<Boolean> checkPlugins;
 	private final ConfigData<Boolean> unbreakable;
 	private final ConfigData<Boolean> onlyCountOnSuccess;
 
@@ -71,6 +73,7 @@ public class PulserSpell extends TargetedSpell implements TargetedLocationSpell 
 		maxDistance = getConfigDataDouble("max-distance", 30);
 
 		checkFace = getConfigDataBoolean("check-face", true);
+		checkPlugins = getConfigDataBoolean("check-plugins", true);
 		unbreakable = getConfigDataBoolean("unbreakable", false);
 		onlyCountOnSuccess = getConfigDataBoolean("only-count-on-success", false);
 
@@ -138,6 +141,8 @@ public class PulserSpell extends TargetedSpell implements TargetedLocationSpell 
 		block = event.getTargetLocation().getBlock();
 		data = event.getSpellData();
 
+		if (checkPlugins.get(data) && !BlockUtils.canPlace(data.caster(), block, blockType)) return noTarget(data);
+
 		block.setBlockData(blockType);
 		pulsers.put(block, new Pulser(block, blockType.getMaterial(), data));
 
@@ -170,6 +175,8 @@ public class PulserSpell extends TargetedSpell implements TargetedLocationSpell 
 		location.setPitch(pitch);
 		location.setYaw(yaw);
 		data = data.location(location);
+
+		if (checkPlugins.get(data) && !BlockUtils.canPlace(data.caster(), block, blockType)) return noTarget(data);
 
 		block.setBlockData(blockType);
 		pulsers.put(block, new Pulser(block, blockType.getMaterial(), data));

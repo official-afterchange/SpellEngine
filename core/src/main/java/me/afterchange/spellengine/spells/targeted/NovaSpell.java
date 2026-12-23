@@ -27,6 +27,7 @@ import me.afterchange.spellengine.events.SpellTargetLocationEvent;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.world.BlockUtils;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 import me.afterchange.spellengine.util.world.LocationUtil;
 
@@ -47,6 +48,7 @@ public class NovaSpell extends TargetedSpell implements TargetedLocationSpell, T
 	private final ConfigData<Boolean> fakeBlocks;
 	private final ConfigData<Boolean> pointBlank;
 	private final ConfigData<Boolean> circleShape;
+	private final ConfigData<Boolean> checkPlugins;
 	private final ConfigData<Boolean> removePreviousBlocks;
 
 	private Subspell spellOnEnd;
@@ -82,6 +84,7 @@ public class NovaSpell extends TargetedSpell implements TargetedLocationSpell, T
 		fakeBlocks = getConfigDataBoolean("fake-blocks", true);
 		pointBlank = getConfigDataBoolean("point-blank", true);
 		circleShape = getConfigDataBoolean("circle-shape", false);
+		checkPlugins = getConfigDataBoolean("check-plugins", true);
 		removePreviousBlocks = getConfigDataBoolean("remove-previous-blocks", true);
 
 	}
@@ -154,6 +157,7 @@ public class NovaSpell extends TargetedSpell implements TargetedLocationSpell, T
 		protected final Set<Player> nearby;
 
 		protected final boolean fakeBlocks;
+		protected final boolean checkPlugins;
 		protected final boolean removePreviousBlocks;
 
 		protected final int taskId;
@@ -179,6 +183,7 @@ public class NovaSpell extends TargetedSpell implements TargetedLocationSpell, T
 			data = data.location(center);
 
 			fakeBlocks = NovaSpell.this.fakeBlocks.get(data);
+			checkPlugins = !fakeBlocks && NovaSpell.this.checkPlugins.get(data);
 			removePreviousBlocks = NovaSpell.this.removePreviousBlocks.get(data);
 
 			radius = NovaSpell.this.radius.get(data);
@@ -246,6 +251,7 @@ public class NovaSpell extends TargetedSpell implements TargetedLocationSpell, T
 				if (upper.isPassable()) block = upper;
 			}
 			if (!block.isPassable() || blocks.containsKey(block)) return;
+			if (checkPlugins && !BlockUtils.canPlace(data.caster(), block, blockData)) return;
 
 			update.put(block.getLocation(), blockData);
 			blocks.put(block, block.getBlockData());

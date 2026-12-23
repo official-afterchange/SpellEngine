@@ -6,8 +6,8 @@ import java.util.TreeSet;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
-import org.bukkit.block.BlockState;
 import org.bukkit.util.RayTraceResult;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.MultipleFacing;
 
 import me.afterchange.spellengine.util.*;
@@ -18,6 +18,7 @@ import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.SpellAnimation;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.world.BlockUtils;
 
 public class VinesSpell extends TargetedSpell {
 
@@ -25,6 +26,7 @@ public class VinesSpell extends TargetedSpell {
 	private final ConfigData<Integer> down;
 	private final ConfigData<Integer> width;
 	private final ConfigData<Integer> animateInterval;
+	private final ConfigData<Boolean> checkPlugins;
 	
 	public VinesSpell(MagicConfig config, String spellName) {
 		super(config, spellName);
@@ -33,6 +35,7 @@ public class VinesSpell extends TargetedSpell {
 		down = getConfigDataInt("down", 1);
 		width = getConfigDataInt("width", 1);
 		animateInterval = getConfigDataInt("animate-interval", 0);
+		checkPlugins = getConfigDataBoolean("check-plugins", true);
 	}
 
 	@Override
@@ -85,26 +88,34 @@ public class VinesSpell extends TargetedSpell {
 			}
 		}
 		
+		BlockData vine = createVine(face);
+		if (vine == null) return noTarget(data);
+
+		if (checkPlugins.get(data)) blocks.removeIf(block -> !BlockUtils.canPlace(data.caster(), block.block, vine));
 		if (blocks.isEmpty()) return noTarget(data);
 
 		int animateInterval = this.animateInterval.get(data);
 		if (animateInterval <= 0) {
-			for (VineBlock vine : blocks) setBlockToVine(vine.block, face);
-		} else new VineAnimation(face, blocks, animateInterval);
+			for (VineBlock block : blocks) setBlockToVine(block.block, vine);
+		} else new VineAnimation(vine, blocks, animateInterval);
 
 		playSpellEffects(data);
 		return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
 	}
 	
-	private void setBlockToVine(Block block, BlockFace face) {
-		if (block.getType() != Material.AIR) return;
-		BlockState state = block.getState();
-		state.setType(Material.VINE);
-		MultipleFacing facing = (MultipleFacing) state.getBlockData();
-		if (!facing.getAllowedFaces().contains(face)) return;
-		facing.setFace(face, true);
-		state.setBlockData(facing);
-		state.update(true, false);
+	/**
+	 * @return a vine attached to {@code face}, or null when vines cannot be
+	 */
+	private static BlockData createVine(BlockFace face) {
+		MultipleFacing vine = (MultipleFacing) Material.VINE.createBlockData();
+		if (!vine.getAllowedFaces().contains(face)) return null;
+
+		vine.setFace(face, true);
+		return vine;
+	}
+
+	private void setBlockToVine(Block block, BlockData vine) {
+		if (block.getType() == Material.AIR) block.setBlockData(vine, false);
 	}
 	
 	private void growVinesVert(Set<VineBlock> blocks, Block air, Block solid, Block center, int up, int down) {
@@ -144,19 +155,19 @@ public class VinesSpell extends TargetedSpell {
 
 	private class VineAnimation extends SpellAnimation {
 
-		private final BlockFace face;
+		private final BlockData vine;
 		private final TreeSet<VineBlock> blocks;
 
-		private VineAnimation(BlockFace face, TreeSet<VineBlock> blocks, int animateInterval) {
+		private VineAnimation(BlockData vine, TreeSet<VineBlock> blocks, int animateInterval) {
 			super(animateInterval, true);
-			this.face = face;
+			this.vine = vine;
 			this.blocks = blocks;
 		}
 
 		@Override
 		protected void onTick(int tick) {
 			VineBlock block = blocks.pollFirst();
-			if (block != null) setBlockToVine(block.block, face);
+			if (block != null) setBlockToVine(block.block, vine);
 			else this.stop(true);
 		}
 		

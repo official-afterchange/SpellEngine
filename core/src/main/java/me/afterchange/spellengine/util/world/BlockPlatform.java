@@ -2,6 +2,7 @@ package me.afterchange.spellengine.util.world;
 
 import java.util.List;
 import java.util.ArrayList;
+import java.util.function.Predicate;
 
 import org.bukkit.World;
 import org.bukkit.Material;
@@ -18,14 +19,23 @@ public class BlockPlatform {
 	private boolean moving;
 	private String type;
 	private List<Block> blocks;
+	private final Predicate<Block> canPlace;
 		
 	public BlockPlatform(Material platformType, Material replaceType, Block center, int size, boolean moving, String type) {
+		this(platformType, replaceType, center, size, moving, type, _ -> true);
+	}
+
+	/**
+	 * @param canPlace whether the platform may be placed on a block, which is left out otherwise
+	 */
+	public BlockPlatform(Material platformType, Material replaceType, Block center, int size, boolean moving, String type, Predicate<Block> canPlace) {
 		this.platformType = platformType;
 		this.replaceType = replaceType;
 		this.center = center;
 		this.size = size;
 		this.moving = moving;
 		this.type = type;
+		this.canPlace = canPlace;
 		
 		if (moving) blocks = new ArrayList<>();
 		
@@ -69,6 +79,8 @@ public class BlockPlatform {
 			}
 		}
 		
+		platform.removeIf(block -> (blocks == null || !blocks.contains(block)) && !canPlace.test(block));
+
 		// Remove old platform blocks
 		if (moving && blocks != null) {
 			for (Block block : blocks) {

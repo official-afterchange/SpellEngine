@@ -1,5 +1,10 @@
 package me.afterchange.spellengine.spells.targeted;
 
+import java.util.Set;
+import java.util.UUID;
+import java.util.HashSet;
+import java.lang.ref.WeakReference;
+
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
@@ -77,6 +82,36 @@ public class MagicBondSpell extends TargetedSpell implements TargetedEntitySpell
 		return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
 	}
 
+	/**
+	 * Lets each entity cast once for the spell cast that started it, whatever the bonds between them: two entities
+	 * bonded to each other would otherwise make each other cast forever.
+	 */
+	private static final class CastChain {
+
+		private static final Set<UUID> CASTERS = new HashSet<>();
+
+		// Several bonds of one caster answer the same event, one after the other.
+		private static WeakReference<SpellCastEvent> origin = new WeakReference<>(null);
+		private static int depth;
+
+		private static void copy(SpellCastEvent event, LivingEntity target) {
+			if (depth == 0 && origin.get() != event) {
+				origin = new WeakReference<>(event);
+				CASTERS.clear();
+				CASTERS.add(event.getCaster().getUniqueId());
+			}
+			if (!CASTERS.add(target.getUniqueId())) return;
+
+			depth++;
+			try {
+				event.getSpell().hardCast(new SpellData(target));
+			} finally {
+				depth--;
+			}
+		}
+
+	}
+
 	private class SpellMonitor implements Listener {
 
 		private final LivingEntity caster;
@@ -107,7 +142,7 @@ public class MagicBondSpell extends TargetedSpell implements TargetedEntitySpell
 			Spell spell = e.getSpell();
 			if (spell instanceof MagicBondSpell || !filter.check(spell)) return;
 
-			spell.hardCast(new SpellData(target));
+			CastChain.copy(e, target);
 		}
 
 	}

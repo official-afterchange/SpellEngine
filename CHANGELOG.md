@@ -11,6 +11,22 @@ Full notes, with links to the [documentation](https://official-afterchange.githu
 - The documentation moved from the GitHub wiki to https://official-afterchange.github.io/SpellEngine/, built from `docs/` with Starlight:
   it has a search, and each change of the code comes with its documentation in the same pull request.
 
+### Added
+- `check-plugins` (`true` by default) in the spells that placed blocks without asking the protection plugins:
+  `VinesSpell`, `TreeSpell`, `StructureSpell`, `TransmuteSpell`, `PulserSpell`, `EntombSpell`, `BombSpell`,
+  `CarpetSpell` (targeted), `FarmSpell`, `NovaSpell` (with `fake-blocks: false`), `WalkwaySpell`, `LilywalkSpell`,
+  `LifewalkSpell` and `FrostwalkSpell`. **Players can no longer use them to build in protected areas**: refused blocks
+  are left out, and a tree or a structure is refused as a whole. `check-plugins: false` gives the old behaviour back.
+- For addons: `SpellEngineBlockPlaceCheckEvent`, a block place event called by these spells to ask before they place a block.
+
+### Fixed
+- `MagicBondSpell`: two entities bonded to each other no longer make each other cast forever. Each entity casts at most
+  once for a cast.
+- `OffhandCooldownSpell`: the display no longer replaces the item in the off hand of the player, and can no longer be
+  taken, which gave free items. It is removed on death, logout and reload.
+- `SpellBarSpell`: the spells cast from the bar that ask the protection plugins (`WallSpell`, `BuildSpell`,
+  `DestroySpell`...) are no longer refused by the bar itself.
+
 ### Removed
 - `DrainlifeSpell`: `ignore-armor` and `avoid-damage-modification`, which did nothing, are no longer read.
 
