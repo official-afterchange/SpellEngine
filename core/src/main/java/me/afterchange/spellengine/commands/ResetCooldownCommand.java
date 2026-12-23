@@ -97,7 +97,7 @@ public class ResetCooldownCommand {
 
 		for (Spell spell : spells) {
 			if (entities == null) {
-				spell.getCooldowns().clear();
+				spell.clearCooldowns();
 				continue;
 			}
 

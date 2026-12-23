@@ -7,6 +7,7 @@ import org.jetbrains.annotations.NotNull;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.entity.LivingEntity;
@@ -19,6 +20,7 @@ import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.world.BlockUtils;
 import me.afterchange.spellengine.util.world.BlockPlatform;
 
 public class FrostwalkSpell extends BuffSpell {
@@ -28,6 +30,7 @@ public class FrostwalkSpell extends BuffSpell {
 	private final ConfigData<Integer> size;
 
 	private final ConfigData<Boolean> leaveFrozen;
+	private final ConfigData<Boolean> checkPlugins;
 
 	public FrostwalkSpell(MagicConfig config, String spellName) {
 		super(config, spellName);
@@ -35,19 +38,24 @@ public class FrostwalkSpell extends BuffSpell {
 		size = getConfigDataInt("size", 2);
 
 		leaveFrozen = getConfigDataBoolean("leave-frozen", false);
+		checkPlugins = getConfigDataBoolean("check-plugins", true);
 
 		entities = new HashMap<>();
 	}
 
 	@Override
 	public boolean castBuff(SpellData data) {
+		boolean checkPlugins = this.checkPlugins.get(data);
+		BlockData ice = Material.ICE.createBlockData();
+
 		entities.put(data.target().getUniqueId(), new BlockPlatform(
 			Material.ICE,
 			Material.WATER,
 			data.target().getLocation().getBlock().getRelative(0, -1, 0),
 			size.get(data),
 			!leaveFrozen.get(data),
-			"square"
+			"square",
+			block -> !checkPlugins || BlockUtils.canPlace(data.target(), block, ice)
 		));
 
 		return true;

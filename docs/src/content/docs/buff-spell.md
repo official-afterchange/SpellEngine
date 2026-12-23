@@ -32,7 +32,7 @@ A spell that once activated stays active for a set duration. The options below e
 | `cancel-on-teleport` | Defines whether the buff spell will cancel if the server emits a teleport event for the caster. | Boolean | `false` | `false` |
 | `cancel-on-spell-cast` | Defines whether the buff spell will cancel if the caster casts a spell. This cancels all spells if the Spell Filter is left undefined. | Boolean | `false` | `false` |
 | `cancel-on-take-damage` | Defines whether the buff spell will cancel if the caster receives damage. | Boolean | `false` | `false` |
-| `cancel-on-give-damage` | Defines whether the buff spell will cancel if the caster deals damage to another entity. | Boolean | `false` | `false` |
+| `cancel-on-give-damage` | Defines whether the buff spell will cancel if the caster deals damage to another entity, also with a projectile. | Boolean | `false` | `false` |
 | `cancel-on-change-world` | Defines whether the buff spell will cancel if the caster switches worlds. | Boolean | `false` | `false` |
 | `cancel-affects-target` | If the buff spell is `targeted`, cancelling logic will be affected by and to the target instead. | Boolean | `false` | `false` |
 | `real-time-duration` | When `true`, duration is tracked using real time, instead of ticks. As such, lag will not impact the duration of the buff spell. | Boolean | `false` | `false` |

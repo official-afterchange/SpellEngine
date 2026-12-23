@@ -15,6 +15,7 @@ import me.afterchange.spellengine.events.SpellTargetLocationEvent;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.world.BlockUtils;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 
 public class FarmSpell extends TargetedSpell implements TargetedLocationSpell {
@@ -25,6 +26,7 @@ public class FarmSpell extends TargetedSpell implements TargetedLocationSpell {
 	private final ConfigData<Integer> growth;
 
 	private final ConfigData<Boolean> targeted;
+	private final ConfigData<Boolean> checkPlugins;
 	private final ConfigData<Boolean> growWart;
 	private final ConfigData<Boolean> growWheat;
 	private final ConfigData<Boolean> growCarrots;
@@ -43,6 +45,7 @@ public class FarmSpell extends TargetedSpell implements TargetedLocationSpell {
 		growth = getConfigDataInt("growth", 1);
 
 		targeted = getConfigDataBoolean("targeted", false);
+		checkPlugins = getConfigDataBoolean("check-plugins", true);
 		growWart = getConfigDataBoolean("grow-wart", false);
 		growWheat = getConfigDataBoolean("grow-wheat", true);
 		growCarrots = getConfigDataBoolean("grow-carrots", true);
@@ -79,6 +82,7 @@ public class FarmSpell extends TargetedSpell implements TargetedLocationSpell {
 		int y = center.getY();
 		int cz = center.getZ();
 
+		boolean checkPlugins = this.checkPlugins.get(data);
 		boolean growWart = this.growWart.get(data);
 		boolean growWheat = this.growWheat.get(data);
 		boolean growCarrots = this.growCarrots.get(data);
@@ -108,6 +112,8 @@ public class FarmSpell extends TargetedSpell implements TargetedLocationSpell {
 					if (cropType != null && cropType.clone() instanceof Ageable ageable) {
 						if (resolveGrowthPerCrop) growth = this.growth.get(data);
 						if (growth > 1) ageable.setAge(Math.max(Math.min(growth - 1, ageable.getMaximumAge()), 0));
+
+						if (checkPlugins && !BlockUtils.canPlace(data.caster(), b, ageable)) continue;
 
 						b.setBlockData(ageable);
 						count++;
@@ -143,6 +149,8 @@ public class FarmSpell extends TargetedSpell implements TargetedLocationSpell {
 
 				if (resolveGrowthPerCrop) growth = this.growth.get(data);
 				ageable.setAge(Math.max(Math.min(ageable.getAge() + growth, ageable.getMaximumAge()), 0));
+				if (checkPlugins && !BlockUtils.canPlace(data.caster(), b, ageable)) continue;
+
 				b.setBlockData(ageable);
 				count++;
 			}

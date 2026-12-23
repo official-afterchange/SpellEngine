@@ -44,6 +44,7 @@ Some of these options support dynamic values through [numeric](/SpellEngine/expr
 | `expanding-radius-change` | Defines how big should each wave be, in blocks. | Integer | `1` | `true` |
 | `visible-range` | Visible range of the nova. | Double | `20` | `true` |
 | `fake-blocks` | If set to `false`, real blocks will be placed instead of "packet" blocks that disappear when right-clicked. | Boolean | `true` | `true` |
+| `check-plugins` | With `fake-blocks: false`, when a player casts the spell, whether a block place event is called for each block, so that protection plugins can refuse it. Refused blocks are left out. | Boolean | `true` | `true` |
 | `point-blank` | When `true`, the spell will be cast on the caster's location. When `false`, the spell will be cast on the [targeted block](/SpellEngine/spell-configuration/#block-target). | Boolean | `true` | `true` |
 | `circle-shape` | If set to `true`, nova will form a circle, if set to false, a square. | Boolean | `false` | `true` |
 | `remove-previous-blocks` | Whether it should remove the previous wave of blocks. | Boolean | `true` | `true` |

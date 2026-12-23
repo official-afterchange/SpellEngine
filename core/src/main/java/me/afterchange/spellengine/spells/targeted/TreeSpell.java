@@ -8,6 +8,7 @@ import org.bukkit.TreeType;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
+import org.bukkit.entity.Player;
 
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.spelleffects.EffectPosition;
@@ -19,6 +20,7 @@ import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.SpellAnimation;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.world.BlockUtils;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 
 public class TreeSpell extends TargetedSpell implements TargetedLocationSpell {
@@ -26,6 +28,8 @@ public class TreeSpell extends TargetedSpell implements TargetedLocationSpell {
 	private final ConfigData<TreeType> treeType;
 
 	private final ConfigData<Integer> speed;
+
+	private final ConfigData<Boolean> checkPlugins;
 	
 	public TreeSpell(MagicConfig config, String spellName) {
 		super(config, spellName);
@@ -33,6 +37,8 @@ public class TreeSpell extends TargetedSpell implements TargetedLocationSpell {
 		treeType = getConfigDataEnum("tree-type", TreeType.class, TreeType.TREE);
 
 		speed = getConfigDataInt("animation-speed", 20);
+
+		checkPlugins = getConfigDataBoolean("check-plugins", true);
 	}
 
 	@Override
@@ -54,7 +60,8 @@ public class TreeSpell extends TargetedSpell implements TargetedLocationSpell {
 		TreeType treeType = this.treeType.get(data);
 
 		int speed = this.speed.get(data);
-		if (speed > 0) {
+		boolean checkPlugins = this.checkPlugins.get(data) && data.caster() instanceof Player;
+		if (speed > 0 || checkPlugins) {
 			List<BlockState> blockStates = new ArrayList<>();
 			loc.getWorld().generateTree(loc, random, treeType, state -> {
 				blockStates.add(state);
@@ -62,7 +69,14 @@ public class TreeSpell extends TargetedSpell implements TargetedLocationSpell {
 			});
 
 			if (!blockStates.isEmpty()) {
-				new GrowAnimation(data, loc.getBlockX(), loc.getBlockZ(), blockStates, speed);
+				// Half a tree is no use: one refused block refuses it all.
+				if (checkPlugins) {
+					for (BlockState state : blockStates)
+						if (!BlockUtils.canPlace(data.caster(), state.getBlock(), state.getBlockData())) return noTarget(data);
+				}
+
+				if (speed <= 0) blockStates.forEach(state -> state.update(true));
+				else new GrowAnimation(data, loc.getBlockX(), loc.getBlockZ(), blockStates, speed);
 
 				playSpellEffects(data);
 				return new CastResult(PostCastAction.HANDLE_NORMALLY, data);

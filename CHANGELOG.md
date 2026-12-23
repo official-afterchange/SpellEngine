@@ -11,18 +11,41 @@ Full notes, with links to the [documentation](https://official-afterchange.githu
 - The documentation moved from the GitHub wiki to https://official-afterchange.github.io/SpellEngine/, built from `docs/` with Starlight:
   it has a search, and each change of the code comes with its documentation in the same pull request.
 
+### Added
+- `SpellEngineSkript`, a new addon: spells in [Skript](https://github.com/SkriptLang/Skript) (`2.17.2` or newer). Twelve
+  events (cast, target, damage, learn, buff, mana...), effects to cast (also at a target), teach and forget spells, and the
+  cooldowns, the buffs, the mana, the variables and the magic items. See [Skript Addon](https://official-afterchange.github.io/SpellEngine/skript-addon/).
+- `check-plugins` (`true` by default) in the spells that placed blocks without asking the protection plugins:
+  `VinesSpell`, `TreeSpell`, `StructureSpell`, `TransmuteSpell`, `PulserSpell`, `EntombSpell`, `BombSpell`,
+  `CarpetSpell` (targeted), `FarmSpell`, `NovaSpell` (with `fake-blocks: false`), `WalkwaySpell`, `LilywalkSpell`,
+  `LifewalkSpell` and `FrostwalkSpell`, and in the `nova` effect (with `fake-blocks: false`). **Players can no longer use them to build in protected areas**: refused blocks
+  are left out, and a tree or a structure is refused as a whole. `check-plugins: false` gives the old behaviour back.
+- For addons: `Spell.clearCooldowns()` ends the cooldowns of every caster, the charges used and the `server-cooldown`.
+  `Spell.setCooldown(...)` only starts the `server-cooldown` when it also activates the shared cooldowns, as a cast does.
+- For addons: `SpellEngineBlockPlaceCheckEvent`, a block place event called by these spells to ask before they place a block.
+
 ### Fixed
+- `MagicBondSpell`: two entities bonded to each other no longer make each other cast forever. Each entity casts at most
+  once for a cast.
+- `OffhandCooldownSpell`: the display no longer replaces the item in the off hand of the player, and can no longer be
+  taken, which gave free items. It is removed on death, logout and reload.
+- `SpellBarSpell`: the spells cast from the bar that ask the protection plugins (`WallSpell`, `BuildSpell`,
+  `DestroySpell`...) are no longer refused by the bar itself.
+- Buffs: `cancel-on-give-damage` works together with `cancel-on-take-damage`, and with projectiles.
+- `PlayerMenuSpell` with a `radius` and `RecallSpell` with a `max-range` no longer throw when a player or the mark is in
+  another world: it is out of range.
+- `server-cooldown`: `/se resetcd <player>`, `ModifyCooldownSpell` and `shared-cooldowns` no longer start it for everyone.
+  `/se resetcd *` ends it, and gives the charges back.
+- `HasteSpell` no longer removes the speed the player has from a potion or a beacon.
+- `DrainlifeSpell` gives nothing when nothing was taken from the target (cancelled damage, mob without hunger, empty food
+  bar...).
+- `BeamSpell`, `BlockBeamSpell` and `OrbitSpell` are no longer stopped by the air above the surface of a fluid.
 - `SpellEngineLoadedEvent` and the `spellengineloaded` passive trigger can cast spells: SpellEngine still refused every
   cast at that moment.
 - `BuffStartEvent` gives the caster of the buff: it gave none, or the one of the previous cast.
 
 ### Removed
 - `DrainlifeSpell`: `ignore-armor` and `avoid-damage-modification`, which did nothing, are no longer read.
-
-### Added
-- `SpellEngineSkript`, a new addon: spells in [Skript](https://github.com/SkriptLang/Skript) (`2.17.2` or newer). Twelve
-  events (cast, target, damage, learn, buff, mana...), effects to cast (also at a target), teach and forget spells, and the
-  cooldowns, the buffs, the mana, the variables and the magic items. See [Skript Addon](https://official-afterchange.github.io/SpellEngine/skript-addon/).
 
 ## [4.0.0] - 2026-12-22
 

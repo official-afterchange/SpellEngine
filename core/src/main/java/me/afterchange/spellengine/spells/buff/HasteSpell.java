@@ -4,6 +4,7 @@ import java.util.*;
 
 import org.jetbrains.annotations.NotNull;
 
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.entity.LivingEntity;
@@ -78,8 +79,7 @@ public class HasteSpell extends BuffSpell {
 		HasteData data = players.remove(entity.getUniqueId());
 		if (data == null) return;
 
-		MagicScheduler.cancel(data.task);
-		entity.removePotionEffect(PotionEffectType.SPEED);
+		data.stopBoost(entity);
 	}
 
 	@Override
@@ -104,7 +104,7 @@ public class HasteSpell extends BuffSpell {
 			addUseAndChargeCost(player);
 			playSpellEffects(EffectPosition.CASTER, player, data.data);
 
-			player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, data.boostDuration, data.strength, data.ambient, !data.hidden, data.icon));
+			data.startBoost(player);
 
 			if (data.acceleration) {
 				data.task = MagicScheduler.runRepeating(() -> {
@@ -113,14 +113,12 @@ public class HasteSpell extends BuffSpell {
 						return;
 					}
 					data.count++;
-					player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, data.boostDuration, data.strength + (data.count * data.accelerationIncrease), data.ambient, !data.hidden, data.icon));
+					data.boost(player);
 				}, data.accelerationDelay, data.accelerationInterval);
 			}
 		} else {
-			player.removePotionEffect(PotionEffectType.SPEED);
+			data.stopBoost(player);
 			playSpellEffects(EffectPosition.DISABLED, player, data.data);
-			MagicScheduler.cancel(data.task);
-			data.count = 0;
 		}
 	}
 
@@ -129,12 +127,8 @@ public class HasteSpell extends BuffSpell {
 		Player player = event.getPlayer();
 		if (!isActive(player)) return;
 
-		player.removePotionEffect(PotionEffectType.SPEED);
-
 		HasteData data = players.get(player.getUniqueId());
-		if (data == null) return;
-
-		MagicScheduler.cancel(data.task);
+		if (data != null) data.stopBoost(player);
 	}
 
 	private class HasteData {
@@ -156,6 +150,12 @@ public class HasteSpell extends BuffSpell {
 		private int count;
 		private int task;
 
+		// The speed the entity had from elsewhere (potion, beacon...) when the boost started, to give back after it.
+		private PotionEffect previous;
+		private int startTick;
+		private int amplifier;
+		private boolean boosting;
+
 		private HasteData(SpellData data) {
 			this.data = data;
 
@@ -174,6 +174,58 @@ public class HasteSpell extends BuffSpell {
 			icon = HasteSpell.this.icon.get(data);
 
 			acceleration = accelerationDelay >= 0 && accelerationAmount > 0 && accelerationIncrease > 0 && accelerationInterval > 0;
+		}
+
+		private void startBoost(LivingEntity entity) {
+			stopBoost(entity);
+
+			previous = entity.getPotionEffect(PotionEffectType.SPEED);
+			startTick = Bukkit.getCurrentTick();
+			amplifier = -1;
+			boosting = true;
+			boost(entity);
+		}
+
+		private void boost(LivingEntity entity) {
+			int amplifier = strength + count * accelerationIncrease;
+
+			// A stronger speed from elsewhere stays: Minecraft would keep the boost for after it.
+			PotionEffect current = entity.getPotionEffect(PotionEffectType.SPEED);
+			if (current != null && !isBoost(current) && current.getAmplifier() > amplifier) return;
+
+			this.amplifier = amplifier;
+			entity.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, boostDuration, amplifier, ambient, !hidden, icon));
+		}
+
+		/**
+		 * Takes back the speed of the boost only, and gives back the one the entity had with the time it has left.
+		 */
+		private void stopBoost(LivingEntity entity) {
+			MagicScheduler.cancel(task);
+			count = 0;
+			if (!boosting) return;
+
+			PotionEffect current = entity.getPotionEffect(PotionEffectType.SPEED);
+			boolean replaced = current != null && !isBoost(current);
+			boosting = false;
+			if (replaced) return;
+
+			PotionEffect restored = previous;
+			if (restored != null && !restored.isInfinite()) {
+				int left = restored.getDuration() - (Bukkit.getCurrentTick() - startTick);
+				restored = left > 0 ? restored.withDuration(left) : null;
+			}
+			// A weaker speed received during the boost: Minecraft kept it under the boost.
+			PotionEffect hidden = current == null ? null : current.getHiddenPotionEffect();
+
+			if (current != null) entity.removePotionEffect(PotionEffectType.SPEED);
+			if (hidden != null) entity.addPotionEffect(hidden);
+			if (restored != null) entity.addPotionEffect(restored);
+		}
+
+		private boolean isBoost(PotionEffect effect) {
+			if (!boosting || effect.getAmplifier() != amplifier) return false;
+			return boostDuration == PotionEffect.INFINITE_DURATION || !effect.isInfinite() && effect.getDuration() <= boostDuration;
 		}
 
 	}

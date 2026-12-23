@@ -103,6 +103,8 @@ public class DrainlifeSpell extends TargetedSpell implements TargetedEntitySpell
 			give *= data.power();
 		}
 
+		// Nothing is given for what could not be taken. "take-amt: 0" asks for nothing, so it still gives.
+		boolean taken = take <= 0;
 		switch (takeType.get(data)) {
 			case HEALTH_POINTS -> {
 				DamageType type = drainDamageType.get(data);
@@ -115,26 +117,30 @@ public class DrainlifeSpell extends TargetedSpell implements TargetedEntitySpell
 					.withDirectEntity(caster)
 					.build();
 
+				double health = target.getHealth() + target.getAbsorptionAmount();
 				target.damage(take, source);
+				taken |= target.getHealth() + target.getAbsorptionAmount() != health;
 			}
 			case MANA -> {
 				if (!(target instanceof Player playerTarget)) break;
 
-				boolean removed = services.getManaHandler().removeMana(playerTarget, (int) Math.round(take), ManaChangeReason.OTHER);
-				if (!removed) give = 0;
+				taken |= services.getManaHandler().removeMana(playerTarget, (int) Math.round(take), ManaChangeReason.OTHER);
 			}
 			case HUNGER -> {
 				if (!(target instanceof Player playerTarget)) break;
 
 				int food = playerTarget.getFoodLevel() - (int) take;
+				taken |= playerTarget.getFoodLevel() > 0;
 				playerTarget.setFoodLevel(Math.clamp(food, 0, 20));
 			}
 			case EXPERIENCE -> {
 				if (!(target instanceof Player playerTarget)) break;
 
+				taken |= playerTarget.calculateTotalExperiencePoints() > 0;
 				PlayerUtil.addExperience(playerTarget, (int) Math.round(-take));
 			}
 		}
+		if (!taken) give = 0;
 
 		DrainType giveType = this.giveType.get(data);
 		boolean instant = this.instant.get(data);
@@ -151,6 +157,8 @@ public class DrainlifeSpell extends TargetedSpell implements TargetedEntitySpell
 	}
 
 	private void giveToCaster(LivingEntity caster, DrainType giveType, double give) {
+		if (give == 0) return;
+
 		switch (giveType) {
 			case HEALTH_POINTS -> caster.heal(give);
 			case MANA -> {

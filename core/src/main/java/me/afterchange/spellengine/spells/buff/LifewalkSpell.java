@@ -16,6 +16,7 @@ import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.world.BlockUtils;
 import me.afterchange.spellengine.util.item.ItemUtil;
 import me.afterchange.spellengine.runtime.MagicLog;
 
@@ -28,11 +29,15 @@ public class LifewalkSpell extends BuffSpell {
 	private Grower grower;
 
 	private int tickInterval;
+
+	private final boolean checkPlugins;
 	
 	public LifewalkSpell(MagicConfig config, String spellName) {
 		super(config, spellName);
 
 		tickInterval = getConfigInt("tick-interval", 15);
+
+		checkPlugins = getConfigBoolean("check-plugins", true);
 
 		blocks = new HashMap<>();
 
@@ -115,6 +120,10 @@ public class LifewalkSpell extends BuffSpell {
 		this.tickInterval = tickInterval;
 	}
 
+	private boolean canPlace(LivingEntity entity, Block block, Material material) {
+		return !checkPlugins || BlockUtils.canPlace(entity, block, material.createBlockData());
+	}
+
 	private class Grower implements Runnable {
 		
 		private final int taskId;
@@ -145,7 +154,10 @@ public class LifewalkSpell extends BuffSpell {
 
 				if (!feet.getType().isAir()) continue;
 				if (ground.getType() != Material.DIRT && ground.getType() != Material.GRASS_BLOCK) continue;
-				if (ground.getType() == Material.DIRT) ground.setType(Material.GRASS_BLOCK);
+				if (ground.getType() == Material.DIRT) {
+					if (!canPlace(livingEntity, ground, Material.GRASS_BLOCK)) continue;
+					ground.setType(Material.GRASS_BLOCK);
+				}
 
 				int rand = random.nextInt(100);
 
@@ -153,6 +165,8 @@ public class LifewalkSpell extends BuffSpell {
 					int chance = blocks.get(m);
 
 					if (rand > chance) continue;
+
+					if (!canPlace(livingEntity, feet, m)) continue;
 
 					feet.setType(m);
 					addUseAndChargeCost(livingEntity);

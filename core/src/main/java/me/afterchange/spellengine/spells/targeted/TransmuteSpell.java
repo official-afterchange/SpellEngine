@@ -16,6 +16,7 @@ import me.afterchange.spellengine.spells.TargetedLocationSpell;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.world.BlockUtils;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 import me.afterchange.spellengine.runtime.MagicLog;
 
@@ -24,6 +25,8 @@ public class TransmuteSpell extends TargetedSpell implements TargetedLocationSpe
 	private final List<BlockData> blockTypes;
 
 	private final ConfigData<BlockData> transmuteType;
+
+	private final ConfigData<Boolean> checkPlugins;
 
 	public TransmuteSpell(MagicConfig config, String spellName) {
 		super(config, spellName);
@@ -43,6 +46,8 @@ public class TransmuteSpell extends TargetedSpell implements TargetedLocationSpe
 		} else blockTypes.add(Material.IRON_BLOCK.createBlockData());
 
 		transmuteType = getConfigDataBlockData("transmute-type", Material.GOLD_BLOCK.createBlockData());
+
+		checkPlugins = getConfigDataBoolean("check-plugins", true);
 	}
 
 	@Override
@@ -62,7 +67,10 @@ public class TransmuteSpell extends TargetedSpell implements TargetedLocationSpe
 
 		data = data.location(location.toCenterLocation());
 
-		block.setBlockData(transmuteType.get(data));
+		BlockData transmuteType = this.transmuteType.get(data);
+		if (checkPlugins.get(data) && !BlockUtils.canPlace(data.caster(), block, transmuteType)) return noTarget(data);
+
+		block.setBlockData(transmuteType);
 		playSpellEffects(data);
 
 		return new CastResult(PostCastAction.HANDLE_NORMALLY, data);

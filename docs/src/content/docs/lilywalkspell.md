@@ -30,7 +30,11 @@ Buff spell [Uses](/SpellEngine/buff-spell/#uses) increment whenever the entity m
 
 ## Configuration:
 
-This buff spell has no individual options.
+This option supports dynamic values through [numeric](/SpellEngine/expression/#function) or [string](/SpellEngine/expression/#string) expressions.
+
+| Option | Description | Type | Default |
+|:-------|:------------|:----:|:-------:|
+| `check-plugins` | When a player has the buff, whether a block place event is called for each block, so that protection plugins can refuse it. Refused blocks are left out. | Boolean | `true` |
 
 
 
