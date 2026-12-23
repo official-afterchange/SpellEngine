@@ -15,7 +15,7 @@ Full notes, with links to the [documentation](https://official-afterchange.githu
 - `check-plugins` (`true` by default) in the spells that placed blocks without asking the protection plugins:
   `VinesSpell`, `TreeSpell`, `StructureSpell`, `TransmuteSpell`, `PulserSpell`, `EntombSpell`, `BombSpell`,
   `CarpetSpell` (targeted), `FarmSpell`, `NovaSpell` (with `fake-blocks: false`), `WalkwaySpell`, `LilywalkSpell`,
-  `LifewalkSpell` and `FrostwalkSpell`. **Players can no longer use them to build in protected areas**: refused blocks
+  `LifewalkSpell` and `FrostwalkSpell`, and in the `nova` effect (with `fake-blocks: false`). **Players can no longer use them to build in protected areas**: refused blocks
   are left out, and a tree or a structure is refused as a whole. `check-plugins: false` gives the old behaviour back.
 - For addons: `SpellEngineBlockPlaceCheckEvent`, a block place event called by these spells to ask before they place a block.
 
