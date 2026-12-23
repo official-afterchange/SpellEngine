@@ -20,6 +20,7 @@ The documentation is at **[official-afterchange.github.io/SpellEngine](https://o
 | `core` | `SpellEngine-<version>.jar` | The main plugin (required). Includes the version-specific code (`nms/`). |
 | `teams` | `SpellEngineTeams-<version>.jar` | Teams: friendly fire, allies, join and leave commands, team conditions. |
 | `worldguard` | `SpellEngineWorldGuard-<version>.jar` | WorldGuard support: region flags (`spellengine-cast`, `spellengine-blocked-spells`, `spellengine-allowed-spells`), the `inregion` and `worldguard*` conditions, and `worldguard` no-magic zones. |
+| `skript` | `SpellEngineSkript-<version>.jar` | Skript support: spell events, and syntax to cast and teach spells and to use cooldowns, mana and variables. |
 
 ## Statistics
 
@@ -62,7 +63,7 @@ The CI builds it on each pull request, which fails on a broken link or on a spel
 ./gradlew runServer
 ```
 
-Starts a local Paper 26.3 server with SpellEngine, both addons, WorldEdit and WorldGuard.
+Starts a local Paper 26.3 server with SpellEngine, its addons, WorldEdit, WorldGuard and Skript.
 Server files are kept in `core/run/`. On the first start, accept the
 [Minecraft EULA](https://aka.ms/MinecraftEULA) by setting `eula=true` in `core/run/eula.txt`, then run it again.
 

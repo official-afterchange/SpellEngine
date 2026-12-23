@@ -35,6 +35,12 @@ public class SpellEngineJavaPlugin implements Plugin<Project> {
             repositories.maven(repo -> repo.setUrl(url));
         }
 
+        // Before JitPack, which matches the same group.
+        repositories.maven(repo -> {
+            repo.setUrl("https://repo.skriptlang.org/releases");
+            repo.content(content -> content.includeGroup("com.github.SkriptLang"));
+        });
+
         // Asked only for what they host: JitPack builds any GitHub project on demand, so it must not answer for the
         // other dependencies (and it is slow to say it has none).
         repositories.maven(repo -> {

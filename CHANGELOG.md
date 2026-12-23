@@ -14,6 +14,11 @@ Full notes, with links to the [documentation](https://official-afterchange.githu
 ### Removed
 - `DrainlifeSpell`: `ignore-armor` and `avoid-damage-modification`, which did nothing, are no longer read.
 
+### Added
+- `SpellEngineSkript`, a new addon: spells in [Skript](https://github.com/SkriptLang/Skript) (`2.17.2` or newer). Spell cast,
+  target, damage, learn and forget events, effects to cast, teach and forget spells, and the cooldowns, the mana and the
+  variables. See [Skript Addon](https://official-afterchange.github.io/SpellEngine/skript-addon/).
+
 ## [4.0.0] - 2026-12-22
 
 ### Changed

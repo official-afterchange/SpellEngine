@@ -1,0 +1,8 @@
+name: SpellEngineSkript
+version: $version
+main: me.afterchange.spellengine.skript.SpellEngineSkript
+api-version: "26.2"
+description: "SpellEngine addon: spell events, effects, conditions and expressions for Skript."
+website: https://official-afterchange.github.io/SpellEngine/skript-addon/
+authors: [afterchange]
+depend: [SpellEngine, Skript]

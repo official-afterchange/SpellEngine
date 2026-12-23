@@ -21,6 +21,7 @@ on:
       - "nms/**"
       - "teams/src/**"
       - "worldguard/src/**"
+      - "skript/src/**"
       - ".github/workflows/build.yml"
   push:
     branches:
@@ -38,6 +39,7 @@ on:
       - "nms/**"
       - "teams/src/**"
       - "worldguard/src/**"
+      - "skript/src/**"
       - ".github/workflows/build.yml"
 
 concurrency:
@@ -93,6 +95,7 @@ jobs:
             core/build/libs/*.jar
             teams/build/libs/*.jar
             worldguard/build/libs/*.jar
+            skript/build/libs/*.jar
 
   docs-options:
     name: Documented options

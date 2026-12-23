@@ -72,6 +72,7 @@ export default defineConfig({
 				items: [
 					{ label: "Teams Addon", slug: "teams-addon" },
 					{ label: "WorldGuard Addon", slug: "worldguard-addon" },
+					{ label: "Skript Addon", slug: "skript-addon" },
 				],
 			},
 			{
