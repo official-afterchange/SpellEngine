@@ -195,8 +195,9 @@ public abstract class BuffSpell extends TargetedSpell implements TargetedEntityS
 		boolean casted = active ? recastBuff(recipientData) : castBuff(recipientData);
 		if (!casted) return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 
-		startSpellDuration(data);
+		// Before the start of the buff, whose event gives the caster.
 		lastCaster.put(data.target().getUniqueId(), data.caster());
+		startSpellDuration(data);
 		playSpellEffects(data);
 
 		return new CastResult(PostCastAction.HANDLE_NORMALLY, data);

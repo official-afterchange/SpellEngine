@@ -12,6 +12,9 @@ Full notes, with links to the [documentation](https://official-afterchange.githu
   it has a search, and each change of the code comes with its documentation in the same pull request.
 
 ### Added
+- `SpellEngineSkript`, a new addon: spells in [Skript](https://github.com/SkriptLang/Skript) (`2.17.2` or newer). Twelve
+  events (cast, target, damage, learn, buff, mana...), effects to cast (also at a target), teach and forget spells, and the
+  cooldowns, the buffs, the mana, the variables and the magic items. See [Skript Addon](https://official-afterchange.github.io/SpellEngine/skript-addon/).
 - `check-plugins` (`true` by default) in the spells that placed blocks without asking the protection plugins:
   `VinesSpell`, `TreeSpell`, `StructureSpell`, `TransmuteSpell`, `PulserSpell`, `EntombSpell`, `BombSpell`,
   `CarpetSpell` (targeted), `FarmSpell`, `NovaSpell` (with `fake-blocks: false`), `WalkwaySpell`, `LilywalkSpell`,
@@ -37,6 +40,9 @@ Full notes, with links to the [documentation](https://official-afterchange.githu
 - `DrainlifeSpell` gives nothing when nothing was taken from the target (cancelled damage, mob without hunger, empty food
   bar...).
 - `BeamSpell`, `BlockBeamSpell` and `OrbitSpell` are no longer stopped by the air above the surface of a fluid.
+- `SpellEngineLoadedEvent` and the `spellengineloaded` passive trigger can cast spells: SpellEngine still refused every
+  cast at that moment.
+- `BuffStartEvent` gives the caster of the buff: it gave none, or the one of the previous cast.
 
 ### Removed
 - `DrainlifeSpell`: `ignore-armor` and `avoid-damage-modification`, which did nothing, are no longer read.

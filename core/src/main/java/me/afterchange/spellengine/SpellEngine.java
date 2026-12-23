@@ -110,8 +110,9 @@ public class SpellEngine extends JavaPlugin {
 	private void initialize(SpellEngineLoader loading) {
 		loading.initialize();
 
-		Bukkit.getPluginManager().callEvent(new SpellEngineLoadedEvent(this));
+		// Before the event: what listens to it can cast spells, which are refused until then.
 		loaded = true;
+		Bukkit.getPluginManager().callEvent(new SpellEngineLoadedEvent(this));
 
 		loading.reportProblems();
 

@@ -35,6 +35,13 @@ public class SpellEngineJavaPlugin implements Plugin<Project> {
             repositories.maven(repo -> repo.setUrl(url));
         }
 
+        // Skript is only asked for here: the other repositories do not have it, and one that fails to answer (Maven
+        // Central limits the requests of the CI) would fail the build.
+        repositories.exclusiveContent(exclusive -> {
+            exclusive.forRepository(() -> repositories.maven(repo -> repo.setUrl("https://repo.skriptlang.org/releases")));
+            exclusive.filter(content -> content.includeGroup("com.github.SkriptLang"));
+        });
+
         // Asked only for what they host: JitPack builds any GitHub project on demand, so it must not answer for the
         // other dependencies (and it is slow to say it has none).
         repositories.maven(repo -> {

@@ -127,11 +127,13 @@ tasks.named("runServer") {
     minecraftVersion(latestPaperVersion.substring(0, latestPaperVersion.indexOf(".build")))
     pluginJars(
         project(":teams").tasks.named("jar").flatMap { it.archiveFile },
-        project(":worldguard").tasks.named("jar").flatMap { it.archiveFile }
+        project(":worldguard").tasks.named("jar").flatMap { it.archiveFile },
+        project(":skript").tasks.named("jar").flatMap { it.archiveFile }
     )
     downloadPlugins {
         // Modrinth version IDs, not numbers: "7.4.6" also names the NeoForge and Fabric builds of WorldEdit.
         modrinth("worldedit", "YFnqiUlL") // 7.4.6 (Paper)
         modrinth("worldguard", "fiHLM6oY") // 7.0.21 (Paper)
+        github("SkriptLang", "Skript", "2.17.2", "Skript-2.17.2.jar")
     }
 }
