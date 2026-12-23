@@ -15,6 +15,8 @@ import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.Spellbook;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.events.SpellEvent;
+import me.afterchange.spellengine.events.BuffEndEvent;
+import me.afterchange.spellengine.events.BuffStartEvent;
 import me.afterchange.spellengine.events.SpellLearnEvent;
 import me.afterchange.spellengine.events.SpellForgetEvent;
 
@@ -22,6 +24,8 @@ import me.afterchange.spellengine.events.SpellForgetEvent;
  * Finds the spells the scripts name.
  */
 public final class Spells {
+
+	public static final String NOT_LOADED = "SpellEngine is not loaded yet, or is reloading: its spells, items and variables cannot be used.";
 
 	private Spells() {}
 
@@ -48,7 +52,7 @@ public final class Spells {
 		Object[] objects = expression.getArray(event);
 		List<Spell> spells = new ArrayList<>(objects.length);
 		if (!SpellEngine.isLoaded()) {
-			warning.accept("SpellEngine is not loaded yet, or is reloading: its spells cannot be used.");
+			warning.accept(NOT_LOADED);
 			return spells;
 		}
 
@@ -84,6 +88,8 @@ public final class Spells {
 			case SpellLearnEvent learnEvent -> learnEvent.getSpell();
 			// Null when a player forgets every spell at once.
 			case SpellForgetEvent forgetEvent -> forgetEvent.getSpell();
+			case BuffStartEvent startEvent -> startEvent.getBuffSpell();
+			case BuffEndEvent endEvent -> endEvent.getBuffSpell();
 			default -> null;
 		};
 	}

@@ -18,6 +18,8 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
+import org.skriptlang.skript.registration.SyntaxRegistry;
+
 import ch.njol.util.Kleenean;
 import ch.njol.skript.lang.Literal;
 import ch.njol.skript.lang.Expression;
@@ -183,6 +185,26 @@ class SpellElementsTest {
 		SpellCastEvent done = cast(SpellCastState.NORMAL);
 		assertTrue(happens(new SpellCastedEvent(done, PostCastAction.HANDLE_NORMALLY, done.getSpellData())));
 		assertFalse(happens(new SpellCastedEvent(done, PostCastAction.ALREADY_HANDLED, done.getSpellData())), "no target");
+	}
+
+	@Test
+	void theSpellExpressionIsReadLast() {
+		// Skript orders the syntax of a same priority at random: "spell description of ..." could be "spell" and a text.
+		SyntaxRegistry registry = SyntaxRegistry.empty();
+		ExprSpell.register(registry);
+		var spell = registry.syntaxes(SyntaxRegistry.EXPRESSION).iterator().next();
+
+		ExprSpellInfo.register(registry);
+		ExprSpellMana.register(registry);
+		ExprSpellBuffs.register(registry);
+		ExprSpellBuffTime.register(registry);
+		ExprSpellCooldown.register(registry);
+		ExprSpellVariable.register(registry);
+		ExprSpellNumber.register(registry);
+		ExprSpellEntity.register(registry);
+		for (var other : registry.syntaxes(SyntaxRegistry.EXPRESSION)) {
+			if (other != spell) assertTrue(other.priority().compareTo(spell.priority()) < 0, other.type().getSimpleName());
+		}
 	}
 
 	@Test

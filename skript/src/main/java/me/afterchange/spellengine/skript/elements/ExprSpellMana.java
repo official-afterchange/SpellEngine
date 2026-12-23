@@ -23,8 +23,8 @@ import me.afterchange.spellengine.mana.ManaChangeReason;
 
 @Name("Spell Mana")
 @Description({
-	"The SpellEngine mana of players, or the most they can have. Not set when the mana system is off.",
-	"The mana stays between 0 and the maximum. A changed maximum is not saved: it is back to the one of the mana rank when the player joins again."
+	"The SpellEngine mana of players, the most they can have, or how much they regain at each regeneration. Not set when the mana system is off.",
+	"The mana stays between 0 and the maximum. A changed maximum or regeneration is lost at a restart, at a /se reload, and when the mana rank of the player changes."
 })
 @Example("remove 20 from spell mana of player")
 @Example("set spell mana of player to max spell mana of player")
@@ -32,16 +32,19 @@ import me.afterchange.spellengine.mana.ManaChangeReason;
 public class ExprSpellMana extends SimplePropertyExpression<Player, Integer> {
 
 	public static void register(SyntaxRegistry registry) {
-		registry.register(SyntaxRegistry.EXPRESSION, infoBuilder(ExprSpellMana.class, Integer.class, "[max:max[imum]] spell mana", "players", false)
+		registry.register(SyntaxRegistry.EXPRESSION, infoBuilder(ExprSpellMana.class, Integer.class, "[max:max[imum]] spell mana [regen:regen[eration]]", "players", false)
 			.supplier(ExprSpellMana::new)
 			.build());
 	}
 
 	private boolean max;
+	private boolean regen;
 
 	@Override
 	public boolean init(Expression<?>[] expressions, int matchedPattern, Kleenean isDelayed, ParseResult parseResult) {
 		max = parseResult.hasTag("max");
+		regen = parseResult.hasTag("regen");
+		if (max && regen) return false;
 		return super.init(expressions, matchedPattern, isDelayed, parseResult);
 	}
 
@@ -50,12 +53,17 @@ public class ExprSpellMana extends SimplePropertyExpression<Player, Integer> {
 		return SpellEngine.isLoaded() ? SpellEngine.services().getManaHandler() : null;
 	}
 
+	private int amount(ManaHandler mana, Player player) {
+		if (regen) return mana.getRegenAmount(player);
+		return max ? mana.getMaxMana(player) : mana.getMana(player);
+	}
+
 	@Override
 	@Nullable
 	public Integer convert(Player player) {
 		ManaHandler mana = mana();
 		if (mana == null) return null;
-		return max ? mana.getMaxMana(player) : mana.getMana(player);
+		return amount(mana, player);
 	}
 
 	@Override
@@ -77,14 +85,20 @@ public class ExprSpellMana extends SimplePropertyExpression<Player, Integer> {
 
 		double change = ((Number) delta[0]).doubleValue();
 		for (Player player : getExpr().getArray(event)) {
-			int current = max ? mana.getMaxMana(player) : mana.getMana(player);
+			int current = amount(mana, player);
 			// The cast keeps a huge number in the bounds of an integer.
-			int value = (int) Math.max(0, switch (mode) {
+			int value = (int) switch (mode) {
 				case ADD -> current + change;
 				case REMOVE -> current - change;
 				default -> change;
-			});
+			};
+			// The regeneration can be negative: the mana then goes down.
+			if (regen) {
+				mana.setRegenAmount(player, value);
+				continue;
+			}
 
+			value = Math.max(0, value);
 			if (max) {
 				mana.setMaxMana(player, value);
 				mana.showMana(player);
@@ -99,7 +113,7 @@ public class ExprSpellMana extends SimplePropertyExpression<Player, Integer> {
 
 	@Override
 	protected String getPropertyName() {
-		return max ? "max spell mana" : "spell mana";
+		return regen ? "spell mana regen" : max ? "max spell mana" : "spell mana";
 	}
 
 }

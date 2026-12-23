@@ -19,6 +19,7 @@ import ch.njol.skript.lang.util.SimpleExpression;
 import ch.njol.skript.lang.SkriptParser.ParseResult;
 
 import me.afterchange.spellengine.SpellEngine;
+import me.afterchange.spellengine.skript.Spells;
 import me.afterchange.spellengine.variables.Variable;
 import me.afterchange.spellengine.util.managers.VariableManager;
 import me.afterchange.spellengine.variables.variabletypes.PlayerVariable;
@@ -83,7 +84,7 @@ public class ExprSpellVariable extends SimpleExpression<Object> {
 
 		VariableManager manager = SpellEngine.isLoaded() ? SpellEngine.services().getVariableManager() : null;
 		if (manager == null) {
-			warning("SpellEngine is not loaded yet, or is reloading: its variables cannot be used.");
+			warning(Spells.NOT_LOADED);
 			return null;
 		}
 

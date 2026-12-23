@@ -20,18 +20,21 @@ import ch.njol.skript.lang.util.SimpleExpression;
 import ch.njol.skript.lang.SkriptParser.ParseResult;
 
 import me.afterchange.spellengine.events.SpellEvent;
+import me.afterchange.spellengine.events.BuffEndEvent;
+import me.afterchange.spellengine.events.BuffStartEvent;
 import me.afterchange.spellengine.events.SpellCastEvent;
 import me.afterchange.spellengine.events.SpellCastedEvent;
 import me.afterchange.spellengine.events.SpellTargetEvent;
 import me.afterchange.spellengine.events.SpellApplyDamageEvent;
+import me.afterchange.spellengine.events.SpellTargetLocationEvent;
 
 @Name("Spell Caster / Target")
-@Description("The entity casting the spell, in the spell cast, target and damage events, or its target, in the spell target and damage events.")
+@Description("The entity casting the spell, in the spell cast, target, damage and buff events, or its target, in the spell target and damage events.")
 @Example("""
 	on spell damage:
 		send "%spell caster% hit you with %event-spell%!" to spell target
 	""")
-@Events({"Spell Cast", "Spell Cast Complete", "Spell Target", "Spell Damage"})
+@Events({"Spell Cast", "Spell Cast Complete", "Spell Target", "Spell Target Location", "Spell Damage", "Spell Buff Start", "Spell Buff End"})
 @Since("4.1.0")
 public class ExprSpellEntity extends SimpleExpression<LivingEntity> {
 
@@ -52,8 +55,9 @@ public class ExprSpellEntity extends SimpleExpression<LivingEntity> {
 			Skript.error("The 'spell target' can only be used in the spell target and spell damage events.");
 			return false;
 		}
-		if (!target && !getParser().isCurrentEvent(SpellCastEvent.class, SpellCastedEvent.class, SpellTargetEvent.class, SpellApplyDamageEvent.class)) {
-			Skript.error("The 'spell caster' can only be used in the spell cast, spell target and spell damage events.");
+		if (!target && !getParser().isCurrentEvent(SpellCastEvent.class, SpellCastedEvent.class, SpellTargetEvent.class,
+			SpellTargetLocationEvent.class, SpellApplyDamageEvent.class, BuffStartEvent.class, BuffEndEvent.class)) {
+			Skript.error("The 'spell caster' can only be used in the spell cast, spell target, spell damage and spell buff events.");
 			return false;
 		}
 		return true;
@@ -65,6 +69,8 @@ public class ExprSpellEntity extends SimpleExpression<LivingEntity> {
 			case SpellTargetEvent targetEvent when target -> targetEvent.getTarget();
 			case SpellApplyDamageEvent damageEvent when target -> damageEvent.getTarget();
 			case SpellEvent spellEvent when !target -> spellEvent.getCaster();
+			case BuffStartEvent buffEvent when !target -> buffEvent.getCaster();
+			case BuffEndEvent buffEvent when !target -> buffEvent.getCaster();
 			default -> null;
 		};
 		// A spell can be cast by no one, from a location.

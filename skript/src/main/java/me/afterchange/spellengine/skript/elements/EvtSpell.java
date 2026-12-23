@@ -14,17 +14,23 @@ import ch.njol.skript.lang.SkriptParser.ParseResult;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.SpellCastState;
 import me.afterchange.spellengine.PostCastAction;
+import me.afterchange.spellengine.events.BuffEndEvent;
+import me.afterchange.spellengine.events.BuffStartEvent;
 import me.afterchange.spellengine.events.SpellCastEvent;
+import me.afterchange.spellengine.events.ManaChangeEvent;
 import me.afterchange.spellengine.events.SpellLearnEvent;
 import me.afterchange.spellengine.events.SpellCastedEvent;
 import me.afterchange.spellengine.events.SpellForgetEvent;
 import me.afterchange.spellengine.events.SpellTargetEvent;
 import me.afterchange.spellengine.events.SpellApplyDamageEvent;
+import me.afterchange.spellengine.events.SpellEngineLoadedEvent;
+import me.afterchange.spellengine.events.SpellTargetLocationEvent;
+import me.afterchange.spellengine.events.SpellSelectionChangeEvent;
 import me.afterchange.spellengine.skript.Spells;
 import me.afterchange.spellengine.spells.targeted.PotionEffectSpell;
 
 /**
- * The spell events, all with the same optional filter: <code>on spell cast of "fireball" or "heal":</code>.
+ * The events. Those about a spell have the same optional filter: <code>on spell cast of "fireball" or "heal":</code>.
  */
 public class EvtSpell extends SkriptEvent {
 
@@ -70,13 +76,56 @@ public class EvtSpell extends SkriptEvent {
 				on spell forget of "fireball":
 					cancel event
 				""");
+		event(registry, "Spell Target Location", SpellTargetLocationEvent.class, "spell target[ing] location",
+			"Called when a spell picks a location as a target. The spell target location can be changed. If cancelled, the spell does nothing there.",
+			"""
+				on spell target location of "blink":
+					if spell target location is within {arena::1} and {arena::2}:
+						cancel event
+				""");
+		event(registry, "Spell Buff Start", BuffStartEvent.class, "spell buff start[ing]",
+			"Called when an entity gets a spell buff. Cannot be cancelled. The event-entity is the one with the buff.",
+			"""
+				on spell buff start of "shield":
+					send "You are protected." to player
+				""");
+		event(registry, "Spell Buff End", BuffEndEvent.class, "spell buff end[ing]",
+			"Called when an entity loses a spell buff, whatever the reason. Cannot be cancelled.",
+			"""
+				on spell buff end of "shield":
+					send "You are no longer protected." to player
+				""");
+		event(registry, "Spell Select", SpellSelectionChangeEvent.class, "spell select[ion|ing]",
+			"Called when a player is about to select another spell on their cast item. Can be cancelled. There is no event-spell when they select none.",
+			"""
+				on spell select:
+					send action bar name of event-spell to player
+				""");
+		register(registry, "Spell Mana Change", ManaChangeEvent.class, "spell mana change",
+			"Called when the mana of a player is about to change, also when it regenerates. The new spell mana can be changed.",
+			"""
+				on spell mana change:
+					if spell mana change reason is "regen":
+						if player is sneaking:
+							add 5 to new spell mana
+				""");
+		register(registry, "SpellEngine Load", SpellEngineLoadedEvent.class, "spell[ ]engine load[ed]",
+			"Called when SpellEngine has loaded its spells: just after the server starts, and at each /se reload.",
+			"""
+				on spellengine load:
+					send "%size of all loaded spells% spells are ready." to console
+				""");
 	}
 
 	private static void event(SyntaxRegistry registry, String name, Class<? extends Event> event, String pattern, String description, String example) {
+		register(registry, name, event, pattern + " [of %-strings%]", description, example);
+	}
+
+	private static void register(SyntaxRegistry registry, String name, Class<? extends Event> event, String pattern, String description, String example) {
 		registry.register(BukkitSyntaxInfos.Event.KEY, BukkitSyntaxInfos.Event.builder(EvtSpell.class, name)
 			.supplier(EvtSpell::new)
 			.addEvent(event)
-			.addPattern(pattern + " [of %-strings%]")
+			.addPattern(pattern)
 			.addDescription(description)
 			.addExample(example)
 			.addSince("4.1.0")
@@ -90,7 +139,8 @@ public class EvtSpell extends SkriptEvent {
 	@Override
 	@SuppressWarnings("unchecked")
 	public boolean init(Literal<?>[] args, int matchedPattern, ParseResult parseResult) {
-		names = (Literal<String>) args[0];
+		// The events about no spell take no names.
+		names = args.length == 0 ? null : (Literal<String>) args[0];
 		event = parseResult.expr;
 		return true;
 	}

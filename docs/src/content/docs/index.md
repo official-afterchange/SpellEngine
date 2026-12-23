@@ -25,7 +25,7 @@ SpellEngine only works with [PaperMC](https://papermc.io/) or its forks. See [Su
 ### Addons:
 - [Teams Addon](/SpellEngine/teams-addon/) - teams for spells: friendly fire, allies, join and leave commands, and team conditions.
 - [WorldGuard Addon](/SpellEngine/worldguard-addon/) - WorldGuard region flags to allow or block spells.
-- [Skript Addon](/SpellEngine/skript-addon/) - spells in Skript: events, casting, teaching, cooldowns, mana and variables.
+- [Skript Addon](/SpellEngine/skript-addon/) - spells in Skript: events, casting, teaching, cooldowns, buffs, mana, variables and magic items.
 
 
 

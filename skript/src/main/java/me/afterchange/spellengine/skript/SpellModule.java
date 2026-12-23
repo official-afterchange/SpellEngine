@@ -22,6 +22,9 @@ import ch.njol.skript.expressions.base.EventValueExpression;
 
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.events.SpellEvent;
+import me.afterchange.spellengine.events.BuffEndEvent;
+import me.afterchange.spellengine.events.BuffStartEvent;
+import me.afterchange.spellengine.events.ManaChangeEvent;
 import me.afterchange.spellengine.events.SpellLearnEvent;
 import me.afterchange.spellengine.events.SpellForgetEvent;
 import me.afterchange.spellengine.skript.elements.*;
@@ -86,15 +89,33 @@ public class SpellModule implements AddonModule {
 		value(values, SpellForgetEvent.class, Spell.class, SpellForgetEvent::getSpell);
 		value(values, SpellForgetEvent.class, Player.class, SpellForgetEvent::getForgetter);
 
+		value(values, BuffStartEvent.class, Spell.class, BuffStartEvent::getBuffSpell);
+		value(values, BuffStartEvent.class, Entity.class, BuffStartEvent::getTarget);
+		value(values, BuffStartEvent.class, Player.class, event -> event.getTarget() instanceof Player player ? player : null);
+		value(values, BuffEndEvent.class, Spell.class, BuffEndEvent::getBuffSpell);
+		value(values, BuffEndEvent.class, Entity.class, BuffEndEvent::getTarget);
+		value(values, BuffEndEvent.class, Player.class, event -> event.getTarget() instanceof Player player ? player : null);
+		value(values, ManaChangeEvent.class, Player.class, ManaChangeEvent::getPlayer);
+
 		register(addon,
 			EvtSpell::register,
 			EffCastSpell::register,
 			EffTeachSpell::register,
 			CondKnowsSpell::register,
+			CondHasSpellBuff::register,
 			ExprSpell::register,
 			ExprKnownSpells::register,
+			ExprSelectedSpell::register,
+			ExprSpellInfo::register,
+			ExprSpellBuffs::register,
+			ExprSpellBuffTime::register,
+			ExprMagicItem::register,
 			ExprSpellEntity::register,
 			ExprSpellNumber::register,
+			ExprSpellCastTime::register,
+			ExprSpellArguments::register,
+			ExprSpellTargetLocation::register,
+			ExprManaChangeReason::register,
 			ExprSpellCooldown::register,
 			ExprSpellMana::register,
 			ExprSpellVariable::register
