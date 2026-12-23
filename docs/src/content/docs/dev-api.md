@@ -101,7 +101,7 @@ In 3.0.0, the `SpellEngine` getters below moved to `SpellEngine.services()`: see
 
 ## Adding the dependency
 
-SpellEngine is available through [JitPack](https://jitpack.io/#official-afterchange/SpellEngine). Use a release tag as version (such as `4.0.0`, listed on the [releases page](https://github.com/official-afterchange/SpellEngine/releases)), or `main-SNAPSHOT` for the latest commit. Add it as a compile-only dependency, next to the Paper API: the server provides SpellEngine at runtime. Your plugin must `depend` or `softdepend` on `SpellEngine` in its `plugin.yml`.
+SpellEngine is available through [JitPack](https://jitpack.io/#official-afterchange/SpellEngine). Use a release tag as version (such as `4.1.0`, listed on the [releases page](https://github.com/official-afterchange/SpellEngine/releases)), or `main-SNAPSHOT` for the latest commit. Add it as a compile-only dependency, next to the Paper API: the server provides SpellEngine at runtime. Your plugin must `depend` or `softdepend` on `SpellEngine` in its `plugin.yml`.
 
 The artifact is the jar servers install: SpellEngine's own dependencies (EffectLib, cloud...) are inside it, relocated under `me.afterchange.spellengine.shaded`, so it brings no other dependency.
 
@@ -113,7 +113,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("com.github.official-afterchange:SpellEngine:4.0.0")
+    compileOnly("com.github.official-afterchange:SpellEngine:4.1.0")
 }
 ```
 
@@ -131,7 +131,7 @@ dependencies {
 <dependency>
     <groupId>com.github.official-afterchange</groupId>
     <artifactId>SpellEngine</artifactId>
-    <version>4.0.0</version>
+    <version>4.1.0</version>
     <scope>provided</scope>
 </dependency>
 ```

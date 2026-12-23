@@ -5,7 +5,7 @@ versions follow [Semantic Versioning](https://semver.org) since `1.0.0` (see [Ve
 Full notes, with links to the [documentation](https://official-afterchange.github.io/SpellEngine/), are on each
 [release](https://github.com/official-afterchange/SpellEngine/releases).
 
-## [Unreleased]
+## [4.1.0] - 2026-12-23
 
 ### Changed
 - The documentation moved from the GitHub wiki to https://official-afterchange.github.io/SpellEngine/, built from `docs/` with Starlight:
@@ -18,8 +18,9 @@ Full notes, with links to the [documentation](https://official-afterchange.githu
 - `check-plugins` (`true` by default) in the spells that placed blocks without asking the protection plugins:
   `VinesSpell`, `TreeSpell`, `StructureSpell`, `TransmuteSpell`, `PulserSpell`, `EntombSpell`, `BombSpell`,
   `CarpetSpell` (targeted), `FarmSpell`, `NovaSpell` (with `fake-blocks: false`), `WalkwaySpell`, `LilywalkSpell`,
-  `LifewalkSpell` and `FrostwalkSpell`, and in the `nova` effect (with `fake-blocks: false`). **Players can no longer use them to build in protected areas**: refused blocks
-  are left out, and a tree or a structure is refused as a whole. `check-plugins: false` gives the old behaviour back.
+  `LifewalkSpell` and `FrostwalkSpell`, and in the `nova` effect (with `fake-blocks: false`). **Players can no
+  longer use them to build in protected areas**: refused blocks are left out, and a tree or a structure is refused as a
+  whole. `check-plugins: false` gives the old behaviour back.
 - For addons: `Spell.clearCooldowns()` ends the cooldowns of every caster, the charges used and the `server-cooldown`.
   `Spell.setCooldown(...)` only starts the `server-cooldown` when it also activates the shared cooldowns, as a cast does.
 - For addons: `SpellEngineBlockPlaceCheckEvent`, a block place event called by these spells to ask before they place a block.
@@ -518,7 +519,7 @@ commands, `spellengine.` permissions.
 ### Removed
 - MagicXP, `ConjureFireworkSpell`, the Factions, Shop, Memory and Towny addons, deprecated options and Java API.
 
-[Unreleased]: https://github.com/official-afterchange/SpellEngine/compare/4.0.0...HEAD
+[4.1.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/4.1.0
 [4.0.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/4.0.0
 [3.0.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/3.0.0
 [2.0.0]: https://github.com/official-afterchange/SpellEngine/releases/tag/2.0.0
