@@ -17,6 +17,8 @@ Full notes, with links to the [documentation](https://official-afterchange.githu
   `CarpetSpell` (targeted), `FarmSpell`, `NovaSpell` (with `fake-blocks: false`), `WalkwaySpell`, `LilywalkSpell`,
   `LifewalkSpell` and `FrostwalkSpell`. **Players can no longer use them to build in protected areas**: refused blocks
   are left out, and a tree or a structure is refused as a whole. `check-plugins: false` gives the old behaviour back.
+- For addons: `Spell.clearCooldowns()` ends the cooldowns of every caster, the charges used and the `server-cooldown`.
+  `Spell.setCooldown(...)` only starts the `server-cooldown` when it also activates the shared cooldowns, as a cast does.
 - For addons: `SpellEngineBlockPlaceCheckEvent`, a block place event called by these spells to ask before they place a block.
 
 ### Fixed
@@ -26,6 +28,15 @@ Full notes, with links to the [documentation](https://official-afterchange.githu
   taken, which gave free items. It is removed on death, logout and reload.
 - `SpellBarSpell`: the spells cast from the bar that ask the protection plugins (`WallSpell`, `BuildSpell`,
   `DestroySpell`...) are no longer refused by the bar itself.
+- Buffs: `cancel-on-give-damage` works together with `cancel-on-take-damage`, and with projectiles.
+- `PlayerMenuSpell` with a `radius` and `RecallSpell` with a `max-range` no longer throw when a player or the mark is in
+  another world: it is out of range.
+- `server-cooldown`: `/se resetcd <player>`, `ModifyCooldownSpell` and `shared-cooldowns` no longer start it for everyone.
+  `/se resetcd *` ends it, and gives the charges back.
+- `HasteSpell` no longer removes the speed the player has from a potion or a beacon.
+- `DrainlifeSpell` gives nothing when nothing was taken from the target (cancelled damage, mob without hunger, empty food
+  bar...).
+- `BeamSpell`, `BlockBeamSpell` and `OrbitSpell` are no longer stopped by the air above the surface of a fluid.
 
 ### Removed
 - `DrainlifeSpell`: `ignore-armor` and `avoid-damage-modification`, which did nothing, are no longer read.

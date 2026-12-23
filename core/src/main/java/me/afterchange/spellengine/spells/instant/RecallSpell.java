@@ -123,7 +123,8 @@ public class RecallSpell extends InstantSpell implements TargetedEntitySpell, Bl
 		Location from = entity.getLocation();
 
 		double maxRange = this.maxRange.get(data);
-		if (maxRange > 0 && markLocation.distanceSquared(from) > maxRange * maxRange) {
+		// Another world is out of any range.
+		if (maxRange > 0 && (!entity.getWorld().equals(markLocation.getWorld()) || markLocation.distanceSquared(from) > maxRange * maxRange)) {
 			sendMessage(strTooFar, data.caster(), data);
 			return new CastResult(PostCastAction.ALREADY_HANDLED, data);
 		}

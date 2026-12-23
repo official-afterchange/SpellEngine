@@ -29,7 +29,7 @@ spell-class: ".targeted.DrainlifeSpell"
 
 ## Description:
 
-This spell is used to drain resources from the target.
+This spell is used to drain resources from the target. The caster gets nothing when nothing could be taken: cancelled damage, a mob without hunger, an empty food bar... With `take-amt: 0`, nothing is asked for, so `give-amt` is always given.
 
 
 

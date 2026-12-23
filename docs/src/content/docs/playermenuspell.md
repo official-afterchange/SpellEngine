@@ -46,7 +46,7 @@ Some of these options support dynamic values through [numeric](/SpellEngine/expr
 | `skull-name-offline` | Name of the head of a player who went offline while the menu was open. | [Rich Text](/SpellEngine/expression/#rich-text) |  | `true` |
 | `skull-lore` | Lore of the player heads. | List of [Rich Text](/SpellEngine/expression/#rich-text) |  | `true` |
 | `delay` | Delay in server ticks. | Integer | `1` | `true` |
-| `radius` | When set to 0, shows all online players, otherwise all in radius. | Double | `0` | `true` |
+| `radius` | When set to 0, shows all online players, otherwise all in radius, in the same world. | Double | `0` | `true` |
 | `add-opener` | Whether the player who opens the menu is listed in it too. | Boolean | `false` | `true` |
 | `cast-spells-on-target` | If `true`, the click sub-spells target the selected player. If `false`, they are cast like a spell of the player who opened the menu, without that target. | Boolean | `true` | `true` |
 | `stay-open` | When a player is selected in the menu, this defines if the menu should close. | Boolean | `false` | `true` |

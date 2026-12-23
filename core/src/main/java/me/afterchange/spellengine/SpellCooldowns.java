@@ -88,7 +88,7 @@ public final class SpellCooldowns {
 	 * @param entity the caster
 	 * @param cooldown the cooldown in seconds; 0 or less clears it
 	 * @param data the spell data, for shared cooldowns
-	 * @param activateSharedCooldowns whether to also start the shared cooldowns
+	 * @param activateSharedCooldowns whether the spell was cast: also starts the server cooldown and the shared cooldowns
 	 */
 	public void start(@NotNull LivingEntity entity, float cooldown, @NotNull SpellData data, boolean activateSharedCooldowns) {
 		UUID uuid = entity.getUniqueId();
@@ -104,7 +104,8 @@ public final class SpellCooldowns {
 			chargeStates.remove(uuid);
 		}
 
-		if (serverCooldown > 0)
+		// Only by a cast: resetting or changing the cooldown of one caster does not concern the others.
+		if (activateSharedCooldowns && serverCooldown > 0)
 			nextCastServer = System.currentTimeMillis() + (long) (serverCooldown * TimeUtil.MILLISECONDS_PER_SECOND);
 
 		if (activateSharedCooldowns && sharedCooldowns != null) {
@@ -116,6 +117,15 @@ public final class SpellCooldowns {
 					other.setCooldown(entity, cd, data, false);
 			}
 		}
+	}
+
+	/**
+	 * Ends every cooldown, with the charges used and the server cooldown.
+	 */
+	public void clear() {
+		nextCast.clear();
+		chargeStates.clear();
+		nextCastServer = 0;
 	}
 
 	/**

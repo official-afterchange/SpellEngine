@@ -32,7 +32,7 @@ Every option except `mark-spell` supports dynamic values through [numeric](/Spel
 | Option | Description | Type | Default | Supports expressions |
 |:-------|:------------|:----:|:-------:|:--------------------:|
 | `mark-spell` | Mark Spell that this spell is associated with. | String | `"mark"` | `false` |
-| `max-range` | The max range a player can be from their mark to teleport to it. A value of 0 is infinite range. | Double | `0` |     |
+| `max-range` | The max range a player can be from their mark to teleport to it. A value of 0 is infinite range. With a range, a mark in another world is too far. | Double | `0` |     |
 | `use-respawn-location` is a better-named alias for `use-bed-location`, which still works. | If this is true, the caster will be teleported to their bed location instead of a location marked with the Mark Spell. | Boolean | `false` | |
 | `allow-cross-world` | Whether a player can recall to a mark in a different world than the one they are currently in. | Boolean | `true` |     |
 | `str-no-mark` | Message that appears if the caster has no mark to teleport to. | [Rich Text](/SpellEngine/expression/#rich-text) | `"You have no mark to recall to."` |     |

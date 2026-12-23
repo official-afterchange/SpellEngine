@@ -1737,7 +1737,7 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 				return true;
 
 			float height = fluidData.computeHeight(location);
-			return new BoundingBox(bx, by, bz, bx + 1, by + height, bz).contains(x, y, z);
+			return !new BoundingBox(bx, by, bz, bx + 1, by + height, bz + 1).contains(x, y, z);
 		};
 	}
 
@@ -2396,6 +2396,13 @@ public abstract class Spell implements Comparable<Spell>, Listener {
 
 	public String getStrOnTeach() {
 		return strOnTeach;
+	}
+
+	/**
+	 * Ends the cooldown of every caster, with their charges used and the server-cooldown.
+	 */
+	public void clearCooldowns() {
+		cooldowns.clear();
 	}
 
 	public Map<UUID, Long> getCooldowns() {

@@ -222,11 +222,15 @@ public class PlayerMenuSpell extends TargetedSpell implements TargetedEntitySpel
 		else subspell.subcast(menu.openerData);
 	}
 
+	private static boolean isInRadius(Player opener, Player player, double radius) {
+		return opener.getWorld().equals(player.getWorld()) && opener.getLocation().distance(player.getLocation()) <= radius;
+	}
+
 	private void open(Player opener, PlayerMenuInventory menu) {
 		List<Player> players = new ArrayList<>(Bukkit.getOnlinePlayers());
 		if (!menu.addOpener) players.remove(opener);
 		if (playerModifiers != null) players.removeIf(p -> !playerModifiers.check(menu.data.caster(), p));
-		if (menu.radius > 0) players.removeIf(p -> opener.getLocation().distance(p.getLocation()) > menu.radius);
+		if (menu.radius > 0) players.removeIf(p -> !isInRadius(opener, p, menu.radius));
 
 		int size = Math.max((int) Math.ceil(Math.min(players.size(), 54) / 9.0) * 9, 9);
 		menu.createInventory(size);
@@ -311,7 +315,7 @@ public class PlayerMenuSpell extends TargetedSpell implements TargetedEntitySpel
 		meta.displayName(ComponentUtil.getItemMiniMessage(skullName, opener, targetData));
 		item.setItemMeta(meta);
 
-		if (menu.radius > 0 && targetPlayer.getLocation().distance(opener.getLocation()) > menu.radius) {
+		if (menu.radius > 0 && !isInRadius(opener, targetPlayer, menu.radius)) {
 			meta.displayName(ComponentUtil.getItemMiniMessage(skullNameRadius, opener, targetData));
 			if (spellRange != null) spellRange.subcast(menu.openerData);
 
