@@ -36,6 +36,7 @@ These options support dynamic values through [numeric](/SpellEngine/expression/#
 |:-------|:------------|:----:|:-------:|
 | `size` | The size of the circle that freezes. | Integer | `2` |
 | `leave-frozen` | Whether to make the ice the caster creates permanent. | Boolean | `false` |
+| `check-plugins` | When a player has the buff, whether a block place event is called for each block, so that protection plugins can refuse it. Refused blocks are left out. | Boolean | `true` |
 
 
 

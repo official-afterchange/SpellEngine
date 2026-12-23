@@ -40,6 +40,7 @@ These options support dynamic values through [numeric](/SpellEngine/expression/#
 |:-------|:------------|:----:|:-------:|
 | `tree-type` | Type of tree grown. | [Type of the tree](https://jasperlorelai.eu/paperdocs/-/org/bukkit/TreeType.html) | `tree` |
 | `animation-speed` | Speed of the tree grow animation. | Integer | `20` |
+| `check-plugins` | When a player casts the spell, whether a block place event is called for each block, so that protection plugins can refuse it. One refused block refuses the whole tree. | Boolean | `true` |
 
 
 

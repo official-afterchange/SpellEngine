@@ -22,6 +22,7 @@ import me.afterchange.spellengine.spelleffects.EffectPosition;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.world.BlockUtils;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 import me.afterchange.spellengine.util.text.MessageUtil;
 
@@ -36,6 +37,7 @@ public class EntombSpell extends TargetedSpell implements TargetedEntitySpell {
 
 	private final boolean allowBreaking;
 	private final ConfigData<Boolean> closeTopAndBottom;
+	private final ConfigData<Boolean> checkPlugins;
 	private final ConfigData<Boolean> powerAffectsDuration;
 
 	private final String blockDestroyMessage;
@@ -49,6 +51,7 @@ public class EntombSpell extends TargetedSpell implements TargetedEntitySpell {
 
 		allowBreaking = getConfigBoolean("allow-breaking", true);
 		closeTopAndBottom = getConfigDataBoolean("close-top-and-bottom", true);
+		checkPlugins = getConfigDataBoolean("check-plugins", true);
 		powerAffectsDuration = getConfigDataBoolean("power-affects-duration", true);
 
 		blockDestroyMessage = getConfigString("block-destroy-message", "");
@@ -80,11 +83,6 @@ public class EntombSpell extends TargetedSpell implements TargetedEntitySpell {
 		float pitch = target.getLocation().getPitch();
 		float yaw = target.getLocation().getYaw();
 
-		Location tpLoc = feet.getLocation().add(0.5, 0, 0.5);
-		tpLoc.setYaw(yaw);
-		tpLoc.setPitch(pitch);
-		target.teleportAsync(tpLoc);
-
 		tempBlocks.add(feet.getRelative(1, 0, 0));
 		tempBlocks.add(feet.getRelative(1, 1, 0));
 		tempBlocks.add(feet.getRelative(-1, 0, 0));
@@ -100,9 +98,21 @@ public class EntombSpell extends TargetedSpell implements TargetedEntitySpell {
 		}
 
 		BlockData blockType = this.blockType.get(data);
+		boolean checkPlugins = this.checkPlugins.get(data);
+		boolean refused = false;
 		for (Block b : tempBlocks) {
 			if (!b.getType().isAir()) continue;
-			tombBlocks.add(b);
+			if (checkPlugins && !BlockUtils.canPlace(data.caster(), b, blockType)) refused = true;
+			else tombBlocks.add(b);
+		}
+		if (refused && tombBlocks.isEmpty()) return noTarget(data);
+
+		Location tpLoc = feet.getLocation().add(0.5, 0, 0.5);
+		tpLoc.setYaw(yaw);
+		tpLoc.setPitch(pitch);
+		target.teleportAsync(tpLoc);
+
+		for (Block b : tombBlocks) {
 			b.setBlockData(blockType);
 			playSpellEffects(EffectPosition.SPECIAL, b.getLocation().add(0.5, 0.5, 0.5), data);
 		}

@@ -37,6 +37,7 @@ These options support dynamic values through [numeric](/SpellEngine/expression/#
 | `platform-type` | [Block Data](/SpellEngine/other-data-types/#block-data) | String | `"oak_planks"` |
 | `stair-type` | [Block Data](/SpellEngine/other-data-types/#block-data) | String | `platform-type` unless it was set to cobblestone or oak planks, in which case it uses according stairs for the platform. |
 | `size` | How big the platform is | Integer | `6` |
+| `check-plugins` | When a player has the buff, whether a block place event is called for each block, so that protection plugins can refuse it. Refused blocks are left out. | Boolean | `true` |
 
 
 

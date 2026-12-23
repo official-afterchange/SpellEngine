@@ -34,6 +34,7 @@ Some of these options support dynamic values through [numeric](/SpellEngine/expr
 |:-------|:------------|:----:|:-------:|:--------------------:|
 | `transmute-type` | [Block](/SpellEngine/other-data-types/#block-data) to change to. | String | `"gold_block"` | `true` |
 | `transmutable-types` | List of [blocks](/SpellEngine/other-data-types/#block-data) which this spell can target. | String | `["iron_block"]` | `false` |
+| `check-plugins` | When a player casts the spell, whether a block place event is called for the block, so that protection plugins can refuse it. | Boolean | `true` | `true` |
 
 
 

@@ -20,6 +20,7 @@ import me.afterchange.spellengine.events.SpellTargetLocationEvent;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.world.BlockUtils;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 
 public class CarpetSpell extends TargetedSpell implements TargetedLocationSpell {
@@ -33,6 +34,7 @@ public class CarpetSpell extends TargetedSpell implements TargetedLocationSpell 
 	private final ConfigData<Integer> duration;
 
 	private final ConfigData<Boolean> circle;
+	private final ConfigData<Boolean> checkPlugins;
 	private final ConfigData<Boolean> removeOnTouch;
 	private final ConfigData<Boolean> powerAffectsRadius;
 
@@ -51,6 +53,7 @@ public class CarpetSpell extends TargetedSpell implements TargetedLocationSpell 
 		touchCheckInterval = getConfigInt("touch-check-interval", 3);
 
 		circle = getConfigDataBoolean("circle", false);
+		checkPlugins = getConfigDataBoolean("check-plugins", true);
 		removeOnTouch = getConfigDataBoolean("remove-on-touch", true);
 		powerAffectsRadius = getConfigDataBoolean("power-affects-radius", true);
 
@@ -135,6 +138,8 @@ public class CarpetSpell extends TargetedSpell implements TargetedLocationSpell 
 
 		boolean removeOnTouch = this.removeOnTouch.get(data);
 		boolean circle = this.circle.get(data);
+		boolean checkPlugins = this.checkPlugins.get(data);
+		boolean refused = false;
 
 		final List<Block> blockList = new ArrayList<>();
 		for (int x = loc.getBlockX() - rad; x <= loc.getBlockX() + rad; x++) {
@@ -147,6 +152,11 @@ public class CarpetSpell extends TargetedSpell implements TargetedLocationSpell 
 
 				if (!b.isEmpty() || !b.getRelative(0, -1, 0).isSolid()) continue;
 
+				if (checkPlugins && !BlockUtils.canPlace(data.caster(), b, material.createBlockData())) {
+					refused = true;
+					continue;
+				}
+
 				blocks.put(b, new CarpetData(data, material, b.getType(), removeOnTouch));
 				b.setType(material, false);
 				blockList.add(b);
@@ -155,6 +165,8 @@ public class CarpetSpell extends TargetedSpell implements TargetedLocationSpell 
 				playSpellEffects(EffectPosition.TARGET, subLoc, data.location(subLoc));
 			}
 		}
+
+		if (refused && blockList.isEmpty()) return noTarget(data);
 
 		int duration = this.duration.get(data);
 		if (duration > 0 && !blockList.isEmpty()) {

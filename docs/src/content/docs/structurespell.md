@@ -42,3 +42,4 @@ These options support dynamic values through [numeric](/SpellEngine/expression/#
 | `relative-offset` | Offset of the placement, relative to the direction of the target location. | [Vector](/SpellEngine/other-data-types/#vector) |  |
 | `absolute-offset` | Offset of the placement, in world coordinates. | [Vector](/SpellEngine/other-data-types/#vector) |  |
 | `point-blank` | When `true`, the spell will be cast on the caster's location. When `false`, the spell will be cast on the [targeted block](/SpellEngine/spell-configuration/#block-target). | Boolean | `false` |
+| `check-plugins` | When a player casts the spell, whether a block place event is called for each block, so that protection plugins can refuse it. One refused block refuses the whole structure. Blocks of air placed over air are not checked. Set it to `false` for very large structures. | Boolean | `true` |

@@ -39,6 +39,7 @@ These options support dynamic values through [numeric](/SpellEngine/expression/#
 | `growth` | How many ages each crop grows. A crop the spell plants starts at age `growth - 1`. | Integer | `1` |
 | `resolve-growth-per-crop` | Defines expression evaluation behaviour. | Boolean | `false` |
 | `targeted` | If `false`, the growth location will be set to the player's current location. If `true`, the spell will look for a [targeted block](/SpellEngine/spell-configuration/#block-target). | Boolean | `false` |
+| `check-plugins` | When a player casts the spell, whether a block place event is called for each crop planted or grown, so that protection plugins can refuse it. Refused crops are left out. | Boolean | `true` |
 | `grow-wart` | Whether the spell should grow warts. | Boolean | `false` |
 | `grow-wheat` | Whether the spell should grow wheat. | Boolean | `true` |
 | `grow-carrots` | Whether the spell should grow carrots. | Boolean | `true` |

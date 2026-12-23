@@ -61,6 +61,7 @@ import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.CastResult;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.events.ISpellEngineCompatEvent;
 import me.afterchange.spellengine.spells.CommandSpell;
 import me.afterchange.spellengine.events.SpellBarIconEvent;
 import me.afterchange.spellengine.events.SpellBarToggleEvent;
@@ -636,11 +637,14 @@ public class SpellBarSpell extends CommandSpell implements BlockingSuggestionPro
 
 	@EventHandler(priority = EventPriority.LOW)
 	public void onBlockBreak(BlockBreakEvent event) {
+		// A spell cast from the bar, asking whether it may break the block.
+		if (event instanceof ISpellEngineCompatEvent) return;
 		if (isActiveFor(event.getPlayer())) event.setCancelled(true);
 	}
 
 	@EventHandler(priority = EventPriority.LOW)
 	public void onBlockPlace(BlockPlaceEvent event) {
+		if (event instanceof ISpellEngineCompatEvent) return;
 		if (isActiveFor(event.getPlayer())) event.setCancelled(true);
 	}
 

@@ -42,6 +42,7 @@ Some of these options support dynamic values through [numeric](/SpellEngine/expr
 | `block` | [Material](https://jasperlorelai.eu/paperdocs/-/org/bukkit/Material.html) of the block. | String | `"stone"` | `true` |
 | `fuse` | Delay before the block disappears. | Integer | `100` | `true` |
 | `interval` | Interval between playing effects. | Integer | `20` | `true` |
+| `check-plugins` | When a player casts the spell, whether a block place event is called for the block, so that protection plugins can refuse it. | Boolean | `true` | `true` |
 | `spell` | [Sub-spell](/SpellEngine/spell-chaining/#sub-spells) to cast after the block disappears. | String |  | `false` |
 
 

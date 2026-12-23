@@ -23,6 +23,7 @@ import me.afterchange.spellengine.spells.BuffSpell;
 import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
+import me.afterchange.spellengine.util.world.BlockUtils;
 
 public class WalkwaySpell extends BuffSpell {
 
@@ -33,6 +34,8 @@ public class WalkwaySpell extends BuffSpell {
 
 	private final ConfigData<Integer> size;
 
+	private final ConfigData<Boolean> checkPlugins;
+
 	private WalkwayListener listener;
 
 	public WalkwaySpell(MagicConfig config, String spellName) {
@@ -42,6 +45,8 @@ public class WalkwaySpell extends BuffSpell {
 		platformType = getConfigDataBlockData("platform-type", Material.OAK_PLANKS.createBlockData());
 
 		size = getConfigDataInt("size", 6);
+
+		checkPlugins = getConfigDataBoolean("check-plugins", true);
 
 		entities = new HashMap<>();
 	}
@@ -141,6 +146,7 @@ public class WalkwaySpell extends BuffSpell {
 		private final LivingEntity entity;
 
 		private final int size;
+		private final boolean checkPlugins;
 		private final BlockData stairType;
 		private final BlockData platformType;
 
@@ -154,6 +160,7 @@ public class WalkwaySpell extends BuffSpell {
 			this.entity = data.target();
 
 			size = WalkwaySpell.this.size.get(data);
+			checkPlugins = WalkwaySpell.this.checkPlugins.get(data);
 
 			platformType = WalkwaySpell.this.platformType.get(data);
 
@@ -273,10 +280,12 @@ public class WalkwaySpell extends BuffSpell {
 
 			// Set new blocks
 			for (Block b : blocks) {
-				if (platform.contains(b) || b.getType().isAir()) {
-					b.setBlockData(blockData);
+				if (!platform.contains(b)) {
+					if (!b.getType().isAir()) continue;
+					if (checkPlugins && !BlockUtils.canPlace(entity, b, blockData)) continue;
 					platform.add(b);
 				}
+				b.setBlockData(blockData);
 			}
 		}
 

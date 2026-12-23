@@ -34,6 +34,7 @@ Buff spell [Uses](/SpellEngine/buff-spell/#uses) increment on `tick-interval`.
 |:-------|:------------|:----:|:-------:|
 | `tick-interval` | How often, in ticks, the spell should update the caster's position to attempt to place more flowers and shrubs. | Integer | `15` |
 | `blocks` | List of [materials](https://jasperlorelai.eu/paperdocs/-/org/bukkit/Material.html) (may be lowercase) to spawn. Must be listed with the format `material chance`, where `chance` is an integer from 0-100. | String List | `[tall_grass 25, fern 20, poppy 15, dandelion 10, oak_sapling 5]` |
+| `check-plugins` | When a player has the buff, whether a block place event is called for each block, so that protection plugins can refuse it. Refused blocks are left out. | Boolean | `true` |
 
 
 
