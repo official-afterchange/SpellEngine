@@ -7,6 +7,10 @@ Full notes, with links to the [documentation](https://official-afterchange.githu
 
 ## [Unreleased]
 
+### Added
+- Paper 26.4 support, with the same jar as 26.2 and 26.3: the commands register on it. The Skript addon has to wait for a
+  Skript version that starts on 26.4.
+
 ### Fixed
 - WorldGuard addon: the server refused to load it since `2.0.0` (`Invalid plugin.yml`).
 
