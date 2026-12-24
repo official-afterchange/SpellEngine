@@ -12,6 +12,9 @@ Full notes, with links to the [documentation](https://official-afterchange.githu
   selected spell, the cooldowns, the charges, the known spells, the buffs and the variables of a player. See
   [Placeholders](https://official-afterchange.github.io/SpellEngine/placeholders/).
 
+### Fixed
+- `SilenceSpell`: without a spell filter, the target could still cast every spell. It can now cast none.
+
 ## [4.2.0] - 2026-12-24
 
 ### Added

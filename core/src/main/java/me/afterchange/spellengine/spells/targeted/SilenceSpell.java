@@ -147,7 +147,8 @@ public class SilenceSpell extends TargetedSpell implements TargetedEntitySpell {
 			if (event.getCaster() == null) return;
 			if (!silenced.containsKey(event.getCaster().getUniqueId())) return;
 			Spell spell = event.getSpell();
-			if (filter.check(spell)) return;
+			// The filter holds the spells that stay allowed. An empty one accepts every spell: here, it allows none.
+			if (!filter.isEmpty() && filter.check(spell)) return;
 			event.setCancelled(true);
 			MagicScheduler.run(() -> {
 				if (preventCastSpell != null) preventCastSpell.subcast(event.getSpellData().noTargeting());
