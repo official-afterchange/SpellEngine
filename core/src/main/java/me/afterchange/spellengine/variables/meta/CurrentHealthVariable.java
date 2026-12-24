@@ -2,6 +2,9 @@ package me.afterchange.spellengine.variables.meta;
 
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.LivingEntity;
+
+import org.jetbrains.annotations.NotNull;
 
 import me.afterchange.spellengine.util.SpellUtil;
 import me.afterchange.spellengine.variables.variabletypes.MetaVariable;
@@ -14,6 +17,11 @@ public class CurrentHealthVariable extends MetaVariable {
 		Player p = Bukkit.getPlayerExact(player);
 		if (p != null) return p.getHealth();
 		return 0D;
+	}
+
+	@Override
+	public Double getEntityValue(@NotNull LivingEntity entity) {
+		return entity.getHealth();
 	}
 
 	@Override

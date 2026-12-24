@@ -23,6 +23,7 @@ import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.text.RegexUtil;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.variables.Variable;
+import me.afterchange.spellengine.variables.variabletypes.MetaVariable;
 import me.afterchange.spellengine.variables.variabletypes.GlobalVariable;
 import me.afterchange.spellengine.util.config.expression.ExpressionDictionary;
 import me.afterchange.spellengine.variables.variabletypes.GlobalStringVariable;
@@ -292,6 +293,10 @@ public class FunctionData<T extends Number> implements ConfigData<T> {
 			if (var == null) return 0d;
 
 			String player = data.recipient() instanceof Player p ? p.getName() : null;
+			if (player == null && data.recipient() != null && var instanceof MetaVariable meta) {
+				Double value = meta.getEntityValue(data.recipient());
+				if (value != null) return places >= 0 ? roundToPlaces(value, places) : value;
+			}
 			if (player == null && !(var instanceof GlobalVariable) && !(var instanceof GlobalStringVariable))
 				return 0d;
 
@@ -330,6 +335,10 @@ public class FunctionData<T extends Number> implements ConfigData<T> {
 			if (var == null) return 0d;
 
 			String player = data.caster() instanceof Player p ? p.getName() : null;
+			if (player == null && data.caster() != null && var instanceof MetaVariable meta) {
+				Double value = meta.getEntityValue(data.caster());
+				if (value != null) return places >= 0 ? roundToPlaces(value, places) : value;
+			}
 			if (player == null && !(var instanceof GlobalVariable) && !(var instanceof GlobalStringVariable))
 				return 0d;
 
@@ -368,6 +377,10 @@ public class FunctionData<T extends Number> implements ConfigData<T> {
 			if (var == null) return 0d;
 
 			String player = data.target() instanceof Player p ? p.getName() : null;
+			if (player == null && data.target() != null && var instanceof MetaVariable meta) {
+				Double value = meta.getEntityValue(data.target());
+				if (value != null) return places >= 0 ? roundToPlaces(value, places) : value;
+			}
 			if (player == null && !(var instanceof GlobalVariable) && !(var instanceof GlobalStringVariable))
 				return 0d;
 
