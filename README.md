@@ -8,7 +8,7 @@
 A [PaperMC](https://papermc.io/) plugin for creating spells, mechanics and effects
 entirely through YAML configuration, without writing any Java.
 
-Supports **Paper 26.2 and 26.3**. Requires Java 25.
+Supports **Paper 26.2, 26.3 and 26.4**. Requires Java 25.
 
 The documentation is at **[official-afterchange.github.io/SpellEngine](https://official-afterchange.github.io/SpellEngine/)**: start with
 [Getting Started](https://official-afterchange.github.io/SpellEngine/getting-started/).

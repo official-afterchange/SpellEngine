@@ -18,9 +18,6 @@ updates:
       junit:
         patterns:
           - "org.junit*"
-      cloud:
-        patterns:
-          - "org.incendo*"
       enginehub:
         patterns:
           - "com.sk89q*"

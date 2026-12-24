@@ -6,10 +6,11 @@ SpellEngine supports the following [PaperMC](https://papermc.io/) versions:
 
 - `26.2`
 - `26.3`
+- `26.4`
 
-Paper 26.4 is not supported yet: SpellEngine's commands do not register on it.
+The same jar works on all of them. Older Paper versions refuse to load the plugin.
 
-The same jar works on both. Older Paper versions refuse to load the plugin.
+The [Skript addon](/SpellEngine/skript-addon/) does not work on Paper 26.4 yet: Skript `2.17.2` itself [fails to start on it](https://github.com/SkriptLang/Skript/issues/9000).
 
 Java 25 is required.
 

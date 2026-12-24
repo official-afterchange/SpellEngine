@@ -21,7 +21,7 @@ The SpellEngine jar includes software developed by third parties, listed below. 
   - License: **MIT License** (See `3rd_party_licenses/LICENSE-MIT`)
 
 - Cloud Command Framework:
-  - Repository: `Incendo/cloud`
+  - Repository: `Incendo/cloud` (`Incendo/cloud-minecraft` built from a fork of it)
   - Licensed by: **Incendo**
   - License: **MIT License** (See `3rd_party_licenses/LICENSE-MIT`)
 

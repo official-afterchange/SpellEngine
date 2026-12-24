@@ -8,8 +8,10 @@ dependencies {
     implementation("com.github.ben-manes.caffeine:caffeine:3.3.1")
     // Fork of Chronoken/EffectLib: Minecraft 26.4 snowball particle fix, fixes taken from elBukkit/EffectLib and our own.
     implementation("com.github.official-afterchange:EffectLib:33cf290")
-    implementation("org.incendo:cloud-paper:2.0.1")
-    implementation("org.incendo:cloud-minecraft-extras:2.0.1")
+    // Fork of Incendo/cloud-minecraft: Minecraft 26.4 support (their pull request 177, plus the argument types SpellEngine
+    // uses). Back to org.incendo once they release it.
+    implementation("com.github.official-afterchange.cloud-minecraft:cloud-paper:c1788bf3e9")
+    implementation("com.github.official-afterchange.cloud-minecraft:cloud-minecraft-extras:c1788bf3e9")
     implementation("com.github.ezylang:EvalEx:3.6.2")
     // Anonymous usage statistics: https://bstats.org/plugin/bukkit/SpellEngine/35973
     implementation("org.bstats:bstats-bukkit:3.2.1")
