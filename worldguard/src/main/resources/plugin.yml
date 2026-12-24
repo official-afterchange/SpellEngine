@@ -4,7 +4,7 @@ version: $version
 api-version: "26.2"
 website: https://official-afterchange.github.io/SpellEngine/worldguard-addon/
 authors: [afterchange, nisovin, TheComputerGeek2]
-description: WorldGuard support for SpellEngine: region flags, conditions and no-magic zones.
+description: "WorldGuard support for SpellEngine: region flags, conditions and no-magic zones."
 depend: [SpellEngine, WorldGuard]
 permissions:
     spellengine.worldguard.bypass:

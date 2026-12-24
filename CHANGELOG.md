@@ -5,6 +5,11 @@ versions follow [Semantic Versioning](https://semver.org) since `1.0.0` (see [Ve
 Full notes, with links to the [documentation](https://official-afterchange.github.io/SpellEngine/), are on each
 [release](https://github.com/official-afterchange/SpellEngine/releases).
 
+## [Unreleased]
+
+### Fixed
+- WorldGuard addon: the server refused to load it since `2.0.0` (`Invalid plugin.yml`).
+
 ## [4.1.0] - 2026-12-23
 
 ### Changed
