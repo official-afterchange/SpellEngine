@@ -41,6 +41,7 @@ export default defineConfig({
 					{ label: "Mana Configuration", slug: "mana-configuration" },
 					{ label: "Commands", slug: "commands" },
 					{ label: "Permissions", slug: "permissions" },
+					{ label: "Placeholders", slug: "placeholders" },
 				],
 			},
 			{
