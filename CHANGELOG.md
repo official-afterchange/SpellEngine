@@ -5,7 +5,7 @@ versions follow [Semantic Versioning](https://semver.org) since `1.0.0` (see [Ve
 Full notes, with links to the [documentation](https://official-afterchange.github.io/SpellEngine/), are on each
 [release](https://github.com/official-afterchange/SpellEngine/releases).
 
-## [Unreleased]
+## [4.2.0] - 2026-12-24
 
 ### Added
 - Paper 26.4 support, with the same jar as 26.2 and 26.3: the commands register on it. The Skript addon has to wait for a
