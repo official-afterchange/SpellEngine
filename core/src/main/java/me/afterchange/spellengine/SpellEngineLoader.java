@@ -1,12 +1,21 @@
 package me.afterchange.spellengine;
 
 import java.io.File;
+import java.io.IOException;
+import java.net.URLClassLoader;
+import java.util.Map;
 import java.util.Set;
 import java.util.List;
 import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.logging.Level;
 
+import org.jetbrains.annotations.Nullable;
+
 import org.bukkit.Bukkit;
+import org.bukkit.event.Event;
+import org.bukkit.event.HandlerList;
+import org.bukkit.plugin.RegisteredListener;
 import org.bukkit.configuration.ConfigurationSection;
 
 import de.slikey.effectlib.EffectManager;
@@ -14,6 +23,7 @@ import de.slikey.effectlib.EffectManager;
 import me.afterchange.spellengine.events.*;
 import me.afterchange.spellengine.listeners.*;
 import me.afterchange.spellengine.mana.ManaSystem;
+import me.afterchange.spellengine.runtime.DryRun;
 import me.afterchange.spellengine.runtime.MagicLog;
 import me.afterchange.spellengine.runtime.MagicEvents;
 import me.afterchange.spellengine.storage.StorageFactory;
@@ -53,6 +63,7 @@ import me.afterchange.spellengine.spells.targeted.cleanse.util.CleanserManager;
  *     <li>{@link #reportProblems()}: the deprecated and unused options;</li>
  *     <li>{@link #close()}, on unload.</li>
  * </ol>
+ * {@link #validate} runs the same steps as a {@link DryRun}, only to check the configuration files.
  */
 final class SpellEngineLoader {
 
@@ -60,10 +71,73 @@ final class SpellEngineLoader {
 
 	private final SpellEngine plugin;
 	private final SpellEngineServices services;
+	// Only for a dry run: the current services, whose types and stateless parts are used.
+	private final SpellEngineServices live;
 
 	SpellEngineLoader(SpellEngine plugin, SpellEngineServices services) {
+		this(plugin, services, null);
+	}
+
+	private SpellEngineLoader(SpellEngine plugin, SpellEngineServices services, SpellEngineServices live) {
 		this.plugin = plugin;
 		this.services = services;
+		this.live = live;
+	}
+
+	// Validate
+
+	/**
+	 * Loads the configuration files into services of their own as a {@link DryRun}, then drops them.
+	 * @param live the current services
+	 */
+	static ValidationReport validate(SpellEngine plugin, SpellEngineServices live) {
+		SpellEngineServices checked = new SpellEngineServices(plugin);
+		SpellEngineLoader loader = new SpellEngineLoader(plugin, checked, live);
+
+		// A spell class of another plugin may not use MagicEvents: its listeners are unregistered. Its tasks cannot be
+		// told from the ones other threads (such as the storage) schedule meanwhile, so none is cancelled.
+		Set<RegisteredListener> listeners = Set.copyOf(HandlerList.getRegisteredListeners(plugin));
+
+		List<ConfigUsage.UnknownOption> unknownOptions = new ArrayList<>();
+		List<String> problems;
+		try {
+			problems = DryRun.run(checked, () -> {
+				if (!loader.load()) return;
+				loader.initialize();
+				unknownOptions.addAll(loader.findUnknownOptions());
+			});
+		} finally {
+			for (RegisteredListener listener : HandlerList.getRegisteredListeners(plugin))
+				if (!listeners.contains(listener)) HandlerList.unregisterAll(listener.getListener());
+			loader.closeClassLoaders();
+		}
+
+		return new ValidationReport(checked.spellRegistry.getSpells().size(), problems, checked.deprecationHandler.describe(), unknownOptions);
+	}
+
+	/**
+	 * Closes the class loaders this dry run opened on the data folder, but not the ones of the current load.
+	 */
+	private void closeClassLoaders() {
+		for (ClassLoader classLoader : services.spellRegistry.getClassLoaders()) {
+			if (live.spellRegistry.getClassLoaders().contains(classLoader) || !(classLoader instanceof URLClassLoader opened)) continue;
+			try {
+				opened.close();
+			} catch (IOException e) {
+				MagicLog.debug("Could not close a class loader: " + e);
+			}
+		}
+	}
+
+	/**
+	 * Asks the other plugins for the types they add. A dry run takes the ones of the current load instead, or asks
+	 * for them when there are none, as after a load that failed.
+	 * @param current the current types, null if there are none
+	 * @param checked where the dry run puts them
+	 */
+	private <T> void addTypes(Event event, @Nullable Map<String, T> current, Map<String, T> checked) {
+		if (current != null) checked.putAll(current);
+		else Bukkit.getPluginManager().callEvent(event);
 	}
 
 	// Load
@@ -74,8 +148,11 @@ final class SpellEngineLoader {
 	boolean load() {
 		services.deprecationHandler = new DeprecationHandler();
 
-		services.effectManager = new EffectManager(plugin);
-		services.effectManager.enableDebug(MagicLog.isDebug());
+		if (live != null) services.effectManager = live.effectManager;
+		if (services.effectManager == null) {
+			services.effectManager = new EffectManager(plugin);
+			services.effectManager.enableDebug(MagicLog.isDebug());
+		}
 
 		services.spellbooks = new HashMap<>();
 
@@ -86,34 +163,45 @@ final class SpellEngineLoader {
 			return false;
 		}
 
-		services.volatileCodeHandle = ManagerVolatile.constructVolatileCodeHandler();
+		if (live != null) services.volatileCodeHandle = live.volatileCodeHandle;
+		if (services.volatileCodeHandle == null) services.volatileCodeHandle = ManagerVolatile.constructVolatileCodeHandler();
 
 		GeneralSettings settings = new GeneralSettings(config);
 		services.settings = settings;
-		MagicLog.setDebug(settings.debug());
-		MagicLog.setDebugLevel(settings.getDebugLevelOriginal());
+		if (live == null) {
+			MagicLog.setDebug(settings.debug());
+			MagicLog.setDebugLevel(settings.getDebugLevelOriginal());
+		}
 
 		createManagers(config);
 
-		Bukkit.getPluginManager().callEvent(new SpellEngineLoadingEvent(plugin));
+		if (live == null) Bukkit.getPluginManager().callEvent(new SpellEngineLoadingEvent(plugin));
 
 		loadMagicItems(config, settings);
 		loadRecipes(config);
 
 		SpellRegistry registry = services.spellRegistry;
+		// The ones other plugins added.
+		if (live != null) live.spellRegistry.getClassLoaders().forEach(registry::addClassLoader);
 		registry.load(plugin, config);
 		if (registry.isEmpty()) {
 			MagicLog.error("No spells loaded!");
 			return false;
 		}
 
-		MagicLog.log("Initializing permissions...");
-		SpellPermissions.register(registry.getSpellsOrdered(), config, settings.defaultAllPermsFalse(), settings.areTempGrantPermsEnabled());
-		MagicLog.log("...permissions initialized.");
+		if (live == null) {
+			MagicLog.log("Initializing permissions...");
+			SpellPermissions.register(registry.getSpellsOrdered(), config, settings.defaultAllPermsFalse(), settings.areTempGrantPermsEnabled());
+			MagicLog.log("...permissions initialized.");
 
-		loadStorage(config);
+			loadStorage(config);
+		} else {
+			for (String option : SpellPermissions.OPTIONS) config.markUsed(PATH + option);
+			// Reads its settings, without opening anything.
+			new StorageFactory(plugin, config).createConfigured();
+		}
 
-		if (settings.cooldownsPersistThroughReload()) {
+		if (live == null && settings.cooldownsPersistThroughReload()) {
 			SavedCooldowns.restore(new File(plugin.getDataFolder(), SavedCooldowns.FILE_NAME));
 			MagicLog.log("Restored cooldowns");
 		}
@@ -121,7 +209,7 @@ final class SpellEngineLoader {
 		loadMana(config, settings);
 		registerCastListeners(config);
 
-		if (config.getBoolean(PATH + "enable-logging", false)) services.magicLogger = new MagicLogger(plugin);
+		if (config.getBoolean(PATH + "enable-logging", false) && live == null) services.magicLogger = new MagicLogger(plugin);
 
 		return true;
 	}
@@ -247,7 +335,7 @@ final class SpellEngineLoader {
 		SpellRegistry registry = services.spellRegistry;
 		registry.initialize();
 
-		Bukkit.getPluginManager().callEvent(new NoMagicZonesLoadingEvent(plugin, services.zoneManager));
+		addTypes(new NoMagicZonesLoadingEvent(plugin, services.zoneManager), live == null || live.zoneManager == null ? null : live.zoneManager.getZoneTypes(), services.zoneManager.getZoneTypes());
 		services.zoneManager.load(services.config);
 		if (!registry.getIncantations().isEmpty()) MagicEvents.register(new MagicChatListener(services));
 
@@ -262,7 +350,9 @@ final class SpellEngineLoader {
 		VariableManager variables = new VariableManager();
 		services.variableManager = variables;
 
-		Bukkit.getPluginManager().callEvent(new VariablesLoadingEvent(plugin, variables));
+		VariableManager currentVariables = live == null ? null : live.variableManager;
+		addTypes(new VariablesLoadingEvent(plugin, variables), currentVariables == null ? null : currentVariables.getVariableTypes(), variables.getVariableTypes());
+		if (currentVariables != null) variables.getMetaVariables().putAll(currentVariables.getMetaVariables());
 
 		variables.loadVariables(section);
 
@@ -280,7 +370,7 @@ final class SpellEngineLoader {
 		SpellEffectManager effects = new SpellEffectManager();
 		services.spellEffectManager = effects;
 
-		Bukkit.getPluginManager().callEvent(new SpellEffectsLoadingEvent(plugin, effects));
+		addTypes(new SpellEffectsLoadingEvent(plugin, effects), live == null || live.spellEffectManager == null ? null : live.spellEffectManager.getSpellEffects(), effects.getSpellEffects());
 
 		services.spellRegistry.forEachSpell("load its spell effects", Spell::initializeSpellEffects);
 
@@ -292,14 +382,14 @@ final class SpellEngineLoader {
 		ConditionManager conditions = new ConditionManager();
 		services.conditionManager = conditions;
 
-		Bukkit.getPluginManager().callEvent(new ConditionsLoadingEvent(plugin, conditions));
+		addTypes(new ConditionsLoadingEvent(plugin, conditions), live == null || live.conditionManager == null ? null : live.conditionManager.getConditions(), conditions.getConditions());
 
 		services.spellRegistry.forEachSpell("load its modifiers", Spell::initializeModifiers);
 
 		if (services.settings.isManaSystemEnabled()) {
 			// Mana bar conditions, then the mana bars of the online players.
 			services.manaHandler.initialize();
-			PlayerUtil.forEachPlayerOnline(player -> services.manaHandler.createManaBar(player));
+			if (live == null) PlayerUtil.forEachPlayerOnline(player -> services.manaHandler.createManaBar(player));
 		}
 
 		services.modifierListener = new ModifierListener();
@@ -313,7 +403,7 @@ final class SpellEngineLoader {
 		PassiveManager passives = new PassiveManager();
 		services.passiveManager = passives;
 
-		Bukkit.getPluginManager().callEvent(new PassiveListenersLoadingEvent(plugin, passives));
+		addTypes(new PassiveListenersLoadingEvent(plugin, passives), live == null || live.passiveManager == null ? null : live.passiveManager.getListeners(), passives.getListeners());
 
 		services.spellRegistry.forEachSpell("load its triggers", spell -> {
 			if (spell instanceof PassiveSpell passive) passive.initializeListeners();
@@ -330,21 +420,27 @@ final class SpellEngineLoader {
 	void reportProblems() {
 		services.deprecationHandler.printDeprecationNotices();
 
-		MagicConfig config = services.config;
-		// Only read when a spell needs them.
-		if (services.spellRegistry.getSpells().stream().noneMatch(GlowSpell.class::isInstance)) config.markUsed("general.glow-spell-scoreboard-teams");
-
-		boolean warn = config.getBoolean("general.warn-unknown-options", true);
-		config.getUsage().stop();
-		if (!warn) return;
-
-		List<ConfigUsage.UnknownOption> unknown = services.getUnknownOptions();
+		List<ConfigUsage.UnknownOption> unknown = findUnknownOptions();
 		if (unknown.isEmpty()) return;
 
 		MagicLog.error(unknown.size() + " option" + (unknown.size() == 1 ? " is never read and has" : "s are never read and have") + " no effect:"
 			+ " a typo, an option of another spell or effect type, or an option that only applies with another setting"
 			+ " (warn-unknown-options: false in general.yml hides this).");
 		for (ConfigUsage.UnknownOption option : unknown) MagicLog.error("  " + option);
+	}
+
+	/**
+	 * Lists the options nothing read, once everything is loaded.
+	 * @return the options, none if {@code warn-unknown-options} is off
+	 */
+	private List<ConfigUsage.UnknownOption> findUnknownOptions() {
+		MagicConfig config = services.config;
+		// Only read when a spell needs them, and never by a dry run.
+		if (live != null || services.spellRegistry.getSpells().stream().noneMatch(GlowSpell.class::isInstance)) config.markUsed("general.glow-spell-scoreboard-teams");
+
+		boolean warn = config.getBoolean("general.warn-unknown-options", true);
+		config.getUsage().stop();
+		return warn ? services.getUnknownOptions() : List.of();
 	}
 
 	// Close

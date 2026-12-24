@@ -12,6 +12,8 @@ title: "Commands"
 | `/se help [command]` | Displays command help or the list of existing commands. | `spellengine.command.help` (Everyone) |
 | <a id=se-reload></a> |  |
 | `/se reload [player]` | Reloads SpellEngine. If a player is specified, then it reloads their spellbook. | `spellengine.command.reload` (OP)<br/>`spellengine.command.reload.spellbook` (OP) |
+| <a id=se-validate></a> |  |  |
+| `/se validate` | Checks the configuration files without reloading SpellEngine: lists the broken files, the spells that would not load, the unknown spells, modifiers, triggers and options, and the deprecated features. The spells in use keep running. In game, the chat shows the first 10 lines and the console all of them. | `spellengine.command.validate` (OP) |
 | <a id=se-reloadeffectlib></a> |  |  |
 | `/se reloadeffectlib` | Reloads EffectLib, the shaded version inside SpellEngine. | `spellengine.command.reload.effectlib` (OP) |
 | <a id=se-storage-migrate></a> |  |  |

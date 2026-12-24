@@ -20,6 +20,7 @@ import me.afterchange.spellengine.util.config.ConfigData;
 import me.afterchange.spellengine.util.glow.GlowManager;
 import me.afterchange.spellengine.spells.TargetedEntitySpell;
 import me.afterchange.spellengine.runtime.MagicLog;
+import me.afterchange.spellengine.runtime.DryRun;
 
 public class GlowSpell extends TargetedSpell implements TargetedEntitySpell {
 
@@ -48,7 +49,7 @@ public class GlowSpell extends TargetedSpell implements TargetedEntitySpell {
 			if (created != null) created.load();
 			return created;
 		});
-		if (manager == null) MagicLog.error("GlowSpell '" + internalName + "' cannot work: glowing is not available on this server version.");
+		if (manager == null && !DryRun.isRunning()) MagicLog.error("GlowSpell '" + internalName + "' cannot work: glowing is not available on this server version.");
 	}
 
 	@Override

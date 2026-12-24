@@ -8,6 +8,8 @@ import java.util.function.Supplier;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import me.afterchange.spellengine.runtime.DryRun;
+
 /**
  * One object shared by every spell of a class, such as a listener or a monitor: the first spell that needs it
  * creates it, and it is disposed of when the last one turns off.
@@ -40,9 +42,10 @@ public final class SharedResource<T> {
 	/**
 	 * @param create creates the object, if this is its first user (spells often share an inner class instance).
 	 *               It may return {@code null} when the object is not available, to be tried again by the next user.
-	 * @return the shared object, or {@code null} if it could not be created
+	 * @return the shared object, or {@code null} if it could not be created, or during a {@link DryRun}
 	 */
 	public @Nullable T acquire(@NotNull Supplier<T> create) {
+		if (DryRun.isRunning()) return null;
 		if (users++ == 0 || value == null) value = create.get();
 		return value;
 	}

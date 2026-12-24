@@ -60,6 +60,7 @@ Then run [`/se reload`](/SpellEngine/commands/#se-reload) and left-click with a 
 
 - The options under the spell name are of two kinds: those every spell has (`cast-item`, `cooldown`, `cost`, `str-cast-self`...), listed on [Spell Configuration](/SpellEngine/spell-configuration/), and those of its spell class, on the page of that class in the [Spell List](/SpellEngine/spell-list/): here [`LeapSpell`](/SpellEngine/leapspell/).
 - The file is YAML: indentation matters, with spaces only. The [YAML Guide](/SpellEngine/yaml-guide/) explains the syntax.
+- To check your files before reloading, run [`/se validate`](/SpellEngine/commands/#se-validate): it lists the mistakes and changes nothing.
 - If the spell does not load, the server log says why after `/se reload`. Errors are also written in `plugins/SpellEngine/errors/`.
 
 

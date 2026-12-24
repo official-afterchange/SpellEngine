@@ -1,7 +1,9 @@
 package me.afterchange.spellengine.handlers;
 
 import java.util.Map;
+import java.util.List;
 import java.util.Objects;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.stream.Collectors;
 
@@ -40,15 +42,32 @@ public class DeprecationHandler {
 			Collection<Spell> spells = entry.getValue();
 
 			MagicLog.error("    " + notice.reason());
-			String relevantSpells = spells.stream()
-				.filter(Objects::nonNull)
-				.map(Spell::getInternalName)
-				.sorted()
-				.collect(Collectors.joining(", "));
+			String relevantSpells = names(spells);
 			if (!relevantSpells.isEmpty()) MagicLog.error("        Relevant spells: [" + relevantSpells + "]");
 			MagicLog.error("        Steps to take: " + notice.replacement());
 			if (notice.context() != null) MagicLog.error("        Context: " + notice.context());
 		}
+	}
+
+	/**
+	 * @return each deprecated feature in use, in one line
+	 */
+	public List<String> describe() {
+		List<String> lines = new ArrayList<>();
+		deprecations.asMap().forEach((notice, spells) -> {
+			String names = names(spells);
+			lines.add(notice.reason() + (names.isEmpty() ? "" : " Spells: " + names + ".") + " " + notice.replacement());
+		});
+		lines.sort(null);
+		return lines;
+	}
+
+	private static String names(Collection<Spell> spells) {
+		return spells.stream()
+			.filter(Objects::nonNull)
+			.map(Spell::getInternalName)
+			.sorted()
+			.collect(Collectors.joining(", "));
 	}
 
 }

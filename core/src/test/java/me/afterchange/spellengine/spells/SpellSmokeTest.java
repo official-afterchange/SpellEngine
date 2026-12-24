@@ -197,6 +197,109 @@ class SpellSmokeTest {
 		assertEquals(List.of(), problems(loadLogs, null));
 	}
 
+	/**
+	 * Every spell class and passive trigger, checked by "/se validate" while the spells run: it reports what the load
+	 * logged, and leaves nothing behind (a listener, a task, a file, something in a static field).
+	 */
+	@Test
+	void validatingReportsWhatALoadLogsAndChangesNothing() throws Exception {
+		PlayerMock player = server.addPlayer();
+		org.bukkit.entity.Entity mob = player.getWorld().spawnEntity(player.getLocation(), EntityType.ZOMBIE);
+		logs.clear();
+
+		Map<String, String> before = state();
+		var report = plugin.validate();
+		Map<String, String> after = state();
+		List<String> changes = new ArrayList<>();
+		Set<String> keys = new TreeSet<>(before.keySet());
+		keys.addAll(after.keySet());
+		for (String key : keys)
+			if (!java.util.Objects.equals(before.get(key), after.get(key))) changes.add(key + ": " + before.get(key) + " -> " + after.get(key));
+		assertEquals(List.of(), changes);
+		assertEquals(List.of(), messages(logs));
+
+		List<String> expected = messages(loadLogs).stream()
+			.filter(message -> !message.startsWith("    ") && !message.startsWith("  ") && !message.startsWith("Usage of deprecated"))
+			.filter(message -> !message.contains("never read and ha"))
+			// About the server, not the files, and stack traces for debugging.
+			.filter(message -> !message.contains("volatile code handler") && !message.contains("glowing is not available") && !message.contains("ms to load") && !message.contains("\njava.base/"))
+			.sorted().toList();
+		// The message of an exception follows the one logged with it.
+		List<String> missing = new ArrayList<>();
+		List<String> found = new ArrayList<>(report.problems());
+		for (String message : expected) {
+			String same = found.contains(message) ? message : found.stream().filter(problem -> problem.startsWith(message)).findFirst().orElse(null);
+			if (same == null) missing.add(message);
+			else found.remove(same);
+		}
+		assertEquals(List.of(), missing, "logged by the load, but not found");
+		assertEquals(List.of(), found, "found, but not logged by the load");
+
+		assertEquals(SpellEngine.services().getSpellRegistry().getSpells().size(), report.spells());
+		assertEquals(
+			loadLogs.stream().map(LogRecord::getMessage).filter(message -> message.contains(": unused ") && !message.contains("glow-spell-scoreboard-teams")).map(String::strip).toList(),
+			report.unknownOptions().stream().map(Object::toString).toList()
+		);
+
+		mob.remove();
+		player.disconnect();
+	}
+
+	private static List<String> messages(List<LogRecord> records) {
+		return records.stream().filter(record -> record.getLevel().intValue() >= Level.WARNING.intValue()).map(record -> String.valueOf(record.getMessage())).toList();
+	}
+
+	/**
+	 * What a load could change: listeners, tasks, files, permissions and the static fields of SpellEngine.
+	 */
+	private Map<String, String> state() throws Exception {
+		Map<String, String> state = new TreeMap<>();
+		state.put("services", String.valueOf(System.identityHashCode(SpellEngine.services())));
+		state.put("listeners", org.bukkit.event.HandlerList.getRegisteredListeners(plugin).stream()
+			.map(listener -> listener.getListener().getClass().getName() + "@" + System.identityHashCode(listener.getListener())).sorted().toList().toString());
+		state.put("tasks", server.getScheduler().getPendingTasks().stream().map(org.bukkit.scheduler.BukkitTask::getTaskId).sorted().toList().toString());
+		state.put("permissions", String.valueOf(server.getPluginManager().getPermissions().size()));
+		state.put("recipes", String.valueOf(SpellEngine.services().getCustomRecipes().getRecipes().size()));
+		state.put("entities", String.valueOf(server.getWorlds().stream().mapToInt(world -> world.getEntities().size()).sum()));
+		try (Stream<java.nio.file.Path> files = Files.walk(plugin.getDataFolder().toPath())) {
+			for (java.nio.file.Path file : files.toList())
+				state.put("file " + file, Files.isDirectory(file) ? "folder" : Files.size(file) + " " + Files.getLastModifiedTime(file));
+		}
+
+		java.nio.file.Path classes = java.nio.file.Path.of(SpellEngine.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+		int read = 0;
+		try (Stream<java.nio.file.Path> files = Files.walk(classes)) {
+			for (java.nio.file.Path file : files.filter(path -> path.toString().endsWith(".class")).toList()) {
+				String name = classes.relativize(file).toString().replace(".class", "").replace(File.separatorChar, '.');
+				if (!name.startsWith("me.afterchange.spellengine.")) continue;
+				try {
+					for (java.lang.reflect.Field field : Class.forName(name, false, SpellEngine.class.getClassLoader()).getDeclaredFields()) {
+						if (!java.lang.reflect.Modifier.isStatic(field.getModifiers()) || field.isSynthetic()) continue;
+						field.setAccessible(true);
+						state.put("static " + name + "." + field.getName(), describeValue(field.get(null)));
+						read++;
+					}
+				} catch (LinkageError | RuntimeException e) {
+					// Uses a plugin or server class that is not here.
+				}
+			}
+		}
+		assertTrue(read > 500, "static fields read: " + read);
+		return state;
+	}
+
+	private static String describeValue(Object value) throws ReflectiveOperationException {
+		if (value instanceof java.util.Collection<?> collection) return "size " + collection.size();
+		if (value instanceof Map<?, ?> map) return "size " + map.size();
+		if (value instanceof Number || value instanceof Boolean || value instanceof Character || value instanceof String) return value.toString();
+		if (value instanceof me.afterchange.spellengine.util.SharedResource<?> resource) {
+			java.lang.reflect.Field users = resource.getClass().getDeclaredField("users");
+			users.setAccessible(true);
+			return users.get(resource) + " users of " + System.identityHashCode(resource.get());
+		}
+		return value == null ? "null" : value.getClass().getName() + "@" + System.identityHashCode(value);
+	}
+
 	@TestFactory
 	Stream<DynamicTest> everySpellLoadsAndCasts() {
 		return spellsByClass.entrySet().stream().map(entry -> DynamicTest.dynamicTest(entry.getKey(), () -> {

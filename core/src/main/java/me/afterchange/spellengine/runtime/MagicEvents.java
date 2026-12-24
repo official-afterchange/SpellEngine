@@ -42,6 +42,8 @@ public final class MagicEvents {
 	 * @param customPriority the priority of its handlers marked with {@link OverridePriority}
 	 */
 	public static void register(final Listener listener, EventPriority customPriority) {
+		if (DryRun.isRunning()) return;
+
 		SpellEngine plugin = SpellEngine.getInstance();
 		Profiler profiler = plugin.getProfiler();
 
