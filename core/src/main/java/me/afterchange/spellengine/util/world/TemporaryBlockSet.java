@@ -69,6 +69,13 @@ public class TemporaryBlockSet implements Runnable {
 		else blocks.add(block);
 	}
 
+	/**
+	 * @return whether this set placed the block, which is still there
+	 */
+	public boolean isInPlace(Block block) {
+		return replaceMaterials.contains(block.getType()) && blocks.contains(block);
+	}
+
 	public void untrack(Block block) {
 		blocks.remove(block);
 	}

@@ -1,7 +1,7 @@
 package me.afterchange.spellengine.spells.targeted;
 
-import java.util.Set;
-import java.util.HashSet;
+import java.util.Map;
+import java.util.HashMap;
 
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -21,10 +21,12 @@ import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.SpellAnimation;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.world.BlockUtils;
+import me.afterchange.spellengine.util.world.TemporaryBlockListener;
 
 public class BombSpell extends TargetedSpell implements TargetedLocationSpell {
 
-	private final Set<Block> blocks;
+	// The bombs still standing, with the block placed there.
+	private final Map<Block, Bomb> blocks;
 
 	private final ConfigData<Material> material;
 
@@ -48,7 +50,7 @@ public class BombSpell extends TargetedSpell implements TargetedLocationSpell {
 
 		targetSpellName = getConfigString("spell", "");
 
-		blocks = new HashSet<>();
+		blocks = new HashMap<>();
 	}
 	
 	@Override
@@ -58,13 +60,16 @@ public class BombSpell extends TargetedSpell implements TargetedLocationSpell {
 		targetSpell = initSubspell(targetSpellName,
 				"BombSpell '" + internalName + "' has an invalid spell defined!",
 				true);
+
+		registerEvents(new BombListener());
 	}
 
 	@Override
 	public void turnOff() {
-		for (Block b : blocks) {
-			b.setType(Material.AIR);
-		}
+		blocks.forEach((block, bomb) -> {
+			// Only the bombs still there: a block placed there since then stays.
+			if (block.getType() == bomb.material) block.setType(Material.AIR);
+		});
 
 		blocks.clear();
 	}
@@ -92,7 +97,8 @@ public class BombSpell extends TargetedSpell implements TargetedLocationSpell {
 		if (!block.getType().isAir()) return noTarget(data);
 		if (checkPlugins.get(data) && !BlockUtils.canPlace(data.caster(), block, material.createBlockData())) return noTarget(data);
 
-		blocks.add(block);
+		Bomb bomb = new Bomb(material);
+		blocks.put(block, bomb);
 		block.setType(material);
 
 		playSpellEffects(data);
@@ -107,21 +113,50 @@ public class BombSpell extends TargetedSpell implements TargetedLocationSpell {
 			@Override
 			protected void onTick(int tick) {
 				time += interval;
+				// Broken since then, even if the same block was placed there again.
+				if (blocks.get(block) != bomb || !material.equals(block.getType())) {
+					stop(true);
+					blocks.remove(block, bomb);
+					return;
+				}
 				if (time >= fuse) {
 					stop(true);
-					if (material.equals(block.getType())) {
-						blocks.remove(block);
-						block.setType(Material.AIR);
-						playSpellEffects(EffectPosition.DELAYED, loc, data);
-						if (targetSpell != null) targetSpell.subcast(data);
-					}
-				} else if (!material.equals(block.getType())) stop(true);
-				else playSpellEffects(EffectPosition.SPECIAL, loc, data);
+					blocks.remove(block);
+					block.setType(Material.AIR);
+					playSpellEffects(EffectPosition.DELAYED, loc, data);
+					if (targetSpell != null) targetSpell.subcast(data);
+				} else playSpellEffects(EffectPosition.SPECIAL, loc, data);
 			}
 
 		};
 
 		return new CastResult(PostCastAction.HANDLE_NORMALLY, data);
+	}
+
+	// Compared by identity: two bombs of the same material are not the same bomb.
+	private static final class Bomb {
+
+		private final Material material;
+
+		private Bomb(Material material) {
+			this.material = material;
+		}
+
+	}
+
+	private class BombListener extends TemporaryBlockListener {
+
+		@Override
+		protected boolean isTemporary(Block block) {
+			Bomb bomb = blocks.get(block);
+			return bomb != null && bomb.material == block.getType();
+		}
+
+		@Override
+		protected void forget(Block block) {
+			blocks.remove(block);
+		}
+
 	}
 
 }

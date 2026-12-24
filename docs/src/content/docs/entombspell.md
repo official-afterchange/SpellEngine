@@ -42,7 +42,7 @@ Some of these options support dynamic values through [numeric](/SpellEngine/expr
 | `block-type` | [Block data](/SpellEngine/other-data-types/#block-data) used for the tomb. | String | `"glass"` | `true` |
 | `duration` | Duration of the entomb (in ticks). | Integer | `20` | `true` |
 | `power-affects-duration` | Whether the spell's power multiplies the duration. | Boolean | `true` | `true` |
-| `allow-breaking` | If the target is allowed to break the tomb. | Boolean | `true` | `false` |
+| `allow-breaking` | If the target is allowed to break the tomb. If not, explosions do not break it either. | Boolean | `true` | `false` |
 | `close-top-and-bottom` | Determines if the top and bottom of the tomb are open or not. | Boolean | `true` | `true` |
 | `check-plugins` | When a player casts the spell, whether a block place event is called for each block, so that protection plugins can refuse it. Refused blocks are left out. | Boolean | `true` | `true` |
 | `block-destroy-message` | Message to send when someone tries to break the entomb. | String |  | `false` |

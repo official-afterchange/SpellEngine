@@ -28,6 +28,7 @@ import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.world.BlockUtils;
 import me.afterchange.spellengine.util.item.ItemUtil;
 import me.afterchange.spellengine.runtime.MagicLog;
+import me.afterchange.spellengine.util.world.TemporaryBlockListener;
 
 public class MaterializeSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -99,6 +100,8 @@ public class MaterializeSpell extends TargetedSpell implements TargetedLocationS
 	public void initialize() {
 		super.initialize();
 
+		if (!falling && (removeBlocks || resetDelay > 0)) registerEvents(new MaterializedListener());
+
 		//First, lets split the "area" that was given.
 		String[] areaParts = area.split("x", 2);
 
@@ -137,7 +140,7 @@ public class MaterializeSpell extends TargetedSpell implements TargetedLocationS
 	public void turnOff() {
 		// Only the blocks still of a materialized type: one broken and replaced by a player since then stays.
 		for (Block b : blocks) {
-			if (materials.contains(b.getType())) b.setType(Material.AIR);
+			if (removeBlocks && materials.contains(b.getType())) b.setType(Material.AIR);
 		}
 
 		blocks.clear();
@@ -287,6 +290,26 @@ public class MaterializeSpell extends TargetedSpell implements TargetedLocationS
 		return noTarget(strFailed, data);
 	}
 
+	private class MaterializedListener extends TemporaryBlockListener {
+
+		@Override
+		protected boolean isTemporary(Block block) {
+			return blocks.contains(block) && materials.contains(block.getType());
+		}
+
+		@Override
+		protected void forget(Block block) {
+			blocks.remove(block);
+		}
+
+		// Without a reset, the block is there to be used like any other.
+		@Override
+		protected boolean isGuarded(Block block) {
+			return resetDelay > 0;
+		}
+
+	}
+
 	private int getRowLength(int patternPosition) {
 		return rowPatterns[patternPosition].length;
 	}
@@ -358,12 +381,12 @@ public class MaterializeSpell extends TargetedSpell implements TargetedLocationS
 		}
 
 		if (playBreakEffect) BlockUtils.playBreakEffect(block);
-		if (removeBlocks) blocks.add(block);
+		if (removeBlocks || resetDelay > 0) blocks.add(block);
 
 		if (resetDelay > 0 && !falling) {
 			MagicScheduler.runLater(() -> {
-				if (materials.contains(block.getType())) {
-					blocks.remove(block);
+				// Broken since then: another block there is a player's.
+				if (blocks.remove(block) && materials.contains(block.getType())) {
 					playSpellEffects(EffectPosition.DELAYED, block.getLocation(), data);
 					if (checkPlugins && player != null) {
 						SpellEngineBlockBreakEvent event = new SpellEngineBlockBreakEvent(block, player);

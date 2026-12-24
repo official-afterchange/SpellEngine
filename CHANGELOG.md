@@ -12,6 +12,18 @@ Full notes, with links to the [documentation](https://official-afterchange.githu
   selected spell, the cooldowns, the charges, the known spells, the buffs and the variables of a player. See
   [Placeholders](https://official-afterchange.github.io/SpellEngine/placeholders/).
 
+### Fixed
+- `CarpetSpell` (targeted) and `BombSpell`: a reload or a server stop removed the block a player had placed where a carpet
+  or a bomb had been broken, a chest for example.
+- The blocks a spell places for a while (`WallSpell`, `EntombSpell`, `CarpetSpell` (targeted), `BombSpell`, and
+  `MaterializeSpell` with a `reset-delay`) could be kept: pistons no longer move them, and broken, blown up, washed away or
+  without support, they drop nothing. Only a wall with `prevent-drops: false` still drops.
+- `EntombSpell` with `allow-breaking: false` and `WallSpell` with `prevent-breaking: true`: explosions no longer break them.
+- `CarpetSpell` (targeted): with a `duration`, a carpet replaced by a player could leave the other ones in place.
+- `MinionSpell`: a minion stayed in the world for good if the server stopped while its owner was offline.
+- `LevitateSpell`: after leaving the server while levitating a target, the first cast did nothing.
+- `ConjureSpell`: an expired item still worked to hit entities, and an expired armor to protect.
+
 ## [4.2.0] - 2026-12-24
 
 ### Added
