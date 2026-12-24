@@ -23,6 +23,7 @@ import me.afterchange.spellengine.runtime.MagicLog;
 import me.afterchange.spellengine.runtime.Profiler;
 import me.afterchange.spellengine.runtime.ErrorReporter;
 import me.afterchange.spellengine.runtime.UpdateChecker;
+import me.afterchange.spellengine.placeholders.SpellEngineExpansion;
 
 /**
  * The SpellEngine plugin: it starts, reloads and stops the loads of SpellEngine, each one made and kept by a
@@ -64,6 +65,7 @@ public class SpellEngine extends JavaPlugin {
 		load();
 		initCommands();
 		startMetrics();
+		registerPlaceholders();
 	}
 
 	@Override
@@ -169,6 +171,21 @@ public class SpellEngine extends JavaPlugin {
 		} catch (Throwable throwable) {
 			commandManager = null;
 			getLogger().log(Level.WARNING, "Failed to register SpellEngine commands. Spells still work, but /spellengine is unavailable.", throwable);
+		}
+	}
+
+	/**
+	 * Gives the placeholders of SpellEngine to PlaceholderAPI, when it is installed. Registered once: they read the
+	 * current load, so a reload keeps them.
+	 */
+	private void registerPlaceholders() {
+		if (!Bukkit.getPluginManager().isPluginEnabled("PlaceholderAPI")) return;
+
+		try {
+			new SpellEngineExpansion(this).register();
+		} catch (Throwable throwable) {
+			// Spells do not need them: never keep the plugin from enabling.
+			getLogger().log(Level.WARNING, "Failed to register the placeholders of SpellEngine in PlaceholderAPI.", throwable);
 		}
 	}
 

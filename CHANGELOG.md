@@ -5,6 +5,13 @@ versions follow [Semantic Versioning](https://semver.org) since `1.0.0` (see [Ve
 Full notes, with links to the [documentation](https://official-afterchange.github.io/SpellEngine/), are on each
 [release](https://github.com/official-afterchange/SpellEngine/releases).
 
+## [Unreleased]
+
+### Added
+- Placeholders for [PlaceholderAPI](https://placeholderapi.com/), usable in scoreboards, tab lists, menus...: the mana, the
+  selected spell, the cooldowns, the charges, the known spells, the buffs and the variables of a player. See
+  [Placeholders](https://official-afterchange.github.io/SpellEngine/placeholders/).
+
 ## [4.2.0] - 2026-12-24
 
 ### Added

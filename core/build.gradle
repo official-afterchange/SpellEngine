@@ -136,6 +136,7 @@ tasks.named("runServer") {
         // Modrinth version IDs, not numbers: "7.4.6" also names the NeoForge and Fabric builds of WorldEdit.
         modrinth("worldedit", "YFnqiUlL") // 7.4.6 (Paper)
         modrinth("worldguard", "fiHLM6oY") // 7.0.21 (Paper)
+        modrinth("placeholderapi", "pIvQcXW8") // 2.12.3
         github("SkriptLang", "Skript", "2.17.2", "Skript-2.17.2.jar")
     }
 }
