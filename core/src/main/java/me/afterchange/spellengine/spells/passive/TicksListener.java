@@ -20,6 +20,7 @@ import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.world.EntitiesUnloadEvent;
 
+import me.afterchange.spellengine.runtime.DryRun;
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.config.Name;
@@ -48,6 +49,8 @@ public class TicksListener extends PassiveListener {
 		} catch (NumberFormatException e) {
 			return;
 		}
+
+		if (DryRun.isRunning()) return;
 
 		for (World world : Bukkit.getWorlds()) {
 			for (LivingEntity livingEntity : world.getLivingEntities()) {

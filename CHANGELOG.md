@@ -11,6 +11,9 @@ Full notes, with links to the [documentation](https://official-afterchange.githu
 - Placeholders for [PlaceholderAPI](https://placeholderapi.com/), usable in scoreboards, tab lists, menus...: the mana, the
   selected spell, the cooldowns, the charges, the known spells, the buffs and the variables of a player. See
   [Placeholders](https://official-afterchange.github.io/SpellEngine/placeholders/).
+- `/se validate` checks the configuration files without reloading: it lists the broken files, the spells that would not
+  load, the unknown spells, modifiers, triggers and options, and the deprecated features. The spells in use keep running.
+  It also works after a failed load.
 
 ## [4.2.0] - 2026-12-24
 

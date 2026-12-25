@@ -17,6 +17,7 @@ import org.jetbrains.annotations.Nullable;
 import com.google.common.collect.SetMultimap;
 import com.google.common.collect.LinkedHashMultimap;
 
+import me.afterchange.spellengine.runtime.DryRun;
 import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.util.config.DependsOn;
 import me.afterchange.spellengine.util.config.MagicConfig;
@@ -127,8 +128,11 @@ public final class SpellRegistry {
 
 			long elapsed = System.currentTimeMillis() - startTime;
 			// The first load also pays for loading the classes, so only reloads are timed per spell.
-			if (lastLoadTime != 0 && elapsed > LONG_LOAD_THRESHOLD) plugin.getLogger().warning("Spell '" + spellName + "' took " + elapsed + "ms to load");
+			if (lastLoadTime != 0 && !DryRun.isRunning() && elapsed > LONG_LOAD_THRESHOLD) plugin.getLogger().warning("Spell '" + spellName + "' took " + elapsed + "ms to load");
 		}
+
+		// A dry run says nothing of the time a load takes.
+		if (DryRun.isRunning()) return;
 
 		long finalElapsed = System.currentTimeMillis() - startTimePre;
 		if (lastLoadTime != 0) MagicLog.log("Spells loaded in " + finalElapsed + "ms (previous load: " + lastLoadTime + "ms)");

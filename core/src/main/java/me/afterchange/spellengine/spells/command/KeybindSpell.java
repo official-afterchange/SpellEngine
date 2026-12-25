@@ -32,6 +32,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import io.papermc.paper.event.player.PlayerArmSwingEvent;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 
+import me.afterchange.spellengine.runtime.DryRun;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.util.*;
@@ -70,7 +71,7 @@ public class KeybindSpell extends CommandSpell implements BlockingSuggestionProv
 	protected void initialize() {
 		super.initialize();
 
-		PlayerUtil.forEachPlayerOnline(this::loadKeybinds);
+		if (!DryRun.isRunning()) PlayerUtil.forEachPlayerOnline(this::loadKeybinds);
 	}
 
 	/**

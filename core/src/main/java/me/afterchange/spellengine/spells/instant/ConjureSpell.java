@@ -11,6 +11,7 @@ import org.bukkit.util.Vector;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
+import org.bukkit.event.HandlerList;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.inventory.Inventory;
@@ -28,6 +29,7 @@ import org.bukkit.event.inventory.InventoryOpenEvent;
 import io.papermc.paper.datacomponent.item.Equippable;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 
+import me.afterchange.spellengine.util.SharedResource;
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.PostCastAction;
 import me.afterchange.spellengine.Spell;
@@ -53,7 +55,7 @@ import me.afterchange.spellengine.runtime.MagicEvents;
 
 public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, TargetedLocationSpell {
 
-	private static ExpirationHandler expirationHandler = null;
+	private static final SharedResource<ExpirationHandler> EXPIRATION_HANDLER = new SharedResource<>(HandlerList::unregisterAll);
 
 	private final ConfigData<Integer> delay;
 	private final ConfigData<Integer> pickupDelay;
@@ -117,7 +119,7 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 	public void initialize() {
 		super.initialize();
 
-		if (expirationHandler == null) expirationHandler = new ExpirationHandler();
+		EXPIRATION_HANDLER.acquire(ExpirationHandler::new);
 
 		if (itemList != null && !itemList.isEmpty()) {
 			itemTypes = new ItemStack[itemList.size()];
@@ -435,14 +437,14 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 		if (quant > 0) {
 			ItemStack item = itemTypes[i].clone();
 			item.setAmount(quant);
-			if (expiration > 0) expirationHandler.addExpiresLine(item, expiration);
+			if (expiration > 0) EXPIRATION_HANDLER.get().addExpiresLine(item, expiration);
 			items.add(item);
 		}
 	}
 
 	@Override
 	public void turnOff() {
-		expirationHandler = null;
+		EXPIRATION_HANDLER.release();
 	}
 
 	public List<String> getItemList() {

@@ -20,6 +20,7 @@ import org.bukkit.event.entity.EntitySpawnEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerGameModeChangeEvent;
 
+import me.afterchange.spellengine.runtime.DryRun;
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.Spell;
 import me.afterchange.spellengine.Subspell;
@@ -42,6 +43,9 @@ public class BuffListener extends PassiveListener {
 			if (!(s.getSpell() instanceof BuffSpell buff)) continue;
 			buff.setAsEverlasting();
 		}
+
+		// Only checking the configuration: nothing is cast.
+		if (DryRun.isRunning()) return;
 
 		for (Player player : Bukkit.getOnlinePlayers()) {
 			on(player);

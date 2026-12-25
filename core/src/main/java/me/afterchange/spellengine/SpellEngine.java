@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.logging.Level;
 
+import org.jetbrains.annotations.NotNull;
+
 import org.bstats.bukkit.Metrics;
 
 import org.bukkit.Bukkit;
@@ -19,6 +21,7 @@ import org.incendo.cloud.execution.ExecutionCoordinator;
 
 import me.afterchange.spellengine.events.SpellEngineLoadedEvent;
 import me.afterchange.spellengine.commands.MagicCommands;
+import me.afterchange.spellengine.runtime.DryRun;
 import me.afterchange.spellengine.runtime.MagicLog;
 import me.afterchange.spellengine.runtime.Profiler;
 import me.afterchange.spellengine.runtime.ErrorReporter;
@@ -149,6 +152,17 @@ public class SpellEngine extends JavaPlugin {
 	}
 
 	/**
+	 * Checks the configuration files as a reload would read them, without changing anything: the spells keep running
+	 * with the current configuration. Call it on the main thread, which it uses for about as long as a reload.
+	 *
+	 * @return what is wrong in the files
+	 */
+	@NotNull
+	public ValidationReport validate() {
+		return SpellEngineLoader.validate(this, services);
+	}
+
+	/**
 	 * On the first start, copies the default configuration files into the data folder.
 	 */
 	private void saveDefaultConfigFiles() {
@@ -212,7 +226,8 @@ public class SpellEngine extends JavaPlugin {
 	 * and no spell, spellbook or manager
 	 */
 	public static SpellEngineServices services() {
-		return services;
+		SpellEngineServices checked = DryRun.services();
+		return checked == null ? services : checked;
 	}
 
 	/**

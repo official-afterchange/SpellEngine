@@ -15,6 +15,7 @@ import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.DisplaySlot;
 import org.bukkit.configuration.ConfigurationSection;
 
+import me.afterchange.spellengine.runtime.DryRun;
 import me.afterchange.spellengine.runtime.MagicScheduler;
 import me.afterchange.spellengine.util.*;
 import me.afterchange.spellengine.SpellEngine;
@@ -186,21 +187,7 @@ public class VariableManager {
 	// DEBUG INFO: level 1, # variables loaded
 	public void loadVariables(ConfigurationSection section) {
 		if (section == null) {
-			variables.putAll(getMetaVariables());
-
-			// Load vars
-			loadGlobalVariables();
-			for (Player player : Bukkit.getOnlinePlayers()) {
-				loadPlayerVariables(player.getName(), PlayerUtil.getUniqueId(player));
-				loadBossBars(player);
-				loadExpBar(player);
-			}
-
-			// Start save task
-			MagicScheduler.runRepeating(() -> {
-				if (dirtyGlobalVars) saveGlobalVariables();
-				if (!dirtyPlayerVars.isEmpty()) saveAllPlayerVariables();
-			}, TimeUtil.TICKS_PER_MINUTE, TimeUtil.TICKS_PER_MINUTE);
+			loadValues();
 			return;
 		}
 
@@ -222,7 +209,7 @@ public class VariableManager {
 			String scoreName = section.getString(path + "scoreboard-title", null);
 			String scorePos = section.getString(path + "scoreboard-position", null);
 			Objective objective = null;
-			if (scoreName != null && scorePos != null) {
+			if (scoreName != null && scorePos != null && !DryRun.isRunning()) {
 				String objName = "MSV_" + var;
 				if (objName.length() > 16) objName = objName.substring(0, 16);
 				Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
@@ -281,7 +268,15 @@ public class VariableManager {
 
 		MagicLog.debug(1, variables.size() + " variables loaded!");
 
+		loadValues();
+	}
+
+	/**
+	 * Loads the saved values, once the variables are created, and starts saving them.
+	 */
+	private void loadValues() {
 		variables.putAll(getMetaVariables());
+		if (DryRun.isRunning()) return;
 
 		// Load vars
 		loadGlobalVariables();

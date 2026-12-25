@@ -127,8 +127,8 @@ public class MagicCommands {
 		controller.registerHandler(CommandExecutionException.class, ExceptionHandler.unwrappingHandler(InvalidCommandArgumentException.class));
 
 		manager.registerCommandPreProcessor(context -> {
-			// "/se reload" still works: after a failed load, it is how the fixed configuration gets loaded.
-			if (!SpellEngine.isLoaded() && !isPlainReload(context.commandInput().input())) {
+			// After a failed load, "/se validate" says what is wrong, and "/se reload" loads the fixed configuration.
+			if (!SpellEngine.isLoaded() && !runsUnloaded(context.commandInput().input())) {
 				CommandSender sender = context.commandContext().sender().getSender();
 				sender.sendMessage(Component.text("SpellEngine is not currently loaded.", NamedTextColor.RED));
 
@@ -157,16 +157,17 @@ public class MagicCommands {
 		StorageCommands.register(manager);
 		TaskInfoCommand.register(manager);
 		UtilCommands.register(manager);
+		ValidateCommand.register(manager);
 		VariableCommands.register(manager);
 	}
 
 	/**
-	 * Whether the input is {@code /se reload} (or {@code /spellengine reload}), without the players of the spellbook
-	 * reload, which needs SpellEngine loaded.
+	 * Whether the input is a command that works while SpellEngine is not loaded: {@code /se validate}, or
+	 * {@code /se reload} without the players of the spellbook reload, which needs SpellEngine loaded.
 	 */
-	static boolean isPlainReload(String input) {
+	static boolean runsUnloaded(String input) {
 		String[] tokens = input.trim().split("\\s+");
-		if (tokens.length != 2 || !tokens[1].equalsIgnoreCase("reload")) return false;
+		if (tokens.length != 2 || !tokens[1].equalsIgnoreCase("reload") && !tokens[1].equalsIgnoreCase("validate")) return false;
 
 		String base = tokens[0].toLowerCase(Locale.ROOT);
 		if (base.startsWith("/")) base = base.substring(1);
