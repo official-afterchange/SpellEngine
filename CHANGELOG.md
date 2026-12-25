@@ -20,6 +20,7 @@ Full notes, with links to the [documentation](https://official-afterchange.githu
   from a full block with the default `start-y-offset`, went through walls.
 - `meta_current_health` and `meta_max_health` were `0` in the expressions when the caster or the target was a mob: they now
   give its health, so `damage: "(%targetvar:meta_max_health% - %targetvar:meta_current_health%) / 2"` works on mobs too.
+- `SilenceSpell`: without a spell filter, the target could still cast every spell. It can now cast none.
 
 ## [4.2.0] - 2026-12-24
 

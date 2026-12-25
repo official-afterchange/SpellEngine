@@ -15,6 +15,8 @@ import io.papermc.paper.event.player.AsyncChatEvent;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 import me.afterchange.spellengine.SpellEngineTestBase;
+import me.afterchange.spellengine.Spell;
+import me.afterchange.spellengine.SpellCastState;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.spells.targeted.SilenceSpell;
 
@@ -55,6 +57,33 @@ class SilenceSpellTest extends SpellEngineTestBase {
 
 		server.getScheduler().performOneTick();
 		assertEquals("silenced", target.nextMessage().replaceAll("§.", ""));
+	}
+
+	@Test
+	void withoutAFilterNoSpellCanBeCast() {
+		assertEquals(SpellCastState.CANCELLED, castWhileSilenced(""));
+	}
+
+	@Test
+	void theSpellsOfTheFilterCanStillBeCast() {
+		assertEquals(SpellCastState.NORMAL, castWhileSilenced("spells: [test-cast]"));
+		assertEquals(SpellCastState.CANCELLED, castWhileSilenced("denied-spells: [test-cast]"));
+	}
+
+	private SpellCastState castWhileSilenced(String filter) {
+		loadSpells("""
+			test-cast:
+			    spell-class: ".instant.DummySpell"
+			test-silence:
+			    spell-class: ".targeted.SilenceSpell"
+			    duration: 200
+			    %s
+			""".formatted(filter));
+		PlayerMock target = addCaster();
+		assertEquals(SpellCastState.NORMAL, spell("test-cast", Spell.class).hardCast(new SpellData(target)).state);
+
+		spell("test-silence", SilenceSpell.class).castAtEntity(new SpellData(addCaster(), target, 1f));
+		return spell("test-cast", Spell.class).hardCast(new SpellData(target)).state;
 	}
 
 }

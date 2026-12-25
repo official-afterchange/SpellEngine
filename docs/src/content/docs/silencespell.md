@@ -28,7 +28,7 @@ A targeted spell that takes away the target's ability to cast spells.
 
 ## Configuration:
 
-* This spell supports [Spell Filter](/SpellEngine/spell-filter/#config) options.
+* This spell supports [Spell Filter](/SpellEngine/spell-filter/#config) options: the spells that pass the filter can still be cast. Without a filter, no spell can be cast.
 * Some of these options support dynamic values through [numeric](/SpellEngine/expression/#function) or [string](/SpellEngine/expression/#string) expressions.
 
 | Option | Description | Type | Default | Supports expressions |
@@ -36,8 +36,8 @@ A targeted spell that takes away the target's ability to cast spells.
 | `prevent-cast` | Whether to stop the target from casting spells. | Boolean | `true` | `false` |
 | `prevent-chat` | Whether to stop the target from using chat. | Boolean | `false` | `false` |
 | `prevent-commands` | Whether to stop the target from using commands. | Boolean | `false` | `false` |
-| `notify-helper-spells` | When true, casting such spells that pass the spell filter will display the `str-silenced` message to the caster. | Boolean | `false` | `false` |
-| `notify-passive-spells` | When true, casting such spells that pass the spell filter will display the `str-silenced` message to the caster. | Boolean | `false` | `false` |
+| `notify-helper-spells` | When true, a silenced helper spell also displays the `str-silenced` message to its caster. | Boolean | `true` | `false` |
+| `notify-passive-spells` | When true, a silenced passive spell also displays the `str-silenced` message to its caster. | Boolean | `true` | `false` |
 | `spell-on-denied-cast` | [Sub-spell](/SpellEngine/spell-chaining/#sub-spells) to cast whenever the target's spell was silenced. | String |  | `false` |
 | `spell-on-denied-chat` | [Sub-spell](/SpellEngine/spell-chaining/#sub-spells) to cast whenever the target's chat was silenced. | String |  | `false` |
 | `spell-on-denied-command` | [Sub-spell](/SpellEngine/spell-chaining/#sub-spells) to cast whenever the target's command was silenced. | String |  | `false` |
