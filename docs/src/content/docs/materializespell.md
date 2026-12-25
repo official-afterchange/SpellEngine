@@ -40,7 +40,7 @@ Materialize a block or pattern of blocks at the [targeted location](/SpellEngine
 | Option | Description | Type | Default |
 |:-------|:------------|:----:|:-------:|
 | `block-type` | The [type of block](https://jasperlorelai.eu/paperdocs/-/org/bukkit/Material.html) to materialize. | String | `"stone"` |
-| `reset-delay` | How long to wait before removing the materialized block. Set to 0 for permanent placement. | Integer | `0` |
+| `reset-delay` | How long to wait before removing the materialized block. Until then, the block drops nothing and pistons do not move it. Set to 0 for permanent placement. | Integer | `0` |
 | `falling` | Whether to make the materialized block fall (apply sand physics). | Boolean | `false` |
 | `apply-physics` | Whether to make the summoned block use normal physics. (Sand and gravel would fall, sugar cane would require sand/grass and water, etc.) | Boolean | `true` |
 | `check-plugins` | Whether the spell should check block-related plugins. | Boolean | `true` |

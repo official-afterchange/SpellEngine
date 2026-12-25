@@ -22,6 +22,7 @@ import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.world.BlockUtils;
 import me.afterchange.spellengine.util.entity.TargetInfo;
+import me.afterchange.spellengine.util.world.TemporaryBlockListener;
 
 public class CarpetSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -70,6 +71,8 @@ public class CarpetSpell extends TargetedSpell implements TargetedLocationSpell 
 				"CarpetSpell '" + internalName + "' has an invalid spell-on-touch defined!",
 				true);
 
+		registerEvents(new CarpetListener());
+
 		// Touching also matters for remove-on-touch alone, without a spell to cast.
 		if (spellOnTouch != null || !removeOnTouch.isConstant() || removeOnTouch.get()) checker = new TouchChecker();
 	}
@@ -77,7 +80,8 @@ public class CarpetSpell extends TargetedSpell implements TargetedLocationSpell 
 	@Override
 	public void turnOff() {
 		for (Entry<Block, CarpetData> entry : blocks.entrySet()) {
-			entry.getKey().setType(entry.getValue().air());
+			// Only the blocks still of the carpet: one gone and replaced since then stays.
+			if (entry.getKey().getType() == entry.getValue().material()) entry.getKey().setType(entry.getValue().air());
 		}
 		blocks.clear();
 		if (checker != null) checker.stop();
@@ -141,7 +145,7 @@ public class CarpetSpell extends TargetedSpell implements TargetedLocationSpell 
 		boolean checkPlugins = this.checkPlugins.get(data);
 		boolean refused = false;
 
-		final List<Block> blockList = new ArrayList<>();
+		final Map<Block, CarpetData> laid = new HashMap<>();
 		for (int x = loc.getBlockX() - rad; x <= loc.getBlockX() + rad; x++) {
 			for (int z = loc.getBlockZ() - rad; z <= loc.getBlockZ() + rad; z++) {
 				b = loc.getWorld().getBlockAt(x, y, z);
@@ -157,26 +161,28 @@ public class CarpetSpell extends TargetedSpell implements TargetedLocationSpell 
 					continue;
 				}
 
-				blocks.put(b, new CarpetData(data, material, b.getType(), removeOnTouch));
+				CarpetData carpetData = new CarpetData(data, material, b.getType(), removeOnTouch);
+				blocks.put(b, carpetData);
 				b.setType(material, false);
-				blockList.add(b);
+				laid.put(b, carpetData);
 
 				Location subLoc = b.getLocation().add(0.5, 0, 0.5);
 				playSpellEffects(EffectPosition.TARGET, subLoc, data.location(subLoc));
 			}
 		}
 
-		if (refused && blockList.isEmpty()) return noTarget(data);
+		if (refused && laid.isEmpty()) return noTarget(data);
 
 		int duration = this.duration.get(data);
-		if (duration > 0 && !blockList.isEmpty()) {
+		if (duration > 0 && !laid.isEmpty()) {
 			MagicScheduler.runLater(() -> {
-				for (Block b1 : blockList) {
-					if (!material.equals(b1.getType())) continue;
+				laid.forEach((block, carpetData) -> {
+					// Gone since then, or laid again by another cast, which has its own duration.
+					if (blocks.get(block) != carpetData) return;
 
-					CarpetData carpetData = blocks.remove(b1);
-					b1.setType(carpetData.air);
-				}
+					blocks.remove(block);
+					if (material.equals(block.getType())) block.setType(carpetData.air);
+				});
 			}, duration);
 		}
 
@@ -186,6 +192,21 @@ public class CarpetSpell extends TargetedSpell implements TargetedLocationSpell 
 	}
 
 	private record CarpetData(SpellData data, Material material, Material air, boolean removeOnTouch) {
+	}
+
+	private class CarpetListener extends TemporaryBlockListener {
+
+		@Override
+		protected boolean isTemporary(Block block) {
+			CarpetData carpetData = blocks.get(block);
+			return carpetData != null && carpetData.material == block.getType();
+		}
+
+		@Override
+		protected void forget(Block block) {
+			blocks.remove(block);
+		}
+
 	}
 
 	private class TouchChecker implements Runnable {

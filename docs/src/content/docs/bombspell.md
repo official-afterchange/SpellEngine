@@ -29,7 +29,7 @@ spell-class: ".targeted.BombSpell"
 
 ## Description:
 
-Spawns a block at the [targeted location](/SpellEngine/spell-configuration/#block-target) which disappears after a delay, casting a spell at its location.
+Spawns a block at the [targeted location](/SpellEngine/spell-configuration/#block-target) which disappears after a delay, casting a spell at its location. Breaking the block stops the bomb, and gives nothing.
 
 
 

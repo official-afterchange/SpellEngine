@@ -25,6 +25,7 @@ import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.world.BlockUtils;
 import me.afterchange.spellengine.util.entity.TargetInfo;
 import me.afterchange.spellengine.util.text.MessageUtil;
+import me.afterchange.spellengine.util.world.TemporaryBlockListener;
 
 public class EntombSpell extends TargetedSpell implements TargetedEntitySpell {
 	
@@ -59,6 +60,13 @@ public class EntombSpell extends TargetedSpell implements TargetedEntitySpell {
 		blocks = new HashMap<>();
 	}
 	
+	@Override
+	public void initialize() {
+		super.initialize();
+
+		registerEvents(new TombListener());
+	}
+
 	@Override
 	public void turnOff() {
 		for (Block block : new ArrayList<>(blocks.keySet())) removeBlock(block, SpellData.NULL);
@@ -144,6 +152,26 @@ public class EntombSpell extends TargetedSpell implements TargetedEntitySpell {
 
 		block.setType(Material.AIR);
 		playSpellEffects(EffectPosition.BLOCK_DESTRUCTION, block.getLocation().add(0.5, 0.5, 0.5), data);
+	}
+
+	private class TombListener extends TemporaryBlockListener {
+
+		@Override
+		protected boolean isTemporary(Block block) {
+			BlockData placed = blocks.get(block);
+			return placed != null && placed.getMaterial() == block.getType();
+		}
+
+		@Override
+		protected void forget(Block block) {
+			blocks.remove(block);
+		}
+
+		@Override
+		protected boolean isUnbreakable(Block block) {
+			return !allowBreaking;
+		}
+
 	}
 
 	@EventHandler

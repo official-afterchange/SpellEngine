@@ -33,6 +33,7 @@ import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.util.config.MagicConfig;
 import me.afterchange.spellengine.util.world.TemporaryBlockSet;
 import me.afterchange.spellengine.util.item.ItemUtil;
+import me.afterchange.spellengine.util.world.TemporaryBlockListener;
 
 public class WallSpell extends TargetedSpell implements TargetedLocationSpell {
 
@@ -257,7 +258,35 @@ public class WallSpell extends TargetedSpell implements TargetedLocationSpell {
 		this.spellOnBreak = spellOnBreak;
 	}
 
-	private static class BreakListener implements Listener {
+	private static class BreakListener extends TemporaryBlockListener {
+
+		private WallData getWall(Block block) {
+			for (WallData wallData : blockSets.values())
+				if (wallData.blockSet.isInPlace(block)) return wallData;
+			return null;
+		}
+
+		@Override
+		protected boolean isTemporary(Block block) {
+			return getWall(block) != null;
+		}
+
+		@Override
+		protected void forget(Block block) {
+			for (WallData wallData : blockSets.values()) wallData.blockSet.untrack(block);
+		}
+
+		@Override
+		protected boolean isUnbreakable(Block block) {
+			WallData wallData = getWall(block);
+			return wallData != null && wallData.preventBreaking;
+		}
+
+		@Override
+		protected boolean preventsDrops(Block block) {
+			WallData wallData = getWall(block);
+			return wallData != null && wallData.preventDrops;
+		}
 
 		@EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
 		private void onBlockBreak(BlockBreakEvent event) {

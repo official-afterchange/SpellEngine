@@ -22,6 +22,7 @@ import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.event.world.EntitiesUnloadEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.configuration.ConfigurationSection;
 
@@ -310,6 +311,9 @@ public class MinionSpell extends BuffSpell {
 	}
 
 	private void prepareMob(Mob minion, Player target, SpellData data) {
+		// Not saved with the chunk: the minion must not outlive its spell in the world.
+		minion.setPersistent(false);
+
 		minion.setGravity(gravity.get(data));
 
 		String customName = MessageUtil.doReplacements(minionName, target, data, "%c", target.getName());
@@ -372,6 +376,24 @@ public class MinionSpell extends BuffSpell {
 
 		players.remove(minion);
 		targets.remove(entity.getUniqueId());
+	}
+
+	@Override
+	protected void turnOff() {
+		super.turnOff();
+
+		// The minions of the players who are offline.
+		for (Mob minion : minions.values()) minion.remove();
+		minions.clear();
+		players.clear();
+		targets.clear();
+	}
+
+	// The minion is gone if its chunk unloaded while its owner was offline.
+	@EventHandler
+	public void onPlayerJoin(PlayerJoinEvent event) {
+		Player player = event.getPlayer();
+		if (isActive(player) && !minions.get(player.getUniqueId()).isValid()) turnOff(player);
 	}
 
 	@Override

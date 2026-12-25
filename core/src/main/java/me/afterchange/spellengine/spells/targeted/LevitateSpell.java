@@ -15,6 +15,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 
@@ -170,6 +171,15 @@ public class LevitateSpell extends TargetedSpell implements TargetedEntitySpell 
 		levitating.remove(pl.getUniqueId()).stop();
 	}
 
+	// Left levitating, the caster's next cast after coming back would only end that levitation.
+	@EventHandler
+	public void onPlayerQuit(PlayerQuitEvent event) {
+		Player player = event.getPlayer();
+		Levitator levitator = levitating.remove(player.getUniqueId());
+		if (levitator != null) levitator.stop();
+		removeLevitate(player);
+	}
+
 	public class ItemSwitchListener implements Listener {
 
 		@EventHandler
@@ -255,6 +265,7 @@ public class LevitateSpell extends TargetedSpell implements TargetedEntitySpell 
 			if (data.caster().getLocation().distanceSquared(data.target().getLocation()) > maxDistanceSq) return;
 			if (!data.caster().isValid()) {
 				stop();
+				levitating.remove(data.caster().getUniqueId(), this);
 				return;
 			}
 

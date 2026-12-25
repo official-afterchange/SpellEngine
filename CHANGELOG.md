@@ -21,6 +21,16 @@ Full notes, with links to the [documentation](https://official-afterchange.githu
 - `meta_current_health` and `meta_max_health` were `0` in the expressions when the caster or the target was a mob: they now
   give its health, so `damage: "(%targetvar:meta_max_health% - %targetvar:meta_current_health%) / 2"` works on mobs too.
 - `SilenceSpell`: without a spell filter, the target could still cast every spell. It can now cast none.
+- `CarpetSpell` (targeted) and `BombSpell`: a reload or a server stop removed the block a player had placed where a carpet
+  or a bomb had been broken, a chest for example.
+- The blocks a spell places for a while (`WallSpell`, `EntombSpell`, `CarpetSpell` (targeted), `BombSpell`, and
+  `MaterializeSpell` with a `reset-delay`) could be kept: pistons no longer move them, and broken, blown up, washed away or
+  without support, they drop nothing. Only a wall with `prevent-drops: false` still drops.
+- `EntombSpell` with `allow-breaking: false` and `WallSpell` with `prevent-breaking: true`: explosions no longer break them.
+- `CarpetSpell` (targeted): with a `duration`, a carpet replaced by a player could leave the other ones in place.
+- `MinionSpell`: a minion stayed in the world for good if the server stopped while its owner was offline.
+- `LevitateSpell`: after leaving the server while levitating a target, the first cast did nothing.
+- `ConjureSpell`: an expired item still worked to hit entities, and an expired armor to protect.
 
 ## [4.2.0] - 2026-12-24
 

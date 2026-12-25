@@ -42,7 +42,7 @@ These options (except for `items` for now) support dynamic values through [numer
 | `pickup-delay` | If `add-to-inventory` is set to false, this will determine the pickup delay in server ticks. | Integer | `0` | `true` |
 | `required-slot` | Forces a conjured item to appear in this slot if `add-to-inventory` is set to true. Works even if other items are in the slot. | Integer | `-1` | `true` |
 | `preferred-slot` | Forces a conjured item to appear in this slot, if `add-to-inventory` is set to true, and no other items are in the slot. | Integer | `-1` | `true` |
-| `expiration` | Item expiration in hours. | Double | `0` | `true` |
+| `expiration` | Item expiration in hours. The item disappears the next time it is used, worn while taking damage, picked up, dropped, or when its owner joins or opens a container. | Double | `0` | `true` |
 | `random-velocity` | If `add-to-inventory` is false and this is greater than 0, the item(s) will spawn with this velocity in a random direction. | Double | `0` | `true` |
 | `offhand` | Whether or not the item should appear in the offhand slot if `add-to-inventory` is set to true. | Boolean | `false` | `true` |
 | `auto-equip` | Whether to attempt to automatically equip armor. This will not replace armor if the player is already wearing something. | Boolean | `false` | `true` |

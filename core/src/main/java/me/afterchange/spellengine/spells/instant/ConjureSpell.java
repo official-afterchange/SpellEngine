@@ -20,12 +20,14 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.event.entity.ItemSpawnEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 
+import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import io.papermc.paper.datacomponent.item.Equippable;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 
@@ -513,6 +515,36 @@ public class ConjureSpell extends InstantSpell implements TargetedEntitySpell, T
 				event.getPlayer().getInventory().setItem(event.getHand(), null);
 				event.setCancelled(true);
 			}
+		}
+
+		// Hitting an entity is not an interaction.
+		@EventHandler(priority = EventPriority.LOWEST)
+		private void onAttack(PrePlayerAttackEntityEvent event) {
+			PlayerInventory inv = event.getPlayer().getInventory();
+			if (!isExpired(inv.getItemInMainHand())) return;
+			inv.setItemInMainHand(null);
+			event.setCancelled(true);
+		}
+
+		// Worn armor is never clicked.
+		@EventHandler(priority = EventPriority.LOWEST)
+		private void onDamage(EntityDamageEvent event) {
+			if (!(event.getEntity() instanceof Player player)) return;
+			PlayerInventory inv = player.getInventory();
+			ItemStack[] armor = inv.getArmorContents();
+			boolean expired = false;
+			for (int i = 0; i < armor.length; i++) {
+				if (!isExpired(armor[i])) continue;
+				armor[i] = null;
+				expired = true;
+			}
+			if (expired) inv.setArmorContents(armor);
+		}
+
+		private boolean isExpired(ItemStack item) {
+			if (item == null || item.isEmpty()) return false;
+			Long expiresAt = item.getPersistentDataContainer().get(EXPIRES_AT, PersistentDataType.LONG);
+			return expiresAt != null && expiresAt < System.currentTimeMillis();
 		}
 
 		@EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

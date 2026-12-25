@@ -51,9 +51,9 @@ A spell used to create walls. The spell determines that a wall can be made if th
 | `power-affects-wall-duration` | Whether the spell's power multiplies the wall duration. | Boolean | `true` | `true` |
 | `cap-per-entity` | If too many walls are placed, the spell fails with the message from `str-at-cap`. | Integer | `1` | `false` |
 | `check-plugins` | Whether it should check world-related plugins. | Boolean | `true` | `true` |
-| `prevent-drops` | Whether it should prevent block drops from the wall. | Boolean | `true` | `true` |
+| `prevent-drops` | Whether it should prevent block drops from the wall, broken by a player or by an explosion. | Boolean | `true` | `true` |
 | `always-on-ground` | Whether the wall should always be spawned at the ground. | Boolean | `false` | `true` |
-| `prevent-breaking` | Whether the wall is unable to break. | Boolean | `false` | `true` |
+| `prevent-breaking` | Whether the wall is unable to break, also by an explosion. | Boolean | `false` | `true` |
 | `check-plugins-per-block` | Whether it should check world-related plugins. | Boolean | `true` | `true` |
 
 
