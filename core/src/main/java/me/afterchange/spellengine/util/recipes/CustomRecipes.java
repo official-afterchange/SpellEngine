@@ -8,6 +8,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 
+import me.afterchange.spellengine.runtime.DryRun;
 import me.afterchange.spellengine.util.Util;
 import me.afterchange.spellengine.runtime.MagicLog;
 import me.afterchange.spellengine.util.recipes.wrapper.*;
@@ -45,13 +46,14 @@ public class CustomRecipes {
 			if (recipe == null) continue;
 
 			recipes.add(recipe);
+			if (DryRun.isRunning()) continue;
 			recipe.add();
 
 			if (!(recipe instanceof CraftingRecipe crafting) || !crafting.isAutoDiscover()) continue;
 			autoDiscover.add(crafting.getKey());
 		}
 
-		if (recipes.isEmpty()) return;
+		if (recipes.isEmpty() || DryRun.isRunning()) return;
 		Bukkit.updateRecipes();
 
 		if (!autoDiscover.isEmpty())

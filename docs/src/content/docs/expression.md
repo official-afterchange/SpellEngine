@@ -17,7 +17,7 @@ An expression is a syntax that evaluates to a final value when executed. Some ex
 Here's a list of SpellEngine placeholders:
 - For documentation, required parameters are in `<>`, optional are in `[]`.
 - PAPI placeholders can be resolved by non-player entities - the expansion does its own logic for such cases.
-- Variable placeholders do not work for non-player entities unless the variable is of a global type.
+- Variable placeholders do not work for non-player entities unless the variable is of a global type, or is `meta_current_health` or `meta_max_health`.
 - You cannot put SpellEngine placeholders inside each other (e.g. `%var:%arg:1:0%:0%`). One must end before another is specified. You can however put PAPI's inner placeholders inside each other (e.g. `%a_{b_{c}}%`).
 
 | Format | Description |

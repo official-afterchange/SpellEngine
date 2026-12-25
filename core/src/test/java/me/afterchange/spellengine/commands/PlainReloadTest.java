@@ -12,12 +12,13 @@ class PlainReloadTest {
 
 	@Test
 	void onlyThePlainReloadRunsWhileUnloaded() {
-		assertTrue(MagicCommands.isPlainReload("se reload"));
-		assertTrue(MagicCommands.isPlainReload("/spellengine reload"));
-		assertTrue(MagicCommands.isPlainReload("spellengine:se RELOAD"));
-		assertFalse(MagicCommands.isPlainReload("se reload @a"), "the spellbook reload needs SpellEngine loaded");
-		assertFalse(MagicCommands.isPlainReload("se cast reload"));
-		assertFalse(MagicCommands.isPlainReload("other reload"));
+		assertTrue(MagicCommands.runsUnloaded("se reload"));
+		assertTrue(MagicCommands.runsUnloaded("/spellengine reload"));
+		assertTrue(MagicCommands.runsUnloaded("spellengine:se RELOAD"));
+		assertTrue(MagicCommands.runsUnloaded("se validate"));
+		assertFalse(MagicCommands.runsUnloaded("se reload @a"), "the spellbook reload needs SpellEngine loaded");
+		assertFalse(MagicCommands.runsUnloaded("se cast reload"));
+		assertFalse(MagicCommands.runsUnloaded("other reload"));
 	}
 
 }

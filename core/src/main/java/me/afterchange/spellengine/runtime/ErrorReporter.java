@@ -79,6 +79,7 @@ public final class ErrorReporter {
 	}
 
 	public static void report(@NotNull Exception ex) {
+		if (DryRun.report(() -> DryRun.describe(ex))) return;
 		if (!shouldLogError(ex)) return;
 
 		SpellEngine plugin = SpellEngine.getInstance();

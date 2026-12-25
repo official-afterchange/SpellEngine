@@ -1,5 +1,10 @@
 package me.afterchange.spellengine.variables.variabletypes;
 
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import org.bukkit.entity.LivingEntity;
+
 import me.afterchange.spellengine.variables.Variable;
 
 public abstract class MetaVariable extends Variable {
@@ -15,6 +20,14 @@ public abstract class MetaVariable extends Variable {
 	@Override
 	protected void init() {
 		permanent = false;
+	}
+
+	/**
+	 * The value for an entity that is not a player, or {@code null} if this variable only exists for players.
+	 */
+	@Nullable
+	public Double getEntityValue(@NotNull LivingEntity entity) {
+		return null;
 	}
 
 	@Override

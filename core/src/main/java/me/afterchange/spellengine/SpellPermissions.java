@@ -23,6 +23,11 @@ final class SpellPermissions {
 	private SpellPermissions() {
 	}
 
+	/**
+	 * The options of general.yml read here, for a load that registers no permission.
+	 */
+	static final List<String> OPTIONS = List.of("ops-ignore-reagents", "ops-ignore-cooldowns", "ops-ignore-cast-times");
+
 	static void register(List<Spell> spells, MagicConfig config, boolean defaultAllPermsFalse, boolean tempGrantPermsEnabled) {
 		List<Permission> permissions = new ArrayList<>();
 		Map<String, Boolean> grantChildren = new HashMap<>();
@@ -111,6 +116,7 @@ final class SpellPermissions {
 		// Command permissions
 		permissions.add(new Permission(Perm.COMMAND_HELP.getNode(), PermissionDefault.OP));
 		permissions.add(new Permission(Perm.COMMAND_RELOAD.getNode(), PermissionDefault.OP));
+		permissions.add(new Permission(Perm.COMMAND_VALIDATE.getNode(), PermissionDefault.OP));
 		permissions.add(new Permission(Perm.COMMAND_RELOAD_SPELLBOOK.getNode(), PermissionDefault.OP));
 		permissions.add(new Permission(Perm.COMMAND_RELOAD_EFFECTLIB.getNode(), PermissionDefault.OP));
 		permissions.add(new Permission(Perm.COMMAND_STORAGE_MIGRATE.getNode(), PermissionDefault.OP));

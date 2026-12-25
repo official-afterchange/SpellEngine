@@ -28,6 +28,8 @@ A spell that fires when a player shoots a bow or crossbow. Options exist for cas
 
 Some of these options support dynamic values through [numeric](/SpellEngine/expression/#function) or [string](/SpellEngine/expression/#string) expressions.
 
+A bow renamed by a player in an anvil never matches the `bow-name`, `bow-names` and `disallowed-bow-names` options, even with the same text: only a bow whose name comes from an item configuration, such as a [magic item](/SpellEngine/magic-item-config/), does.
+
 | Option | Description | Type | Default | Supports expressions |
 |:-------|:------------|:----:|:-------:|:--------------------:|
 | `bow-names` | When defined, only bows with names contained in this list can trigger the bow spell. | String List of [Formatted Text](/SpellEngine/expression/#formatted-text) |  | `false` |
