@@ -176,11 +176,11 @@ public class BlockUtils {
 					if (!boxes.isEmpty()) {
 						for (BoundingBox boundingBox : boxes) {
 							boundingBox.shift(x, y, z);
-							if (boundingBox.overlaps(box)) return true;
+							if (collides(boundingBox, box)) return true;
 						}
 					} else if (!ignorePassableBlocks) {
 						BoundingBox boundingBox = block.getBoundingBox();
-						if (boundingBox.overlaps(box)) return true;
+						if (collides(boundingBox, box)) return true;
 					}
 
 					if (fluidCollisionMode == FluidCollisionMode.NEVER) continue;
@@ -198,12 +198,27 @@ public class BlockUtils {
 					float height = data.computeHeight(location);
 					fluidShape.resize(x, y, z, x + 1, y + height, z + 1);
 
-					if (fluidShape.overlaps(box)) return true;
+					if (collides(fluidShape, box)) return true;
 				}
 			}
 		}
 
 		return false;
+	}
+
+	/**
+	 * Whether {@code box} is in {@code shape}. A side of {@code box} can have no size (a projectile without a
+	 * ground-hit-radius is a point), which {@link BoundingBox#overlaps(BoundingBox)} never finds on the limit between two
+	 * blocks: like a block position, such a side belongs to the shape that starts there, not to the one that ends there.
+	 */
+	static boolean collides(@NotNull BoundingBox shape, @NotNull BoundingBox box) {
+		return collides(shape.getMinX(), shape.getMaxX(), box.getMinX(), box.getMaxX())
+			&& collides(shape.getMinY(), shape.getMaxY(), box.getMinY(), box.getMaxY())
+			&& collides(shape.getMinZ(), shape.getMaxZ(), box.getMinZ(), box.getMaxZ());
+	}
+
+	private static boolean collides(double shapeMin, double shapeMax, double min, double max) {
+		return min == max ? shapeMin <= min && min < shapeMax : shapeMin < max && min < shapeMax;
 	}
 
 	public static List<BoundingBox> getCollidingBoxes(@NotNull World world, @NotNull BoundingBox box, boolean ignorePassableBlocks, @NotNull FluidCollisionMode fluidCollisionMode, @NotNull Predicate<Block> predicate) {

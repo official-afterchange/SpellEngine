@@ -18,6 +18,7 @@ import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.text.TxtUtil;
 import me.afterchange.spellengine.SpellData;
 import me.afterchange.spellengine.variables.Variable;
+import me.afterchange.spellengine.variables.variabletypes.MetaVariable;
 import me.afterchange.spellengine.variables.variabletypes.GlobalVariable;
 import me.afterchange.spellengine.variables.variabletypes.GlobalStringVariable;
 import me.afterchange.spellengine.variables.variabletypes.PlayerStringVariable;
@@ -223,6 +224,10 @@ public class StringData implements ConfigData<String> {
 			if (var == null) return placeholder;
 
 			String player = data.recipient() instanceof Player p ? p.getName() : null;
+			if (player == null && data.recipient() != null && var instanceof MetaVariable meta) {
+				Double value = meta.getEntityValue(data.recipient());
+				if (value != null) return places >= 0 ? TxtUtil.getStringNumber(value, places) : value.toString();
+			}
 			if (player == null && !(var instanceof GlobalVariable) && !(var instanceof GlobalStringVariable))
 				return placeholder;
 
@@ -256,6 +261,10 @@ public class StringData implements ConfigData<String> {
 			if (var == null) return placeholder;
 
 			String player = data.caster() instanceof Player p ? p.getName() : null;
+			if (player == null && data.caster() != null && var instanceof MetaVariable meta) {
+				Double value = meta.getEntityValue(data.caster());
+				if (value != null) return places >= 0 ? TxtUtil.getStringNumber(value, places) : value.toString();
+			}
 			if (player == null && !(var instanceof GlobalVariable) && !(var instanceof GlobalStringVariable))
 				return placeholder;
 
@@ -289,6 +298,10 @@ public class StringData implements ConfigData<String> {
 			if (var == null) return placeholder;
 
 			String player = data.target() instanceof Player p ? p.getName() : null;
+			if (player == null && data.target() != null && var instanceof MetaVariable meta) {
+				Double value = meta.getEntityValue(data.target());
+				if (value != null) return places >= 0 ? TxtUtil.getStringNumber(value, places) : value.toString();
+			}
 			if (player == null && !(var instanceof GlobalVariable) && !(var instanceof GlobalStringVariable))
 				return placeholder;
 

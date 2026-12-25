@@ -15,6 +15,12 @@ Full notes, with links to the [documentation](https://official-afterchange.githu
   load, the unknown spells, modifiers, triggers and options, and the deprecated features. The spells in use keep running.
   It also works after a failed load.
 
+### Fixed
+- `ParticleProjectileSpell`: a projectile flying exactly on the limit between two blocks, such as one shot perfectly level
+  from a full block with the default `start-y-offset`, went through walls.
+- `meta_current_health` and `meta_max_health` were `0` in the expressions when the caster or the target was a mob: they now
+  give its health, so `damage: "(%targetvar:meta_max_health% - %targetvar:meta_current_health%) / 2"` works on mobs too.
+
 ## [4.2.0] - 2026-12-24
 
 ### Added
