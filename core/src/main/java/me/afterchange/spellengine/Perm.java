@@ -31,6 +31,7 @@ public enum Perm implements Permission {
 	COMMAND_RELOAD("spellengine.command.reload"),
 	COMMAND_RELOAD_SPELLBOOK("spellengine.command.reload.spellbook"),
 	COMMAND_RELOAD_EFFECTLIB("spellengine.command.reload.effectlib"),
+	COMMAND_VALIDATE("spellengine.command.validate"),
 	COMMAND_STORAGE_MIGRATE("spellengine.command.storage.migrate"),
 	COMMAND_RESET_COOLDOWN("spellengine.command.resetcd"),
 	COMMAND_MANA_SHOW("spellengine.command.mana.show"),

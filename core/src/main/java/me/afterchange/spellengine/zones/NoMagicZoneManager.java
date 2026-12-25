@@ -129,6 +129,10 @@ public class NoMagicZoneManager {
 		}
 	}
 
+	public Map<String, Class<? extends NoMagicZone>> getZoneTypes() {
+		return zoneTypes;
+	}
+
 	public Map<String, NoMagicZone> getZones() {
 		return zones;
 	}

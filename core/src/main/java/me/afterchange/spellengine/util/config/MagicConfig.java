@@ -7,6 +7,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.io.FilenameFilter;
 
+import me.afterchange.spellengine.runtime.DryRun;
 import me.afterchange.spellengine.runtime.ErrorReporter;
 import me.afterchange.spellengine.SpellEngine;
 import me.afterchange.spellengine.util.config.usage.ConfigUsage;
@@ -50,8 +51,7 @@ public class MagicConfig {
 					generalConfig.load(generalConfigFile);
 					copyFile(generalConfig, "general.yml", "general");
 				} catch (Exception e) {
-					MagicLog.error("Error loading config file general.yml");
-					ErrorReporter.report(e);
+					reportBrokenFile("general.yml", e);
 				}
 			}
 
@@ -63,8 +63,7 @@ public class MagicConfig {
 					manaConfig.load(manaConfigFile);
 					copyFile(manaConfig, "mana.yml", "mana");
 				} catch (Exception e) {
-					MagicLog.error("Error loading config file mana.yml");
-					ErrorReporter.report(e);
+					reportBrokenFile("mana.yml", e);
 				}
 			}
 
@@ -76,8 +75,7 @@ public class MagicConfig {
 					zonesConfig.load(zonesConfigFile);
 					copyFile(zonesConfig, "zones.yml", "no-magic-zones");
 				} catch (Exception e) {
-					MagicLog.error("Error loading config file zones.yml");
-					ErrorReporter.report(e);
+					reportBrokenFile("zones.yml", e);
 				}
 			}
 
@@ -89,8 +87,7 @@ public class MagicConfig {
 				try {
 					defaultSpellConfig.load(defaultsConfigFile);
 				} catch (Exception e) {
-					MagicLog.error("Error loading config file defaults.yml");
-					ErrorReporter.report(e);
+					reportBrokenFile("defaults.yml", e);
 				}
 			}
 
@@ -111,6 +108,16 @@ public class MagicConfig {
 		} catch (Exception ex) {
 			ErrorReporter.report(ex);
 		}
+	}
+
+	private static void reportBrokenFile(String fileName, Exception e) {
+		String message = "Error loading config file " + fileName;
+		if (DryRun.isRunning()) {
+			MagicLog.error(message + ":", e);
+			return;
+		}
+		MagicLog.error(message);
+		ErrorReporter.report(e);
 	}
 
 	private void loadSpellDirectory(File directory) {
@@ -162,8 +169,7 @@ public class MagicConfig {
 				usage.resume();
 			}
 		} catch (Exception e) {
-			MagicLog.error("Error loading config file " + spellConfigFile.getName());
-			ErrorReporter.report(e);
+			reportBrokenFile(relativeName(spellConfigFile), e);
 		}
 	}
 

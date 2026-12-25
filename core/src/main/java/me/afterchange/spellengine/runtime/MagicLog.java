@@ -24,6 +24,14 @@ public final class MagicLog {
 		return plugin == null ? Logger.getLogger("SpellEngine") : plugin.getLogger();
 	}
 
+	/**
+	 * @return whether a dry run is being made: nothing is logged, and it keeps the warnings and errors
+	 */
+	private static boolean kept(Level level, String message, Throwable cause) {
+		if (level.intValue() < Level.WARNING.intValue()) return DryRun.isRunning();
+		return DryRun.report(() -> cause == null ? message : message + " " + DryRun.describe(cause));
+	}
+
 	public static void log(String message) {
 		log(Level.INFO, message);
 	}
@@ -34,6 +42,7 @@ public final class MagicLog {
 	 * @param message the message
 	 */
 	public static void log(Level level, String message) {
+		if (kept(level, message, null)) return;
 		logger().log(level, message);
 	}
 
@@ -44,6 +53,7 @@ public final class MagicLog {
 	 * @param cause the exception that caused it
 	 */
 	public static void log(Level level, String message, Throwable cause) {
+		if (kept(level, message, cause)) return;
 		logger().log(level, message, cause);
 	}
 
@@ -57,7 +67,7 @@ public final class MagicLog {
 	 * @param cause the exception that caused the error
 	 */
 	public static void error(String message, Throwable cause) {
-		logger().log(Level.WARNING, message, cause);
+		log(Level.WARNING, message, cause);
 	}
 
 	/**
@@ -74,7 +84,7 @@ public final class MagicLog {
 	 * @param message the message
 	 */
 	public static void debug(int level, String message) {
-		if (debug && level <= debugLevel) log(Level.INFO, message);
+		if (debug && level <= debugLevel && !DryRun.isRunning()) log(Level.INFO, message);
 	}
 
 	/**
@@ -82,7 +92,7 @@ public final class MagicLog {
 	 * @param cause the exception
 	 */
 	public static void debugException(Throwable cause) {
-		if (SpellEngine.services().getSettings().isDebugExceptions()) log(Level.WARNING, describe(cause));
+		if (!DryRun.isRunning() && SpellEngine.services().getSettings().isDebugExceptions()) log(Level.WARNING, describe(cause));
 	}
 
 	/**
@@ -91,7 +101,7 @@ public final class MagicLog {
 	 * @param cause the exception
 	 */
 	public static void debugNumberFormat(Throwable cause) {
-		if (SpellEngine.services().getSettings().isDebugNumberFormat()) log(Level.WARNING, describe(cause));
+		if (!DryRun.isRunning() && SpellEngine.services().getSettings().isDebugNumberFormat()) log(Level.WARNING, describe(cause));
 	}
 
 	/**
@@ -99,7 +109,7 @@ public final class MagicLog {
 	 * @param cause the exception
 	 */
 	public static void debugNull(Throwable cause) {
-		if (SpellEngine.services().getSettings().isDebugNull()) log(Level.WARNING, describe(cause));
+		if (!DryRun.isRunning() && SpellEngine.services().getSettings().isDebugNull()) log(Level.WARNING, describe(cause));
 	}
 
 	/**
